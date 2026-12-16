@@ -1,28 +1,31 @@
 import Link from "next/link";
 import { Logo } from "./logo";
+import { getLang } from "@/lib/i18n";
+import { translator } from "@/lib/i18n-dict";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const lang = await getLang();
+  const t = translator(lang);
   return (
     <footer className="mt-auto border-t border-line bg-surface">
       <div className="container-page py-10 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="grid gap-3 content-start">
           <Logo size={26} />
-          <p className="text-muted max-w-sm">
-            Matrimony for families from every community in India. Every profile is checked by a person before it goes live.
-          </p>
+          <p className="text-muted max-w-sm">{t("footer.about")}</p>
         </div>
         <nav aria-label="PremSetu" className="grid gap-2 content-start [&_a]:no-underline [&_a:hover]:underline">
-          <h2 className="font-semibold">PremSetu</h2>
-          <Link href="/browse">Browse profiles</Link>
-          <Link href="/membership">Membership</Link>
-          <Link href="/safety">Safety tips</Link>
-          <Link href="/contact">Contact us</Link>
+          <h2 className="font-semibold">{t("footer.site")}</h2>
+          <Link href="/browse">{t("nav.browse")}</Link>
+          <Link href="/membership">{t("nav.membership")}</Link>
+          <Link href="/safety">{t("footer.safety")}</Link>
+          <Link href="/contact">{t("footer.contact")}</Link>
         </nav>
-        <nav aria-label="Legal" className="grid gap-2 content-start [&_a]:no-underline [&_a:hover]:underline">
-          <h2 className="font-semibold">Legal</h2>
-          <Link href="/terms">Terms and conditions</Link>
-          <Link href="/privacy">Privacy policy</Link>
-          <Link href="/refund">Refund policy</Link>
+        <nav aria-label={t("footer.legal")} className="grid gap-2 content-start [&_a]:no-underline [&_a:hover]:underline">
+          <h2 className="font-semibold">{t("footer.legal")}</h2>
+          <Link href="/terms">{t("footer.terms")}</Link>
+          <Link href="/privacy">{t("footer.privacy")}</Link>
+          <Link href="/refund">{t("footer.refund")}</Link>
+          {t("footer.legalNote") && <p className="text-sm text-muted">{t("footer.legalNote")}</p>}
         </nav>
       </div>
       <div className="border-t border-line">

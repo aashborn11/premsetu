@@ -24,8 +24,8 @@
   --color-bad: #a3241b;
   --color-bad-soft: #fcebea;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-display: ui-serif, Georgia, "Noto Serif", "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-serif, Georgia, "Noto Serif", "Nirmala UI", "Noto Serif Devanagari", "Times New Roman", serif;
 
   --radius-card: 14px;
   --radius-control: 10px;
@@ -142,3 +142,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Devanagari needs a little more room for its upper and lower marks. */
+:lang(hi) body, body:lang(hi) { line-height: 1.7; }
+:lang(hi) h1, :lang(hi) h2, :lang(hi) h3 { line-height: 1.4; }

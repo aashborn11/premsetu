@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteHeader } from "@/components/site-header";
+import { getLang } from "@/lib/i18n";
+import { translator } from "@/lib/i18n-dict";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
@@ -23,12 +25,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#b0164f" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
   return (
-    <html lang="en-IN">
+    <html lang={lang === "hi" ? "hi-IN" : "en-IN"}>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-primary">
-          Skip to content
+          {translator(lang)("skip")}
         </a>
         <SiteHeader />
         <main id="main" className="flex-1">{children}</main>

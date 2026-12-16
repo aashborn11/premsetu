@@ -26,7 +26,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - `tests/db/`: 29 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 25 checks in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 26 checks in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -67,3 +67,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 2. Cashfree account + KYC → `PAYMENT_PROVIDER=cashfree`, `CASHFREE_*` keys, webhook URL
    `<site>/api/payments/webhook/cashfree`. The app refuses the mock gateway in production.
 3. Vercel project with root `premsetu/web`. Lawyer review of the legal pages.
+
+## Language (Hindi)
+- All interface text for translated pages lives in `lib/i18n-dict.ts` (`en` and `hi`; TypeScript makes
+  every Hindi key required). Server: `const t = await getT()` from `lib/i18n.ts`. Client forms take a
+  `lang` prop and call `translator(lang)`. The `lang` cookie is set by `setLangAction`.
+- Legal pages stay English only. Plain spoken Hindi, not Sanskritised words.

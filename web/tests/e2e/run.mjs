@@ -256,6 +256,26 @@ await check('a member who is not matched still cannot see the number', async () 
   assert(!(await text(aditi)).includes('+91'), 'unmatched phone leaked');
 });
 
+// ── Round 4: Hindi ────────────────────────────────────────────────────────
+await check('हिंदी switch: whole page in Hindi, same place, and back', async () => {
+  const p = await fresh();
+  await go(p, '/browse?religion=Hindu');
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('header button[lang=hi]')]);
+  assert(p.url().endsWith('/browse?religion=Hindu'), 'did not come back to the same page: ' + p.url());
+  assert((await p.$eval('html', (h) => h.lang)) === 'hi-IN', 'html lang is not hi-IN');
+  const t = await text(p);
+  assert(t.includes('प्रोफ़ाइल देखें') && t.includes('और फ़िल्टर'), 'browse not in Hindi');
+  await go(p, '/');
+  assert((await text(p)).includes('ऐसा जीवनसाथी खोजें'), 'home not in Hindi');
+  await go(p, '/register');
+  assert((await text(p)).includes('जन्म तिथि'), 'register not in Hindi');
+  await p.screenshot({ path: 'shots/09-hindi-register.png', fullPage: true });
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('header button[lang=en]')]);
+  assert((await p.$eval('html', (h) => h.lang)) === 'en-IN', 'html lang is not en-IN');
+  assert((await text(p)).includes('Date of birth'), 'did not switch back');
+  await p.browserContext().close();
+});
+
 // ── Round 3: preferences, suggestions, "created by" ──────────────────────
 await check('preferences drive "Suggested for you"', async () => {
   await go(kavya, '/me');

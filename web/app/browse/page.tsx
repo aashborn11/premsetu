@@ -5,6 +5,7 @@ import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
+import { getT } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Browse profiles" };
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const raw = await searchParams;
   const f = browseSchema.parse(raw);
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
-  const viewer = await currentViewer();
+  const [viewer, t] = await Promise.all([currentViewer(), getT()]);
   const { cards, total } = await browse(viewer, f);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (page: number) => {
@@ -24,101 +25,101 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     return `/browse?${q}`;
   };
   const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort === "age");
-  const who = viewer?.seeking === "female" ? "brides" : viewer?.seeking === "male" ? "grooms" : "profiles";
+  const title = viewer?.seeking === "female" ? t("browse.title.female") : viewer?.seeking === "male" ? t("browse.title.male") : t("browse.title.profiles");
 
   return (
     <div className="container-page py-10 grid gap-8">
       <div className="grid gap-2">
-        <h1 className="text-3xl font-semibold">Browse {who}</h1>
+        <h1 className="text-3xl font-semibold">{title}</h1>
         {!viewer && (
           <p className="text-muted">
-            You are seeing first names and basic facts. <Link href="/register">Create a free profile</Link> to see who matches what you are looking for.
+            {t("browse.anonA")} <Link href="/register">{t("browse.anonB")}</Link> {t("browse.anonC")}
           </p>
         )}
         {viewer && !viewer.isMember && (
           <p className="notice notice-info">
-            Members see full profiles and photos, and can send interest. <Link href="/membership" className="font-semibold">Become a member for ₹499</Link>
+            {t("browse.memberA")} <Link href="/membership" className="font-semibold">{t("browse.memberB")}</Link>
           </p>
         )}
       </div>
 
-      <form method="get" className="card p-4 grid gap-4" aria-label="Filter profiles">
+      <form method="get" className="card p-4 grid gap-4" aria-label={t("browse.filter")}>
        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end">
         <div className="field">
-          <label htmlFor="minAge">Age from</label>
+          <label htmlFor="minAge">{t("browse.ageFrom")}</label>
           <select id="minAge" name="minAge" className="input" defaultValue={f.minAge}>
             {AGES.map((a) => <option key={a} value={a}>{a}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="maxAge">Age to</label>
+          <label htmlFor="maxAge">{t("browse.ageTo")}</label>
           <select id="maxAge" name="maxAge" className="input" defaultValue={f.maxAge}>
             {AGES.map((a) => <option key={a} value={a}>{a}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="religion">Religion</label>
+          <label htmlFor="religion">{t("browse.religion")}</label>
           <select id="religion" name="religion" className="input" defaultValue={f.religion ?? ""}>
-            <option value="">Any</option>
+            <option value="">{t("browse.any")}</option>
             {RELIGIONS.map((r) => <option key={r}>{r}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="state">State</label>
+          <label htmlFor="state">{t("browse.state")}</label>
           <select id="state" name="state" className="input" defaultValue={f.state ?? ""}>
-            <option value="">Anywhere</option>
+            <option value="">{t("browse.anywhere")}</option>
             {STATES.map((s) => <option key={s}>{s}</option>)}
           </select>
         </div>
         <div className="flex gap-2">
-          <button className="btn btn-primary" type="submit">Show</button>
-          <Link href="/browse" className="btn btn-quiet">Clear</Link>
+          <button className="btn btn-primary" type="submit">{t("browse.show")}</button>
+          <Link href="/browse" className="btn btn-quiet">{t("browse.clear")}</Link>
         </div>
        </div>
         <details open={more} className="group">
-          <summary className="cursor-pointer text-sm font-semibold text-rose-ink w-fit">More filters</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-rose-ink w-fit">{t("browse.more")}</summary>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 items-end mt-4">
             {viewer?.isMember ? (
               <>
                 <div className="field">
-                  <label htmlFor="marital">Marital status</label>
+                  <label htmlFor="marital">{t("browse.marital")}</label>
                   <select id="marital" name="marital" className="input" defaultValue={f.marital ?? ""}>
-                    <option value="">Any</option>
+                    <option value="">{t("browse.any")}</option>
                     {MARITAL.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                   </select>
                 </div>
                 <div className="field">
-                  <label htmlFor="diet">Diet</label>
+                  <label htmlFor="diet">{t("browse.diet")}</label>
                   <select id="diet" name="diet" className="input" defaultValue={f.diet ?? ""}>
-                    <option value="">Any</option>
+                    <option value="">{t("browse.any")}</option>
                     {DIETS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                   </select>
                 </div>
                 <div className="field">
-                  <label htmlFor="tongue">Mother tongue</label>
-                  <input id="tongue" name="tongue" className="input" defaultValue={f.tongue ?? ""} placeholder="Any" maxLength={40} />
+                  <label htmlFor="tongue">{t("browse.tongue")}</label>
+                  <input id="tongue" name="tongue" className="input" defaultValue={f.tongue ?? ""} placeholder={t("browse.any")} maxLength={40} />
                 </div>
               </>
             ) : (
-              <p className="text-sm text-muted sm:col-span-2 lg:col-span-3">Members can also filter by marital status, diet and mother tongue.</p>
+              <p className="text-sm text-muted sm:col-span-2 lg:col-span-3">{t("browse.memberOnly")}</p>
             )}
             <div className="field">
-              <label htmlFor="sort">Order</label>
+              <label htmlFor="sort">{t("browse.order")}</label>
               <select id="sort" name="sort" className="input" defaultValue={f.sort}>
-                <option value="new">Recently updated</option>
-                <option value="age">Youngest first</option>
+                <option value="new">{t("browse.recent")}</option>
+                <option value="age">{t("browse.youngest")}</option>
               </select>
             </div>
             <label className="flex gap-2 items-center h-11 font-medium">
               <input type="checkbox" name="photo" value="1" defaultChecked={!!f.photo} className="size-4" />
-              With a photo
+              {t("browse.photo")}
             </label>
           </div>
         </details>
       </form>
 
       <p className="text-muted" role="status">
-        {total === 0 ? "No one matches these filters yet. Try a wider age range or another state." : `${total} ${total === 1 ? "person" : "people"}`}
+        {total === 0 ? t("browse.none") : `${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}
       </p>
 
       {cards.length > 0 && (
@@ -129,9 +130,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       {pages > 1 && (
         <nav aria-label="Pages" className="flex items-center justify-center gap-3">
-          {f.page > 1 && <Link href={link(f.page - 1)} className="btn btn-secondary">Previous</Link>}
-          <span className="text-muted">Page {f.page} of {pages}</span>
-          {f.page < pages && <Link href={link(f.page + 1)} className="btn btn-secondary">Next</Link>}
+          {f.page > 1 && <Link href={link(f.page - 1)} className="btn btn-secondary">{t("browse.prev")}</Link>}
+          <span className="text-muted">{t("browse.page", { n: f.page, total: pages })}</span>
+          {f.page < pages && <Link href={link(f.page + 1)} className="btn btn-secondary">{t("browse.next")}</Link>}
         </nav>
       )}
     </div>

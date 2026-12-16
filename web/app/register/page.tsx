@@ -2,19 +2,23 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentViewer } from "@/lib/session";
 import { RegisterForm } from "./register-form";
+import { getLang } from "@/lib/i18n";
+import { translator } from "@/lib/i18n-dict";
 
 export const metadata: Metadata = { title: "Create a free profile" };
 
 export default async function RegisterPage() {
   if (await currentViewer()) redirect("/me");
+  const lang = await getLang();
+  const t = translator(lang);
   return (
     <div className="container-narrow py-12 grid gap-6">
       <div className="grid gap-2">
-        <h1 className="text-3xl font-semibold">Create a free profile</h1>
-        <p className="text-muted">Start with the basics. You can add the rest, and a photo, on the next page.</p>
+        <h1 className="text-3xl font-semibold">{t("reg.title")}</h1>
+        <p className="text-muted">{t("reg.lead")}</p>
       </div>
       <div className="card p-5 md:p-7">
-        <RegisterForm />
+        <RegisterForm lang={lang} />
       </div>
     </div>
   );

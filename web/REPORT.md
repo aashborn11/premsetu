@@ -91,3 +91,23 @@ text fields kept their values. Fixed with `useFormKey` on both forms.
 
 ## Checks
 - Database rules **29/29** (5 new), unit **8/8**, end to end **25/25** (axe scan now 12 pages). Build clean.
+
+---
+
+# Round 4: हिंदी (Hindi) (18 Dec 2026)
+
+## New
+- **हिंदी / English switch** in the header (desktop and phone). One tap reloads the same page in the other
+  language and remembers the choice for a year (a cookie, no account needed).
+- In Hindi: header, footer, **home page** (with a new FAQ: “Can my parents make the profile?”), **browse and
+  all its filters**, **sign-up**, **log in**, **membership and payment page**. Everyday spoken Hindi, not formal.
+- The page's language is set properly (`<html lang="hi-IN">`), so screen readers read Hindi in a Hindi voice.
+  Devanagari system fonts (Nirmala UI on Windows, Noto on Android) and a little more line spacing for Hindi.
+- Legal pages stay in English (they are the binding text); the Hindi footer says so.
+
+## Still English in Hindi mode (next rounds)
+- My PremSetu, profile pages, edit profile, preferences, admin, and form error messages.
+
+## Checks
+- Unit **10/10** (new: every Hindi line exists and has the same `{placeholders}` as English),
+  database **29/29**, end to end **26/26** (new: switch to Hindi, stay on the same filtered page, switch back).
