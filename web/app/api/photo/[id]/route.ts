@@ -11,7 +11,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!z.string().uuid().safeParse(id).success) return new NextResponse(null, { status: 404 });
   const user = await getUser();
   const path = await photoPathFor(user?.id ?? null, id);
-  if (!path) return new NextResponse(null, { status: 404 });
+  // A profile's photo always lives in its own folder; anything else is refused.
+  if (!path || !path.startsWith(`${id}/`)) return new NextResponse(null, { status: 404 });
   const photo = await readPhoto(path);
   if (!photo) return new NextResponse(null, { status: 404 });
   const headers = { "cache-control": "private, max-age=300", "x-content-type-options": "nosniff" };

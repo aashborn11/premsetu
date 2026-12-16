@@ -196,3 +196,30 @@ text fields kept their values. Fixed with `useFormKey` on both forms.
 ## Checks
 - Database **34/34**, unit **12/12**, end to end **29/29** (the interest test now tries a note with a phone
   number (refused), sends a clean note, and checks the receiver sees it). Typecheck, lint, build clean.
+
+---
+
+# Round 9: security audit of everything people can write (17 Dec 2026)
+
+After round 8's finding, every table a signed-in person can write to was checked for the same kind of gap.
+
+## Fixed
+- **Photos (serious):** a person could point their profile's photo at someone else's file. That other
+  person's private photo would then show as theirs, and pressing “Remove photo” would **delete** the other
+  person's file. Now the database only accepts a photo inside the profile's own folder, and the app checks
+  again before showing or deleting any file (migration `20261221000001_photo_path_owner.sql`).
+- **Reports:** could be filed already marked “resolved”, so the admin never saw them. Now only the
+  reporter, the profile and the reason can be written.
+- **Blocks:** could be quietly moved to a different person. Now a block can only be added or removed.
+- **Shortlist:** insert-only, same treatment.
+- Rule for the future, in CLAUDE.md: row-level security checks *rows*, not *columns*; every table people
+  write to gets column-level grants for exactly what the app writes.
+
+## Checked, no change needed
+- Own profile: status, membership and dates are already guarded by a trigger; legal age by a check.
+- Phone numbers, preferences: rows are tied to the owner's id both ways.
+- Payments and the audit log: written only by the server.
+
+## Checks
+- Database **36/36** (new: photo outside own folder refused; pre-resolved report refused; block cannot be
+  moved; unblock still works), unit **12/12**, end to end **29/29**. Typecheck, lint, build clean.

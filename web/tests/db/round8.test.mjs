@@ -61,3 +61,34 @@ test('an interest can carry a short note, seen by both sides only', async () => 
       c.query(`insert into interests (from_id, to_id, note) values ($1, $2, $3)`, [ROHAN, PRIYA, 'x'.repeat(301)]), /check/);
   });
 });
+
+test('a profile can only point at a photo in its own folder', async () => {
+  await as(c, SNEHA, async () => {
+    await assert.rejects(
+      c.query(`update profiles set photo_path = $1 where id = $2`, [`${ROHAN}/main-1.jpg`, SNEHA]), /check/);
+  });
+  await as(c, SNEHA, async () => {
+    const r = await c.query(`update profiles set photo_path = $1 where id = $2`, [`${SNEHA}/main-1.jpg`, SNEHA]);
+    assert.equal(r.rowCount, 1, 'own folder must still work');
+  });
+});
+
+test('reports cannot be filed pre-resolved; blocks cannot be moved to someone else', async () => {
+  await as(c, SNEHA, async () => {
+    await assert.rejects(
+      c.query(`insert into reports (reporter_id, reported_id, reason, resolved_at) values ($1, $2, 'fake profile', now())`, [SNEHA, KARAN]),
+      /permission denied/);
+  });
+  await as(c, SNEHA, async () => {
+    await c.query(`insert into reports (reporter_id, reported_id, reason) values ($1, $2, 'fake profile')`, [SNEHA, KARAN]);
+  });
+  await as(c, SNEHA, async () => {
+    await c.query(`insert into blocks (blocker_id, blocked_id) values ($1, $2)`, [SNEHA, KARAN]);
+    await assert.rejects(c.query(`update blocks set blocked_id = $1 where blocker_id = $2`, [ROHAN, SNEHA]), /permission denied/);
+  });
+  await as(c, SNEHA, async () => {
+    await c.query(`insert into blocks (blocker_id, blocked_id) values ($1, $2)`, [SNEHA, KARAN]);
+    const r = await c.query(`delete from blocks where blocker_id = $1`, [SNEHA]);
+    assert.equal(r.rowCount, 1, 'unblock must still work');
+  });
+});

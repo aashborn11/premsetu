@@ -43,7 +43,9 @@ export async function savePhoto(uid: string, buf: Buffer): Promise<string | { er
   return path;
 }
 
-export async function deletePhoto(path: string) {
+/** Deletes a photo file, but only one in the owner's own folder (the database enforces the same rule). */
+export async function deletePhoto(path: string, ownerId: string) {
+  if (!path.startsWith(`${ownerId}/`)) return;
   if (env().PREMSETU_MODE === "supabase") {
     await (await storage()).remove([path]);
   } else {

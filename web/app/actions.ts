@@ -70,7 +70,7 @@ export async function deleteAccountAction(_: FormState, fd: FormData): Promise<F
   const v = await requireViewer();
   if (fd.get("confirm") !== "DELETE") return out({ errors: { confirm: "Type DELETE in capitals to confirm." } });
   const p = await getMyProfile(v.id);
-  if (p?.photo_path) await deletePhoto(p.photo_path).catch(() => {});
+  if (p?.photo_path) await deletePhoto(p.photo_path, v.id).catch(() => {});
   await deleteAccount(v.id);
   redirect("/?deleted=1");
 }
@@ -102,7 +102,7 @@ export async function uploadPhotoAction(_: FormState, fd: FormData): Promise<For
   if (typeof saved !== "string") return out({ errors: { photo: saved.error } });
   const before = await getMyProfile(v.id);
   await setMyPhotoPath(v.id, saved);
-  if (before?.photo_path) await deletePhoto(before.photo_path).catch(() => {});
+  if (before?.photo_path) await deletePhoto(before.photo_path, v.id).catch(() => {});
   revalidatePath("/me");
   revalidatePath("/me/edit");
   return out({ ok: true, message: "Photo saved." });
@@ -113,7 +113,7 @@ export async function removePhotoAction() {
   const p = await getMyProfile(v.id);
   if (p?.photo_path) {
     await setMyPhotoPath(v.id, null);
-    await deletePhoto(p.photo_path).catch(() => {});
+    await deletePhoto(p.photo_path, v.id).catch(() => {});
   }
   revalidatePath("/me/edit");
 }
