@@ -1,0 +1,68 @@
+import "server-only";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { env } from "./env";
+
+// Photos are private. Supabase mode: the private "photos" bucket, served through
+// 60-second signed URLs. Local mode: files under .local-uploads/. Either way the
+// only way to see a photo is /api/photo/<id>, which first asks the database
+// (as the viewer) whether they may see that profile.
+
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const LOCAL_DIR = join(process.cwd(), ".local-uploads");
+
+/** Detect the real file type from its first bytes; never trust the file name or browser. */
+export function sniffImage(buf: Buffer): { ext: "jpg" | "png" | "webp"; type: string } | null {
+  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
+  if (buf.length > 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+    return { ext: "png", type: "image/png" };
+  if (buf.length > 12 && buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP")
+    return { ext: "webp", type: "image/webp" };
+  return null;
+}
+
+async function storage() {
+  const { createClient } = await import("@supabase/supabase-js");
+  const e = env();
+  return createClient(e.NEXT_PUBLIC_SUPABASE_URL!, e.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } }).storage.from("photos");
+}
+
+/** Stores the photo under the user's own folder. uid always comes from the session. */
+export async function savePhoto(uid: string, buf: Buffer): Promise<string | { error: string }> {
+  if (buf.length > MAX_PHOTO_BYTES) return { error: "That photo is over 5 MB. Choose a smaller one." };
+  const kind = sniffImage(buf);
+  if (!kind) return { error: "Use a JPG, PNG or WebP photo." };
+  const path = `${uid}/main-${Date.now()}.${kind.ext}`;
+  if (env().PREMSETU_MODE === "supabase") {
+    const { error } = await (await storage()).upload(path, buf, { contentType: kind.type, upsert: false });
+    if (error) return { error: "The photo could not be saved. Please try again." };
+  } else {
+    await mkdir(join(LOCAL_DIR, uid), { recursive: true });
+    await writeFile(join(LOCAL_DIR, path), buf);
+  }
+  return path;
+}
+
+export async function deletePhoto(path: string) {
+  if (env().PREMSETU_MODE === "supabase") {
+    await (await storage()).remove([path]);
+  } else {
+    await rm(join(LOCAL_DIR, path), { force: true });
+  }
+}
+
+/** Returns either a short-lived URL to redirect to, or the bytes to send. */
+export async function readPhoto(path: string): Promise<{ url: string } | { bytes: Buffer; type: string } | null> {
+  if (!/^[0-9a-f-]{36}\/main-\d+\.(jpg|png|webp)$/.test(path)) return null;
+  if (env().PREMSETU_MODE === "supabase") {
+    const { data } = await (await storage()).createSignedUrl(path, 60);
+    return data ? { url: data.signedUrl } : null;
+  }
+  try {
+    const bytes = await readFile(join(LOCAL_DIR, path));
+    const kind = sniffImage(bytes);
+    return kind ? { bytes, type: kind.type } : null;
+  } catch {
+    return null;
+  }
+}

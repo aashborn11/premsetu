@@ -1,0 +1,76 @@
+// Field options and helpers shared by forms, filters and profile pages.
+// Values match the database enums exactly; labels are what people read.
+
+export const GENDERS = [
+  { value: "male", label: "Man" },
+  { value: "female", label: "Woman" },
+] as const;
+
+export const MARITAL = [
+  { value: "never_married", label: "Never married" },
+  { value: "divorced", label: "Divorced" },
+  { value: "widowed", label: "Widowed" },
+  { value: "awaiting_divorce", label: "Awaiting divorce" },
+] as const;
+
+export const DIETS = [
+  { value: "veg", label: "Vegetarian" },
+  { value: "non_veg", label: "Non-vegetarian" },
+  { value: "eggetarian", label: "Eggetarian" },
+  { value: "vegan", label: "Vegan" },
+] as const;
+
+export const FAMILY = [
+  { value: "nuclear", label: "Nuclear family" },
+  { value: "joint", label: "Joint family" },
+] as const;
+
+export const MANGLIK = [
+  { value: "yes", label: "Manglik" },
+  { value: "no", label: "Not manglik" },
+  { value: "dont_know", label: "Don't know" },
+] as const;
+
+export const RELIGIONS = ["Hindu", "Muslim", "Sikh", "Christian", "Jain", "Buddhist", "Parsi", "Jewish", "No religion", "Other"] as const;
+
+export const STATES = [
+  "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh",
+  "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana",
+  "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep",
+  "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry",
+  "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand",
+  "West Bengal",
+] as const;
+
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
+
+/** Legal minimum age to marry in India. */
+export const MIN_AGE = { male: 21, female: 18 } as const;
+
+export function label<T extends readonly { value: string; label: string }[]>(list: T, value: string | null | undefined) {
+  return list.find((o) => o.value === value)?.label ?? null;
+}
+
+export function ageOn(dob: string | Date, today = new Date()): number {
+  const d = typeof dob === "string" ? new Date(`${dob}T00:00:00Z`) : dob;
+  let age = today.getUTCFullYear() - d.getUTCFullYear();
+  const m = today.getUTCMonth() - d.getUTCMonth();
+  if (m < 0 || (m === 0 && today.getUTCDate() < d.getUTCDate())) age--;
+  return age;
+}
+
+export function heightLabel(cm: number | null | undefined): string | null {
+  if (!cm) return null;
+  const totalIn = Math.round(cm / 2.54);
+  return `${Math.floor(totalIn / 12)} ft ${totalIn % 12} in (${cm} cm)`;
+}
+
+export function incomeLabel(lakh: number | null | undefined): string | null {
+  if (lakh == null) return null;
+  if (lakh >= 100) return `₹${(lakh / 100).toFixed(lakh % 100 ? 1 : 0)} crore a year`;
+  return `₹${lakh} lakh a year`;
+}
+
+export function rupees(paise: number): string {
+  return `₹${(paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+}

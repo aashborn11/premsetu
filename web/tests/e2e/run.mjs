@@ -1,0 +1,276 @@
+// End-to-end check of the whole journey in real headless Chrome, against a
+// running local server (npm run start:local). Run: npm run test:e2e
+// BASE defaults to http://localhost:3000. Screenshots go to shots/.
+import puppeteer from 'puppeteer-core';
+import { existsSync, mkdirSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const BASE = process.env.BASE ?? 'http://localhost:3000';
+const PW = 'PremSetu@123';
+const ROHAN = '00000000-0000-4000-8000-000000001001';
+const CHROME = [
+  process.env.CHROME,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome',
+].find((p) => p && existsSync(p));
+
+let pass = 0, fail = 0;
+const results = [];
+async function check(name, fn) {
+  try { await fn(); pass++; results.push(`✔ ${name}`); }
+  catch (e) { fail++; results.push(`✖ ${name}\n    ${e.message.split('\n')[0]}`); }
+}
+const assert = (c, m) => { if (!c) throw new Error(m); };
+
+// A real 64×64 PNG, made here so the test needs no fixture file.
+function png() {
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcTable[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const W = 64, ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(W, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const raw = Buffer.alloc((W * 3 + 1) * W); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = y * (W * 3 + 1) + 1 + x * 3; raw[i] = 176; raw[i + 1] = 22 + x; raw[i + 2] = 79 + y; }
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+mkdirSync('shots', { recursive: true });
+const photoFile = join(tmpdir(), `ps-e2e-${Date.now()}.png`);
+await writeFile(photoFile, png());
+
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+const fresh = async () => { const ctx = await browser.createBrowserContext(); const p = await ctx.newPage(); await p.setViewport({ width: 1280, height: 900 }); return p; };
+const go = (p, path) => p.goto(BASE + path, { waitUntil: 'networkidle0' });
+const text = (p) => p.evaluate(() => document.body.innerText);
+const submit = async (p, selector = 'main form button[type=submit]') => {
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), p.click(selector)]);
+};
+const clickButton = async (p, label) => {
+  const h = await p.$$('button');
+  for (const b of h) if ((await b.evaluate((e) => e.textContent.trim())) === label) {
+    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), b.click()]);
+    return;
+  }
+  throw new Error(`no button "${label}"`);
+};
+async function login(p, email) {
+  await go(p, '/login');
+  await p.type('#email', email);
+  await p.type('#password', PW);
+  await submit(p);
+  assert(!p.url().includes('/login'), `login failed for ${email}`);
+}
+
+const stamp = Date.now();
+const NEW_EMAIL = `kavya.${stamp}@example.test`;
+const NEW_PW = 'Kavya1234';
+const NEW_PHONE = '9123456780';
+let newId = '';
+
+// ── Signed out ────────────────────────────────────────────────────────────
+const anon = await fresh();
+await check('home page loads and shows approved profiles', async () => {
+  await go(anon, '/');
+  const t = await text(anon);
+  assert(t.includes('Find a life partner'), 'headline missing');
+  assert(t.includes('Rohan, 32') || t.includes('Rohan,'), 'no sample cards');
+  assert(!t.includes('Aniket') && !t.includes('Meera'), 'unapproved profile shown');
+  await anon.screenshot({ path: 'shots/01-home.png', fullPage: true });
+});
+await check('signed-out profile page shows the card only: no phone, no photo', async () => {
+  await go(anon, `/p/${ROHAN}`);
+  const t = await text(anon);
+  assert(t.includes('full profile is for members'), 'lock notice missing');
+  assert(!t.includes('9876500001') && !t.includes('Gujarati'), 'locked field leaked');
+  const r = await anon.goto(`${BASE}/api/photo/${ROHAN}`);
+  assert(r.status() === 404, `photo status ${r.status()}`);
+});
+await check('a forged payment webhook is refused', async () => {
+  const r = (await fetch(`${BASE}/api/payments/webhook/mock`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-mock-signature': 'AAAA' },
+    body: JSON.stringify({ orderId: 'ps_' + '0'.repeat(32), status: 'paid', amountPaise: 49900, currency: 'INR' }),
+  })).status;
+  assert(r === 401, `got ${r}`);
+});
+await check('admin area needs a login', async () => {
+  await go(anon, '/admin');
+  assert(anon.url().includes('/login'), `ended on ${anon.url()}`);
+});
+
+// ── Sign up ───────────────────────────────────────────────────────────────
+const kavya = await fresh();
+await check('sign-up refuses a 19-year-old man', async () => {
+  await go(kavya, '/register');
+  await kavya.click('input[name=gender][value=male]');
+  await kavya.click('input[name=seeking][value=female]');
+  await kavya.type('#fullName', 'Too Young');
+  await kavya.select('select[name=dobDay]', '1');
+  await kavya.select('select[name=dobMonth]', '1');
+  await kavya.select('select[name=dobYear]', String(new Date().getFullYear() - 19));
+  await kavya.type('#phone', '9000000001');
+  await kavya.type('#email', `young.${stamp}@example.test`);
+  await kavya.type('#password', NEW_PW);
+  await kavya.click('input[name=consentTerms]');
+  await kavya.click('input[name=consentData]');
+  await clickButton(kavya, 'Create free profile');
+  await new Promise((r) => setTimeout(r, 800));
+  const t = await text(kavya);
+  assert(kavya.url().includes('/register'), 'was let through');
+  assert(/21/.test(t), 'no age message');
+});
+await check('a woman of 26 can sign up and lands on her profile editor', async () => {
+  await go(kavya, '/register');
+  await kavya.click('input[name=gender][value=female]');
+  await kavya.click('input[name=seeking][value=male]');
+  await kavya.type('#fullName', 'Kavya Sharma');
+  await kavya.select('select[name=dobDay]', '14');
+  await kavya.select('select[name=dobMonth]', '3');
+  await kavya.select('select[name=dobYear]', String(new Date().getFullYear() - 26));
+  await kavya.type('#phone', NEW_PHONE);
+  await kavya.type('#email', NEW_EMAIL);
+  await kavya.type('#password', NEW_PW);
+  await kavya.click('input[name=consentTerms]');
+  await kavya.click('input[name=consentData]');
+  await kavya.screenshot({ path: 'shots/02-register.png', fullPage: true });
+  await clickButton(kavya, 'Create free profile');
+  await kavya.waitForFunction(() => location.pathname === '/me/edit', { timeout: 15000 });
+  assert((await text(kavya)).includes('Welcome'), 'no welcome');
+});
+await check('"About" with a phone number in it is refused', async () => {
+  await kavya.select('#religion', 'Hindu');
+  await kavya.type('#motherTongue', 'Hindi');
+  await kavya.type('#city', 'Jaipur');
+  await kavya.select('#state', 'Rajasthan');
+  await kavya.type('#education', 'M.Sc. Chemistry');
+  await kavya.type('#profession', 'Teacher');
+  await kavya.type('#heightCm', '160');
+  await kavya.type('#about', 'Call me on 98765 43210');
+  await clickButton(kavya, 'Save profile');
+  await kavya.waitForSelector('#about-err', { timeout: 10000 });
+});
+await check('profile and photo save', async () => {
+  await kavya.$eval('#about', (e) => { e.value = ''; });
+  await kavya.type('#about', 'I teach chemistry at a school in Jaipur. My family is small and close. I enjoy cooking and old Hindi songs.');
+  await clickButton(kavya, 'Save profile');
+  await kavya.waitForFunction(() => document.body.innerText.includes('saved') || document.body.innerText.includes('Saved'), { timeout: 10000 });
+  const input = await kavya.$('#photo');
+  await input.uploadFile(photoFile);
+  await clickButton(kavya, 'Upload photo');
+  await kavya.waitForFunction(() => document.querySelector('img[src*="/api/photo/"]'), { timeout: 10000 });
+  await kavya.screenshot({ path: 'shots/03-edit.png', fullPage: true });
+});
+await check('profile goes to review', async () => {
+  await go(kavya, '/me');
+  await clickButton(kavya, 'Send for review').catch(async (e) => {
+    throw new Error(`${e.message}; page says: ${(await text(kavya)).replace(/\s+/g, ' ').slice(0, 400)}`);
+  });
+  const t = await text(kavya);
+  assert(t.includes('Being checked'), 'status not pending');
+  newId = await kavya.$eval('a[href^="/p/"]', (a) => a.getAttribute('href').slice(3));
+});
+await check('a pending profile is not visible to others yet', async () => {
+  const r = await anon.goto(`${BASE}/p/${newId}`);
+  assert(r.status() === 404, `status ${r.status()}`);
+});
+await check('a non-member cannot send interest', async () => {
+  await go(kavya, `/p/${ROHAN}`);
+  const t = await text(kavya);
+  assert(t.includes('full profile is for members'), 'non-member saw full profile');
+});
+
+// ── Admin approves ────────────────────────────────────────────────────────
+const admin = await fresh();
+await check('admin approves the profile and it is logged', async () => {
+  await login(admin, 'admin@premsetu.test');
+  await go(admin, '/admin');
+  const art = await admin.$$('main article');
+  let done = false;
+  for (const a of art) {
+    if ((await a.evaluate((e) => e.innerText)).includes('Kavya Sharma')) {
+      await a.$eval('input[name=note]', (e) => { e.value = 'e2e check'; });
+      const btn = await a.$('button[value=approved]');
+      await Promise.all([admin.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), btn.click()]);
+      done = true; break;
+    }
+  }
+  assert(done, 'Kavya not in queue');
+  await go(admin, '/admin');
+  const t = await text(admin);
+  assert(!t.includes('Kavya Sharma, 26 · Woman'), 'still in queue');
+  assert(t.includes('profile.status'), 'no audit entry');
+  await admin.screenshot({ path: 'shots/04-admin.png', fullPage: true });
+});
+
+// ── Membership via the test gateway ───────────────────────────────────────
+await check('pay with the test gateway → member', async () => {
+  await go(kavya, '/membership');
+  await kavya.screenshot({ path: 'shots/05-membership.png', fullPage: true });
+  await clickButton(kavya, 'Pay ₹499 and become a member');
+  await kavya.waitForFunction(() => location.pathname.startsWith('/pay/mock/'), { timeout: 15000 });
+  await clickButton(kavya, 'Pay (test)');
+  await kavya.waitForFunction(() => location.pathname === '/me', { timeout: 15000 });
+  assert((await text(kavya)).includes('Membership never expires'), 'not a member');
+});
+
+// ── Interest → match → phone numbers ──────────────────────────────────────
+await check('member sees full profile and sends interest', async () => {
+  await go(kavya, `/p/${ROHAN}`);
+  let t = await text(kavya);
+  assert(t.includes('Gujarati'), 'full profile not shown');
+  assert(!t.includes('9876500001'), 'phone shown before match');
+  await clickButton(kavya, 'Send interest');
+  t = await text(kavya);
+  assert(t.includes('Interest sent'), 'not sent');
+});
+const rohan = await fresh();
+await check('the receiver accepts → both see each other\'s number', async () => {
+  await login(rohan, 'rohan@premsetu.test');
+  await go(rohan, '/me');
+  const items = await rohan.$$('section li');
+  let ok = false;
+  for (const li of items) if ((await li.evaluate((e) => e.innerText)).includes('Kavya')) {
+    const b = await li.$('button[value=accept]');
+    if (b) { await Promise.all([rohan.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), b.click()]); ok = true; break; }
+  }
+  assert(ok, 'interest not received');
+  await go(rohan, `/p/${newId}`);
+  assert((await text(rohan)).includes('+91' + NEW_PHONE), 'Rohan cannot see Kavya\'s number');
+  await go(kavya, `/p/${ROHAN}`);
+  assert((await text(kavya)).includes('+919876500001'), 'Kavya cannot see Rohan\'s number');
+  await kavya.screenshot({ path: 'shots/06-match.png', fullPage: true });
+});
+await check('a member who is not matched still cannot see the number', async () => {
+  const aditi = await fresh();
+  await login(aditi, 'aditi@premsetu.test');
+  await go(aditi, `/p/${ROHAN}`);
+  // Aditi IS matched with Rohan in the seed, so instead check Arjun (not matched with her).
+  await go(aditi, '/p/00000000-0000-4000-8000-000000001002');
+  assert(!(await text(aditi)).includes('+91'), 'unmatched phone leaked');
+});
+
+// ── Mobile layout + account deletion ──────────────────────────────────────
+await check('phone-width pages do not scroll sideways', async () => {
+  await kavya.setViewport({ width: 375, height: 800 });
+  for (const path of ['/', '/browse', '/membership', '/me', `/p/${ROHAN}`, '/terms']) {
+    await go(kavya, path);
+    const over = await kavya.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert(over <= 1, `${path} overflows by ${over}px`);
+  }
+  await go(kavya, '/');
+  await kavya.screenshot({ path: 'shots/07-mobile-home.png', fullPage: true });
+});
+await check('deleting the account removes the profile', async () => {
+  await go(kavya, '/me/account');
+  await kavya.type('#confirm', 'DELETE');
+  await clickButton(kavya, 'Delete my account for good');
+  await kavya.waitForFunction(() => location.search.includes('deleted'), { timeout: 15000 });
+  const r = await rohan.goto(`${BASE}/p/${newId}`);
+  assert(r.status() === 404, `profile still there (${r.status()})`);
+});
+
+await browser.close();
+console.log(results.join('\n'));
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

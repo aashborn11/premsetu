@@ -1,0 +1,126 @@
+import { z } from "zod";
+import { ageOn, MIN_AGE, RELIGIONS, STATES } from "./fields";
+
+// Every form is checked here on the server before anything touches the database.
+// The database has its own checks too (enums, lengths, legal age), so a bypass of
+// this file still cannot store bad data.
+
+const trimmed = (max: number) => z.string().trim().max(max);
+const optionalText = (max: number) =>
+  trimmed(max).transform((v) => (v === "" ? null : v)).nullable().optional();
+const optionalEnum = <T extends [string, ...string[]]>(values: T) =>
+  z.union([z.enum(values), z.literal("")]).transform((v) => (v === "" ? null : v)).optional();
+
+export const password = z
+  .string()
+  .min(8, "Use at least 8 characters.")
+  .max(72, "Use at most 72 characters.")
+  .regex(/[a-z]/, "Add a lowercase letter.")
+  .regex(/[A-Z]/, "Add a capital letter.")
+  .regex(/[0-9]/, "Add a number.");
+
+export const phone = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s()-]/g, ""))
+  .transform((v) => (/^[6-9]\d{9}$/.test(v) ? `+91${v}` : v))
+  .pipe(z.string().regex(/^\+?[0-9]{10,15}$/, "Enter a 10-digit mobile number."));
+
+const dateParts = z.object({
+  dobDay: z.coerce.number().int().min(1).max(31),
+  dobMonth: z.coerce.number().int().min(1).max(12),
+  dobYear: z.coerce.number().int().min(1940).max(new Date().getFullYear()),
+});
+
+export const registerSchema = z
+  .object({
+    fullName: trimmed(80).min(2, "Enter your full name."),
+    email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+    password,
+    phone,
+    gender: z.enum(["male", "female"], { message: "Choose who this profile is for." }),
+    seeking: z.enum(["male", "female"], { message: "Choose who you are looking for." }),
+    consentTerms: z.literal("on", { message: "Agree to the Terms and Privacy Policy to continue." }),
+    consentData: z.literal("on", { message: "Agree to how your details are shown to continue." }),
+  })
+  .and(dateParts)
+  .transform((v, ctx) => {
+    const iso = `${v.dobYear}-${String(v.dobMonth).padStart(2, "0")}-${String(v.dobDay).padStart(2, "0")}`;
+    const d = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(d.getTime()) || d.getUTCDate() !== v.dobDay) {
+      ctx.addIssue({ code: "custom", path: ["dobDay"], message: "That date doesn't exist." });
+      return z.NEVER;
+    }
+    const min = MIN_AGE[v.gender];
+    if (ageOn(iso) < min) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["dobYear"],
+        message: `${v.gender === "male" ? "Men" : "Women"} must be at least ${min} to marry in India.`,
+      });
+      return z.NEVER;
+    }
+    return { ...v, dateOfBirth: iso };
+  });
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+  password: z.string().min(1, "Enter your password."),
+});
+
+export const profileSchema = z.object({
+  fullName: trimmed(80).min(2, "Enter your full name."),
+  religion: z.union([z.enum(RELIGIONS), z.literal("")]).transform((v) => v || null),
+  community: optionalText(60),
+  motherTongue: optionalText(40),
+  city: optionalText(60),
+  state: z.union([z.enum(STATES), z.literal("")]).transform((v) => v || null),
+  education: optionalText(80),
+  profession: optionalText(80),
+  annualIncomeLakh: z
+    .union([z.literal(""), z.coerce.number().int().min(0).max(10000)])
+    .transform((v) => (v === "" ? null : v)),
+  heightCm: z
+    .union([z.literal(""), z.coerce.number().int().min(120, "Height looks too low.").max(230, "Height looks too high.")])
+    .transform((v) => (v === "" ? null : v)),
+  maritalStatus: z.enum(["never_married", "divorced", "widowed", "awaiting_divorce"]),
+  diet: optionalEnum(["veg", "non_veg", "eggetarian", "vegan"]),
+  familyType: optionalEnum(["nuclear", "joint"]),
+  manglik: optionalEnum(["yes", "no", "dont_know"]),
+  about: optionalText(1200).refine((t) => !t || !hasContactDetails(t), {
+    message: "Please remove phone numbers, emails and social media handles. Contact details are shared only after a mutual match.",
+  }),
+  phone,
+});
+
+/** Spots a phone number, email or @handle hidden in free text. */
+export function hasContactDetails(text: string): boolean {
+  const digits = text.replace(/[\s\-().+]/g, "");
+  if (/\d{10,}/.test(digits)) return true;
+  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(text)) return true;
+  if (/(^|\s)@[a-z0-9_.]{3,}/i.test(text)) return true;
+  if (/\b(whats\s?app|insta(gram)?|telegram|snapchat)\b/i.test(text)) return true;
+  return false;
+}
+
+export const browseSchema = z.object({
+  minAge: z.coerce.number().int().min(18).max(80).catch(18),
+  maxAge: z.coerce.number().int().min(18).max(80).catch(60),
+  religion: z.enum(RELIGIONS).optional().catch(undefined),
+  state: z.enum(STATES).optional().catch(undefined),
+  page: z.coerce.number().int().min(1).max(500).catch(1),
+});
+
+export const reportSchema = z.object({
+  reason: trimmed(500).min(3, "Tell us briefly what is wrong."),
+});
+
+/** Turns Zod issues into { field: firstMessage } for showing next to inputs. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "form");
+    out[key] ??= issue.message;
+  }
+  return out;
+}

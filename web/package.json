@@ -7,12 +7,14 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:local": "node scripts/dev-local.mjs",
+    "start:local": "node scripts/dev-local.mjs --prod",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types tests/unit/",
-    "test:db": "node tests/db/run.mjs",
+    "test": "node --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/unit/register.mjs --test tests/unit/",
+    "test:db": "node --test tests/db/",
     "test:e2e": "node tests/e2e/run.mjs"
   },
   "dependencies": {
@@ -28,6 +30,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "embedded-postgres": "^19.0.0-beta.20",

@@ -1,0 +1,364 @@
+import "server-only";
+import { asService, asUser } from "./db";
+
+// All reads and writes go through here. Each one runs as the signed-in user, so
+// the database's row-level security decides what comes back. Only payment
+// completion and the sign-up bootstrap use asService, after their own checks.
+
+export type Gender = "male" | "female";
+export type Status = "draft" | "pending_review" | "approved" | "hidden";
+
+export type Viewer = {
+  id: string;
+  email: string;
+  hasProfile: boolean;
+  isMember: boolean;
+  isAdmin: boolean;
+  seeking: Gender | null;
+  status: Status | null;
+  firstName: string | null;
+};
+
+export type Profile = {
+  id: string;
+  full_name: string;
+  gender: Gender;
+  seeking: Gender;
+  date_of_birth: string;
+  age: number;
+  religion: string | null;
+  community: string | null;
+  mother_tongue: string | null;
+  city: string | null;
+  state: string | null;
+  education: string | null;
+  profession: string | null;
+  annual_income_lakh: number | null;
+  height_cm: number | null;
+  marital_status: string;
+  diet: string | null;
+  family_type: string | null;
+  manglik: string | null;
+  about: string | null;
+  photo_path: string | null;
+  status: Status;
+  is_member: boolean;
+  member_since: string | null;
+  updated_at: string;
+};
+
+export type Card = {
+  id: string;
+  name: string;
+  age: number;
+  city: string | null;
+  state: string | null;
+  religion: string | null;
+  profession: string | null;
+  education?: string | null;
+  height_cm?: number | null;
+  has_photo: boolean;
+};
+
+const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth`;
+
+export async function getViewer(user: { id: string; email: string }): Promise<Viewer> {
+  return asUser(user.id, async (q) => {
+    const [row] = await q<{ is_member: boolean; seeking: Gender; status: Status; full_name: string; admin: boolean }>(
+      `select p.is_member, p.seeking, p.status, p.full_name, public.is_admin() as admin
+         from public.profiles p where p.id = auth.uid()`,
+    );
+    const [adm] = row ? [{ admin: row.admin }] : await q<{ admin: boolean }>("select public.is_admin() as admin");
+    return {
+      id: user.id,
+      email: user.email,
+      hasProfile: !!row,
+      isMember: row?.is_member ?? false,
+      isAdmin: adm?.admin ?? false,
+      seeking: row?.seeking ?? null,
+      status: row?.status ?? null,
+      firstName: row ? row.full_name.split(" ")[0]! : null,
+    };
+  });
+}
+
+// ── Own profile ─────────────────────────────────────────────────────────────
+export async function getMyProfile(uid: string): Promise<(Profile & { phone: string | null }) | null> {
+  return asUser(uid, async (q) => {
+    const [p] = await q<Profile & { phone: string | null }>(
+      `select ${PROFILE_COLS}, c.phone from public.profiles p
+         left join public.profile_contacts c on c.id = p.id where p.id = auth.uid()`,
+    );
+    return p ?? null;
+  });
+}
+
+/** Called right after sign-up. The data was validated by registerSchema. */
+export async function createProfile(
+  uid: string,
+  d: { fullName: string; gender: Gender; seeking: Gender; dateOfBirth: string; phone: string },
+) {
+  await asService(async (q) => {
+    await q(
+      `insert into public.profiles (id, full_name, gender, seeking, date_of_birth, status, is_member, consent_at)
+       values ($1, $2, $3, $4, $5, 'draft', false, now())`,
+      [uid, d.fullName, d.gender, d.seeking, d.dateOfBirth],
+    );
+    await q(`insert into public.profile_contacts (id, phone) values ($1, $2)`, [uid, d.phone]);
+    await q(`insert into public.audit_log (actor_id, action, target_id) values ($1, 'account.created', $1)`, [uid]);
+  });
+}
+
+export type ProfileInput = {
+  fullName: string;
+  religion: string | null;
+  community?: string | null;
+  motherTongue?: string | null;
+  city?: string | null;
+  state: string | null;
+  education?: string | null;
+  profession?: string | null;
+  annualIncomeLakh: number | null;
+  heightCm: number | null;
+  maritalStatus: string;
+  diet?: string | null;
+  familyType?: string | null;
+  manglik?: string | null;
+  about?: string | null;
+  phone: string;
+};
+
+export async function updateMyProfile(uid: string, d: ProfileInput) {
+  await asUser(uid, async (q) => {
+    await q(
+      `update public.profiles set full_name = $1, religion = $2, community = $3, mother_tongue = $4, city = $5,
+              state = $6, education = $7, profession = $8, annual_income_lakh = $9, height_cm = $10,
+              marital_status = $11, diet = $12, family_type = $13, manglik = $14, about = $15
+        where id = auth.uid()`,
+      [d.fullName, d.religion, d.community ?? null, d.motherTongue ?? null, d.city ?? null, d.state,
+       d.education ?? null, d.profession ?? null, d.annualIncomeLakh, d.heightCm, d.maritalStatus,
+       d.diet ?? null, d.familyType ?? null, d.manglik ?? null, d.about ?? null],
+    );
+    await q(
+      `insert into public.profile_contacts (id, phone) values (auth.uid(), $1)
+       on conflict (id) do update set phone = excluded.phone`,
+      [d.phone],
+    );
+  });
+}
+
+export async function setMyPhotoPath(uid: string, path: string | null) {
+  await asUser(uid, (q) => q(`update public.profiles set photo_path = $1 where id = auth.uid()`, [path]));
+}
+
+export async function setMyStatus(uid: string, status: "pending_review" | "hidden") {
+  await asUser(uid, (q) => q(`update public.profiles set status = $1 where id = auth.uid()`, [status]));
+}
+
+/** Fields that must be filled before a profile can go for review. */
+export function missingFields(p: Profile): string[] {
+  const need: [keyof Profile, string][] = [
+    ["religion", "Religion"], ["mother_tongue", "Mother tongue"], ["city", "City"], ["state", "State"],
+    ["education", "Education"], ["profession", "Work"], ["height_cm", "Height"], ["about", "About you"],
+    ["photo_path", "A photo"],
+  ];
+  return need.filter(([k]) => p[k] == null || p[k] === "").map(([, label]) => label);
+}
+
+// ── Browsing ────────────────────────────────────────────────────────────────
+export type BrowseFilters = { minAge: number; maxAge: number; religion?: string; state?: string; page: number };
+export const PAGE_SIZE = 12;
+
+export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{ cards: Card[]; total: number }> {
+  const params: unknown[] = [f.minAge, f.maxAge];
+  const where: string[] = [];
+  // Age filters on whole years, done in the database.
+  if (viewer?.isMember) {
+    where.push(`p.status = 'approved'`, `p.id <> auth.uid()`,
+      `date_part('year', age(p.date_of_birth)) between $1 and $2`);
+  } else {
+    where.push(`c.age between $1 and $2`);
+  }
+  const col = (name: string) => (viewer?.isMember ? `p.${name}` : `c.${name}`);
+  if (viewer?.seeking) { params.push(viewer.seeking); where.push(`${col("gender")} = $${params.length}`); }
+  if (viewer) { params.push(viewer.id); where.push(`${col("id")} <> $${params.length}`); }
+  if (f.religion) { params.push(f.religion); where.push(`${col("religion")} = $${params.length}`); }
+  if (f.state) { params.push(f.state); where.push(`${col("state")} = $${params.length}`); }
+  params.push(PAGE_SIZE, (f.page - 1) * PAGE_SIZE);
+  const lim = `limit $${params.length - 1} offset $${params.length}`;
+
+  const sql = viewer?.isMember
+    ? `select p.id, p.full_name as name, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state,
+              p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
+              count(*) over ()::int as total
+         from public.profiles p where ${where.join(" and ")}
+        order by p.updated_at desc ${lim}`
+    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
+              count(*) over ()::int as total
+         from public.profile_cards c where ${where.join(" and ")}
+        order by c.id ${lim}`;
+
+  const rows = await asUser(viewer?.id ?? null, (q) => q<Card & { total: number }>(sql, params));
+  return { cards: rows.map(({ total: _t, ...c }) => c), total: rows[0]?.total ?? 0 };
+}
+
+export type InterestState = "none" | "sent" | "received" | "matched" | "declined";
+
+export type ProfileView =
+  | { kind: "full"; profile: Profile; phone: string | null; interest: InterestState; interestId: string | null }
+  | { kind: "card"; card: Card };
+
+export async function viewProfile(viewer: Viewer | null, id: string): Promise<ProfileView | null> {
+  return asUser(viewer?.id ?? null, async (q) => {
+    if (viewer) {
+      const [p] = await q<Profile>(`select ${PROFILE_COLS} from public.profiles p where p.id = $1`, [id]);
+      if (p) {
+        const [c] = await q<{ phone: string }>(`select phone from public.profile_contacts where id = $1`, [id]);
+        const [i] = await q<{ id: string; from_id: string; status: string }>(
+          `select id, from_id, status from public.interests
+            where (from_id = auth.uid() and to_id = $1) or (from_id = $1 and to_id = auth.uid())
+            order by (status = 'accepted') desc limit 1`,
+          [id],
+        );
+        let interest: InterestState = "none";
+        if (i?.status === "accepted") interest = "matched";
+        else if (i?.status === "declined") interest = "declined";
+        else if (i) interest = i.from_id === viewer.id ? "sent" : "received";
+        return { kind: "full", profile: p, phone: c?.phone ?? null, interest, interestId: i?.id ?? null };
+      }
+    }
+    const [card] = await q<Card>(
+      `select id, first_name as name, age, city, state, religion, profession, has_photo
+         from public.profile_cards where id = $1`,
+      [id],
+    );
+    return card ? { kind: "card", card } : null;
+  });
+}
+
+/** Can this viewer see this person's photo? Same rule as the full profile. */
+export async function photoPathFor(viewerId: string | null, id: string): Promise<string | null> {
+  if (!viewerId) return null;
+  return asUser(viewerId, async (q) => {
+    const [p] = await q<{ photo_path: string | null }>(`select photo_path from public.profiles where id = $1`, [id]);
+    return p?.photo_path ?? null;
+  });
+}
+
+// ── Interests ───────────────────────────────────────────────────────────────
+export async function sendInterest(uid: string, toId: string): Promise<"sent" | "not_allowed"> {
+  try {
+    await asUser(uid, (q) =>
+      q(`insert into public.interests (from_id, to_id) values (auth.uid(), $1) on conflict do nothing`, [toId]),
+    );
+    return "sent";
+  } catch (e) {
+    if ((e as { code?: string }).code === "42501") return "not_allowed";
+    throw e;
+  }
+}
+
+export async function answerInterest(uid: string, interestId: string, accept: boolean) {
+  await asUser(uid, (q) =>
+    q(`update public.interests set status = $2, responded_at = now() where id = $1 and to_id = auth.uid()`,
+      [interestId, accept ? "accepted" : "declined"]),
+  );
+}
+
+export async function withdrawInterest(uid: string, interestId: string) {
+  await asUser(uid, (q) => q(`delete from public.interests where id = $1 and from_id = auth.uid()`, [interestId]));
+}
+
+export type InterestRow = { id: string; other_id: string; name: string; age: number; city: string | null; status: string; created_at: string };
+
+export async function myInterests(uid: string) {
+  return asUser(uid, async (q) => {
+    // Names come from the public card view, so they show even for non-members.
+    const base = `select i.id, c.id as other_id, c.first_name as name, c.age, c.city, i.status, i.created_at::text
+                    from public.interests i join public.profile_cards c on c.id = `;
+    const received = await q<InterestRow>(`${base} i.from_id where i.to_id = auth.uid() and i.status = 'pending' order by i.created_at desc`);
+    const sent = await q<InterestRow>(`${base} i.to_id where i.from_id = auth.uid() and i.status <> 'accepted' order by i.created_at desc`);
+    const matches = await q<InterestRow>(
+      `${base} case when i.from_id = auth.uid() then i.to_id else i.from_id end
+        where (i.from_id = auth.uid() or i.to_id = auth.uid()) and i.status = 'accepted'
+        order by i.responded_at desc nulls last`,
+    );
+    return { received, sent, matches };
+  });
+}
+
+export async function reportProfile(uid: string, reportedId: string, reason: string) {
+  await asUser(uid, (q) =>
+    q(`insert into public.reports (reporter_id, reported_id, reason) values (auth.uid(), $1, $2)`, [reportedId, reason]),
+  );
+}
+
+// ── Payments (server only) ──────────────────────────────────────────────────
+export async function recordOrder(uid: string, provider: string, orderId: string, amountPaise: number) {
+  await asService((q) =>
+    q(`insert into public.payments (user_id, provider, provider_order_id, amount_paise) values ($1, $2, $3, $4)`,
+      [uid, provider, orderId, amountPaise]),
+  );
+}
+
+export async function getOrder(orderId: string) {
+  return asService(async (q) => {
+    const [o] = await q<{ user_id: string | null; amount_paise: number; status: string; provider: string }>(
+      `select user_id, amount_paise, status, provider from public.payments where provider_order_id = $1`, [orderId]);
+    return o ?? null;
+  });
+}
+
+/** Only after the gateway's signature has been verified. Safe to call twice. */
+export async function completeOrder(orderId: string): Promise<string | null> {
+  return asService(async (q) => {
+    const [r] = await q<{ u: string | null }>(`select public.complete_payment($1) as u`, [orderId]);
+    return r?.u ?? null;
+  });
+}
+
+export async function markOrderFailed(orderId: string) {
+  await asService((q) =>
+    q(`update public.payments set status = 'failed' where provider_order_id = $1 and status = 'created'`, [orderId]),
+  );
+}
+
+// ── Admin (each query still runs as the admin user; RLS checks is_admin) ───
+export async function adminQueue(uid: string) {
+  return asUser(uid, (q) =>
+    q<Profile & { email: string | null }>(
+      `select ${PROFILE_COLS} from public.profiles p where p.status = 'pending_review' order by p.updated_at asc`,
+    ),
+  );
+}
+
+export async function adminSetStatus(uid: string, id: string, status: Status, note: string | null) {
+  await asUser(uid, (q) => q(`select public.admin_set_profile_status($1, $2, $3)`, [id, status, note]));
+}
+
+export async function adminOverview(uid: string) {
+  return asUser(uid, async (q) => {
+    const [counts] = await q<{ profiles: number; approved: number; pending: number; members: number; reports: number }>(
+      `select count(*)::int as profiles,
+              count(*) filter (where status = 'approved')::int as approved,
+              count(*) filter (where status = 'pending_review')::int as pending,
+              count(*) filter (where is_member)::int as members,
+              (select count(*)::int from public.reports where resolved_at is null) as reports
+         from public.profiles`,
+    );
+    const reports = await q<{ id: string; reported_id: string; name: string; reason: string; created_at: string }>(
+      `select r.id, r.reported_id, p.full_name as name, r.reason, r.created_at::text
+         from public.reports r join public.profiles p on p.id = r.reported_id
+        where r.resolved_at is null order by r.created_at desc limit 50`,
+    );
+    const payments = await q<{ provider_order_id: string; name: string | null; amount_paise: number; status: string; created_at: string }>(
+      `select y.provider_order_id, p.full_name as name, y.amount_paise, y.status, y.created_at::text
+         from public.payments y left join public.profiles p on p.id = y.user_id
+        order by y.created_at desc limit 50`,
+    );
+    const audit = await q<{ action: string; target_id: string | null; detail: Record<string, unknown>; at: string }>(
+      `select action, target_id, detail, at::text from public.audit_log order by at desc limit 50`,
+    );
+    return { counts: counts!, reports, payments, audit };
+  });
+}

@@ -1,0 +1,42 @@
+import "server-only";
+import { z } from "zod";
+
+// Every server setting is read and checked here, once. Nothing else reads process.env.
+const schema = z.object({
+  PREMSETU_MODE: z.enum(["local", "supabase"]).default("local"),
+  DATABASE_URL: z.string().min(1, "DATABASE_URL is not set (run npm run dev:local for local mode)"),
+  SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
+  SITE_URL: z.string().url().default("http://localhost:3000"),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  PAYMENT_PROVIDER: z.enum(["mock", "cashfree"]).default("mock"),
+  MEMBERSHIP_PRICE_PAISE: z.coerce.number().int().positive().default(49900),
+  CASHFREE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
+  CASHFREE_APP_ID: z.string().optional(),
+  CASHFREE_SECRET_KEY: z.string().optional(),
+});
+
+type Env = z.infer<typeof schema>;
+let cached: Env | null = null;
+
+export function env(): Env {
+  if (cached) return cached;
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    const msg = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+    throw new Error(`Invalid server configuration: ${msg}`);
+  }
+  const e = parsed.data;
+  if (e.PREMSETU_MODE === "supabase" && (!e.NEXT_PUBLIC_SUPABASE_URL || !e.NEXT_PUBLIC_SUPABASE_ANON_KEY || !e.SUPABASE_SERVICE_ROLE_KEY)) {
+    throw new Error("Supabase mode needs NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY");
+  }
+  if (e.PAYMENT_PROVIDER === "cashfree" && (!e.CASHFREE_APP_ID || !e.CASHFREE_SECRET_KEY)) {
+    throw new Error("PAYMENT_PROVIDER=cashfree needs CASHFREE_APP_ID and CASHFREE_SECRET_KEY");
+  }
+  if (process.env.NODE_ENV === "production" && e.PAYMENT_PROVIDER === "mock" && e.PREMSETU_MODE === "supabase") {
+    throw new Error("The mock payment provider cannot run in production");
+  }
+  cached = e;
+  return e;
+}

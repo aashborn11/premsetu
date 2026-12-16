@@ -1,0 +1,187 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { deleteAccount, signIn, signOut, signUp } from "@/lib/auth";
+import {
+  adminSetStatus, answerInterest, createProfile, getMyProfile, missingFields, reportProfile,
+  sendInterest, setMyPhotoPath, setMyStatus, updateMyProfile, withdrawInterest,
+} from "@/lib/data";
+import { deletePhoto, savePhoto } from "@/lib/photos";
+import { startMembershipCheckout } from "@/lib/payments";
+import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
+import { fieldErrors, loginSchema, profileSchema, registerSchema, reportSchema } from "@/lib/validation";
+
+// Every action: validate with Zod, take the user id from the session (never from
+// the form), and let the database's own rules have the final say.
+
+export type FormState = { errors?: Record<string, string>; message?: string; ok?: boolean; values?: Record<string, string> };
+
+const uuid = z.string().uuid();
+const values = (fd: FormData) =>
+  Object.fromEntries([...fd.entries()].filter(([k, v]) => typeof v === "string" && !/password/i.test(k))) as Record<string, string>;
+
+/** Only same-site paths, so ?next= can never send someone to another website. */
+function safeNext(raw: FormDataEntryValue | null, fallback: string) {
+  const s = typeof raw === "string" ? raw : "";
+  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : fallback;
+}
+
+// ── Accounts ────────────────────────────────────────────────────────────────
+export async function registerAction(_: FormState, fd: FormData): Promise<FormState> {
+  const parsed = registerSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: values(fd) };
+  const d = parsed.data;
+  const res = await signUp(d.email, d.password);
+  if (!res.ok) return { errors: { email: res.error }, values: values(fd) };
+  await createProfile(res.userId, d);
+  if (res.needsEmailConfirm) {
+    return { ok: true, message: `We sent a link to ${d.email}. Open it to confirm your email, then log in.` };
+  }
+  redirect("/me/edit?welcome=1");
+}
+
+export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
+  const parsed = loginSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: values(fd) };
+  const res = await signIn(parsed.data.email, parsed.data.password);
+  if (!res.ok) return { errors: { form: res.error }, values: values(fd) };
+  redirect(safeNext(fd.get("next"), "/me"));
+}
+
+export async function logoutAction() {
+  await signOut();
+  redirect("/");
+}
+
+export async function deleteAccountAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer();
+  if (fd.get("confirm") !== "DELETE") return { errors: { confirm: "Type DELETE in capitals to confirm." } };
+  const p = await getMyProfile(v.id);
+  if (p?.photo_path) await deletePhoto(p.photo_path).catch(() => {});
+  await deleteAccount(v.id);
+  redirect("/?deleted=1");
+}
+
+// ── Own profile ─────────────────────────────────────────────────────────────
+export async function saveProfileAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/edit");
+  const parsed = profileSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: values(fd) };
+  await updateMyProfile(v.id, parsed.data);
+  revalidatePath("/me");
+  const p = await getMyProfile(v.id);
+  const wasLive = v.status === "approved";
+  return {
+    ok: true,
+    message: wasLive
+      ? "Saved. Your changes go to our team for a quick check before they show to others."
+      : p && missingFields(p).length === 0
+        ? "Saved. Your profile is complete: send it for review from My PremSetu."
+        : "Saved.",
+  };
+}
+
+export async function uploadPhotoAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/edit");
+  const file = fd.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { errors: { photo: "Choose a photo first." } };
+  const saved = await savePhoto(v.id, Buffer.from(await file.arrayBuffer()));
+  if (typeof saved !== "string") return { errors: { photo: saved.error } };
+  const before = await getMyProfile(v.id);
+  await setMyPhotoPath(v.id, saved);
+  if (before?.photo_path) await deletePhoto(before.photo_path).catch(() => {});
+  revalidatePath("/me");
+  revalidatePath("/me/edit");
+  return { ok: true, message: "Photo saved." };
+}
+
+export async function removePhotoAction() {
+  const v = await requireViewer("/me/edit");
+  const p = await getMyProfile(v.id);
+  if (p?.photo_path) {
+    await setMyPhotoPath(v.id, null);
+    await deletePhoto(p.photo_path).catch(() => {});
+  }
+  revalidatePath("/me/edit");
+}
+
+export async function submitForReviewAction() {
+  const v = await requireViewer();
+  const p = await getMyProfile(v.id);
+  if (!p || missingFields(p).length) redirect("/me/edit?incomplete=1");
+  await setMyStatus(v.id, "pending_review");
+  revalidatePath("/me");
+}
+
+export async function hideProfileAction() {
+  const v = await requireViewer();
+  await setMyStatus(v.id, "hidden");
+  revalidatePath("/me");
+}
+
+export async function unhideProfileAction() {
+  const v = await requireViewer();
+  await setMyStatus(v.id, "pending_review");
+  revalidatePath("/me");
+}
+
+// ── Interests ───────────────────────────────────────────────────────────────
+export async function sendInterestAction(fd: FormData) {
+  const v = await requireViewer();
+  const to = uuid.safeParse(fd.get("to"));
+  if (!to.success) return;
+  if (!v.isMember) redirect("/membership");
+  await sendInterest(v.id, to.data);
+  revalidatePath(`/p/${to.data}`);
+  revalidatePath("/me");
+}
+
+export async function answerInterestAction(fd: FormData) {
+  const v = await requireViewer();
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success) return;
+  await answerInterest(v.id, id.data, fd.get("answer") === "accept");
+  revalidatePath("/me");
+}
+
+export async function withdrawInterestAction(fd: FormData) {
+  const v = await requireViewer();
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success) return;
+  await withdrawInterest(v.id, id.data);
+  revalidatePath("/me");
+}
+
+export async function reportAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer();
+  const id = uuid.safeParse(fd.get("id"));
+  const parsed = reportSchema.safeParse({ reason: fd.get("reason") });
+  if (!id.success) return { errors: { reason: "Something went wrong. Reload the page." } };
+  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  await reportProfile(v.id, id.data, parsed.data.reason);
+  return { ok: true, message: "Thank you. Our team will look at this profile within one working day." };
+}
+
+// ── Membership ──────────────────────────────────────────────────────────────
+export async function startCheckoutAction() {
+  const v = await currentViewer();
+  if (!v) redirect("/login?next=/membership");
+  if (v.isMember) redirect("/me");
+  const p = await getMyProfile(v.id);
+  if (!p?.phone) redirect("/me/edit");
+  const url = await startMembershipCheckout({ id: v.id, name: p.full_name, email: v.email, phone: p.phone });
+  redirect(url);
+}
+
+// ── Admin ───────────────────────────────────────────────────────────────────
+export async function adminStatusAction(fd: FormData) {
+  const v = await requireAdmin();
+  const id = uuid.safeParse(fd.get("id"));
+  const status = z.enum(["approved", "hidden", "draft"]).safeParse(fd.get("status"));
+  if (!id.success || !status.success) return;
+  const note = String(fd.get("note") ?? "").slice(0, 300) || null;
+  await adminSetStatus(v.id, id.data, status.data, note);
+  revalidatePath("/admin");
+}

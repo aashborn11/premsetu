@@ -1,0 +1,117 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { adminOverview, adminQueue } from "@/lib/data";
+import { mfaState } from "@/lib/auth";
+import { DIETS, heightLabel, label, MARITAL, rupees } from "@/lib/fields";
+import { requireAdmin } from "@/lib/session";
+import { adminStatusAction } from "@/app/actions";
+import { Avatar } from "@/components/avatar";
+import { SubmitButton } from "@/components/submit-button";
+
+export const metadata: Metadata = { title: "Admin", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+const when = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+export default async function AdminPage() {
+  const v = await requireAdmin();
+  const [queue, o, mfa] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState()]);
+
+  return (
+    <div className="container-page py-10 grid gap-8">
+      <div className="grid gap-2">
+        <h1 className="text-3xl font-semibold">Admin</h1>
+        {mfa.mode === "local" && (
+          <p className="notice notice-warn">Local mode: two-step sign-in is switched off here. On Supabase every admin needs it.</p>
+        )}
+        <p className="text-muted">Every action on this page is written to the audit log with your name.</p>
+      </div>
+
+      <dl className="grid gap-3 grid-cols-2 md:grid-cols-5">
+        {[["To review", o.counts.pending], ["Live profiles", o.counts.approved], ["All profiles", o.counts.profiles], ["Members", o.counts.members], ["Open reports", o.counts.reports]].map(([k, n]) => (
+          <div key={k} className="card p-4">
+            <dt className="text-sm text-muted">{k}</dt>
+            <dd className="text-2xl font-bold">{n}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="grid gap-4" aria-labelledby="queue">
+        <h2 id="queue" className="text-xl font-semibold">Review queue</h2>
+        {queue.length === 0 && <p className="text-muted">Nothing waiting. Oldest profiles show first.</p>}
+        {queue.map((p) => (
+          <article key={p.id} className="card p-5 grid gap-4 md:grid-cols-[auto_1fr_16rem]">
+            <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={120} rounded="card" version={p.updated_at} />
+            <div className="grid gap-2 content-start">
+              <h3 className="font-semibold text-lg">
+                <Link href={`/p/${p.id}`}>{p.full_name}</Link>, {p.age} · {p.gender === "male" ? "Man" : "Woman"}
+              </h3>
+              <p className="text-sm text-muted">
+                {[p.city, p.state, p.religion, p.community, p.mother_tongue, label(MARITAL, p.marital_status), heightLabel(p.height_cm), p.education, p.profession, label(DIETS, p.diet)].filter(Boolean).join(" · ")}
+              </p>
+              {p.about && <p className="whitespace-pre-line">{p.about}</p>}
+              <p className="text-xs text-muted">Updated {when(p.updated_at)}</p>
+            </div>
+            <form action={adminStatusAction} className="grid gap-2 content-start">
+              <input type="hidden" name="id" value={p.id} />
+              <label htmlFor={`note-${p.id}`} className="text-sm font-semibold">Note (optional)</label>
+              <input id={`note-${p.id}`} name="note" className="input" maxLength={300} placeholder="Why, for the log" />
+              <SubmitButton name="status" value="approved" pending="Saving…">Approve</SubmitButton>
+              <SubmitButton name="status" value="draft" className="btn btn-secondary" pending="Saving…">Send back to edit</SubmitButton>
+              <SubmitButton name="status" value="hidden" className="btn btn-danger" pending="Saving…">Hide</SubmitButton>
+            </form>
+          </article>
+        ))}
+      </section>
+
+      <section className="grid gap-3" aria-labelledby="reports">
+        <h2 id="reports" className="text-xl font-semibold">Open reports</h2>
+        {o.reports.length === 0 ? <p className="text-muted">No open reports.</p> : (
+          <ul className="card divide-y divide-line">
+            {o.reports.map((r) => (
+              <li key={r.id} className="p-4 grid gap-1">
+                <p><Link href={`/p/${r.reported_id}`} className="font-semibold">{r.name}</Link> <span className="text-sm text-muted">· {when(r.created_at)}</span></p>
+                <p>{r.reason}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section className="grid gap-3" aria-labelledby="payments">
+          <h2 id="payments" className="text-xl font-semibold">Recent payments</h2>
+          <div className="card overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="text-left text-muted border-b border-line"><th className="p-3">When</th><th className="p-3">Who</th><th className="p-3">Amount</th><th className="p-3">Status</th></tr></thead>
+              <tbody>
+                {o.payments.map((y) => (
+                  <tr key={y.provider_order_id} className="border-b border-line last:border-0">
+                    <td className="p-3 whitespace-nowrap">{when(y.created_at)}</td>
+                    <td className="p-3">{y.name ?? <span className="text-muted">Deleted account</span>}</td>
+                    <td className="p-3">{rupees(y.amount_paise)}</td>
+                    <td className="p-3"><span className={`badge ${y.status === "paid" ? "badge-ok" : y.status === "failed" ? "badge-muted" : "badge-warn"}`}>{y.status}</span></td>
+                  </tr>
+                ))}
+                {o.payments.length === 0 && <tr><td colSpan={4} className="p-3 text-muted">No payments yet.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="grid gap-3" aria-labelledby="audit">
+          <h2 id="audit" className="text-xl font-semibold">Audit log</h2>
+          <ul className="card divide-y divide-line text-sm max-h-[28rem] overflow-y-auto">
+            {o.audit.map((a, i) => (
+              <li key={i} className="p-3 flex gap-3 justify-between">
+                <span><span className="font-semibold">{a.action}</span> {a.detail && Object.keys(a.detail).length ? <span className="text-muted">{JSON.stringify(a.detail)}</span> : null}</span>
+                <span className="text-muted whitespace-nowrap">{when(a.at)}</span>
+              </li>
+            ))}
+            {o.audit.length === 0 && <li className="p-3 text-muted">Empty.</li>}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}

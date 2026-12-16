@@ -1,0 +1,32 @@
+import type { Metadata, Viewport } from "next";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import "./globals.css";
+
+// The header shows who is signed in, so every page is rendered per request.
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  title: { default: "PremSetu · Matrimony for every Indian family", template: "%s · PremSetu" },
+  description:
+    "Find a life partner from every community across India. Profiles are checked by a person, phone numbers stay private until both sides agree, and membership is a one-time ₹499.",
+  icons: { icon: "/favicon.svg" },
+};
+
+export const viewport: Viewport = { themeColor: "#b0164f" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-IN">
+      <body>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-primary">
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" className="flex-1">{children}</main>
+        <SiteFooter />
+      </body>
+    </html>
+  );
+}

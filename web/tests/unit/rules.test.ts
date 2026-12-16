@@ -1,0 +1,74 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { hasContactDetails, phone, profileSchema, registerSchema } from "../../lib/validation.ts";
+import { ageOn, heightLabel, rupees } from "../../lib/fields.ts";
+import { mockSignature } from "../../lib/payments/mock.ts";
+import { ORDER_ID } from "../../lib/payments/types.ts";
+
+const base = {
+  gender: "male", seeking: "female", fullName: "Test Person", email: "T@Example.com", password: "Ramesh123",
+  phone: "98765 43210", dobDay: "1", dobMonth: "1", dobYear: "1995", consentTerms: "on", consentData: "on",
+};
+
+test("a 10-digit Indian mobile gets +91; junk is refused", () => {
+  assert.equal(phone.parse("98765 43210"), "+919876543210");
+  assert.equal(phone.parse("+44 7700 900123".replace(/\s/g, "")), "+447700900123");
+  assert.equal(phone.safeParse("12345").success, false);
+  assert.equal(phone.safeParse("abcdefghij").success, false);
+});
+
+test("register: valid input passes, email is lower-cased, consents are required", () => {
+  const ok = registerSchema.safeParse(base);
+  assert.ok(ok.success);
+  assert.equal(ok.data.email, "t@example.com");
+  assert.equal(registerSchema.safeParse({ ...base, consentData: undefined }).success, false);
+  assert.equal(registerSchema.safeParse({ ...base, consentTerms: undefined }).success, false);
+});
+
+test("register: legal age is 21 for men and 18 for women", () => {
+  const y = new Date().getFullYear();
+  const man19 = { ...base, dobYear: String(y - 19) };
+  assert.equal(registerSchema.safeParse(man19).success, false);
+  assert.ok(registerSchema.safeParse({ ...man19, gender: "female", seeking: "male" }).success);
+  assert.equal(registerSchema.safeParse({ ...base, gender: "female", seeking: "male", dobYear: String(y - 17) }).success, false);
+});
+
+test("register: impossible dates and weak passwords are refused", () => {
+  assert.equal(registerSchema.safeParse({ ...base, dobDay: "31", dobMonth: "2" }).success, false);
+  assert.equal(registerSchema.safeParse({ ...base, password: "password" }).success, false);
+  assert.equal(registerSchema.safeParse({ ...base, password: "Short1" }).success, false);
+});
+
+test("contact details hidden in free text are caught", () => {
+  for (const bad of ["call me 98765 43210", "9 8 7 6 5 4 3 2 1 0", "mail me a@b.com", "insta @rohan.k", "WhatsApp me"]) {
+    assert.ok(hasContactDetails(bad), bad);
+  }
+  for (const fine of ["I love cricket and cooking.", "Working at TCS for 5 years, 2 siblings.", "Born in 1995"]) {
+    assert.equal(hasContactDetails(fine), false, fine);
+  }
+});
+
+test("profile: 'About' with a phone number is refused; blanks become null", () => {
+  const p = { fullName: "Test Person", phone: "9876543210", maritalStatus: "never_married", heightCm: "", annualIncomeLakh: "", religion: "", state: "" };
+  const ok = profileSchema.safeParse({ ...p, about: "", community: "" });
+  assert.ok(ok.success);
+  assert.equal(ok.data.community, null);
+  assert.equal(profileSchema.safeParse({ ...p, about: "my number 9876543210" }).success, false);
+});
+
+test("helpers: age, height, rupees", () => {
+  assert.equal(ageOn("2000-06-15", new Date("2026-06-14")), 25);
+  assert.equal(ageOn("2000-06-15", new Date("2026-06-15")), 26);
+  assert.equal(heightLabel(165), "5 ft 5 in (165 cm)");
+  assert.equal(rupees(49900), "₹499");
+});
+
+test("mock gateway: signature changes with the body or the secret", () => {
+  const body = JSON.stringify({ orderId: "ps_" + "a".repeat(32), status: "paid" });
+  const sig = mockSignature("s".repeat(32), body);
+  assert.equal(sig, mockSignature("s".repeat(32), body));
+  assert.notEqual(sig, mockSignature("t".repeat(32), body));
+  assert.notEqual(sig, mockSignature("s".repeat(32), body.replace("paid", "PAID")));
+  assert.ok(ORDER_ID.test("ps_" + "0f".repeat(16)));
+  assert.equal(ORDER_ID.test("ps_../../etc"), false);
+});

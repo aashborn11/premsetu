@@ -1,0 +1,64 @@
+# CLAUDE.md: PremSetu v2 (`premsetu/web`)
+
+Rebuild of PremSetu on the Guild Press / BeyondWay stack. Lives on branch
+`rebuild/next-supabase`. The v1 app (`../client`, `../server`) is untouched and is
+still what `main` deploys; its MongoDB Atlas cluster no longer exists.
+
+## Stack
+Next.js 16 (App Router, TS strict) · React 19 · Tailwind v4 · Zod 4 · Postgres with
+row-level security (Supabase in production) · `pg` for all queries · Cashfree behind
+a payment adapter (mock gateway until keys exist) · lucide-react icons.
+
+## Run it
+```bash
+npm run dev:local     # embedded Postgres (.localdb/, port 54329) + next dev on :3000
+npm run start:local   # same, with the production build (run `npx next build` first)
+```
+First run creates the database from `supabase/migrations` + `supabase/seed.sql`.
+Delete `.localdb/` to start from the seed again. All seeded logins use the password
+`PremSetu@123`: `admin@premsetu.test`, `rohan@…` (member, matched with aditi), `aditi@…`,
+`arjun@…`, `sneha@…` and others in the seed. One server at a time: the laptop has little RAM.
+
+## Checks (all must pass before a commit)
+```bash
+npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
+npm run test:e2e      # needs start:local running; screenshots in shots/
+```
+- `tests/db/`: 16 RLS tests against a real Postgres (the security model lives here).
+- `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
+- `tests/e2e/run.mjs`: 18 checks in headless Chrome through the whole journey.
+
+## How security works (do not weaken)
+- **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
+  transaction that sets the role (`anon` / `authenticated` + `request.jwt.claim.sub`),
+  exactly like Supabase's PostgREST, so the same RLS policies apply locally and live.
+  `asService` (service_role) is only for: creating a profile at sign-up, payments,
+  and the photo path lookup after RLS already allowed the profile.
+- Signed-out visitors and non-members get the `profile_cards` view only (first name,
+  age, city, state, religion, work). Members see approved full profiles.
+- Phone numbers are in `profile_contacts`: owner, admins, and **matched** members only.
+- A trigger (`profiles_guard`) stops users changing status/membership themselves; any
+  edit to a live profile sends it back to review.
+- Legal age is enforced in the DB check and in Zod: men 21+, women 18+.
+- Membership is granted **only** by `complete_payment()`, called after a signature-verified
+  webhook or a server-to-gateway order check (`/api/payments/return`). Never from the browser.
+- Photos are private: `/api/photo/[id]` asks the DB (as the viewer) first.
+- Admin = row in `admin_users` + (Supabase mode) TOTP two-step sign-in (AAL2). Every admin
+  action is written to the append-only `audit_log`.
+- "About" text may not contain phone numbers, emails or handles (`hasContactDetails`).
+
+## Conventions
+- Calm, plain design: light theme, rose `#b0164f` + the logo's orange only in the mark,
+  no decoration, facts first, WCAG AA. Tokens and component classes in `app/globals.css`.
+- Plain English copy, short sentences. Legal pages keep their full formal text.
+- All-community positioning: never single out a caste, religion or region.
+- Forms: `useActionState` + server action + Zod; use `useFormKey(state)` on any form with
+  `<select>`s (React 19 resets selects after an action otherwise).
+- Never `String.replace` with replacement strings when patching files from scripts.
+
+## Going live (not done yet)
+1. A Supabase project (free plan is full: guild-press + beyondway) → apply migrations +
+   seed admin only, set `PREMSETU_MODE=supabase` and the Supabase keys.
+2. Cashfree account + KYC → `PAYMENT_PROVIDER=cashfree`, `CASHFREE_*` keys, webhook URL
+   `<site>/api/payments/webhook/cashfree`. The app refuses the mock gateway in production.
+3. Vercel project with root `premsetu/web`. Lawyer review of the legal pages.

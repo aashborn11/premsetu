@@ -239,7 +239,8 @@ create policy reports_admin on public.reports
 -- ── Payments (written by the server only) ────────────────────────────────────
 create table public.payments (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.profiles (id) on delete cascade,
+  -- Kept when an account is deleted (needed for accounts and tax); the link is cleared.
+  user_id uuid references public.profiles (id) on delete set null,
   provider text not null,
   provider_order_id text not null unique,
   amount_paise int not null check (amount_paise > 0),
