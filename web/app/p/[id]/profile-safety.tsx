@@ -5,10 +5,10 @@ import { ReportForm } from "./report-form";
 /** Report and block, for anyone signed in (member or not). */
 export function ProfileSafety({ id, first }: { id: string; first: string }) {
   return (
-    <div className="card p-5 grid gap-3">
+    <div className="card px-5 py-2 grid gap-0 divide-y divide-line">
       <ReportForm id={id} />
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted">Block {first}</summary>
+        <summary className="cursor-pointer text-muted py-2.5 min-h-11 hover:text-ink">Block {first}</summary>
         <form action={blockAction} className="grid gap-3 mt-3">
           <input type="hidden" name="id" value={id} />
           <p className="text-muted">

@@ -111,3 +111,13 @@ text fields kept their values. Fixed with `useFormKey` on both forms.
 ## Checks
 - Unit **10/10** (new: every Hindi line exists and has the same `{placeholders}` as English),
   database **29/29**, end to end **26/26** (new: switch to Hindi, stay on the same filtered page, switch back).
+
+---
+
+# Round 5: phone check (18 Dec 2026)
+
+- Checked home, browse, membership, My PremSetu, a profile and preferences at phone width (375 px):
+  no page scrolls sideways.
+- My PremSetu: “Your profile” no longer wraps; Edit and View become two half-width buttons on phones.
+- Profile page: “Report this profile” and “Block …” are now 44 px tall to tap (were about 20 px).
+- End to end **26/26**.
