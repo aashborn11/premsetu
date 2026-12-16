@@ -173,3 +173,26 @@ text fields kept their values. Fixed with `useFormKey` on both forms.
 - Database **31/31** (new: the 5-try lock, the 15-minute window, a right password clears it, and nobody
   but the server can read or call it), unit **12/12**, end to end **29/29** (new: admin search by name and
   phone, “%%” matches nobody, 5 wrong passwords lock the login, Hindi tab title). Typecheck, lint, build clean.
+
+---
+
+# Round 8: security fix in interests, and a note with an interest (17 Dec 2026)
+
+## Security fix (important)
+- **Found and fixed:** the database let the *receiver* of an interest change any column of that interest,
+  as long as it stayed addressed to them. Through the Supabase API (not through our pages) someone could
+  change who it came from and mark it accepted, faking a match with any person and reading their phone
+  number. A sender could also backdate an interest to get past the 20-a-day limit.
+- Fix (migration `20261220000001_interest_columns.sql`): people may now write only the columns the app
+  uses: sending sets `to` and `note`, answering sets `status` and the answer time. Everything else is
+  refused by the database. Three new database tests try each attack and must fail.
+- Our own pages never did this, so no data was affected. The fix matters before going live on Supabase.
+
+## New: a short note with an interest
+- Members can add an optional note (up to 300 letters) when sending interest, e.g. “Our families are both
+  from Jaipur.” The receiver sees it on My PremSetu and on the profile. Only the two of them can read it.
+- Phone numbers, emails and handles are refused in the note, the same rule as in “About”. In Hindi too.
+
+## Checks
+- Database **34/34**, unit **12/12**, end to end **29/29** (the interest test now tries a note with a phone
+  number (refused), sends a clean note, and checks the receiver sees it). Typecheck, lint, build clean.

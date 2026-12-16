@@ -65,7 +65,7 @@ export default async function ProfilePage({ params, searchParams }: {
     );
   }
 
-  const { profile: p, phone, interest, interestId, saved } = view;
+  const { profile: p, phone, interest, interestId, note, saved } = view;
   const first = p.full_name.split(" ")[0];
   const own = viewer?.id === p.id;
   const facts: [string, string | null][] = [
@@ -88,7 +88,7 @@ export default async function ProfilePage({ params, searchParams }: {
       <article className="grid gap-6">
         {refused && interest === "none" && (
           <p className="notice notice-warn" role="alert">
-            {t("p.refused")}
+            {refused === "note" ? t("err.contact") : t("p.refused")}
           </p>
         )}
         {own && (
@@ -138,6 +138,7 @@ export default async function ProfilePage({ params, searchParams }: {
               <>
                 <p className="badge badge-warn justify-self-start">{t("p.sentBadge")}</p>
                 <p className="text-muted">{t("p.sentBody", { name: first! })}</p>
+                {note && <blockquote className="quote"><span className="sr-only">{t("p.yourNote")}: </span>{note}</blockquote>}
                 <form action={withdrawInterestAction}>
                   <input type="hidden" name="id" value={interestId ?? ""} />
                   <SubmitButton className="btn btn-quiet" pending={t("p.withdrawing")}>{t("p.withdraw")}</SubmitButton>
@@ -146,6 +147,7 @@ export default async function ProfilePage({ params, searchParams }: {
             ) : interest === "received" ? (
               <>
                 <p className="font-semibold">{t("p.receivedT", { name: first! })}</p>
+                {note && <blockquote className="quote"><span className="sr-only">{t("p.theirNote")}: </span>{note}</blockquote>}
                 <p className="text-muted">{t("p.receivedBody")}</p>
                 <form action={answerInterestAction} className="flex gap-2">
                   <input type="hidden" name="id" value={interestId ?? ""} />
@@ -158,8 +160,13 @@ export default async function ProfilePage({ params, searchParams }: {
             ) : viewer?.isMember ? (
               <>
                 <p className="text-muted">{t("p.like", { name: first! })}</p>
-                <form action={sendInterestAction}>
+                <form action={sendInterestAction} className="grid gap-3">
                   <input type="hidden" name="to" value={p.id} />
+                  <div className="field">
+                    <label htmlFor="note">{t("p.noteLabel")}</label>
+                    <textarea id="note" name="note" className="input min-h-20" maxLength={300} placeholder={t("p.notePh")} />
+                    <p className="hint">{t("p.noteHint")}</p>
+                  </div>
                   <SubmitButton className="btn btn-primary w-full" pending={t("common.sending")}>{t("p.sendInterest")}</SubmitButton>
                 </form>
               </>

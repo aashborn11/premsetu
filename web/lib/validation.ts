@@ -133,6 +133,10 @@ export const prefsSchema = z
   })
   .refine((v) => v.ageMin <= v.ageMax, { message: "The lower age must not be above the upper age.", path: ["ageMax"] });
 
+export const interestNoteSchema = optionalText(300).refine((t) => !t || !hasContactDetails(t), {
+  message: "Please remove phone numbers, emails and social media handles. Contact details are shared only after a mutual match.",
+});
+
 export const reportSchema = z.object({
   reason: trimmed(500).min(3, "Tell us briefly what is wrong."),
 });

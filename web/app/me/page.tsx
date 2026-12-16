@@ -24,6 +24,7 @@ function Person({ r, children }: { r: InterestRow; children?: React.ReactNode })
       <div className="grid min-w-0 flex-1">
         <Link href={`/p/${r.other_id}`} className="font-semibold text-ink">{r.name}, {r.age}</Link>
         {r.city && <span className="text-sm text-muted">{r.city}</span>}
+        {r.note && <blockquote className="quote mt-1">{r.note}</blockquote>}
       </div>
       {children}
     </li>

@@ -226,14 +226,20 @@ await check('member sees full profile and sends interest', async () => {
   let t = await text(kavya);
   assert(t.includes('Gujarati'), 'full profile not shown');
   assert(!t.includes('9876500001'), 'phone shown before match');
+  await kavya.type('#note', 'Call me on 98765 43210');
   await clickButton(kavya, 'Send interest');
   t = await text(kavya);
-  assert(t.includes('Interest sent'), 'not sent');
+  assert(kavya.url().includes('refused=note') && t.includes('Please remove phone numbers'), 'a note with a phone number was accepted');
+  await kavya.type('#note', 'Our families both love old Hindi songs.');
+  await clickButton(kavya, 'Send interest');
+  t = await text(kavya);
+  assert(t.includes('Interest sent') && t.includes('Our families both love old Hindi songs.'), 'not sent with the note');
 });
 const rohan = await fresh();
 await check('the receiver accepts → both see each other\'s number', async () => {
   await login(rohan, 'rohan@premsetu.test');
   await go(rohan, '/me');
+  assert((await text(rohan)).includes('Our families both love old Hindi songs.'), 'receiver does not see the note');
   const items = await rohan.$$('section li');
   let ok = false;
   for (const li of items) if ((await li.evaluate((e) => e.innerText)).includes('Kavya')) {

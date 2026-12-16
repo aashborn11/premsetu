@@ -264,7 +264,7 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
 export type InterestState = "none" | "sent" | "received" | "matched" | "declined";
 
 export type ProfileView =
-  | { kind: "full"; profile: Profile; phone: string | null; interest: InterestState; interestId: string | null; saved: boolean }
+  | { kind: "full"; profile: Profile; phone: string | null; interest: InterestState; interestId: string | null; note: string | null; saved: boolean }
   | { kind: "card"; card: Card; saved: boolean };
 
 export async function viewProfile(viewer: Viewer | null, id: string): Promise<ProfileView | null> {
@@ -273,8 +273,8 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
       const [p] = await q<Profile>(`select ${PROFILE_COLS} from public.profiles p where p.id = $1`, [id]);
       if (p) {
         const [c] = await q<{ phone: string }>(`select phone from public.profile_contacts where id = $1`, [id]);
-        const [i] = await q<{ id: string; from_id: string; status: string }>(
-          `select id, from_id, status from public.interests
+        const [i] = await q<{ id: string; from_id: string; status: string; note: string | null }>(
+          `select id, from_id, status, note from public.interests
             where (from_id = auth.uid() and to_id = $1) or (from_id = $1 and to_id = auth.uid())
             order by (status = 'accepted') desc limit 1`,
           [id],
@@ -284,7 +284,7 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
         else if (i?.status === "declined") interest = "declined";
         else if (i) interest = i.from_id === viewer.id ? "sent" : "received";
         const saved = await isSaved(q, id);
-        return { kind: "full", profile: p, phone: c?.phone ?? null, interest, interestId: i?.id ?? null, saved };
+        return { kind: "full", profile: p, phone: c?.phone ?? null, interest, interestId: i?.id ?? null, note: i?.note ?? null, saved };
       }
     }
     const [card] = await q<Card>(
@@ -361,10 +361,10 @@ export async function photoPathFor(viewerId: string | null, id: string): Promise
 }
 
 // ── Interests ───────────────────────────────────────────────────────────────
-export async function sendInterest(uid: string, toId: string): Promise<"sent" | "not_allowed"> {
+export async function sendInterest(uid: string, toId: string, note: string | null = null): Promise<"sent" | "not_allowed"> {
   try {
     await asUser(uid, (q) =>
-      q(`insert into public.interests (from_id, to_id) values (auth.uid(), $1) on conflict do nothing`, [toId]),
+      q(`insert into public.interests (from_id, to_id, note) values (auth.uid(), $1, $2) on conflict do nothing`, [toId, note]),
     );
     return "sent";
   } catch (e) {
@@ -384,12 +384,12 @@ export async function withdrawInterest(uid: string, interestId: string) {
   await asUser(uid, (q) => q(`delete from public.interests where id = $1 and from_id = auth.uid()`, [interestId]));
 }
 
-export type InterestRow = { id: string; other_id: string; name: string; age: number; city: string | null; status: string; created_at: string };
+export type InterestRow = { id: string; other_id: string; name: string; age: number; city: string | null; status: string; created_at: string; note: string | null };
 
 export async function myInterests(uid: string) {
   return asUser(uid, async (q) => {
     // Names come from the public card view, so they show even for non-members.
-    const base = `select i.id, c.id as other_id, c.first_name as name, c.age, c.city, i.status, i.created_at::text
+    const base = `select i.id, c.id as other_id, c.first_name as name, c.age, c.city, i.status, i.created_at::text, i.note
                     from public.interests i join public.profile_cards c on c.id = `;
     const received = await q<InterestRow>(`${base} i.from_id where i.to_id = auth.uid() and i.status = 'pending' order by i.created_at desc`);
     const sent = await q<InterestRow>(`${base} i.to_id where i.from_id = auth.uid() and i.status <> 'accepted' order by i.created_at desc`);

@@ -24,7 +24,7 @@ Delete `.localdb/` to start from the seed again. All seeded logins use the passw
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
-- `tests/db/`: 31 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 34 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
 - `tests/e2e/run.mjs`: 29 checks in headless Chrome through the whole journey, plus an axe scan.
 
@@ -50,6 +50,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   a block deletes interests between them. Interests are capped at 20 a day (`interests_sent_today`).
 - Login: 5 wrong passwords per email in 15 minutes locks that email (`login_failures`, keyed by a
   SHA-256 of the email, reachable only through `login_allowed`/`note_login` as service_role).
+- Column privileges on `interests`: users may insert only (from_id, to_id, note) and update only
+  (status, responded_at). Any new user-writable table needs the same thought: RLS checks rows, not columns.
 - Shortlist rows are private; you can only save profiles whose card you can see and whose gender you seek.
 
 ## Conventions

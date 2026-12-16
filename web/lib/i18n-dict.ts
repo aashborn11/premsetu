@@ -452,6 +452,11 @@ const en = {
   "err.mfa": "Could not start set-up.",
   "err.locked": "Too many wrong passwords. Please wait 15 minutes and try again.",
   "p.title": "Profile",
+  "p.noteLabel": "Add a short note (optional)",
+  "p.notePh": "For example: our families are both from Jaipur, and I also love music.",
+  "p.noteHint": "Up to 300 letters. No phone numbers or emails: those are shared when you both say yes.",
+  "p.yourNote": "Your note",
+  "p.theirNote": "Their note",
 };
 
 export type Key = keyof typeof en;
@@ -897,6 +902,11 @@ const hi: Record<Key, string> = {
   "err.mfa": "सेट-अप शुरू नहीं हो सका।",
   "err.locked": "कई बार ग़लत पासवर्ड डाला गया। 15 मिनट रुककर फिर कोशिश करें।",
   "p.title": "प्रोफ़ाइल",
+  "p.noteLabel": "छोटा सा संदेश जोड़ें (ज़रूरी नहीं)",
+  "p.notePh": "जैसे: हमारे दोनों परिवार जयपुर से हैं, और मुझे भी संगीत पसंद है।",
+  "p.noteHint": "300 अक्षर तक। फ़ोन नंबर या ईमेल न लिखें: वे दोनों के हाँ कहने पर मिलते हैं।",
+  "p.yourNote": "आपका संदेश",
+  "p.theirNote": "उनका संदेश",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

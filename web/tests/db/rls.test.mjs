@@ -153,7 +153,7 @@ test('only members can send interest, only to approved profiles of the gender th
     await fails(() => c.query('insert into interests (from_id, to_id) values ($1, $2)', [ROHAN, KARAN]), /row-level security/);
   });
   await as(c, ROHAN, async () => {
-    await fails(() => c.query(`insert into interests (from_id, to_id, status) values ($1, $2, 'accepted')`, [ROHAN, SNEHA]), /row-level security/);
+    await fails(() => c.query(`insert into interests (from_id, to_id, status) values ($1, $2, 'accepted')`, [ROHAN, SNEHA]), /row-level security|permission denied/);
   });
 });
 

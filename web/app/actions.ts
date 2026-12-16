@@ -14,7 +14,7 @@ import { startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
 import { localise } from "@/lib/i18n-dict";
-import { fieldErrors, loginSchema, prefsSchema, profileSchema, registerSchema, reportSchema } from "@/lib/validation";
+import { fieldErrors, interestNoteSchema, loginSchema, prefsSchema, profileSchema, registerSchema, reportSchema } from "@/lib/validation";
 
 // Every action: validate with Zod, take the user id from the session (never from
 // the form), and let the database's own rules have the final say.
@@ -144,7 +144,9 @@ export async function sendInterestAction(fd: FormData) {
   const to = uuid.safeParse(fd.get("to"));
   if (!to.success) return;
   if (!v.isMember) redirect("/membership");
-  const r = await sendInterest(v.id, to.data);
+  const note = interestNoteSchema.safeParse(fd.get("note") ?? "");
+  if (!note.success) redirect(`/p/${to.data}?refused=note`);
+  const r = await sendInterest(v.id, to.data, note.data ?? null);
   revalidatePath(`/p/${to.data}`);
   revalidatePath("/me");
   // Refused by the database: the daily limit, a block, or a profile that changed.
