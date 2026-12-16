@@ -5,8 +5,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { deleteAccount, signIn, signOut, signUp } from "@/lib/auth";
 import {
-  adminSetStatus, answerInterest, createProfile, getMyProfile, missingFields, reportProfile,
-  sendInterest, setMyPhotoPath, setMyStatus, updateMyProfile, withdrawInterest,
+  adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
+  reportProfile, sendInterest, setMyPhotoPath, setMyStatus, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { startMembershipCheckout } from "@/lib/payments";
@@ -133,9 +133,39 @@ export async function sendInterestAction(fd: FormData) {
   const to = uuid.safeParse(fd.get("to"));
   if (!to.success) return;
   if (!v.isMember) redirect("/membership");
-  await sendInterest(v.id, to.data);
+  const r = await sendInterest(v.id, to.data);
   revalidatePath(`/p/${to.data}`);
   revalidatePath("/me");
+  // Refused by the database: the daily limit, a block, or a profile that changed.
+  if (r === "not_allowed") redirect(`/p/${to.data}?refused=1`);
+}
+
+// ── Shortlist and blocks ────────────────────────────────────────────────────
+export async function toggleSavedAction(fd: FormData) {
+  const v = await requireViewer();
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success) return;
+  await setSaved(v.id, id.data, fd.get("save") === "1");
+  revalidatePath(`/p/${id.data}`);
+  revalidatePath("/me");
+  revalidatePath("/me/saved");
+}
+
+export async function blockAction(fd: FormData) {
+  const v = await requireViewer();
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success || id.data === v.id) return;
+  await blockProfile(v.id, id.data);
+  revalidatePath("/me");
+  redirect("/me?blocked=1");
+}
+
+export async function unblockAction(fd: FormData) {
+  const v = await requireViewer();
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success) return;
+  await unblockProfile(v.id, id.data);
+  revalidatePath("/me/account");
 }
 
 export async function answerInterestAction(fd: FormData) {
@@ -183,5 +213,14 @@ export async function adminStatusAction(fd: FormData) {
   if (!id.success || !status.success) return;
   const note = String(fd.get("note") ?? "").slice(0, 300) || null;
   await adminSetStatus(v.id, id.data, status.data, note);
+  revalidatePath("/admin");
+}
+
+export async function adminReportAction(fd: FormData) {
+  const v = await requireAdmin();
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success) return;
+  const note = String(fd.get("note") ?? "").slice(0, 300) || null;
+  await adminResolveReport(v.id, id.data, fd.get("decision") === "hide", note);
   revalidatePath("/admin");
 }

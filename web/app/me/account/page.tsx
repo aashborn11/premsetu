@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { myBlocks } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
+import { unblockAction } from "@/app/actions";
+import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
 
 export const metadata: Metadata = { title: "Account and privacy", robots: { index: false } };
 
 export default async function AccountPage() {
   const v = await requireViewer("/me/account");
+  const blocks = await myBlocks(v.id);
   return (
     <div className="container-narrow py-10 grid gap-6">
       <div className="grid gap-2">
@@ -23,6 +27,25 @@ export default async function AccountPage() {
           <dt>Never shown</dt><dd>Your email address, your date of birth, and your payments.</dd>
         </dl>
         <p className="text-muted text-sm">Signed in as {v.email}. To hide your profile without deleting it, use “Hide my profile” on <Link href="/me">My PremSetu</Link>.</p>
+      </section>
+
+      <section className="card p-6 grid gap-3" aria-labelledby="blocked">
+        <h2 id="blocked" className="font-semibold text-lg">People you blocked</h2>
+        {blocks.length === 0 ? (
+          <p className="text-muted">Nobody. Use “Block” on a profile to stop someone seeing you, and to stop seeing them.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {blocks.map((b) => (
+              <li key={b.id} className="flex items-center justify-between gap-3 py-2">
+                <span>{b.name} <span className="text-sm text-muted">· since {new Date(b.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span></span>
+                <form action={unblockAction}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <SubmitButton className="btn btn-quiet" pending="…">Unblock</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="card p-6 grid gap-3 border-bad/30" aria-labelledby="del">

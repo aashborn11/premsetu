@@ -1,5 +1,5 @@
 import "server-only";
-import { asService, asUser } from "./db";
+import { asService, asUser, type Q } from "./db";
 
 // All reads and writes go through here. Each one runs as the signed-in user, so
 // the database's row-level security decides what comes back. Only payment
@@ -57,6 +57,7 @@ export type Card = {
   profession: string | null;
   education?: string | null;
   height_cm?: number | null;
+  gender?: Gender;
   has_photo: boolean;
 };
 
@@ -166,7 +167,10 @@ export function missingFields(p: Profile): string[] {
 }
 
 // ── Browsing ────────────────────────────────────────────────────────────────
-export type BrowseFilters = { minAge: number; maxAge: number; religion?: string; state?: string; page: number };
+export type BrowseFilters = {
+  minAge: number; maxAge: number; religion?: string; state?: string; page: number;
+  marital?: string; diet?: string; tongue?: string; photo?: "1"; sort?: "new" | "age";
+};
 export const PAGE_SIZE = 12;
 
 export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{ cards: Card[]; total: number }> {
@@ -184,6 +188,15 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
   if (viewer) { params.push(viewer.id); where.push(`${col("id")} <> $${params.length}`); }
   if (f.religion) { params.push(f.religion); where.push(`${col("religion")} = $${params.length}`); }
   if (f.state) { params.push(f.state); where.push(`${col("state")} = $${params.length}`); }
+  if (f.photo) where.push(viewer?.isMember ? `p.photo_path is not null` : `c.has_photo`);
+  if (viewer?.isMember) {
+    if (f.marital) { params.push(f.marital); where.push(`p.marital_status = $${params.length}::public.marital_status`); }
+    if (f.diet) { params.push(f.diet); where.push(`p.diet = $${params.length}::public.diet`); }
+    if (f.tongue) { params.push(f.tongue); where.push(`lower(p.mother_tongue) = lower($${params.length})`); }
+  }
+  const order = viewer?.isMember
+    ? (f.sort === "age" ? `p.date_of_birth desc, p.id` : `p.updated_at desc, p.id`)
+    : (f.sort === "age" ? `c.age, c.id` : `c.id`);
   params.push(PAGE_SIZE, (f.page - 1) * PAGE_SIZE);
   const lim = `limit $${params.length - 1} offset $${params.length}`;
 
@@ -192,11 +205,11 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
               p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
-        order by p.updated_at desc ${lim}`
+        order by ${order} ${lim}`
     : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
               count(*) over ()::int as total
          from public.profile_cards c where ${where.join(" and ")}
-        order by c.id ${lim}`;
+        order by ${order} ${lim}`;
 
   const rows = await asUser(viewer?.id ?? null, (q) => q<Card & { total: number }>(sql, params));
   return { cards: rows.map(({ total: _t, ...c }) => c), total: rows[0]?.total ?? 0 };
@@ -205,8 +218,8 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
 export type InterestState = "none" | "sent" | "received" | "matched" | "declined";
 
 export type ProfileView =
-  | { kind: "full"; profile: Profile; phone: string | null; interest: InterestState; interestId: string | null }
-  | { kind: "card"; card: Card };
+  | { kind: "full"; profile: Profile; phone: string | null; interest: InterestState; interestId: string | null; saved: boolean }
+  | { kind: "card"; card: Card; saved: boolean };
 
 export async function viewProfile(viewer: Viewer | null, id: string): Promise<ProfileView | null> {
   return asUser(viewer?.id ?? null, async (q) => {
@@ -224,16 +237,72 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
         if (i?.status === "accepted") interest = "matched";
         else if (i?.status === "declined") interest = "declined";
         else if (i) interest = i.from_id === viewer.id ? "sent" : "received";
-        return { kind: "full", profile: p, phone: c?.phone ?? null, interest, interestId: i?.id ?? null };
+        const saved = await isSaved(q, id);
+        return { kind: "full", profile: p, phone: c?.phone ?? null, interest, interestId: i?.id ?? null, saved };
       }
     }
     const [card] = await q<Card>(
-      `select id, first_name as name, age, city, state, religion, profession, has_photo
+      `select id, first_name as name, gender, age, city, state, religion, profession, has_photo
          from public.profile_cards where id = $1`,
       [id],
     );
-    return card ? { kind: "card", card } : null;
+    return card ? { kind: "card", card, saved: viewer ? await isSaved(q, id) : false } : null;
   });
+}
+
+
+async function isSaved(q: Q, id: string) {
+  const [s] = await q<{ x: number }>(`select 1 as x from public.shortlist where user_id = auth.uid() and profile_id = $1`, [id]);
+  return !!s;
+}
+
+// ── Shortlist and blocks ────────────────────────────────────────────────────
+export async function setSaved(uid: string, id: string, save: boolean): Promise<boolean> {
+  try {
+    await asUser(uid, (q) => save
+      ? q(`insert into public.shortlist (user_id, profile_id) values (auth.uid(), $1) on conflict do nothing`, [id])
+      : q(`delete from public.shortlist where user_id = auth.uid() and profile_id = $1`, [id]));
+    return true;
+  } catch (e) {
+    if ((e as { code?: string }).code === "42501") return false;
+    throw e;
+  }
+}
+
+export async function myShortlist(uid: string): Promise<Card[]> {
+  return asUser(uid, (q) => q<Card>(
+    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo
+       from public.shortlist s join public.profile_cards c on c.id = s.profile_id
+      where s.user_id = auth.uid() order by s.created_at desc`));
+}
+
+export async function blockProfile(uid: string, id: string) {
+  await asUser(uid, async (q) => {
+    await q(`insert into public.blocks (blocker_id, blocked_id) values (auth.uid(), $1) on conflict do nothing`, [id]);
+  });
+}
+
+export async function unblockProfile(uid: string, id: string) {
+  await asUser(uid, (q) => q(`delete from public.blocks where blocker_id = auth.uid() and blocked_id = $1`, [id]));
+}
+
+/** Names of people I blocked. Their profiles are hidden from me, so the name comes via the service role. */
+export async function myBlocks(uid: string) {
+  const ids = await asUser(uid, (q) => q<{ blocked_id: string; created_at: string }>(
+    `select blocked_id, created_at::text from public.blocks where blocker_id = auth.uid() order by created_at desc`));
+  if (!ids.length) return [];
+  return asService((q) => q<{ id: string; name: string; created_at: string }>(
+    `select p.id, split_part(p.full_name, ' ', 1) as name, b.created_at
+       from unnest($1::uuid[], $2::text[]) as b(id, created_at) join public.profiles p on p.id = b.id`,
+    [ids.map((i) => i.blocked_id), ids.map((i) => i.created_at)]));
+}
+
+/** For the header badge: interests waiting for my answer. */
+export async function pendingReceivedCount(uid: string): Promise<number> {
+  const [r] = await asUser(uid, (q) => q<{ n: number }>(
+    `select count(*)::int as n from public.interests i join public.profile_cards c on c.id = i.from_id
+      where i.to_id = auth.uid() and i.status = 'pending'`));
+  return r?.n ?? 0;
 }
 
 /** Can this viewer see this person's photo? Same rule as the full profile. */
@@ -289,7 +358,8 @@ export async function myInterests(uid: string) {
 
 export async function reportProfile(uid: string, reportedId: string, reason: string) {
   await asUser(uid, (q) =>
-    q(`insert into public.reports (reporter_id, reported_id, reason) values (auth.uid(), $1, $2)`, [reportedId, reason]),
+    q(`insert into public.reports (reporter_id, reported_id, reason) values (auth.uid(), $1, $2)
+       on conflict (reporter_id, reported_id) where resolved_at is null do nothing`, [reportedId, reason]),
   );
 }
 
@@ -336,6 +406,10 @@ export async function adminSetStatus(uid: string, id: string, status: Status, no
   await asUser(uid, (q) => q(`select public.admin_set_profile_status($1, $2, $3)`, [id, status, note]));
 }
 
+export async function adminResolveReport(uid: string, id: string, hide: boolean, note: string | null) {
+  await asUser(uid, (q) => q(`select public.admin_resolve_report($1, $2, $3)`, [id, hide, note]));
+}
+
 export async function adminOverview(uid: string) {
   return asUser(uid, async (q) => {
     const [counts] = await q<{ profiles: number; approved: number; pending: number; members: number; reports: number }>(
@@ -346,8 +420,9 @@ export async function adminOverview(uid: string) {
               (select count(*)::int from public.reports where resolved_at is null) as reports
          from public.profiles`,
     );
-    const reports = await q<{ id: string; reported_id: string; name: string; reason: string; created_at: string }>(
-      `select r.id, r.reported_id, p.full_name as name, r.reason, r.created_at::text
+    const reports = await q<{ id: string; reported_id: string; name: string; reason: string; created_at: string; status: string; same: number }>(
+      `select r.id, r.reported_id, p.full_name as name, r.reason, r.created_at::text, p.status::text,
+              (select count(*)::int from public.reports r2 where r2.reported_id = r.reported_id and r2.resolved_at is null) as same
          from public.reports r join public.profiles p on p.id = r.reported_id
         where r.resolved_at is null order by r.created_at desc limit 50`,
     );

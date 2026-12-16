@@ -4,7 +4,7 @@ import { adminOverview, adminQueue } from "@/lib/data";
 import { mfaState } from "@/lib/auth";
 import { DIETS, heightLabel, label, MARITAL, rupees } from "@/lib/fields";
 import { requireAdmin } from "@/lib/session";
-import { adminStatusAction } from "@/app/actions";
+import { adminReportAction, adminStatusAction } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -69,9 +69,22 @@ export default async function AdminPage() {
         {o.reports.length === 0 ? <p className="text-muted">No open reports.</p> : (
           <ul className="card divide-y divide-line">
             {o.reports.map((r) => (
-              <li key={r.id} className="p-4 grid gap-1">
-                <p><Link href={`/p/${r.reported_id}`} className="font-semibold">{r.name}</Link> <span className="text-sm text-muted">· {when(r.created_at)}</span></p>
-                <p>{r.reason}</p>
+              <li key={r.id} className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-start">
+                <div className="grid gap-1">
+                  <p>
+                    <Link href={`/p/${r.reported_id}`} className="font-semibold">{r.name}</Link>{" "}
+                    <span className="text-sm text-muted">· {when(r.created_at)} · profile {r.status.replace("_", " ")}</span>
+                    {r.same > 1 && <span className="badge badge-warn ml-2">{r.same} open reports</span>}
+                  </p>
+                  <p>{r.reason}</p>
+                </div>
+                <form action={adminReportAction} className="flex flex-wrap gap-2 items-center">
+                  <input type="hidden" name="id" value={r.id} />
+                  <label htmlFor={`rnote-${r.id}`} className="sr-only">Note</label>
+                  <input id={`rnote-${r.id}`} name="note" className="input w-40" maxLength={300} placeholder="Note" />
+                  <SubmitButton name="decision" value="dismiss" className="btn btn-secondary" pending="…">Dismiss</SubmitButton>
+                  <SubmitButton name="decision" value="hide" className="btn btn-danger" pending="…">Hide profile</SubmitButton>
+                </form>
               </li>
             ))}
           </ul>
@@ -101,7 +114,7 @@ export default async function AdminPage() {
 
         <section className="grid gap-3" aria-labelledby="audit">
           <h2 id="audit" className="text-xl font-semibold">Audit log</h2>
-          <ul className="card divide-y divide-line text-sm max-h-[28rem] overflow-y-auto">
+          <ul className="card divide-y divide-line text-sm max-h-[28rem] overflow-y-auto" tabIndex={0} aria-label="Audit log entries">
             {o.audit.map((a, i) => (
               <li key={i} className="p-3 flex gap-3 justify-between">
                 <span><span className="font-semibold">{a.action}</span> {a.detail && Object.keys(a.detail).length ? <span className="text-muted">{JSON.stringify(a.detail)}</span> : null}</span>

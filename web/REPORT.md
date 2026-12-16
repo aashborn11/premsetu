@@ -34,3 +34,39 @@ text fields kept their values. Fixed with `useFormKey` on both forms.
    and it is broken because its database no longer exists.
 4. **Lawyer review** of the updated Terms, Privacy and Refund pages.
 5. Not carried over on purpose: chat (was switched off), the help bot, horoscope fields.
+
+---
+
+# Round 2: safety, shortlist, polish (17 Dec 2026)
+
+## New for members and visitors
+- **Block**: from any profile (members and non-members). The two people disappear from each other
+  everywhere (browse, cards, profile, phone, interests), and any interest or match ends. Unblock under
+  Account and privacy. Enforced in the database, both directions.
+- **Shortlist**: “Save to shortlist” on any profile you can see; your list at *My PremSetu → Your shortlist*.
+  Private to you.
+- **More filters** on Browse: with a photo, youngest first; and for members, marital status, diet, mother tongue.
+- **Header badge** showing interests waiting for your answer.
+- **After paying**, a clear “you are now a member” notice. **Profile-complete meter** while a profile is a draft.
+- Phone numbers are shown as `+91 98765 00001`.
+- A notice when an interest can't be sent (see the limit below).
+
+## Admin
+- Reports can be **dismissed** or the profile **hidden** in one click, with a note. Both are logged.
+  Repeat reports from the same person are merged; the admin sees how many open reports a profile has.
+
+## Safety rules added in the database (migration `20261217000001_safety_shortlist.sql`)
+- Blocking (above); a member can send at most **20 interests a day** (stops spam).
+- One open report per person per profile; only admins resolve reports, through a logged function.
+
+## Polish
+- Text links are underlined again (Tailwind's reset had removed it; colour alone isn't enough, WCAG 1.4.1).
+- Admin audit log can be scrolled by keyboard. Fixed a broken favicon link.
+- Share image for WhatsApp and social links, `robots.txt` (profiles never offered to search engines), `sitemap.xml`.
+- Loading outline on Browse. (Kept off profile pages on purpose: a site-wide one made missing
+  profiles answer 200 instead of 404.)
+- The local launcher now applies new migrations to an existing local database.
+
+## Checks
+- Database rules **24/24** (8 new), unit **8/8**, end to end **23/23**, including an **axe accessibility
+  scan of 11 pages** with no serious or critical issues. Typecheck, lint, build clean.

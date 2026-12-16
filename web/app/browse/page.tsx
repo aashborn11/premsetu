@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { browse, PAGE_SIZE } from "@/lib/data";
-import { RELIGIONS, STATES } from "@/lib/fields";
+import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
@@ -23,6 +23,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     for (const [k, val] of Object.entries({ ...raw, page: String(page) })) if (val) q.set(k, val);
     return `/browse?${q}`;
   };
+  const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort === "age");
   const who = viewer?.seeking === "female" ? "brides" : viewer?.seeking === "male" ? "grooms" : "profiles";
 
   return (
@@ -41,7 +42,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         )}
       </div>
 
-      <form method="get" className="card p-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end" aria-label="Filter profiles">
+      <form method="get" className="card p-4 grid gap-4" aria-label="Filter profiles">
+       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end">
         <div className="field">
           <label htmlFor="minAge">Age from</label>
           <select id="minAge" name="minAge" className="input" defaultValue={f.minAge}>
@@ -72,6 +74,47 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           <button className="btn btn-primary" type="submit">Show</button>
           <Link href="/browse" className="btn btn-quiet">Clear</Link>
         </div>
+       </div>
+        <details open={more} className="group">
+          <summary className="cursor-pointer text-sm font-semibold text-rose-ink w-fit">More filters</summary>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 items-end mt-4">
+            {viewer?.isMember ? (
+              <>
+                <div className="field">
+                  <label htmlFor="marital">Marital status</label>
+                  <select id="marital" name="marital" className="input" defaultValue={f.marital ?? ""}>
+                    <option value="">Any</option>
+                    {MARITAL.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="diet">Diet</label>
+                  <select id="diet" name="diet" className="input" defaultValue={f.diet ?? ""}>
+                    <option value="">Any</option>
+                    {DIETS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="tongue">Mother tongue</label>
+                  <input id="tongue" name="tongue" className="input" defaultValue={f.tongue ?? ""} placeholder="Any" maxLength={40} />
+                </div>
+              </>
+            ) : (
+              <p className="text-sm text-muted sm:col-span-2 lg:col-span-3">Members can also filter by marital status, diet and mother tongue.</p>
+            )}
+            <div className="field">
+              <label htmlFor="sort">Order</label>
+              <select id="sort" name="sort" className="input" defaultValue={f.sort}>
+                <option value="new">Recently updated</option>
+                <option value="age">Youngest first</option>
+              </select>
+            </div>
+            <label className="flex gap-2 items-center h-11 font-medium">
+              <input type="checkbox" name="photo" value="1" defaultChecked={!!f.photo} className="size-4" />
+              With a photo
+            </label>
+          </div>
+        </details>
       </form>
 
       <p className="text-muted" role="status">

@@ -24,9 +24,9 @@ Delete `.localdb/` to start from the seed again. All seeded logins use the passw
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
-- `tests/db/`: 16 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 24 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 18 checks in headless Chrome through the whole journey.
+- `tests/e2e/run.mjs`: 23 checks in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -46,6 +46,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Admin = row in `admin_users` + (Supabase mode) TOTP two-step sign-in (AAL2). Every admin
   action is written to the append-only `audit_log`.
 - "About" text may not contain phone numbers, emails or handles (`hasContactDetails`).
+- Blocks hide two people from each other in every policy and in `profile_cards` (`is_blocked`);
+  a block deletes interests between them. Interests are capped at 20 a day (`interests_sent_today`).
+- Shortlist rows are private; you can only save profiles whose card you can see and whose gender you seek.
 
 ## Conventions
 - Calm, plain design: light theme, rose `#b0164f` + the logo's orange only in the mark,
@@ -55,6 +58,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Forms: `useActionState` + server action + Zod; use `useFormKey(state)` on any form with
   `<select>`s (React 19 resets selects after an action otherwise).
 - Never `String.replace` with replacement strings when patching files from scripts.
+- No root `loading.tsx`: it makes `notFound()` answer 200. Put loading states on pages that cannot 404.
+- New migrations go in `supabase/migrations/`; `dev:local` applies unapplied ones on start.
 
 ## Going live (not done yet)
 1. A Supabase project (free plan is full: guild-press + beyondway) → apply migrations +

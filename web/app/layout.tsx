@@ -11,7 +11,14 @@ export const metadata: Metadata = {
   title: { default: "PremSetu · Matrimony for every Indian family", template: "%s · PremSetu" },
   description:
     "Find a life partner from every community across India. Profiles are checked by a person, phone numbers stay private until both sides agree, and membership is a one-time ₹499.",
-  icons: { icon: "/favicon.svg" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "PremSetu",
+    title: "PremSetu · Matrimony for every Indian family",
+    description: "Profiles checked by a person. Phone numbers private until both sides agree. ₹499 once.",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#b0164f" };

@@ -4,13 +4,15 @@
 import puppeteer from 'puppeteer-core';
 import { existsSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const BASE = process.env.BASE ?? 'http://localhost:3000';
 const PW = 'PremSetu@123';
 const ROHAN = '00000000-0000-4000-8000-000000001001';
+const ARJUN = '00000000-0000-4000-8000-000000001002';
+const AXE = await readFile(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const CHROME = [
   process.env.CHROME,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -47,10 +49,14 @@ const text = (p) => p.evaluate(() => document.body.innerText);
 const submit = async (p, selector = 'main form button[type=submit]') => {
   await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), p.click(selector)]);
 };
+// Waits out the loading outline (app/loading.tsx) after a client-side navigation.
+const settle = (p) => p.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), { timeout: 15000 });
+const until = async (p, fn, opts = { timeout: 15000 }) => { await p.waitForFunction(fn, opts); await settle(p); };
 const clickButton = async (p, label) => {
   const h = await p.$$('button');
   for (const b of h) if ((await b.evaluate((e) => e.textContent.trim())) === label) {
     await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), b.click()]);
+    await settle(p);
     return;
   }
   throw new Error(`no button "${label}"`);
@@ -135,7 +141,7 @@ await check('a woman of 26 can sign up and lands on her profile editor', async (
   await kavya.click('input[name=consentData]');
   await kavya.screenshot({ path: 'shots/02-register.png', fullPage: true });
   await clickButton(kavya, 'Create free profile');
-  await kavya.waitForFunction(() => location.pathname === '/me/edit', { timeout: 15000 });
+  await until(kavya, () => location.pathname === '/me/edit', { timeout: 15000 });
   assert((await text(kavya)).includes('Welcome'), 'no welcome');
 });
 await check('"About" with a phone number in it is refused', async () => {
@@ -208,9 +214,9 @@ await check('pay with the test gateway → member', async () => {
   await go(kavya, '/membership');
   await kavya.screenshot({ path: 'shots/05-membership.png', fullPage: true });
   await clickButton(kavya, 'Pay ₹499 and become a member');
-  await kavya.waitForFunction(() => location.pathname.startsWith('/pay/mock/'), { timeout: 15000 });
+  await until(kavya, () => location.pathname.startsWith('/pay/mock/'), { timeout: 15000 });
   await clickButton(kavya, 'Pay (test)');
-  await kavya.waitForFunction(() => location.pathname === '/me', { timeout: 15000 });
+  await until(kavya, () => location.pathname === '/me', { timeout: 15000 });
   assert((await text(kavya)).includes('Membership never expires'), 'not a member');
 });
 
@@ -236,9 +242,9 @@ await check('the receiver accepts → both see each other\'s number', async () =
   }
   assert(ok, 'interest not received');
   await go(rohan, `/p/${newId}`);
-  assert((await text(rohan)).includes('+91' + NEW_PHONE), 'Rohan cannot see Kavya\'s number');
+  assert((await text(rohan)).includes('+91 91234 56780'), 'Rohan cannot see Kavya\'s number');
   await go(kavya, `/p/${ROHAN}`);
-  assert((await text(kavya)).includes('+919876500001'), 'Kavya cannot see Rohan\'s number');
+  assert((await text(kavya)).includes('+91 98765 00001'), 'Kavya cannot see Rohan\'s number');
   await kavya.screenshot({ path: 'shots/06-match.png', fullPage: true });
 });
 await check('a member who is not matched still cannot see the number', async () => {
@@ -248,6 +254,60 @@ await check('a member who is not matched still cannot see the number', async () 
   // Aditi IS matched with Rohan in the seed, so instead check Arjun (not matched with her).
   await go(aditi, '/p/00000000-0000-4000-8000-000000001002');
   assert(!(await text(aditi)).includes('+91'), 'unmatched phone leaked');
+});
+
+// ── Round 2: shortlist, block, filters, badge, accessibility ─────────────
+await check('shortlist: save a profile and find it on the shortlist page', async () => {
+  await go(kavya, `/p/${ARJUN}`);
+  await clickButton(kavya, 'Save to shortlist');
+  assert((await text(kavya)).includes('Saved'), 'button did not change');
+  await go(kavya, '/me/saved');
+  assert((await text(kavya)).includes('Arjun'), 'not on the shortlist');
+});
+await check('block: the profile disappears, and unblocking brings it back', async () => {
+  await go(kavya, `/p/${ARJUN}`);
+  await kavya.evaluate(() => [...document.querySelectorAll('summary')].find((s) => s.textContent.trim() === 'Block Arjun').click());
+  await clickButton(kavya, 'Block Arjun');
+  await until(kavya, () => location.search.includes('blocked'), { timeout: 10000 });
+  let r = await kavya.goto(`${BASE}/p/${ARJUN}`);
+  assert(r.status() === 404, `still visible (${r.status()})`);
+  await go(kavya, '/browse');
+  assert(!(await text(kavya)).includes('Arjun'), 'still in browse');
+  await go(kavya, '/me/saved');
+  assert(!(await text(kavya)).includes('Arjun'), 'still on the shortlist');
+  await go(kavya, '/me/account');
+  assert((await text(kavya)).includes('Arjun'), 'not in the blocked list');
+  await clickButton(kavya, 'Unblock');
+  r = await kavya.goto(`${BASE}/p/${ARJUN}`);
+  assert(r.status() === 200, 'not visible after unblocking');
+});
+await check('member filters narrow the results', async () => {
+  await go(kavya, '/browse');
+  const all = Number((await text(kavya)).match(/(\d+) (people|person)/)?.[1] ?? 0);
+  await go(kavya, '/browse?diet=veg&photo=');
+  const veg = Number((await text(kavya)).match(/(\d+) (people|person)/)?.[1] ?? 0);
+  assert(all > 0 && veg > 0 && veg < all, `all=${all} veg=${veg}`);
+});
+await check('the header shows waiting interests', async () => {
+  const sneha = await fresh();
+  await login(sneha, 'sneha@premsetu.test');
+  // Sneha has a pending interest from Arjun in the seed.
+  await go(sneha, '/');
+  const badge = await sneha.$eval('header', (h) => h.innerText);
+  assert(/My PremSetu\s*1/.test(badge), `badge missing: ${badge.replace(/\s+/g, ' ')}`);
+});
+await check('no serious accessibility problems on the main pages (axe)', async () => {
+  const problems = [];
+  for (const [p, path] of [[anon, '/'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],
+    [kavya, '/me'], [kavya, '/me/edit'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [admin, '/admin'], [anon, '/terms']]) {
+    await go(p, path);
+    await p.evaluate(AXE);
+    const v = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations
+      .filter((x) => x.impact === 'serious' || x.impact === 'critical')
+      .map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target}`));
+    for (const x of v) problems.push(`${path} ${x}`);
+  }
+  assert(problems.length === 0, problems.join(' | '));
 });
 
 // ── Mobile layout + account deletion ──────────────────────────────────────
@@ -265,7 +325,7 @@ await check('deleting the account removes the profile', async () => {
   await go(kavya, '/me/account');
   await kavya.type('#confirm', 'DELETE');
   await clickButton(kavya, 'Delete my account for good');
-  await kavya.waitForFunction(() => location.search.includes('deleted'), { timeout: 15000 });
+  await until(kavya, () => location.search.includes('deleted'), { timeout: 15000 });
   const r = await rohan.goto(`${BASE}/p/${newId}`);
   assert(r.status() === 404, `profile still there (${r.status()})`);
 });

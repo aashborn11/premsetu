@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import { Logo } from "./logo";
 import { currentViewer } from "@/lib/session";
+import { pendingReceivedCount } from "@/lib/data";
 import { logoutAction } from "@/app/actions";
 
 // Server-rendered header. The phone menu is a plain <details>, so it works without JavaScript.
 export async function SiteHeader() {
   const v = await currentViewer();
+  const waiting = v?.hasProfile ? await pendingReceivedCount(v.id) : 0;
   const links = (
     <>
       <Link href="/browse" className="hover:text-rose">Browse profiles</Link>
@@ -16,7 +18,14 @@ export async function SiteHeader() {
   );
   const account = v ? (
     <>
-      <Link href="/me" className="btn btn-secondary">My PremSetu</Link>
+      <Link href="/me" className="btn btn-secondary">
+        My PremSetu
+        {waiting > 0 && (
+          <span className="ml-1 inline-grid min-w-5 h-5 place-items-center rounded-full bg-rose px-1.5 text-xs font-bold text-white">
+            {waiting}<span className="sr-only"> {waiting === 1 ? "interest" : "interests"} waiting for your answer</span>
+          </span>
+        )}
+      </Link>
       <form action={logoutAction}>
         <button className="btn btn-quiet" type="submit">Log out</button>
       </form>

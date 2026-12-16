@@ -29,17 +29,32 @@ if (fresh) await server.initialise();
 await server.start();
 
 const url = `postgresql://postgres:pw@127.0.0.1:${PORT}/postgres`;
-if (fresh) {
+{
+  // Applies any migration this database has not had yet, so a new migration
+  // reaches an existing .localdb without wiping it.
   const c = new pg.Client({ connectionString: url });
   await c.connect();
-  await c.query(SUPABASE_STUB);
+  if (fresh) await c.query(SUPABASE_STUB);
+  const hadTable = (await c.query(`select to_regclass('public._local_migrations') is not null as t`)).rows[0].t;
+  await c.query(`create table if not exists public._local_migrations (name text primary key, at timestamptz default now())`);
+  await c.query(`alter table public._local_migrations enable row level security`);
+  await c.query(`revoke all on public._local_migrations from anon, authenticated`);
+  // Databases made before this table existed already have the first migration.
+  if (!fresh && !hadTable) await c.query(`insert into public._local_migrations (name) values ('20261216000001_core.sql')`);
+  const done = new Set((await c.query('select name from public._local_migrations')).rows.map((r) => r.name));
   for (const f of (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort()) {
+    if (done.has(f)) continue;
+    await c.query('begin');
     await c.query(await readFile(join(MIGRATIONS_DIR, f), 'utf8'));
+    await c.query('insert into public._local_migrations (name) values ($1)', [f]);
+    await c.query('commit');
     console.log(`applied ${f}`);
   }
-  await c.query(await readFile(SEED_FILE, 'utf8'));
+  if (fresh) {
+    await c.query(await readFile(SEED_FILE, 'utf8'));
+    console.log('loaded seed (every demo login uses the password PremSetu@123)');
+  }
   await c.end();
-  console.log('loaded seed (every demo login uses the password PremSetu@123)');
 }
 
 if (!existsSync(secretFile)) await writeFile(secretFile, randomBytes(32).toString('hex'));

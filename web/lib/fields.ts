@@ -74,3 +74,10 @@ export function incomeLabel(lakh: number | null | undefined): string | null {
 export function rupees(paise: number): string {
   return `₹${(paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 }
+
+/** "+919876500001" → "+91 98765 00001". Other countries are shown as stored. */
+export function phoneLabel(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const m = /^\+91(\d{5})(\d{5})$/.exec(phone);
+  return m ? `+91 ${m[1]} ${m[2]}` : phone;
+}

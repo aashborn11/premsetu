@@ -24,8 +24,8 @@ function Person({ r, children }: { r: InterestRow; children?: React.ReactNode })
   );
 }
 
-export default async function MePage() {
-  const v = await requireViewer();
+export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string }> }) {
+  const [{ paid, blocked }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints] = await Promise.all([getMyProfile(v.id), myInterests(v.id)]);
   if (!p) {
     return (
@@ -35,6 +35,8 @@ export default async function MePage() {
     );
   }
   const missing = missingFields(p);
+  const TOTAL_FIELDS = 9;
+  const percent = Math.round(((TOTAL_FIELDS - missing.length) / TOTAL_FIELDS) * 100);
 
   const status = {
     draft: missing.length
@@ -48,6 +50,17 @@ export default async function MePage() {
   return (
     <div className="container-page py-10 grid gap-8">
       <h1 className="text-3xl font-semibold">Namaste, {p.full_name.split(" ")[0]}</h1>
+      {paid && p.is_member && (
+        <p className="notice notice-ok" role="status">
+          Payment received. You are now a member: full profiles, photos and interest are open to you.{" "}
+          <Link href="/browse" className="font-semibold">Start browsing</Link>
+        </p>
+      )}
+      {blocked && (
+        <p className="notice notice-ok" role="status">
+          Blocked. You will not see each other again. To undo this, go to <Link href="/me/account">Account and privacy</Link>.
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem] items-start">
         <div className="grid gap-6">
@@ -64,6 +77,14 @@ export default async function MePage() {
               </div>
             </div>
             <p className="text-muted">{status.body}</p>
+            {p.status === "draft" && (
+              <div className="grid gap-1">
+                <div className="flex justify-between text-sm"><span>Profile complete</span><span className="font-semibold">{percent}%</span></div>
+                <div className="h-2 rounded-full bg-sunken overflow-hidden" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile complete">
+                  <div className="h-full bg-rose rounded-full" style={{ width: `${percent}%` }} />
+                </div>
+              </div>
+            )}
             <div className="flex flex-wrap gap-2">
               {p.status === "draft" && missing.length === 0 && (
                 <form action={submitForReviewAction}><SubmitButton pending="Sending…">Send for review</SubmitButton></form>
@@ -158,6 +179,7 @@ export default async function MePage() {
           <div className="card p-5 grid gap-2 text-sm">
             <h2 className="font-semibold text-base">Account</h2>
             <p className="text-muted">{v.email}</p>
+            <Link href="/me/saved">Your shortlist</Link>
             <Link href="/me/account">Account and privacy</Link>
             <Link href="/safety">Safety tips</Link>
           </div>

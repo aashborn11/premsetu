@@ -4,18 +4,22 @@ import { notFound } from "next/navigation";
 import { Lock, Phone } from "lucide-react";
 import { z } from "zod";
 import { viewProfile } from "@/lib/data";
-import { DIETS, FAMILY, heightLabel, incomeLabel, label, MANGLIK, MARITAL } from "@/lib/fields";
+import { DIETS, FAMILY, heightLabel, incomeLabel, label, MANGLIK, MARITAL, phoneLabel } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
+import { SaveButton } from "@/components/save-button";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
-import { ReportForm } from "./report-form";
+import { ProfileSafety } from "./profile-safety";
 
 export const metadata: Metadata = { title: "Profile", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function ProfilePage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ refused?: string }>;
+}) {
+  const [{ id }, { refused }] = await Promise.all([params, searchParams]);
   if (!z.string().uuid().safeParse(id).success) notFound();
   const viewer = await currentViewer();
   const view = await viewProfile(viewer, id);
@@ -33,6 +37,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             <p>{[c.religion, c.profession].filter(Boolean).join(" · ")}</p>
           </div>
         </div>
+        {viewer?.seeking && viewer.seeking === c.gender && (
+          <div className="flex"><SaveButton id={c.id} saved={view.saved} /></div>
+        )}
         <div className="card p-6 grid gap-3">
           <h2 className="font-semibold flex gap-2 items-center"><Lock size={18} aria-hidden="true" /> The full profile is for members</h2>
           <p className="text-muted">Members see the photo, family details, education, height and more, and can send interest.</p>
@@ -47,11 +54,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             )}
           </div>
         </div>
+        {viewer?.hasProfile && viewer.id !== c.id && <ProfileSafety id={c.id} first={c.name} />}
       </div>
     );
   }
 
-  const { profile: p, phone, interest, interestId } = view;
+  const { profile: p, phone, interest, interestId, saved } = view;
+  const first = p.full_name.split(" ")[0];
   const own = viewer?.id === p.id;
   const facts: [string, string | null][] = [
     ["Age", `${p.age}`],
@@ -71,6 +80,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   return (
     <div className="container-page py-10 grid gap-8 lg:grid-cols-[1fr_22rem] items-start">
       <article className="grid gap-6">
+        {refused && interest === "none" && (
+          <p className="notice notice-warn" role="alert">
+            That interest could not be sent. You can send up to 20 a day, so please try again tomorrow.
+          </p>
+        )}
         {own && (
           <p className="notice notice-info">
             This is your profile as members see it. <Link href="/me/edit" className="font-semibold">Edit it</Link>
@@ -108,7 +122,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                 <p className="badge badge-ok justify-self-start">You are a match</p>
                 <p>You both said yes. Call or message to introduce your families.</p>
                 {phone ? (
-                  <a href={`tel:${phone}`} className="btn btn-primary"><Phone size={18} aria-hidden="true" /> {phone}</a>
+                  <a href={`tel:${phone}`} className="btn btn-primary"><Phone size={18} aria-hidden="true" /> {phoneLabel(phone)}</a>
                 ) : (
                   <p className="text-muted">Their phone number shows here when you are a member.</p>
                 )}
@@ -146,7 +160,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               <Link href="/membership" className="btn btn-primary">Become a member to send interest</Link>
             )}
           </div>
-          <div className="card p-5"><ReportForm id={p.id} /></div>
+          {viewer?.seeking === p.gender && <SaveButton id={p.id} saved={saved} className="btn btn-secondary w-full" />}
+          <ProfileSafety id={p.id} first={first!} />
         </aside>
       )}
     </div>

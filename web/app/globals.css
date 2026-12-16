@@ -50,7 +50,7 @@
     letter-spacing: -0.01em;
   }
   p { text-wrap: pretty; }
-  a { color: var(--color-rose); text-underline-offset: 3px; }
+  a { color: var(--color-rose); text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:hover { color: var(--color-rose-dark); }
   :focus-visible {
     outline: 3px solid var(--color-rose);

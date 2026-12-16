@@ -108,6 +108,12 @@ export const browseSchema = z.object({
   maxAge: z.coerce.number().int().min(18).max(80).catch(60),
   religion: z.enum(RELIGIONS).optional().catch(undefined),
   state: z.enum(STATES).optional().catch(undefined),
+  // Member-only filters (the public card has no such fields).
+  marital: z.enum(["never_married", "divorced", "widowed", "awaiting_divorce"]).optional().catch(undefined),
+  diet: z.enum(["veg", "non_veg", "eggetarian", "vegan"]).optional().catch(undefined),
+  tongue: z.string().trim().max(40).optional().transform((v) => v || undefined).catch(undefined),
+  photo: z.literal("1").optional().catch(undefined),
+  sort: z.enum(["new", "age"]).catch("new"),
   page: z.coerce.number().int().min(1).max(500).catch(1),
 });
 
