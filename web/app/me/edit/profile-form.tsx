@@ -5,10 +5,14 @@ import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
+import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 
 export type ProfileDefaults = Record<string, string>;
 
-export function ProfileForm({ d }: { d: ProfileDefaults }) {
+export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
+  const t = translator(lang);
+  const opts = (list: readonly { value: string }[], prefix: string) => list.map((o) => ({ value: o.value, label: t(`${prefix}${o.value}` as Key) }));
+  const religions = RELIGIONS.map((r) => ({ value: r, label: t(`rel.${r}` as Key) }));
   const [s, action] = useActionState<FormState, FormData>(saveProfileAction, {});
   const formKey = useFormKey(s);
   const v = { ...d, ...(s.values ?? {}) };
@@ -24,7 +28,7 @@ export function ProfileForm({ d }: { d: ProfileDefaults }) {
       <E k={k} />
     </div>
   );
-  const select = (k: string, lab: string, options: readonly { value: string; label: string }[] | readonly string[], any = "Prefer not to say") => (
+  const select = (k: string, lab: string, options: readonly { value: string; label: string }[] | readonly string[], any = t("ed.noSay")) => (
     <div className="field">
       <label htmlFor={k}>{lab}</label>
       <select id={k} name={k} className="input" defaultValue={v[k] ?? ""} {...inv(k)}>
@@ -38,51 +42,51 @@ export function ProfileForm({ d }: { d: ProfileDefaults }) {
   return (
     <form key={formKey} action={action} className="grid gap-8">
       {s.message && <p className={`notice ${s.ok ? "notice-ok" : "notice-bad"}`} role="status">{s.message}</p>}
-      {s.errors && !s.ok && <p className="notice notice-bad" role="alert">Some details need a look. They are marked below.</p>}
+      {s.errors && !s.ok && <p className="notice notice-bad" role="alert">{t("ed.check")}</p>}
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="text-lg font-semibold mb-3">Basics</legend>
-        {text("fullName", "Full name")}
-        {text("phone", "Mobile number", { type: "tel", mode: "tel", hint: "Only shown to a member you have a mutual match with." })}
-        {select("maritalStatus", "Marital status", MARITAL, "")}
-        {text("heightCm", "Height in cm", { mode: "numeric", ph: "165", hint: "5 ft 5 in is 165 cm; 6 ft is 183 cm." })}
-        {select("managedBy", "Profile created by", MANAGED_BY, "")}
+        <legend className="text-lg font-semibold mb-3">{t("ed.basics")}</legend>
+        {text("fullName", t("ed.fullName"))}
+        {text("phone", t("ed.phone"), { type: "tel", mode: "tel", hint: t("ed.phoneHint") })}
+        {select("maritalStatus", t("p.marital"), opts(MARITAL, "opt."), "")}
+        {text("heightCm", t("ed.heightCm"), { mode: "numeric", ph: "165", hint: t("ed.heightHint") })}
+        {select("managedBy", t("ed.createdBy"), opts(MANAGED_BY, "mb."), "")}
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="text-lg font-semibold mb-3">Religion and family</legend>
-        {select("religion", "Religion", RELIGIONS)}
-        {text("community", "Community or caste", { hint: "Optional. Leave blank if it does not matter to you." })}
-        {text("motherTongue", "Mother tongue", { ph: "Hindi" })}
-        {select("familyType", "Family", FAMILY)}
-        {select("diet", "Diet", DIETS)}
-        {select("manglik", "Manglik", MANGLIK)}
+        <legend className="text-lg font-semibold mb-3">{t("ed.relFam")}</legend>
+        {select("religion", t("p.religion"), religions)}
+        {text("community", t("ed.community"), { hint: t("ed.communityHint") })}
+        {text("motherTongue", t("p.tongue"), { ph: "Hindi" })}
+        {select("familyType", t("p.family"), opts(FAMILY, "opt."))}
+        {select("diet", t("p.diet"), opts(DIETS, "opt."))}
+        {select("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="text-lg font-semibold mb-3">Where you live</legend>
-        {text("city", "City or town", { ph: "Meerut" })}
-        {select("state", "State", STATES, "Choose a state")}
+        <legend className="text-lg font-semibold mb-3">{t("ed.where")}</legend>
+        {text("city", t("ed.city"), { ph: "Meerut" })}
+        {select("state", t("browse.state"), STATES, t("ed.chooseState"))}
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="text-lg font-semibold mb-3">Education and work</legend>
-        {text("education", "Highest education", { ph: "B.Tech, MBA, 12th…" })}
-        {text("profession", "Work", { ph: "Teacher, runs a shop, software engineer…" })}
-        {text("annualIncomeLakh", "Yearly income in lakh rupees", { mode: "numeric", ph: "8", hint: "Optional. Shown only to members." })}
+        <legend className="text-lg font-semibold mb-3">{t("ed.eduWork")}</legend>
+        {text("education", t("ed.edu"), { ph: t("ed.eduPh") })}
+        {text("profession", t("p.work"), { ph: t("ed.workPh") })}
+        {text("annualIncomeLakh", t("ed.income"), { mode: "numeric", ph: "8", hint: t("ed.incomeHint") })}
       </fieldset>
 
       <fieldset className="grid gap-2">
-        <legend className="text-lg font-semibold mb-3">About you</legend>
-        <label htmlFor="about" className="sr-only">About you</label>
+        <legend className="text-lg font-semibold mb-3">{t("ed.aboutYou")}</legend>
+        <label htmlFor="about" className="sr-only">{t("ed.aboutYou")}</label>
         <textarea id="about" name="about" className="input" maxLength={1200} defaultValue={v.about ?? ""} {...inv("about")}
-          placeholder="A few lines about you, your family and what you hope for. Plain words work best." />
-        <p className="hint">Please don&apos;t write phone numbers, emails or social media handles here.</p>
+          placeholder={t("ed.aboutPh")} />
+        <p className="hint">{t("ed.aboutHint")}</p>
         <E k="about" />
       </fieldset>
 
       <div className="sticky bottom-0 -mx-5 md:-mx-7 px-5 md:px-7 py-4 bg-surface border-t border-line">
-        <SubmitButton pending="Saving…">Save profile</SubmitButton>
+        <SubmitButton pending={t("common.saving")}>{t("ed.save")}</SubmitButton>
       </div>
     </form>
   );

@@ -8,6 +8,8 @@ import {
 } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
+import { getLang, getT } from "@/lib/i18n";
+import { listText, type T } from "@/lib/i18n-dict";
 
 export const metadata: Metadata = { title: "My PremSetu", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -29,10 +31,11 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const [{ paid, blocked }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
   const suggested = prefs ? await suggestions(v, prefs) : [];
+  const [t, lang]: [T, string] = [await getT(), await getLang()];
   if (!p) {
     return (
       <div className="container-narrow py-12">
-        <p className="notice notice-warn">Your account has no profile. <Link href="/contact">Contact us</Link> and we will sort it out.</p>
+        <p className="notice notice-warn">{t("me.noProfileA")} <Link href="/contact">{t("me.noProfileB")}</Link> {t("me.noProfileC")}</p>
       </div>
     );
   }
@@ -42,25 +45,25 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
   const status = {
     draft: missing.length
-      ? { badge: "badge-muted", text: "Not live yet", body: `Add ${missing.join(", ").toLowerCase()} to send your profile for review.` }
-      : { badge: "badge-warn", text: "Ready to send", body: "Your profile is complete. Send it to our team for a check." },
-    pending_review: { badge: "badge-warn", text: "Being checked", body: "Our team is reading your profile. This usually takes less than a day." },
-    approved: { badge: "badge-ok", text: "Live", body: "Members can find your profile." },
-    hidden: { badge: "badge-muted", text: "Hidden", body: "Nobody can find your profile until you show it again." },
+      ? { badge: "badge-muted", text: t("me.st.draft"), body: t("me.st.draftBody", { fields: listText(t, missing) }) }
+      : { badge: "badge-warn", text: t("me.st.ready"), body: t("me.st.readyBody") },
+    pending_review: { badge: "badge-warn", text: t("me.st.pending"), body: t("me.st.pendingBody") },
+    approved: { badge: "badge-ok", text: t("me.st.approved"), body: t("me.st.approvedBody") },
+    hidden: { badge: "badge-muted", text: t("me.st.hidden"), body: t("me.st.hiddenBody") },
   }[p.status];
 
   return (
     <div className="container-page py-10 grid gap-8">
-      <h1 className="text-3xl font-semibold">Namaste, {p.full_name.split(" ")[0]}</h1>
+      <h1 className="text-3xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
       {paid && p.is_member && (
         <p className="notice notice-ok" role="status">
-          Payment received. You are now a member: full profiles, photos and interest are open to you.{" "}
-          <Link href="/browse" className="font-semibold">Start browsing</Link>
+          {t("me.paid")}{" "}
+          <Link href="/browse" className="font-semibold">{t("me.startBrowsing")}</Link>
         </p>
       )}
       {blocked && (
         <p className="notice notice-ok" role="status">
-          Blocked. You will not see each other again. To undo this, go to <Link href="/me/account">Account and privacy</Link>.
+          {t("me.blockedA")} <Link href="/me/account">{t("me.account")}</Link>.
         </p>
       )}
 
@@ -70,53 +73,53 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             <div className="flex flex-wrap items-center gap-4">
               <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={64} version={p.updated_at} />
               <div className="grid gap-1 flex-1 min-w-[8rem]">
-                <h2 id="profile-h" className="font-semibold text-lg">Your profile</h2>
+                <h2 id="profile-h" className="font-semibold text-lg">{t("me.yourProfile")}</h2>
                 <span className={`badge ${status.badge} justify-self-start`}>{status.text}</span>
               </div>
               <div className="flex gap-2 w-full sm:w-auto [&>a]:flex-1 sm:[&>a]:flex-none">
-                <Link href="/me/edit" className="btn btn-secondary">Edit</Link>
-                <Link href={`/p/${p.id}`} className="btn btn-quiet">View</Link>
+                <Link href="/me/edit" className="btn btn-secondary">{t("me.edit")}</Link>
+                <Link href={`/p/${p.id}`} className="btn btn-quiet">{t("me.view")}</Link>
               </div>
             </div>
             <p className="text-muted">{status.body}</p>
             {p.status === "draft" && (
               <div className="grid gap-1">
-                <div className="flex justify-between text-sm"><span>Profile complete</span><span className="font-semibold">{percent}%</span></div>
-                <div className="h-2 rounded-full bg-sunken overflow-hidden" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile complete">
+                <div className="flex justify-between text-sm"><span>{t("me.complete")}</span><span className="font-semibold">{percent}%</span></div>
+                <div className="h-2 rounded-full bg-sunken overflow-hidden" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={t("me.complete")}>
                   <div className="h-full bg-rose rounded-full" style={{ width: `${percent}%` }} />
                 </div>
               </div>
             )}
             <div className="flex flex-wrap gap-2">
               {p.status === "draft" && missing.length === 0 && (
-                <form action={submitForReviewAction}><SubmitButton pending="Sending…">Send for review</SubmitButton></form>
+                <form action={submitForReviewAction}><SubmitButton pending={t("common.sending")}>{t("me.send")}</SubmitButton></form>
               )}
               {p.status === "draft" && missing.length > 0 && (
-                <Link href="/me/edit" className="btn btn-primary">Complete your profile</Link>
+                <Link href="/me/edit" className="btn btn-primary">{t("me.completeCta")}</Link>
               )}
               {(p.status === "approved" || p.status === "pending_review") && (
-                <form action={hideProfileAction}><SubmitButton className="btn btn-secondary" pending="Hiding…">Hide my profile</SubmitButton></form>
+                <form action={hideProfileAction}><SubmitButton className="btn btn-secondary" pending={t("me.hiding")}>{t("me.hide")}</SubmitButton></form>
               )}
               {p.status === "hidden" && (
-                <form action={unhideProfileAction}><SubmitButton pending="Sending…">Show my profile again</SubmitButton></form>
+                <form action={unhideProfileAction}><SubmitButton pending={t("common.sending")}>{t("me.show")}</SubmitButton></form>
               )}
             </div>
           </section>
 
           <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="suggested-h" className="font-semibold text-lg">Suggested for you</h2>
-              <Link href="/me/preferences" className="text-sm">{prefs ? "Change what you are looking for" : "Set preferences"}</Link>
+              <h2 id="suggested-h" className="font-semibold text-lg">{t("me.suggested")}</h2>
+              <Link href="/me/preferences" className="text-sm">{prefs ? t("me.changePrefs") : t("me.setPrefs")}</Link>
             </div>
             {!prefs ? (
               <div className="grid gap-3 justify-items-start">
-                <p className="text-muted">Tell us the age, religion and places you prefer, and we will suggest people here.</p>
-                <Link href="/me/preferences" className="btn btn-secondary">Set what you are looking for</Link>
+                <p className="text-muted">{t("me.prefsIntro")}</p>
+                <Link href="/me/preferences" className="btn btn-secondary">{t("me.prefsCta")}</Link>
               </div>
             ) : suggested.length === 0 ? (
               <p className="text-muted">
-                Nobody new fits all your preferences right now. Try a wider age range or more states, or{" "}
-                <Link href="/browse">browse everyone</Link>.
+                {t("me.noSuggestA")}{" "}
+                <Link href="/browse">{t("me.noSuggestB")}</Link>.
               </p>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
@@ -126,14 +129,14 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
 
           <section className="card p-6 grid gap-1" aria-labelledby="matches-h">
-            <h2 id="matches-h" className="font-semibold text-lg">Matches</h2>
+            <h2 id="matches-h" className="font-semibold text-lg">{t("me.matches")}</h2>
             {ints.matches.length === 0 ? (
-              <p className="text-muted">When someone accepts your interest, or you accept theirs, they appear here with their phone number.</p>
+              <p className="text-muted">{t("me.matchesNone")}</p>
             ) : (
               <ul className="divide-y divide-line">
                 {ints.matches.map((r) => (
                   <Person key={r.id} r={r}>
-                    <Link href={`/p/${r.other_id}`} className="btn btn-secondary">See number</Link>
+                    <Link href={`/p/${r.other_id}`} className="btn btn-secondary">{t("me.seeNumber")}</Link>
                   </Person>
                 ))}
               </ul>
@@ -141,17 +144,17 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
 
           <section className="card p-6 grid gap-1" aria-labelledby="received-h">
-            <h2 id="received-h" className="font-semibold text-lg">Interest you received</h2>
+            <h2 id="received-h" className="font-semibold text-lg">{t("me.received")}</h2>
             {ints.received.length === 0 ? (
-              <p className="text-muted">Nobody yet. A complete profile with a clear photo gets more interest.</p>
+              <p className="text-muted">{t("me.receivedNone")}</p>
             ) : (
               <ul className="divide-y divide-line">
                 {ints.received.map((r) => (
                   <Person key={r.id} r={r}>
                     <form action={answerInterestAction} className="flex gap-2">
                       <input type="hidden" name="id" value={r.id} />
-                      <SubmitButton name="answer" value="accept">Accept</SubmitButton>
-                      <SubmitButton name="answer" value="decline" className="btn btn-secondary">Decline</SubmitButton>
+                      <SubmitButton name="answer" value="accept">{t("common.accept")}</SubmitButton>
+                      <SubmitButton name="answer" value="decline" className="btn btn-secondary">{t("common.decline")}</SubmitButton>
                     </form>
                   </Person>
                 ))}
@@ -160,9 +163,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
 
           <section className="card p-6 grid gap-1" aria-labelledby="sent-h">
-            <h2 id="sent-h" className="font-semibold text-lg">Interest you sent</h2>
+            <h2 id="sent-h" className="font-semibold text-lg">{t("me.sent")}</h2>
             {ints.sent.length === 0 ? (
-              <p className="text-muted">{v.isMember ? <>None yet. <Link href="/browse">Browse profiles</Link></> : "Members can send interest to anyone they like."}</p>
+              <p className="text-muted">{v.isMember ? <>{t("me.sentNoneA")} <Link href="/browse">{t("common.browse")}</Link></> : t("me.sentNoneMember")}</p>
             ) : (
               <ul className="divide-y divide-line">
                 {ints.sent.map((r) => (
@@ -170,11 +173,11 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                     {r.status === "pending" ? (
                       <form action={withdrawInterestAction}>
                         <input type="hidden" name="id" value={r.id} />
-                        <span className="badge badge-warn mr-2">Waiting</span>
-                        <SubmitButton className="btn btn-quiet" pending="…">Withdraw</SubmitButton>
+                        <span className="badge badge-warn mr-2">{t("me.waiting")}</span>
+                        <SubmitButton className="btn btn-quiet" pending="…">{t("me.withdraw")}</SubmitButton>
                       </form>
                     ) : (
-                      <span className="badge badge-muted">Declined</span>
+                      <span className="badge badge-muted">{t("me.declined")}</span>
                     )}
                   </Person>
                 ))}
@@ -185,27 +188,27 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
         <aside className="grid gap-4">
           <div className="card p-5 grid gap-3">
-            <h2 className="font-semibold">Membership</h2>
+            <h2 className="font-semibold">{t("me.membership")}</h2>
             {p.is_member ? (
               <>
-                <span className="badge badge-ok justify-self-start">Member</span>
+                <span className="badge badge-ok justify-self-start">{t("me.member")}</span>
                 <p className="text-muted text-sm">
-                  Since {new Date(p.member_since!).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. Membership never expires.
+                  {t("me.since", { date: new Date(p.member_since!).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" }) })}
                 </p>
               </>
             ) : (
               <>
-                <p className="text-muted">See full profiles and photos, and send interest. ₹499 once.</p>
-                <Link href="/membership" className="btn btn-primary">Become a member</Link>
+                <p className="text-muted">{t("me.memberPitch")}</p>
+                <Link href="/membership" className="btn btn-primary">{t("me.become")}</Link>
               </>
             )}
           </div>
           <div className="card p-5 grid gap-2 text-sm">
-            <h2 className="font-semibold text-base">Account</h2>
+            <h2 className="font-semibold text-base">{t("me.accountBox")}</h2>
             <p className="text-muted">{v.email}</p>
-            <Link href="/me/saved">Your shortlist</Link>
-            <Link href="/me/account">Account and privacy</Link>
-            <Link href="/safety">Safety tips</Link>
+            <Link href="/me/saved">{t("me.shortlist")}</Link>
+            <Link href="/me/account">{t("me.account")}</Link>
+            <Link href="/safety">{t("me.safety")}</Link>
           </div>
         </aside>
       </div>

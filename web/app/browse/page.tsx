@@ -6,6 +6,7 @@ import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
 import { getT } from "@/lib/i18n";
+import { optLabel, relLabel } from "@/lib/i18n-dict";
 
 export const metadata: Metadata = { title: "Browse profiles" };
 export const dynamic = "force-dynamic";
@@ -61,7 +62,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           <label htmlFor="religion">{t("browse.religion")}</label>
           <select id="religion" name="religion" className="input" defaultValue={f.religion ?? ""}>
             <option value="">{t("browse.any")}</option>
-            {RELIGIONS.map((r) => <option key={r}>{r}</option>)}
+            {RELIGIONS.map((r) => <option key={r} value={r}>{relLabel(t, r)}</option>)}
           </select>
         </div>
         <div className="field">
@@ -85,14 +86,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
                   <label htmlFor="marital">{t("browse.marital")}</label>
                   <select id="marital" name="marital" className="input" defaultValue={f.marital ?? ""}>
                     <option value="">{t("browse.any")}</option>
-                    {MARITAL.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                    {MARITAL.map((m) => <option key={m.value} value={m.value}>{optLabel(t, m.value)}</option>)}
                   </select>
                 </div>
                 <div className="field">
                   <label htmlFor="diet">{t("browse.diet")}</label>
                   <select id="diet" name="diet" className="input" defaultValue={f.diet ?? ""}>
                     <option value="">{t("browse.any")}</option>
-                    {DIETS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                    {DIETS.map((m) => <option key={m.value} value={m.value}>{optLabel(t, m.value)}</option>)}
                   </select>
                 </div>
                 <div className="field">

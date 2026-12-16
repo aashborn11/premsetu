@@ -84,7 +84,7 @@ export const profileSchema = z.object({
   heightCm: z
     .union([z.literal(""), z.coerce.number().int().min(120, "Height looks too low.").max(230, "Height looks too high.")])
     .transform((v) => (v === "" ? null : v)),
-  maritalStatus: z.enum(["never_married", "divorced", "widowed", "awaiting_divorce"]),
+  maritalStatus: z.enum(["never_married", "divorced", "widowed", "awaiting_divorce"], { message: "Choose an option." }),
   diet: optionalEnum(["veg", "non_veg", "eggetarian", "vegan"]),
   familyType: optionalEnum(["nuclear", "joint"]),
   manglik: optionalEnum(["yes", "no", "dont_know"]),

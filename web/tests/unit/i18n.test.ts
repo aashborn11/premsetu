@@ -17,3 +17,28 @@ test("translator fills placeholders and keeps English as default copy", () => {
   assert.match(translator("hi")("mem.title", { price: "₹499" }), /₹499/);
   assert.equal(translator("hi")("browse.page", { n: 2, total: 5 }), "पन्ना 2 / 5");
 });
+
+import { readFileSync } from "node:fs";
+import { localise, heightText, managedText } from "../../lib/i18n-dict.ts";
+
+test("every message a form can show has a Hindi version", () => {
+  const files = ["lib/validation.ts", "app/actions.ts", "lib/auth.ts", "lib/photos.ts"];
+  const found: string[] = [];
+  for (const f of files) {
+    const src = readFileSync(f, "utf8");
+    for (const m of src.matchAll(/"([A-Z][^"]{6,}[.])"/g)) found.push(m[1]!);
+  }
+  found.push("Men must be at least 21 to marry in India.", "Women must be at least 18 to marry in India.");
+  assert.ok(found.length > 25, `only ${found.length} messages found`);
+  const missing = found.filter((m) => localise("hi", m) === m);
+  assert.deepEqual(missing, []);
+  assert.equal(localise("en", "Saved."), "Saved.");
+  assert.match(localise("hi", "We sent a link to a@b.in. Open it to confirm your email, then log in."), /a@b\.in/);
+});
+
+test("profile facts read naturally in Hindi", () => {
+  const t = translator("hi");
+  assert.equal(heightText(t, 165), "5 फ़ुट 5 इंच (165 cm)");
+  assert.equal(managedText(t, "self", "female"), null);
+  assert.match(managedText(t, "parent", "female")!, /माता-पिता/);
+});

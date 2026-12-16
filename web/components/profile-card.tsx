@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Avatar } from "./avatar";
 import type { Card } from "@/lib/data";
-import { heightLabel } from "@/lib/fields";
+import { getT } from "@/lib/i18n";
+import { heightText, relLabel } from "@/lib/i18n-dict";
 
 // One person in a list. Plain facts, one link. Members see photos and a little more.
-export function ProfileCard({ card, isMember }: { card: Card; isMember: boolean }) {
+export async function ProfileCard({ card, isMember }: { card: Card; isMember: boolean }) {
+  const t = await getT();
   const place = [card.city, card.state].filter(Boolean).join(", ");
-  const facts = [card.religion, card.profession, isMember ? card.education : null, isMember ? heightLabel(card.height_cm)?.split(" (")[0] : null]
+  const facts = [relLabel(t, card.religion), card.profession, isMember ? card.education : null, isMember ? heightText(t, card.height_cm, false) : null]
     .filter(Boolean)
     .join(" · ");
   return (

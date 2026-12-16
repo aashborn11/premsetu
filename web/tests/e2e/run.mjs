@@ -276,6 +276,32 @@ await check('हिंदी switch: whole page in Hindi, same place, and back',
   await p.browserContext().close();
 });
 
+await check('Hindi reaches signed-in pages and form errors', async () => {
+  const p = await fresh();
+  await p.setCookie({ name: 'lang', value: 'hi', url: BASE });
+  await go(p, '/login');
+  await p.type('#email', 'rohan@premsetu.test');
+  await p.type('#password', 'wrong-password');
+  await submit(p);
+  await p.waitForFunction(() => document.body.innerText.includes('मेल नहीं खाते'), { timeout: 10000 });
+  await p.$eval('#password', (e) => { e.value = ''; });
+  await p.type('#password', PW);
+  await submit(p);
+  await go(p, '/me');
+  let t = await text(p);
+  assert(t.includes('नमस्ते') && t.includes('आपको मिली रुचि') && t.includes('सदस्यता'), 'My PremSetu not in Hindi');
+  await go(p, '/p/00000000-0000-4000-8000-000000002001');
+  t = await text(p);
+  assert(t.includes('माता-पिता ने बनाई') && t.includes('वैवाहिक स्थिति') && t.includes('इस प्रोफ़ाइल की शिकायत करें'), 'profile not in Hindi');
+  await p.screenshot({ path: 'shots/10-hindi-profile.png', fullPage: true });
+  await go(p, '/me/edit');
+  t = await text(p);
+  assert(t.includes('प्रोफ़ाइल सेव करें') && t.includes('कभी शादी नहीं हुई'), 'edit profile not in Hindi');
+  await go(p, '/me/preferences');
+  assert((await text(p)).includes('आप किसे ढूँढ रहे हैं'), 'preferences not in Hindi');
+  await p.browserContext().close();
+});
+
 // ── Round 3: preferences, suggestions, "created by" ──────────────────────
 await check('preferences drive "Suggested for you"', async () => {
   await go(kavya, '/me');

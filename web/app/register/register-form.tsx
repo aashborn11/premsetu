@@ -6,7 +6,7 @@ import { registerAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { MANAGED_BY, MONTHS } from "@/lib/fields";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 
 const thisYear = new Date().getFullYear();
 const YEARS = Array.from({ length: thisYear - 18 - 1940 + 1 }, (_, i) => thisYear - 18 - i);
@@ -77,7 +77,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
           </select>
           <select name="dobMonth" aria-label={t("reg.month")} className="input" defaultValue={v.dobMonth ?? ""} required>
             <option value="" disabled>{t("reg.month")}</option>
-            {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+            {MONTHS.map((m, i) => <option key={m} value={i + 1}>{t(`month.${i + 1}` as Key)}</option>)}
           </select>
           <select name="dobYear" aria-label={t("reg.year")} className="input" defaultValue={v.dobYear ?? ""} required {...inv("dobYear")}>
             <option value="" disabled>{t("reg.year")}</option>

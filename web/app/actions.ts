@@ -12,6 +12,8 @@ import {
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
+import { getLang } from "@/lib/i18n";
+import { localise } from "@/lib/i18n-dict";
 import { fieldErrors, loginSchema, prefsSchema, profileSchema, registerSchema, reportSchema } from "@/lib/validation";
 
 // Every action: validate with Zod, take the user id from the session (never from
@@ -20,6 +22,14 @@ import { fieldErrors, loginSchema, prefsSchema, profileSchema, registerSchema, r
 export type FormState = { errors?: Record<string, string>; message?: string; ok?: boolean; values?: Record<string, string> };
 
 const uuid = z.string().uuid();
+
+/** Puts messages and field errors into the reader's language. */
+async function out(s: FormState): Promise<FormState> {
+  const lang = await getLang();
+  if (lang === "en") return s;
+  const errors = s.errors && Object.fromEntries(Object.entries(s.errors).map(([k, m]) => [k, localise(lang, m)]));
+  return { ...s, errors, message: s.message && localise(lang, s.message) };
+}
 const values = (fd: FormData) =>
   Object.fromEntries([...fd.entries()].filter(([k, v]) => typeof v === "string" && !/password/i.test(k))) as Record<string, string>;
 
@@ -32,22 +42,22 @@ function safeNext(raw: FormDataEntryValue | null, fallback: string) {
 // ── Accounts ────────────────────────────────────────────────────────────────
 export async function registerAction(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = registerSchema.safeParse(Object.fromEntries(fd));
-  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: values(fd) };
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
   const d = parsed.data;
   const res = await signUp(d.email, d.password);
-  if (!res.ok) return { errors: { email: res.error }, values: values(fd) };
+  if (!res.ok) return out({ errors: { email: res.error }, values: values(fd) });
   await createProfile(res.userId, d);
   if (res.needsEmailConfirm) {
-    return { ok: true, message: `We sent a link to ${d.email}. Open it to confirm your email, then log in.` };
+    return out({ ok: true, message: `We sent a link to ${d.email}. Open it to confirm your email, then log in.` });
   }
   redirect("/me/edit?welcome=1");
 }
 
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse(Object.fromEntries(fd));
-  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: values(fd) };
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
   const res = await signIn(parsed.data.email, parsed.data.password);
-  if (!res.ok) return { errors: { form: res.error }, values: values(fd) };
+  if (!res.ok) return out({ errors: { form: res.error }, values: values(fd) });
   redirect(safeNext(fd.get("next"), "/me"));
 }
 
@@ -58,7 +68,7 @@ export async function logoutAction() {
 
 export async function deleteAccountAction(_: FormState, fd: FormData): Promise<FormState> {
   const v = await requireViewer();
-  if (fd.get("confirm") !== "DELETE") return { errors: { confirm: "Type DELETE in capitals to confirm." } };
+  if (fd.get("confirm") !== "DELETE") return out({ errors: { confirm: "Type DELETE in capitals to confirm." } });
   const p = await getMyProfile(v.id);
   if (p?.photo_path) await deletePhoto(p.photo_path).catch(() => {});
   await deleteAccount(v.id);
@@ -69,33 +79,33 @@ export async function deleteAccountAction(_: FormState, fd: FormData): Promise<F
 export async function saveProfileAction(_: FormState, fd: FormData): Promise<FormState> {
   const v = await requireViewer("/me/edit");
   const parsed = profileSchema.safeParse(Object.fromEntries(fd));
-  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: values(fd) };
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
   await updateMyProfile(v.id, parsed.data);
   revalidatePath("/me");
   const p = await getMyProfile(v.id);
   const wasLive = v.status === "approved";
-  return {
+  return out({
     ok: true,
     message: wasLive
       ? "Saved. Your changes go to our team for a quick check before they show to others."
       : p && missingFields(p).length === 0
         ? "Saved. Your profile is complete: send it for review from My PremSetu."
         : "Saved.",
-  };
+  });
 }
 
 export async function uploadPhotoAction(_: FormState, fd: FormData): Promise<FormState> {
   const v = await requireViewer("/me/edit");
   const file = fd.get("photo");
-  if (!(file instanceof File) || file.size === 0) return { errors: { photo: "Choose a photo first." } };
+  if (!(file instanceof File) || file.size === 0) return out({ errors: { photo: "Choose a photo first." } });
   const saved = await savePhoto(v.id, Buffer.from(await file.arrayBuffer()));
-  if (typeof saved !== "string") return { errors: { photo: saved.error } };
+  if (typeof saved !== "string") return out({ errors: { photo: saved.error } });
   const before = await getMyProfile(v.id);
   await setMyPhotoPath(v.id, saved);
   if (before?.photo_path) await deletePhoto(before.photo_path).catch(() => {});
   revalidatePath("/me");
   revalidatePath("/me/edit");
-  return { ok: true, message: "Photo saved." };
+  return out({ ok: true, message: "Photo saved." });
 }
 
 export async function removePhotoAction() {
@@ -155,10 +165,10 @@ export async function savePrefsAction(_: FormState, fd: FormData): Promise<FormS
     ageMin: fd.get("ageMin"), ageMax: fd.get("ageMax"),
     religions: fd.getAll("religions"), states: fd.getAll("states"), marital: fd.getAll("marital"),
   });
-  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error) });
   await savePrefs(v.id, parsed.data);
   revalidatePath("/me");
-  return { ok: true, message: "Saved. Suggestions on My PremSetu now follow these preferences." };
+  return out({ ok: true, message: "Saved. Suggestions on My PremSetu now follow these preferences." });
 }
 
 // ── Shortlist and blocks ────────────────────────────────────────────────────
@@ -209,10 +219,10 @@ export async function reportAction(_: FormState, fd: FormData): Promise<FormStat
   const v = await requireViewer();
   const id = uuid.safeParse(fd.get("id"));
   const parsed = reportSchema.safeParse({ reason: fd.get("reason") });
-  if (!id.success) return { errors: { reason: "Something went wrong. Reload the page." } };
-  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  if (!id.success) return out({ errors: { reason: "Something went wrong. Reload the page." } });
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error) });
   await reportProfile(v.id, id.data, parsed.data.reason);
-  return { ok: true, message: "Thank you. Our team will look at this profile within one working day." };
+  return out({ ok: true, message: "Thank you. Our team will look at this profile within one working day." });
 }
 
 // ── Membership ──────────────────────────────────────────────────────────────

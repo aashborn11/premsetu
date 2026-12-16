@@ -121,3 +121,30 @@ text fields kept their values. Fixed with `useFormKey` on both forms.
 - My PremSetu: “Your profile” no longer wraps; Edit and View become two half-width buttons on phones.
 - Profile page: “Report this profile” and “Block …” are now 44 px tall to tap (were about 20 px).
 - End to end **26/26**.
+
+---
+
+# Round 6: the rest of Hindi (17 Dec 2026)
+
+## Now in Hindi too
+- **My PremSetu**: profile status, suggestions, matches, interest received and sent, membership box.
+- **Profile pages**: every detail label, answers such as marital status, diet, family and manglik,
+  height (“5 फ़ुट 5 इंच”), income (“₹22 लाख सालाना”), “profile created by her parent”, interest buttons,
+  shortlist, report and block.
+- **Edit profile** and the photo form, **preferences**, **shortlist**, **account and privacy** (including delete).
+- **Every form error and success message** (wrong password, password rules, phone, legal age, photo size,
+  “please remove phone numbers from About”, and so on). A unit test reads the code and fails if any
+  message is added without a Hindi version.
+- Religion names in lists and filters, and the month names in the date-of-birth picker.
+
+## Stays English on purpose
+- What people type themselves (name, city, job, education, About). Stored values stay English, so
+  search and filters work the same in both languages.
+- State names (as written on official forms) and the legal pages.
+- Admin pages: used only by the PremSetu team.
+
+## Checks
+- Unit **12/12** (new: every message has Hindi; Hindi height and “created by” wording),
+  database **29/29**, end to end **27/27** (new: log in with a wrong password in Hindi, then check
+  My PremSetu, a profile, edit profile and preferences are in Hindi). Typecheck, lint and build clean.
+- Screenshot: `shots/10-hindi-profile.png`.

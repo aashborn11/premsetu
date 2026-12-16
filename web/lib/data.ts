@@ -159,13 +159,11 @@ export async function setMyStatus(uid: string, status: "pending_review" | "hidde
 }
 
 /** Fields that must be filled before a profile can go for review. */
-export function missingFields(p: Profile): string[] {
-  const need: [keyof Profile, string][] = [
-    ["religion", "Religion"], ["mother_tongue", "Mother tongue"], ["city", "City"], ["state", "State"],
-    ["education", "Education"], ["profession", "Work"], ["height_cm", "Height"], ["about", "About you"],
-    ["photo_path", "A photo"],
-  ];
-  return need.filter(([k]) => p[k] == null || p[k] === "").map(([, label]) => label);
+/** Profile columns still empty that a profile needs before review. Pages label them with `miss.<column>`. */
+export const NEEDED_FIELDS = ["religion", "mother_tongue", "city", "state", "education", "profession", "height_cm", "about", "photo_path"] as const;
+export type NeededField = (typeof NEEDED_FIELDS)[number];
+export function missingFields(p: Profile): NeededField[] {
+  return NEEDED_FIELDS.filter((k) => p[k] == null || p[k] === "");
 }
 
 // ── Browsing ────────────────────────────────────────────────────────────────

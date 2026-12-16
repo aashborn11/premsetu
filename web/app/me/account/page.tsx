@@ -5,42 +5,44 @@ import { requireViewer } from "@/lib/session";
 import { unblockAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
+import { getLang, getT } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Account and privacy", robots: { index: false } };
 
 export default async function AccountPage() {
   const v = await requireViewer("/me/account");
   const blocks = await myBlocks(v.id);
+  const [t, lang] = [await getT(), await getLang()];
   return (
     <div className="container-narrow py-10 grid gap-6">
       <div className="grid gap-2">
-        <Link href="/me" className="text-sm">← My PremSetu</Link>
-        <h1 className="text-3xl font-semibold">Account and privacy</h1>
+        <Link href="/me" className="text-sm">{t("common.back")}</Link>
+        <h1 className="text-3xl font-semibold">{t("me.account")}</h1>
       </div>
 
       <section className="card p-6 grid gap-3" aria-labelledby="who">
-        <h2 id="who" className="font-semibold text-lg">Who sees what</h2>
+        <h2 id="who" className="font-semibold text-lg">{t("ac.who")}</h2>
         <dl className="facts">
-          <dt>Anyone</dt><dd>Your first name, age, city, state, religion and work, once your profile is approved.</dd>
-          <dt>Members</dt><dd>Your full profile and photo.</dd>
-          <dt>Your matches</dt><dd>Your phone number, only if they are members and you both said yes.</dd>
-          <dt>Never shown</dt><dd>Your email address, your date of birth, and your payments.</dd>
+          <dt>{t("ac.anyone")}</dt><dd>{t("ac.anyoneD")}</dd>
+          <dt>{t("ac.members")}</dt><dd>{t("ac.membersD")}</dd>
+          <dt>{t("ac.matches")}</dt><dd>{t("ac.matchesD")}</dd>
+          <dt>{t("ac.never")}</dt><dd>{t("ac.neverD")}</dd>
         </dl>
-        <p className="text-muted text-sm">Signed in as {v.email}. To hide your profile without deleting it, use “Hide my profile” on <Link href="/me">My PremSetu</Link>.</p>
+        <p className="text-muted text-sm">{t("ac.signedA", { email: v.email })} <Link href="/me">{t("me.title")}</Link>.</p>
       </section>
 
       <section className="card p-6 grid gap-3" aria-labelledby="blocked">
-        <h2 id="blocked" className="font-semibold text-lg">People you blocked</h2>
+        <h2 id="blocked" className="font-semibold text-lg">{t("ac.blocked")}</h2>
         {blocks.length === 0 ? (
-          <p className="text-muted">Nobody. Use “Block” on a profile to stop someone seeing you, and to stop seeing them.</p>
+          <p className="text-muted">{t("ac.blockedNone")}</p>
         ) : (
           <ul className="divide-y divide-line">
             {blocks.map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-3 py-2">
-                <span>{b.name} <span className="text-sm text-muted">· since {new Date(b.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span></span>
+                <span>{b.name} <span className="text-sm text-muted">· {t("ac.since", { date: new Date(b.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" }) })}</span></span>
                 <form action={unblockAction}>
                   <input type="hidden" name="id" value={b.id} />
-                  <SubmitButton className="btn btn-quiet" pending="…">Unblock</SubmitButton>
+                  <SubmitButton className="btn btn-quiet" pending="…">{t("ac.unblock")}</SubmitButton>
                 </form>
               </li>
             ))}
@@ -49,9 +51,9 @@ export default async function AccountPage() {
       </section>
 
       <section className="card p-6 grid gap-3 border-bad/30" aria-labelledby="del">
-        <h2 id="del" className="font-semibold text-lg">Delete your account</h2>
-        <p>This deletes your profile, photo, interests and matches straight away. It can&apos;t be undone. A record of any payment is kept, without your name, because the law requires it.</p>
-        <DeleteForm />
+        <h2 id="del" className="font-semibold text-lg">{t("ac.delete")}</h2>
+        <p>{t("ac.deleteBody")}</p>
+        <DeleteForm lang={lang} />
       </section>
     </div>
   );

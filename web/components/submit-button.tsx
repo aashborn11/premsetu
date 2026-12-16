@@ -18,7 +18,7 @@ export function SubmitButton({
   const { pending } = useFormStatus();
   return (
     <button type="submit" className={className} disabled={pending} aria-disabled={pending} name={name} value={value}>
-      {pending ? (pendingText ?? "Please wait…") : children}
+      {pending ? (pendingText ?? (document.documentElement.lang.startsWith("hi") ? "रुकिए…" : "Please wait…")) : children}
     </button>
   );
 }

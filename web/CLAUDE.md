@@ -26,7 +26,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - `tests/db/`: 29 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 26 checks in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 27 checks in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -73,3 +73,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   every Hindi key required). Server: `const t = await getT()` from `lib/i18n.ts`. Client forms take a
   `lang` prop and call `translator(lang)`. The `lang` cookie is set by `setLangAction`.
 - Legal pages stay English only. Plain spoken Hindi, not Sanskritised words.
+- Option labels: `optLabel(t, value)` (keys `opt.<db value>`), `relLabel` for religions, `month.<n>`.
+  Profile facts: `heightText`, `incomeText`, `managedText`. Missing fields come back as column names (`miss.<col>`).
+- Messages from Zod and actions stay English in code; `out()` in `app/actions.ts` runs them through
+  `localise()`. Add every new message to the `msg.`/`err.` keys or `tests/unit/i18n.test.ts` fails.

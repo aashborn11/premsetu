@@ -3,23 +3,25 @@ import Link from "next/link";
 import { myShortlist } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { ProfileCard } from "@/components/profile-card";
+import { getT } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Your shortlist", robots: { index: false } };
 
 export default async function SavedPage() {
   const v = await requireViewer("/me/saved");
   const cards = await myShortlist(v.id);
+  const t = await getT();
   return (
     <div className="container-page py-10 grid gap-6">
       <div className="grid gap-2">
-        <Link href="/me" className="text-sm">← My PremSetu</Link>
-        <h1 className="text-3xl font-semibold">Your shortlist</h1>
-        <p className="text-muted">Only you can see this list. People who hide or delete their profile drop off it.</p>
+        <Link href="/me" className="text-sm">{t("common.back")}</Link>
+        <h1 className="text-3xl font-semibold">{t("me.shortlist")}</h1>
+        <p className="text-muted">{t("sl.lead")}</p>
       </div>
       {cards.length === 0 ? (
         <div className="card p-6 grid gap-3 justify-items-start">
-          <p>Nothing saved yet. Press “Save to shortlist” on any profile to keep it here.</p>
-          <Link href="/browse" className="btn btn-primary">Browse profiles</Link>
+          <p>{t("sl.empty")}</p>
+          <Link href="/browse" className="btn btn-primary">{t("common.browse")}</Link>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
