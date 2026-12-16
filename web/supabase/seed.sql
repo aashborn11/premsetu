@@ -73,3 +73,11 @@ insert into public.profile_contacts (id, phone) values
 insert into public.interests (from_id, to_id, status, responded_at) values
   ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002001', 'accepted', now() - interval '2 days'),
   ('00000000-0000-4000-8000-000000001002', '00000000-0000-4000-8000-000000002002', 'pending', null);
+
+-- Round 3: some profiles are made by family; Rohan and Aditi have preferences.
+update public.profiles set managed_by = 'parent' where id in
+  ('00000000-0000-4000-8000-000000002001', '00000000-0000-4000-8000-000000001004');
+update public.profiles set managed_by = 'sibling' where id = '00000000-0000-4000-8000-000000002004';
+insert into public.partner_prefs (id, age_min, age_max, religions, states) values
+  ('00000000-0000-4000-8000-000000001001', 24, 32, '{}', '{}'),
+  ('00000000-0000-4000-8000-000000002001', 27, 36, '{Hindu}', '{}');

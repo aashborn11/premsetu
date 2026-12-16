@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
-import { DIETS, FAMILY, MANGLIK, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
+import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 
 export type ProfileDefaults = Record<string, string>;
 
@@ -46,6 +46,7 @@ export function ProfileForm({ d }: { d: ProfileDefaults }) {
         {text("phone", "Mobile number", { type: "tel", mode: "tel", hint: "Only shown to a member you have a mutual match with." })}
         {select("maritalStatus", "Marital status", MARITAL, "")}
         {text("heightCm", "Height in cm", { mode: "numeric", ph: "165", hint: "5 ft 5 in is 165 cm; 6 ft is 183 cm." })}
+        {select("managedBy", "Profile created by", MANAGED_BY, "")}
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">

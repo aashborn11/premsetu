@@ -41,6 +41,7 @@ export type Profile = {
   manglik: string | null;
   about: string | null;
   photo_path: string | null;
+  managed_by: string;
   status: Status;
   is_member: boolean;
   member_since: string | null;
@@ -97,13 +98,13 @@ export async function getMyProfile(uid: string): Promise<(Profile & { phone: str
 /** Called right after sign-up. The data was validated by registerSchema. */
 export async function createProfile(
   uid: string,
-  d: { fullName: string; gender: Gender; seeking: Gender; dateOfBirth: string; phone: string },
+  d: { fullName: string; gender: Gender; seeking: Gender; dateOfBirth: string; phone: string; managedBy: string },
 ) {
   await asService(async (q) => {
     await q(
-      `insert into public.profiles (id, full_name, gender, seeking, date_of_birth, status, is_member, consent_at)
-       values ($1, $2, $3, $4, $5, 'draft', false, now())`,
-      [uid, d.fullName, d.gender, d.seeking, d.dateOfBirth],
+      `insert into public.profiles (id, full_name, gender, seeking, date_of_birth, managed_by, status, is_member, consent_at)
+       values ($1, $2, $3, $4, $5, $6, 'draft', false, now())`,
+      [uid, d.fullName, d.gender, d.seeking, d.dateOfBirth, d.managedBy],
     );
     await q(`insert into public.profile_contacts (id, phone) values ($1, $2)`, [uid, d.phone]);
     await q(`insert into public.audit_log (actor_id, action, target_id) values ($1, 'account.created', $1)`, [uid]);
@@ -126,6 +127,7 @@ export type ProfileInput = {
   familyType?: string | null;
   manglik?: string | null;
   about?: string | null;
+  managedBy: string;
   phone: string;
 };
 
@@ -134,11 +136,11 @@ export async function updateMyProfile(uid: string, d: ProfileInput) {
     await q(
       `update public.profiles set full_name = $1, religion = $2, community = $3, mother_tongue = $4, city = $5,
               state = $6, education = $7, profession = $8, annual_income_lakh = $9, height_cm = $10,
-              marital_status = $11, diet = $12, family_type = $13, manglik = $14, about = $15
+              marital_status = $11, diet = $12, family_type = $13, manglik = $14, about = $15, managed_by = $16
         where id = auth.uid()`,
       [d.fullName, d.religion, d.community ?? null, d.motherTongue ?? null, d.city ?? null, d.state,
        d.education ?? null, d.profession ?? null, d.annualIncomeLakh, d.heightCm, d.maritalStatus,
-       d.diet ?? null, d.familyType ?? null, d.manglik ?? null, d.about ?? null],
+       d.diet ?? null, d.familyType ?? null, d.manglik ?? null, d.about ?? null, d.managedBy],
     );
     await q(
       `insert into public.profile_contacts (id, phone) values (auth.uid(), $1)
@@ -213,6 +215,52 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
 
   const rows = await asUser(viewer?.id ?? null, (q) => q<Card & { total: number }>(sql, params));
   return { cards: rows.map(({ total: _t, ...c }) => c), total: rows[0]?.total ?? 0 };
+}
+
+// ── Partner preferences and suggestions ─────────────────────────────────────
+export type Prefs = { age_min: number; age_max: number; religions: string[]; states: string[]; marital: string[] };
+
+export async function getPrefs(uid: string): Promise<Prefs | null> {
+  return asUser(uid, async (q) => {
+    const [p] = await q<Prefs>(
+      `select age_min, age_max, religions, states, marital::text[] as marital from public.partner_prefs where id = auth.uid()`);
+    return p ?? null;
+  });
+}
+
+export async function savePrefs(uid: string, p: { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[] }) {
+  await asUser(uid, (q) => q(
+    `insert into public.partner_prefs (id, age_min, age_max, religions, states, marital)
+     values (auth.uid(), $1, $2, $3, $4, $5::public.marital_status[])
+     on conflict (id) do update set age_min = excluded.age_min, age_max = excluded.age_max,
+       religions = excluded.religions, states = excluded.states, marital = excluded.marital`,
+    [p.ageMin, p.ageMax, p.religions, p.states, p.marital]));
+}
+
+/** Up to six people who fit my preferences and with whom I have no interest yet. */
+export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]> {
+  if (!viewer.seeking) return [];
+  const params: unknown[] = [viewer.seeking, prefs.age_min, prefs.age_max];
+  const t = viewer.isMember ? "p" : "c";
+  const where = [`${t}.gender = $1`, `${t}.id <> auth.uid()`,
+    `not exists (select 1 from public.interests i where (i.from_id = auth.uid() and i.to_id = ${t}.id)
+                                                  or (i.to_id = auth.uid() and i.from_id = ${t}.id))`];
+  where.push(viewer.isMember ? `date_part('year', age(p.date_of_birth)) between $2 and $3` : `c.age between $2 and $3`);
+  if (prefs.religions.length) { params.push(prefs.religions); where.push(`${t}.religion = any($${params.length})`); }
+  if (prefs.states.length) { params.push(prefs.states); where.push(`${t}.state = any($${params.length})`); }
+  if (viewer.isMember) {
+    where.push(`p.status = 'approved'`);
+    if (prefs.marital.length) { params.push(prefs.marital); where.push(`p.marital_status = any($${params.length}::public.marital_status[])`); }
+  }
+  const sql = viewer.isMember
+    ? `select p.id, p.full_name as name, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state, p.religion,
+              p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo
+         from public.profiles p where ${where.join(" and ")}
+        order by (p.photo_path is not null) desc, p.updated_at desc limit 6`
+    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo
+         from public.profile_cards c where ${where.join(" and ")}
+        order by c.has_photo desc, c.id limit 6`;
+  return asUser(viewer.id, (q) => q<Card>(sql, params));
 }
 
 export type InterestState = "none" | "sent" | "received" | "matched" | "declined";

@@ -24,9 +24,9 @@ Delete `.localdb/` to start from the seed again. All seeded logins use the passw
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
-- `tests/db/`: 24 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 29 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 23 checks in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 25 checks in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a

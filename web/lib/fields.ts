@@ -81,3 +81,18 @@ export function phoneLabel(phone: string | null | undefined): string | null {
   const m = /^\+91(\d{5})(\d{5})$/.exec(phone);
   return m ? `+91 ${m[1]} ${m[2]}` : phone;
 }
+
+export const MANAGED_BY = [
+  { value: "self", label: "Myself" },
+  { value: "parent", label: "A parent" },
+  { value: "sibling", label: "A brother or sister" },
+  { value: "relative", label: "A relative" },
+  { value: "friend", label: "A friend" },
+] as const;
+
+/** "Profile created by her parent", or null when the person made it themself. */
+export function managedLabel(by: string | null | undefined, gender: "male" | "female"): string | null {
+  const their = gender === "male" ? "his" : "her";
+  const who: Record<string, string> = { parent: "parent", sibling: "brother or sister", relative: "relative", friend: "friend" };
+  return by && who[by] ? `Profile created by ${their} ${who[by]}` : null;
+}

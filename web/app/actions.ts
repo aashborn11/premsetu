@@ -6,12 +6,12 @@ import { z } from "zod";
 import { deleteAccount, signIn, signOut, signUp } from "@/lib/auth";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
-  reportProfile, sendInterest, setMyPhotoPath, setMyStatus, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
+  reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
-import { fieldErrors, loginSchema, profileSchema, registerSchema, reportSchema } from "@/lib/validation";
+import { fieldErrors, loginSchema, prefsSchema, profileSchema, registerSchema, reportSchema } from "@/lib/validation";
 
 // Every action: validate with Zod, take the user id from the session (never from
 // the form), and let the database's own rules have the final say.
@@ -138,6 +138,19 @@ export async function sendInterestAction(fd: FormData) {
   revalidatePath("/me");
   // Refused by the database: the daily limit, a block, or a profile that changed.
   if (r === "not_allowed") redirect(`/p/${to.data}?refused=1`);
+}
+
+// ── Partner preferences ─────────────────────────────────────────────────────
+export async function savePrefsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/preferences");
+  const parsed = prefsSchema.safeParse({
+    ageMin: fd.get("ageMin"), ageMax: fd.get("ageMax"),
+    religions: fd.getAll("religions"), states: fd.getAll("states"), marital: fd.getAll("marital"),
+  });
+  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  await savePrefs(v.id, parsed.data);
+  revalidatePath("/me");
+  return { ok: true, message: "Saved. Suggestions on My PremSetu now follow these preferences." };
 }
 
 // ── Shortlist and blocks ────────────────────────────────────────────────────

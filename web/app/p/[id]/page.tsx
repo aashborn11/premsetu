@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Lock, Phone } from "lucide-react";
 import { z } from "zod";
 import { viewProfile } from "@/lib/data";
-import { DIETS, FAMILY, heightLabel, incomeLabel, label, MANGLIK, MARITAL, phoneLabel } from "@/lib/fields";
+import { DIETS, FAMILY, heightLabel, incomeLabel, label, managedLabel, MANGLIK, MARITAL, phoneLabel } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
@@ -96,6 +96,7 @@ export default async function ProfilePage({ params, searchParams }: {
             <h1 className="text-3xl font-semibold">{p.full_name}</h1>
             <p className="text-lg text-muted">{p.age} · {[p.city, p.state].filter(Boolean).join(", ")}</p>
             <p>{[p.profession, p.education].filter(Boolean).join(" · ")}</p>
+            {managedLabel(p.managed_by, p.gender) && <p className="text-sm text-muted">{managedLabel(p.managed_by, p.gender)}</p>}
           </div>
         </div>
         {p.about && (

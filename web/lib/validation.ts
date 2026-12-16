@@ -40,6 +40,7 @@ export const registerSchema = z
     phone,
     gender: z.enum(["male", "female"], { message: "Choose who this profile is for." }),
     seeking: z.enum(["male", "female"], { message: "Choose who you are looking for." }),
+    managedBy: z.enum(["self", "parent", "sibling", "relative", "friend"]).catch("self"),
     consentTerms: z.literal("on", { message: "Agree to the Terms and Privacy Policy to continue." }),
     consentData: z.literal("on", { message: "Agree to how your details are shown to continue." }),
   })
@@ -87,6 +88,7 @@ export const profileSchema = z.object({
   diet: optionalEnum(["veg", "non_veg", "eggetarian", "vegan"]),
   familyType: optionalEnum(["nuclear", "joint"]),
   manglik: optionalEnum(["yes", "no", "dont_know"]),
+  managedBy: z.enum(["self", "parent", "sibling", "relative", "friend"]).catch("self"),
   about: optionalText(1200).refine((t) => !t || !hasContactDetails(t), {
     message: "Please remove phone numbers, emails and social media handles. Contact details are shared only after a mutual match.",
   }),
@@ -116,6 +118,20 @@ export const browseSchema = z.object({
   sort: z.enum(["new", "age"]).catch("new"),
   page: z.coerce.number().int().min(1).max(500).catch(1),
 });
+
+/** Checkbox groups arrive as several values under one name. */
+const many = <T extends readonly [string, ...string[]]>(values: T, max: number) =>
+  z.array(z.enum(values)).max(max).catch([]);
+
+export const prefsSchema = z
+  .object({
+    ageMin: z.coerce.number().int().min(18).max(80),
+    ageMax: z.coerce.number().int().min(18).max(80),
+    religions: many(RELIGIONS, 12),
+    states: many(STATES, 40),
+    marital: many(["never_married", "divorced", "widowed", "awaiting_divorce"] as const, 4),
+  })
+  .refine((v) => v.ageMin <= v.ageMax, { message: "The lower age must not be above the upper age.", path: ["ageMax"] });
 
 export const reportSchema = z.object({
   reason: trimmed(500).min(3, "Tell us briefly what is wrong."),

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { registerAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
-import { MONTHS } from "@/lib/fields";
+import { MANAGED_BY, MONTHS } from "@/lib/fields";
 
 const thisYear = new Date().getFullYear();
 const YEARS = Array.from({ length: thisYear - 18 - 1940 + 1 }, (_, i) => thisYear - 18 - i);
@@ -52,7 +52,15 @@ export function RegisterForm() {
       </fieldset>
 
       <div className="field">
-        <label htmlFor="fullName">Full name</label>
+        <label htmlFor="managedBy">Who is creating this profile?</label>
+        <select id="managedBy" name="managedBy" className="input" defaultValue={v.managedBy ?? "self"}>
+          {MANAGED_BY.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+        </select>
+        <p className="hint">Parents and family are welcome to make a profile, with the person&apos;s agreement.</p>
+      </div>
+
+      <div className="field">
+        <label htmlFor="fullName">Full name of the person getting married</label>
         <input id="fullName" name="fullName" className="input" autoComplete="name" defaultValue={v.fullName} required {...inv("fullName")} />
         <Err s={s} k="fullName" />
       </div>

@@ -256,6 +256,29 @@ await check('a member who is not matched still cannot see the number', async () 
   assert(!(await text(aditi)).includes('+91'), 'unmatched phone leaked');
 });
 
+// ── Round 3: preferences, suggestions, "created by" ──────────────────────
+await check('preferences drive "Suggested for you"', async () => {
+  await go(kavya, '/me');
+  assert((await text(kavya)).includes('Set what you are looking for'), 'no prompt before preferences');
+  await go(kavya, '/me/preferences');
+  await kavya.select('#ageMin', '28');
+  await kavya.select('#ageMax', '40');
+  await kavya.click('input[name=religions][value=Hindu]');
+  await clickButton(kavya, 'Save preferences');
+  await kavya.waitForFunction(() => document.body.innerText.includes('Suggestions on My PremSetu'), { timeout: 10000 });
+  await go(kavya, '/me');
+  const t = await text(kavya);
+  const block = t.slice(t.indexOf('Suggested for you'), t.indexOf('Matches'));
+  assert(block.includes('Arjun'), `Arjun (33, Hindu) should be suggested: ${block.slice(0, 200)}`);
+  assert(!block.includes('Karan') && !block.includes('Imran'), 'non-Hindu suggested');
+  assert(!block.includes('Rohan'), 'an existing match was suggested');
+  await kavya.screenshot({ path: 'shots/08-suggested.png', fullPage: true });
+});
+await check('a profile made by family says so', async () => {
+  await go(rohan, '/p/00000000-0000-4000-8000-000000002001');
+  assert((await text(rohan)).includes('Profile created by her parent'), 'no "created by" line on Aditi');
+});
+
 // ── Round 2: shortlist, block, filters, badge, accessibility ─────────────
 await check('shortlist: save a profile and find it on the shortlist page', async () => {
   await go(kavya, `/p/${ARJUN}`);
@@ -299,7 +322,7 @@ await check('the header shows waiting interests', async () => {
 await check('no serious accessibility problems on the main pages (axe)', async () => {
   const problems = [];
   for (const [p, path] of [[anon, '/'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],
-    [kavya, '/me'], [kavya, '/me/edit'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [admin, '/admin'], [anon, '/terms']]) {
+    [kavya, '/me'], [kavya, '/me/edit'], [kavya, '/me/preferences'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [admin, '/admin'], [anon, '/terms']]) {
     await go(p, path);
     await p.evaluate(AXE);
     const v = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations

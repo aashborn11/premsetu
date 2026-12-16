@@ -70,3 +70,24 @@ text fields kept their values. Fixed with `useFormKey` on both forms.
 ## Checks
 - Database rules **24/24** (8 new), unit **8/8**, end to end **23/23**, including an **axe accessibility
   scan of 11 pages** with no serious or critical issues. Typecheck, lint, build clean.
+
+---
+
+# Round 3: partner preferences and "created by" (18 Dec 2026)
+
+## New
+- **What you are looking for** (*My PremSetu → Set preferences*): age range, religions, marital status, states.
+  Private to the person; changing it never sends a live profile back to review (it lives in its own table).
+- **Suggested for you** on My PremSetu: up to six people who fit the preferences and with whom there is no
+  interest yet, photos first. Members get marital status matching too.
+- **Profile created by**: Myself / a parent / a brother or sister / a relative / a friend, asked at sign-up and
+  editable. Profiles made by family say so (“Profile created by her parent”), which is normal and expected in
+  Indian matrimony and builds trust.
+- Sign-up wording: “Full name of the person getting married”, with a note that family may make the profile
+  with the person's agreement.
+
+## Database (migration `20261218000001_preferences.sql`)
+- `partner_prefs` table, owner-only RLS, checks 18–80 and lower ≤ upper. `managed_by` column on profiles.
+
+## Checks
+- Database rules **29/29** (5 new), unit **8/8**, end to end **25/25** (axe scan now 12 pages). Build clean.

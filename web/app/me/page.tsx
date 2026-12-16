@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getMyProfile, missingFields, myInterests, type InterestRow } from "@/lib/data";
+import { getMyProfile, getPrefs, missingFields, myInterests, suggestions, type InterestRow } from "@/lib/data";
+import { ProfileCard } from "@/components/profile-card";
 import { requireViewer } from "@/lib/session";
 import {
   answerInterestAction, hideProfileAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
@@ -26,7 +27,8 @@ function Person({ r, children }: { r: InterestRow; children?: React.ReactNode })
 
 export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string }> }) {
   const [{ paid, blocked }, v] = await Promise.all([searchParams, requireViewer()]);
-  const [p, ints] = await Promise.all([getMyProfile(v.id), myInterests(v.id)]);
+  const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
+  const suggested = prefs ? await suggestions(v, prefs) : [];
   if (!p) {
     return (
       <div className="container-narrow py-12">
@@ -99,6 +101,28 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 <form action={unhideProfileAction}><SubmitButton pending="Sending…">Show my profile again</SubmitButton></form>
               )}
             </div>
+          </section>
+
+          <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="suggested-h" className="font-semibold text-lg">Suggested for you</h2>
+              <Link href="/me/preferences" className="text-sm">{prefs ? "Change what you are looking for" : "Set preferences"}</Link>
+            </div>
+            {!prefs ? (
+              <div className="grid gap-3 justify-items-start">
+                <p className="text-muted">Tell us the age, religion and places you prefer, and we will suggest people here.</p>
+                <Link href="/me/preferences" className="btn btn-secondary">Set what you are looking for</Link>
+              </div>
+            ) : suggested.length === 0 ? (
+              <p className="text-muted">
+                Nobody new fits all your preferences right now. Try a wider age range or more states, or{" "}
+                <Link href="/browse">browse everyone</Link>.
+              </p>
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {suggested.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} />)}
+              </ul>
+            )}
           </section>
 
           <section className="card p-6 grid gap-1" aria-labelledby="matches-h">
