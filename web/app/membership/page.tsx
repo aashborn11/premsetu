@@ -8,7 +8,10 @@ import { startCheckoutAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { getT } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Membership" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("nav.membership") };
+}
 export const dynamic = "force-dynamic";
 
 

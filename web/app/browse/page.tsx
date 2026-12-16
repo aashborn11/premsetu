@@ -8,7 +8,10 @@ import { ProfileCard } from "@/components/profile-card";
 import { getT } from "@/lib/i18n";
 import { optLabel, relLabel } from "@/lib/i18n-dict";
 
-export const metadata: Metadata = { title: "Browse profiles" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("nav.browse") };
+}
 export const dynamic = "force-dynamic";
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);

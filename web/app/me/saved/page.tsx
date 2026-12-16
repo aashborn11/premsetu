@@ -5,7 +5,10 @@ import { requireViewer } from "@/lib/session";
 import { ProfileCard } from "@/components/profile-card";
 import { getT } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Your shortlist", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("me.shortlist"), robots: { index: false } };
+}
 
 export default async function SavedPage() {
   const v = await requireViewer("/me/saved");

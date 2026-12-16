@@ -148,3 +148,28 @@ text fields kept their values. Fixed with `useFormKey` on both forms.
   database **29/29**, end to end **27/27** (new: log in with a wrong password in Hindi, then check
   My PremSetu, a profile, edit profile and preferences are in Hindi). Typecheck, lint and build clean.
 - Screenshot: `shots/10-hindi-profile.png`.
+
+---
+
+# Round 7: login limit, Hindi tab titles, admin search (17 Dec 2026)
+
+## Safety
+- **Wrong-password limit.** After 5 wrong passwords for one email in 15 minutes, that email cannot log in
+  (the password is not even checked) until 15 minutes pass. A right password clears the count. This stops
+  someone guessing a member's password. Works in local and Supabase mode, on top of Supabase's own limits.
+- The database stores only a fingerprint (SHA-256) of the email, never the address, and visitors and
+  members cannot read or touch the table (migration `20261219000001_login_limit.sql`).
+- The message is in Hindi too: “कई बार ग़लत पासवर्ड डाला गया। 15 मिनट रुककर फिर कोशिश करें।”
+
+## Hindi
+- Browser tab titles follow the language (“मेरा प्रेमसेतु · PremSetu”, “अपनी प्रोफ़ाइल बदलें”, …).
+
+## Admin
+- **Find a profile** at the top of Admin: search by name, city, phone digits (any format, e.g. “98765 00011”)
+  or profile id. Each result shows status, membership, open reports and phone, with “Make live” and “Hide”
+  buttons (both logged in the audit log like every admin action).
+
+## Checks
+- Database **31/31** (new: the 5-try lock, the 15-minute window, a right password clears it, and nobody
+  but the server can read or call it), unit **12/12**, end to end **29/29** (new: admin search by name and
+  phone, “%%” matches nobody, 5 wrong passwords lock the login, Hindi tab title). Typecheck, lint, build clean.

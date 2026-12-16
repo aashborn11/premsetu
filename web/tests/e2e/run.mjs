@@ -290,6 +290,7 @@ await check('Hindi reaches signed-in pages and form errors', async () => {
   await go(p, '/me');
   let t = await text(p);
   assert(t.includes('नमस्ते') && t.includes('आपको मिली रुचि') && t.includes('सदस्यता'), 'My PremSetu not in Hindi');
+  assert((await p.title()).startsWith('मेरा प्रेमसेतु'), 'tab title not in Hindi: ' + (await p.title()));
   await go(p, '/p/00000000-0000-4000-8000-000000002001');
   t = await text(p);
   assert(t.includes('माता-पिता ने बनाई') && t.includes('वैवाहिक स्थिति') && t.includes('इस प्रोफ़ाइल की शिकायत करें'), 'profile not in Hindi');
@@ -365,6 +366,35 @@ await check('the header shows waiting interests', async () => {
   const badge = await sneha.$eval('header', (h) => h.innerText);
   assert(/My PremSetu\s*1/.test(badge), `badge missing: ${badge.replace(/\s+/g, ' ')}`);
 });
+await check('admin can find a profile by name and by phone digits', async () => {
+  await go(admin, '/admin?q=aditi');
+  let t = await text(admin);
+  assert(t.includes('Aditi Sharma') && t.includes('+91 98765 00011'), 'name search missed Aditi');
+  await go(admin, '/admin?q=' + encodeURIComponent('98765 00011'));
+  t = await text(admin);
+  assert(t.includes('Aditi Sharma'), 'phone search missed Aditi');
+  await go(admin, '/admin?q=' + encodeURIComponent('%%'));
+  assert((await text(admin)).includes('Nobody matches'), '% matched everyone');
+});
+
+await check('five wrong passwords lock the login for 15 minutes', async () => {
+  const p = await fresh();
+  for (let i = 0; i < 5; i++) {
+    await go(p, '/login');
+    await p.type('#email', `locked.${stamp}@example.test`);
+    await p.type('#password', 'Wrong' + i);
+    await submit(p);
+    await p.waitForFunction(() => document.body.innerText.includes("don't match"), { timeout: 10000 });
+  }
+  await go(p, '/login');
+  await p.type('#email', `locked.${stamp}@example.test`);
+  await p.type('#password', PW);
+  await submit(p);
+  await p.waitForFunction(() => document.body.innerText.includes('Too many wrong passwords'), { timeout: 10000 });
+  assert(p.url().includes('/login'), 'logged in while locked');
+  await p.browserContext().close();
+});
+
 await check('no serious accessibility problems on the main pages (axe)', async () => {
   const problems = [];
   for (const [p, path] of [[anon, '/'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],

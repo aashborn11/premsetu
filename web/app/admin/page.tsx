@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { adminOverview, adminQueue } from "@/lib/data";
+import { adminOverview, adminQueue, adminSearch } from "@/lib/data";
 import { mfaState } from "@/lib/auth";
-import { DIETS, heightLabel, label, MARITAL, rupees } from "@/lib/fields";
+import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees } from "@/lib/fields";
 import { requireAdmin } from "@/lib/session";
 import { adminReportAction, adminStatusAction } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
@@ -13,9 +13,13 @@ export const dynamic = "force-dynamic";
 
 const when = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export default async function AdminPage() {
-  const v = await requireAdmin();
-  const [queue, o, mfa] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState()]);
+const STATUS: Record<string, [string, string]> = {
+  draft: ["Draft", "badge-muted"], pending_review: ["To review", "badge-warn"], approved: ["Live", "badge-ok"], hidden: ["Hidden", "badge-muted"],
+};
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
+  const [queue, o, mfa, hits] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q)]);
 
   return (
     <div className="container-page py-10 grid gap-8">
@@ -35,6 +39,42 @@ export default async function AdminPage() {
           </div>
         ))}
       </dl>
+
+      <section className="grid gap-3" aria-labelledby="find">
+        <h2 id="find" className="text-xl font-semibold">Find a profile</h2>
+        <form role="search" className="flex flex-wrap gap-2 items-end" action="/admin">
+          <div className="field grow max-w-md">
+            <label htmlFor="q">Name, city, phone or profile id</label>
+            <input id="q" name="q" type="search" className="input" defaultValue={q} maxLength={60} />
+          </div>
+          <button className="btn btn-secondary" type="submit">Search</button>
+          {q && <Link href="/admin" className="btn btn-quiet">Clear</Link>}
+        </form>
+        {q.trim().length >= 2 && (
+          hits.length === 0 ? <p className="text-muted">Nobody matches “{q}”.</p> : (
+            <ul className="card divide-y divide-line" aria-label="Search results">
+              {hits.map((h) => (
+                <li key={h.id} className="p-4 flex flex-wrap gap-3 items-center justify-between">
+                  <div className="grid gap-1">
+                    <p>
+                      <Link href={`/p/${h.id}`} className="font-semibold">{h.full_name}</Link>, {h.age} · {h.gender === "male" ? "Man" : "Woman"}
+                      {" "}<span className={`badge ${STATUS[h.status]![1]} ml-1`}>{STATUS[h.status]![0]}</span>
+                      {h.is_member && <span className="badge badge-ok ml-1">Member</span>}
+                      {h.reports > 0 && <span className="badge badge-warn ml-1">{h.reports} open {h.reports === 1 ? "report" : "reports"}</span>}
+                    </p>
+                    <p className="text-sm text-muted">{[h.city, h.state, phoneLabel(h.phone)].filter(Boolean).join(" · ")}</p>
+                  </div>
+                  <form action={adminStatusAction} className="flex gap-2">
+                    <input type="hidden" name="id" value={h.id} />
+                    {h.status !== "approved" && <SubmitButton name="status" value="approved" className="btn btn-secondary" pending="…">Make live</SubmitButton>}
+                    {h.status !== "hidden" && <SubmitButton name="status" value="hidden" className="btn btn-danger" pending="…">Hide</SubmitButton>}
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
+      </section>
 
       <section className="grid gap-4" aria-labelledby="queue">
         <h2 id="queue" className="text-xl font-semibold">Review queue</h2>

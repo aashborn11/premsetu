@@ -11,7 +11,10 @@ import { SubmitButton } from "@/components/submit-button";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
-export const metadata: Metadata = { title: "My PremSetu", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("me.title"), robots: { index: false } };
+}
 export const dynamic = "force-dynamic";
 
 function Person({ r, children }: { r: InterestRow; children?: React.ReactNode }) {

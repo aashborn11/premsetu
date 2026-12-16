@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentViewer } from "@/lib/session";
 import { RegisterForm } from "./register-form";
-import { getLang } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
 import { translator } from "@/lib/i18n-dict";
 
-export const metadata: Metadata = { title: "Create a free profile" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("reg.title") };
+}
 
 export default async function RegisterPage() {
   if (await currentViewer()) redirect("/me");

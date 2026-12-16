@@ -9,7 +9,10 @@ import { ProfileForm } from "./profile-form";
 import { getLang, getT } from "@/lib/i18n";
 import { listText } from "@/lib/i18n-dict";
 
-export const metadata: Metadata = { title: "Edit your profile", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("ed.title"), robots: { index: false } };
+}
 export const dynamic = "force-dynamic";
 
 export default async function EditPage({ searchParams }: { searchParams: Promise<{ welcome?: string; incomplete?: string }> }) {

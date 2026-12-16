@@ -7,7 +7,10 @@ import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
 import { getLang, getT } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Account and privacy", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("me.account"), robots: { index: false } };
+}
 
 export default async function AccountPage() {
   const v = await requireViewer("/me/account");

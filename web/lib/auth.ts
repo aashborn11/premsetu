@@ -1,11 +1,11 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { createServerClient } from "@supabase/ssr";
 import { env } from "./env";
-import { asOwner } from "./db";
+import { asOwner, asService } from "./db";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 
@@ -117,8 +117,23 @@ export async function signUp(email: string, password: string): Promise<AuthResul
   return { ok: true, userId: row!.id };
 }
 
+/** After 5 wrong passwords for one email in 15 minutes, refuse logins for it until the window passes. */
+const LOCKED = "Too many wrong passwords. Please wait 15 minutes and try again.";
+const attemptKey = (mail: string) => createHash("sha256").update(`login:${mail}`).digest("hex");
+const loginAllowed = (key: string) =>
+  asService(async (q) => (await q<{ ok: boolean }>("select public.login_allowed($1) as ok", [key]))[0]?.ok ?? false);
+const noteLogin = (key: string, ok: boolean) => asService((q) => q("select public.note_login($1, $2)", [key, ok]));
+
 export async function signIn(email: string, password: string): Promise<AuthResult> {
   const mail = email.trim().toLowerCase();
+  const key = attemptKey(mail);
+  if (!(await loginAllowed(key))) return { ok: false, error: LOCKED };
+  const res = await checkCredentials(mail, password);
+  await noteLogin(key, res.ok);
+  return res;
+}
+
+async function checkCredentials(mail: string, password: string): Promise<AuthResult> {
   const fail: AuthResult = { ok: false, error: "That email and password don't match." };
   if (env().PREMSETU_MODE === "supabase") {
     const { data, error } = await (await supabase()).auth.signInWithPassword({ email: mail, password });

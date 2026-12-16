@@ -14,7 +14,10 @@ import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { ProfileSafety } from "./profile-safety";
 
-export const metadata: Metadata = { title: "Profile", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("p.title"), robots: { index: false } };
+}
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage({ params, searchParams }: {

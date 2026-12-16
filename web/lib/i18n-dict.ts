@@ -450,6 +450,8 @@ const en = {
   "err.invalid": "Choose an option.",
   "err.create": "Could not create the account.",
   "err.mfa": "Could not start set-up.",
+  "err.locked": "Too many wrong passwords. Please wait 15 minutes and try again.",
+  "p.title": "Profile",
 };
 
 export type Key = keyof typeof en;
@@ -893,6 +895,8 @@ const hi: Record<Key, string> = {
   "err.invalid": "कोई विकल्प चुनें।",
   "err.create": "खाता नहीं बन सका।",
   "err.mfa": "सेट-अप शुरू नहीं हो सका।",
+  "err.locked": "कई बार ग़लत पासवर्ड डाला गया। 15 मिनट रुककर फिर कोशिश करें।",
+  "p.title": "प्रोफ़ाइल",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

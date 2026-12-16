@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentViewer } from "@/lib/session";
 import { LoginForm } from "./login-form";
-import { getLang } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
 import { translator } from "@/lib/i18n-dict";
 
-export const metadata: Metadata = { title: "Log in" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("login.title") };
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;

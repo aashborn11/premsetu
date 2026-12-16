@@ -5,7 +5,10 @@ import { requireViewer } from "@/lib/session";
 import { PrefsForm } from "./prefs-form";
 import { getLang, getT } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "What you are looking for", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("pr.title"), robots: { index: false } };
+}
 
 export default async function PreferencesPage() {
   const v = await requireViewer("/me/preferences");

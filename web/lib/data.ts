@@ -483,3 +483,29 @@ export async function adminOverview(uid: string) {
     return { counts: counts!, reports, payments, audit };
   });
 }
+
+export type AdminHit = {
+  id: string; full_name: string; gender: "male" | "female"; age: number; city: string | null; state: string | null;
+  status: Status; is_member: boolean; phone: string | null; reports: number;
+};
+
+/** Admin search by name, city, phone digits or profile id. Runs as the admin, so RLS still applies. */
+export async function adminSearch(uid: string, term: string): Promise<AdminHit[]> {
+  const raw = term.trim().slice(0, 60);
+  if (raw.length < 2) return [];
+  const like = `%${raw.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const digits = raw.replace(/\D/g, "");
+  return asUser(uid, (q) =>
+    q<AdminHit>(
+      `select p.id, p.full_name, p.gender, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state, p.status,
+              p.is_member, c.phone,
+              (select count(*)::int from public.reports r where r.reported_id = p.id and r.resolved_at is null) as reports
+         from public.profiles p left join public.profile_contacts c on c.id = p.id
+        where p.full_name ilike $1 or p.city ilike $1
+           or (length($2) >= 5 and c.phone like '%' || $2 || '%')
+           or p.id::text = $3
+        order by p.updated_at desc limit 25`,
+      [like, digits, raw.toLowerCase()],
+    ),
+  );
+}
