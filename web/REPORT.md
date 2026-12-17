@@ -740,3 +740,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Hindi checked on the match moment, prompts and note openers (phone width): text fits, Mukta renders.
 - Phone menu checked open: solid card, nothing overlapping.
 - Checks: tsc, eslint, unit, build, e2e 41/41.
+
+## Round 36: install as an app, better share preview
+- Web app manifest (`app/manifest.ts`): "Add to home screen" opens PremSetu full-screen at My PremSetu, with the bottom tabs, rose theme colour. PNG icons generated at build (`/app-icon/192`, `/app-icon/512`, maskable) plus an iPhone `apple-icon`.
+- The WhatsApp/social share picture (`opengraph-image`) redrawn in the new style: logo, headline, three fact pills and three fanned initial cards (no real people). Profile pages still have no share preview and stay `noindex`.
+- Checks: tsc, eslint, unit, build, e2e 41/41.
