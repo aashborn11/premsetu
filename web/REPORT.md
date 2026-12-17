@@ -908,3 +908,10 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Demo data: the sample senders have phone numbers, so accepting in the demo shows the Call and WhatsApp buttons (before, Rohan saw "shows here when you are a member" although he is one).
 - If a matched member has no phone on file (shouldn't happen for real accounts, which need one to sign up), members now read "There is no phone number on their profile yet…" instead of being told to become a member.
 - Checks: tsc, eslint, unit 28, build, e2e 47/47 on local Postgres and on demo mode.
+
+## Round 66: sign-up in two short steps
+- Register was one long page (about 12 fields plus two consents). Like Hinge/Bumble onboarding, it is now **two steps** with a progress bar ("Step 1 of 2 · About the profile", then "Your account"): step 1 who and when (gender, looking for, who is creating it, name, date of birth), step 2 phone, email, password and consents. "Next: your account" checks step 1's fields first ("Please fill in everything on this step first." and focus on the first gap); "Back" returns without losing anything. It is still one form and one server action, so nothing changes on the server.
+- If the server refuses a step-1 field (e.g. a 19-year-old man, the legal-age rule), the form opens step 1 again with the message beside the field.
+- Without JavaScript, both steps show as one page, as before (a `<noscript>` style), and the step labels come back.
+- Home on phones: "Create free profile" and "Look around first" are full-width, equal buttons (they were two different widths).
+- e2e: the sign-up checks press Next between steps, and assert that step 2 will not open while step 1 is empty: 47/47.

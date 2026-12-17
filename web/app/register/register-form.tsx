@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { registerAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -11,6 +12,9 @@ import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 
 const thisYear = new Date().getFullYear();
 const YEARS = Array.from({ length: thisYear - 18 - 1940 + 1 }, (_, i) => thisYear - 18 - i);
+
+// Fields on step 1; a server error on one of them sends the person back there.
+const STEP1 = new Set(["gender", "seeking", "managedBy", "fullName", "dobDay", "dobMonth", "dobYear", "dob"]);
 
 function Err({ s, k }: { s: FormState; k: string }) {
   const m = s.errors?.[k];
@@ -24,11 +28,45 @@ export function RegisterForm({ lang }: { lang: Lang }) {
   const v = s.values ?? {};
   const inv = (k: string) => (s.errors?.[k] ? { "aria-invalid": true as const, "aria-describedby": `${k}-err` } : {});
 
+  // Two short steps instead of one long page (like modern sign-ups). Without JavaScript both show as one form.
+  const [step, setStep] = useState<1 | 2>(1);
+  const [stepErr, setStepErr] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const one = useRef<HTMLDivElement>(null);
+  // A new answer from the server with an error on step 1 (e.g. the legal age): show step 1 again.
+  const [seen, setSeen] = useState(s);
+  if (s !== seen) {
+    setSeen(s);
+    if (s.errors && Object.keys(s.errors).some((k) => STEP1.has(k))) setStep(1);
+  }
+  const go = (n: 1 | 2) => {
+    setStep(n);
+    setStepErr(false);
+    requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
+  const next = () => {
+    const bad = [...(one.current?.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[required]") ?? [])].find((e) => !e.checkValidity());
+    if (bad) { setStepErr(true); bad.focus(); return; }
+    go(2);
+  };
+
   if (s.ok) return <p className="notice notice-ok" role="status">{s.message}</p>;
 
   return (
     <form key={formKey} action={action} className="grid gap-5" noValidate>
-      <p className="eyebrow">1 · {t("reg.step1")}</p>
+      <noscript><style>{"[data-step]{display:grid!important}[data-step-nav]{display:none!important}[data-step-label]{display:block!important}"}</style></noscript>
+      <div ref={top} className="grid gap-2 scroll-mt-24" data-step-nav="">
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-bold text-rose">{t("reg.stepOf", { n: step })}</span>
+          <span className="text-muted">{step === 1 ? t("reg.step1") : t("reg.step2")}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5" aria-hidden="true">
+          <span className="h-1.5 rounded-full bg-rose" />
+          <span className={`h-1.5 rounded-full transition-colors ${step === 2 ? "bg-rose" : "bg-line"}`} />
+        </div>
+      </div>
+      <div ref={one} data-step="1" className={`grid gap-5 ${step === 1 ? "" : "hidden"}`}>
+      <p className="eyebrow hidden" data-step-label="">1 · {t("reg.step1")}</p>
       <fieldset className="grid gap-3">
         <legend className="label mb-1">{t("reg.for")}</legend>
         <div className="grid grid-cols-2 gap-3">
@@ -93,7 +131,17 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <Err s={s} k="dobYear" />
       </fieldset>
 
-      <p className="eyebrow border-t border-line pt-5">2 · {t("reg.step2")}</p>
+      {stepErr && <p className="error" role="alert">{t("reg.fillStep")}</p>}
+      <button type="button" onClick={next} className="btn btn-primary btn-lg w-full" data-step-nav="">
+        {t("reg.next")}<ArrowRight size={18} aria-hidden="true" />
+      </button>
+      </div>
+
+      <div data-step="2" className={`grid gap-5 ${step === 2 ? "" : "hidden"}`}>
+      <button type="button" onClick={() => go(1)} className="btn btn-quiet justify-self-start px-0" data-step-nav="">
+        <ArrowLeft size={17} aria-hidden="true" />{t("reg.back")}
+      </button>
+      <p className="eyebrow hidden" data-step-label="">2 · {t("reg.step2")}</p>
       <div className="field">
         <label htmlFor="phone">{t("reg.phone")}</label>
         <input id="phone" name="phone" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" defaultValue={v.phone} required {...inv("phone")} />
@@ -128,6 +176,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
       </div>
 
       <SubmitButton className="btn btn-primary btn-lg w-full" pending={t("reg.pending")}>{t("reg.submit")}</SubmitButton>
+      </div>
       <p className="text-center text-muted">{t("reg.have")} <Link href="/login">{t("nav.login")}</Link></p>
     </form>
   );

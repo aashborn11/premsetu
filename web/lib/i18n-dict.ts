@@ -751,6 +751,10 @@ const en = {
   "rc.note": "{name} wrote:",
   "rc.see": "See {name}'s profile",
   "p.phoneNone": "There is no phone number on their profile yet. We will show it here as soon as they add one.",
+  "reg.stepOf": "Step {n} of 2",
+  "reg.next": "Next: your account",
+  "reg.back": "Back",
+  "reg.fillStep": "Please fill in everything on this step first.",
 };
 
 export type Key = keyof typeof en;
@@ -1495,6 +1499,10 @@ const hi: Record<Key, string> = {
   "rc.note": "{name} ने लिखा:",
   "rc.see": "{name} की प्रोफ़ाइल देखें",
   "p.phoneNone": "इनकी प्रोफ़ाइल पर अभी फ़ोन नंबर नहीं है। जैसे ही वे जोड़ेंगे, यहाँ दिख जाएगा।",
+  "reg.stepOf": "चरण {n} / 2",
+  "reg.next": "आगे: आपका अकाउंट",
+  "reg.back": "पीछे",
+  "reg.fillStep": "पहले इस चरण की सारी जानकारी भरें।",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

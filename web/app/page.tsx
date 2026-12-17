@@ -59,7 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               {t("home.title")}
             </h1>
             <p className="text-lg sm:text-xl text-muted max-w-xl">{t("home.lead")}</p>
-            <div className="flex flex-wrap gap-3">{primary}</div>
+            <div className="grid sm:flex sm:flex-wrap gap-3">{primary}</div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
               {[t("home.point1"), t("home.point2"), t("home.point3")].map((x) => (
                 <li key={x} className="flex gap-1.5 items-center">

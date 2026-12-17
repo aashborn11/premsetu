@@ -63,6 +63,11 @@ const until = async (p, fn, opts = { timeout: 15000 }) => { await p.waitForFunct
 // Page transitions (View Transitions) draw over the page for ~0.3s and swallow clicks meanwhile: wait them out.
 const transitionsDone = (p) => p.waitForFunction(() => !document.documentElement.getAnimations({ subtree: true })
   .some((a) => String(a.effect?.pseudoElement ?? '').startsWith('::view-transition')), { timeout: 5000 }).catch(() => {});
+// Sign-up step 1 → step 2 (a plain button, no request).
+const nextStep = async (p) => {
+  await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Next: your account').click());
+  await p.waitForFunction(() => document.querySelector('#phone')?.offsetParent, { timeout: 5000 });
+};
 const clickButton = async (p, label) => {
   await transitionsDone(p);
   const h = await p.$$('button');
@@ -137,12 +142,17 @@ await check('admin area needs a login', async () => {
 const kavya = await fresh();
 await check('sign-up refuses a 19-year-old man', async () => {
   await go(kavya, '/register');
+  // Step 1 must be complete before step 2 opens.
+  await kavya.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Next: your account').click());
+  await kavya.waitForFunction(() => document.body.innerText.includes('Please fill in everything on this step'), { timeout: 5000 });
+  assert(!(await kavya.$eval('#phone', (e) => !!e.offsetParent)), 'step 2 opened with step 1 empty');
   await kavya.click('input[name=gender][value=male]');
   await kavya.click('input[name=seeking][value=female]');
   await kavya.type('#fullName', 'Too Young');
   await kavya.select('select[name=dobDay]', '1');
   await kavya.select('select[name=dobMonth]', '1');
   await kavya.select('select[name=dobYear]', String(new Date().getFullYear() - 19));
+  await nextStep(kavya); // sign-up has two steps
   await kavya.type('#phone', '9000000001');
   await kavya.type('#email', `young.${stamp}@example.test`);
   await kavya.type('#password', NEW_PW);
@@ -162,6 +172,7 @@ await check('a woman of 26 can sign up and lands on her profile editor', async (
   await kavya.select('select[name=dobDay]', '14');
   await kavya.select('select[name=dobMonth]', '3');
   await kavya.select('select[name=dobYear]', String(new Date().getFullYear() - 26));
+  await nextStep(kavya); // sign-up has two steps
   await kavya.type('#phone', NEW_PHONE);
   await kavya.type('#email', NEW_EMAIL);
   await kavya.type('#password', NEW_PW);
