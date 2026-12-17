@@ -239,6 +239,24 @@ await check('suggestion cards: members see the photo, others only that one exist
   assert(card.includes('Photo for members'), `no "Photo for members" on Kavya's card: ${card}`);
   await a.browserContext().close();
 });
+await check('"only my matches": the photo disappears for other members, the profile stays live', async () => {
+  await go(kavya, '/me/account');
+  await kavya.click('input[name=visibility][value=matches]');
+  await clickButton(kavya, 'Save');
+  assert((await text(kavya)).includes('Saved. This applies straight away.'), 'no saved message');
+  await go(kavya, '/me');
+  assert((await text(kavya)).includes('Live'), 'the setting sent the profile back to review');
+  const r = await fresh();
+  await login(r, 'rohan@premsetu.test');
+  await go(r, '/me');
+  const html = await r.content();
+  assert(!html.includes(`/api/photo/${newId}`), 'Rohan (not matched) still gets the photo link');
+  const card = await r.$$eval('section[aria-labelledby=suggested-h] ul li', (ls, id) => ls.find((l) => l.querySelector(`a[href="/p/${id}"]`))?.innerText ?? '', newId);
+  assert(card.includes('Photo after you match'), `card does not say "Photo after you match": ${card}`);
+  const direct = await r.goto(`${BASE}/api/photo/${newId}`);
+  assert(direct.status() === 404, `photo served to an unmatched member (${direct.status()})`);
+  await r.browserContext().close();
+});
 
 // ── Membership via the test gateway ───────────────────────────────────────
 await check('pay with the test gateway → member', async () => {
@@ -280,6 +298,8 @@ await check('the receiver accepts → both see each other\'s number', async () =
   assert(ok, 'interest not received');
   await go(rohan, `/p/${newId}`);
   assert((await text(rohan)).includes('+91 91234 56780'), 'Rohan cannot see Kavya\'s number');
+  const img = await rohan.$eval(`img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
+  assert(img, 'after the match Rohan still cannot see Kavya\'s photo (only-matches setting)');
   await go(kavya, `/p/${ROHAN}`);
   assert((await text(kavya)).includes('+91 98765 00001'), 'Kavya cannot see Rohan\'s number');
   await kavya.screenshot({ path: 'shots/06-match.png', fullPage: true });

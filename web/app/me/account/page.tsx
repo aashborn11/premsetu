@@ -2,9 +2,9 @@ import { EmptyState } from "@/components/empty-state";
 import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { myBlocks } from "@/lib/data";
+import { getMyProfile, myBlocks } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
-import { unblockAction } from "@/app/actions";
+import { photoVisibilityAction, unblockAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
 import { getLang, getT } from "@/lib/i18n";
@@ -14,9 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("me.account"), robots: { index: false } };
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ photo?: string }> }) {
   const v = await requireViewer("/me/account");
-  const blocks = await myBlocks(v.id);
+  const [{ photo }, blocks, me] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id)]);
+  const vis = me?.photo_visibility ?? "members";
   const [t, lang] = [await getT(), await getLang()];
   return (
     <div className="container-narrow py-10 grid gap-6">
@@ -29,12 +30,35 @@ export default async function AccountPage() {
         <h2 id="who" className="font-semibold text-lg">{t("ac.who")}</h2>
         <dl className="facts">
           <dt>{t("ac.anyone")}</dt><dd>{t("ac.anyoneD")}</dd>
-          <dt>{t("ac.members")}</dt><dd>{t("ac.membersD")}</dd>
+          <dt>{t("ac.members")}</dt><dd>{vis === "matches" ? t("ac.membersDMatches") : t("ac.membersD")}</dd>
           <dt>{t("ac.matches")}</dt><dd>{t("ac.matchesD")}</dd>
           <dt>{t("ac.never")}</dt><dd>{t("ac.neverD")}</dd>
         </dl>
         <p className="text-muted text-sm">{t("ac.signedA", { email: v.email })} <Link href="/me">{t("me.title")}</Link>.</p>
       </section>
+
+      {me && (
+        <section className="card p-6 grid gap-3" aria-labelledby="photo-vis">
+          <h2 id="photo-vis" className="font-semibold text-lg">{t("pv.title")}</h2>
+          {photo === "saved" && <p className="notice notice-ok" role="status">{t("pv.saved")}</p>}
+          <form action={photoVisibilityAction} className="grid gap-3">
+            <fieldset className="grid gap-2">
+              <legend className="sr-only">{t("pv.title")}</legend>
+              {(["members", "matches"] as const).map((o) => (
+                <label key={o} className="flex gap-3 items-start rounded-[10px] border border-line p-3 cursor-pointer has-[:checked]:border-rose has-[:checked]:bg-rose-soft/40">
+                  <input type="radio" name="visibility" value={o} defaultChecked={vis === o} className="mt-1 size-4 accent-[#b0164f]" />
+                  <span className="grid gap-0.5">
+                    <span className="font-semibold">{t(o === "members" ? "pv.members" : "pv.matches")}</span>
+                    <span className="text-sm text-muted">{t(o === "members" ? "pv.membersD" : "pv.matchesD")}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <p className="hint">{t("pv.noReview")}</p>
+            <SubmitButton className="btn btn-secondary justify-self-start">{t("pv.save")}</SubmitButton>
+          </form>
+        </section>
+      )}
 
       <section className="card p-6 grid gap-3" aria-labelledby="blocked">
         <h2 id="blocked" className="font-semibold text-lg">{t("ac.blocked")}</h2>

@@ -7,7 +7,7 @@ import { z } from "zod";
 import { deleteAccount, signIn, signOut, signUp } from "@/lib/auth";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
-  reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
+  reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { startMembershipCheckout } from "@/lib/payments";
@@ -124,6 +124,15 @@ export async function submitForReviewAction() {
   if (!p || missingFields(p).length) redirect("/me/edit?incomplete=1");
   await setMyStatus(v.id, "pending_review");
   revalidatePath("/me");
+}
+
+export async function photoVisibilityAction(form: FormData) {
+  const v = await requireViewer();
+  const vis = z.enum(["members", "matches"]).safeParse(form.get("visibility"));
+  if (!vis.success) redirect("/me/account");
+  await setPhotoVisibility(v.id, vis.data);
+  revalidatePath("/me/account");
+  redirect("/me/account?photo=saved#photo-vis");
 }
 
 export async function hideProfileAction() {

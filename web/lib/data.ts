@@ -41,6 +41,10 @@ export type Profile = {
   manglik: string | null;
   about: string | null;
   photo_path: string | null;
+  /** Who may see the photo: all members, or only people this person has matched with. */
+  photo_visibility: "members" | "matches";
+  /** Whether the person reading this may see the photo (photo rule only; null photo is separate). */
+  photo_ok: boolean;
   managed_by: string;
   status: Status;
   is_member: boolean;
@@ -59,10 +63,16 @@ export type Card = {
   education?: string | null;
   height_cm?: number | null;
   gender?: Gender;
+  /** A photo exists (public fact). */
   has_photo: boolean;
+  /** This viewer may load it: only ever true for members the photo rule allows. */
+  photo_shown?: boolean;
+  /** The person shows their photo only to matches. */
+  photo_for_matches?: boolean;
 };
 
-const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth`;
+const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth,
+  public.photo_visible(p.id) as photo_ok`;
 
 export async function getViewer(user: { id: string; email: string }): Promise<Viewer> {
   return asUser(user.id, async (q) => {
@@ -154,6 +164,11 @@ export async function setMyPhotoPath(uid: string, path: string | null) {
   await asUser(uid, (q) => q(`update public.profiles set photo_path = $1 where id = auth.uid()`, [path]));
 }
 
+/** A privacy setting: does not send a live profile back to review (see profiles_guard). */
+export async function setPhotoVisibility(uid: string, vis: "members" | "matches") {
+  await asUser(uid, (q) => q(`update public.profiles set photo_visibility = $1 where id = auth.uid()`, [vis]));
+}
+
 export async function setMyStatus(uid: string, status: "pending_review" | "hidden") {
   await asUser(uid, (q) => q(`update public.profiles set status = $1 where id = auth.uid()`, [status]));
 }
@@ -203,10 +218,12 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
   const sql = viewer?.isMember
     ? `select p.id, p.full_name as name, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state,
               p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
+              (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
+              p.photo_visibility = 'matches' as photo_for_matches,
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
         order by ${order} ${lim}`
-    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
+    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches,
               count(*) over ()::int as total
          from public.profile_cards c where ${where.join(" and ")}
         order by ${order} ${lim}`;
@@ -252,10 +269,12 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
   }
   const sql = viewer.isMember
     ? `select p.id, p.full_name as name, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state, p.religion,
-              p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo
+              p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
+              (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
+              p.photo_visibility = 'matches' as photo_for_matches
          from public.profiles p where ${where.join(" and ")}
-        order by (p.photo_path is not null) desc, p.updated_at desc limit 6`
-    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo
+        order by (p.photo_path is not null and public.photo_visible(p.id)) desc, p.updated_at desc limit 6`
+    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches
          from public.profile_cards c where ${where.join(" and ")}
         order by c.has_photo desc, c.id limit 6`;
   return asUser(viewer.id, (q) => q<Card>(sql, params));
@@ -288,7 +307,7 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
       }
     }
     const [card] = await q<Card>(
-      `select id, first_name as name, gender, age, city, state, religion, profession, has_photo
+      `select id, first_name as name, gender, age, city, state, religion, profession, has_photo, photo_for_matches
          from public.profile_cards where id = $1`,
       [id],
     );
@@ -317,7 +336,8 @@ export async function setSaved(uid: string, id: string, save: boolean): Promise<
 
 export async function myShortlist(uid: string): Promise<Card[]> {
   return asUser(uid, (q) => q<Card>(
-    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo
+    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
+            c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown
        from public.shortlist s join public.profile_cards c on c.id = s.profile_id
       where s.user_id = auth.uid() order by s.created_at desc`));
 }
@@ -355,7 +375,7 @@ export async function pendingReceivedCount(uid: string): Promise<number> {
 export async function photoPathFor(viewerId: string | null, id: string): Promise<string | null> {
   if (!viewerId) return null;
   return asUser(viewerId, async (q) => {
-    const [p] = await q<{ photo_path: string | null }>(`select photo_path from public.profiles where id = $1`, [id]);
+    const [p] = await q<{ photo_path: string | null }>(`select photo_path from public.profiles where id = $1 and public.photo_visible(id)`, [id]);
     return p?.photo_path ?? null;
   });
 }

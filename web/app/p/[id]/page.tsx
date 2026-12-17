@@ -97,7 +97,10 @@ export default async function ProfilePage({ params, searchParams }: {
           </p>
         )}
         <div className="card p-6 grid gap-5 sm:grid-cols-[auto_1fr] items-center">
-          <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={140} rounded="card" version={p.updated_at} />
+          <div className="grid gap-1.5 justify-items-center">
+            <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path && p.photo_ok} size={140} rounded="card" version={p.updated_at} />
+            {p.photo_path && !p.photo_ok && <span className="badge badge-muted"><Lock size={12} aria-hidden="true" />{t("sc.photoMatches")}</span>}
+          </div>
           <div className="grid gap-1">
             <h1 className="text-3xl font-semibold">{p.full_name}</h1>
             <p className="text-lg text-muted">{p.age} · {[p.city, p.state].filter(Boolean).join(", ")}</p>

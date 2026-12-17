@@ -493,6 +493,16 @@ const en = {
   "sc.photoOf": "Photo of {name}",
   "sc.photoMembers": "Photo for members",
   "sc.noPhoto": "No photo yet",
+  "sc.photoMatches": "Photo after you match",
+  "pv.title": "Who sees my photo",
+  "pv.members": "All members",
+  "pv.membersD": "Members see your photo on your profile and in lists.",
+  "pv.matches": "Only people I match with",
+  "pv.matchesD": "Others see your initials and “Photo after you match”. Your photo shows once you both say yes.",
+  "pv.noReview": "Changing this does not send your profile back for review.",
+  "pv.save": "Save",
+  "pv.saved": "Saved. This applies straight away.",
+  "ac.membersDMatches": "Your full profile. Your photo only after you match.",
 };
 
 export type Key = keyof typeof en;
@@ -979,6 +989,16 @@ const hi: Record<Key, string> = {
   "sc.photoOf": "{name} की फ़ोटो",
   "sc.photoMembers": "फ़ोटो सदस्यों के लिए",
   "sc.noPhoto": "अभी फ़ोटो नहीं",
+  "sc.photoMatches": "मैच के बाद फ़ोटो",
+  "pv.title": "मेरी फ़ोटो कौन देखे",
+  "pv.members": "सभी सदस्य",
+  "pv.membersD": "सदस्य आपकी फ़ोटो प्रोफ़ाइल पर और सूचियों में देखते हैं।",
+  "pv.matches": "सिर्फ़ जिनसे मेरा मैच हो",
+  "pv.matchesD": "बाक़ी लोगों को आपके नाम के अक्षर और “मैच के बाद फ़ोटो” दिखेगा। आप दोनों के हाँ कहने पर फ़ोटो दिखेगी।",
+  "pv.noReview": "इसे बदलने से आपकी प्रोफ़ाइल दोबारा जाँच में नहीं जाती।",
+  "pv.save": "सेव करें",
+  "pv.saved": "सेव हो गया। यह तुरंत लागू है।",
+  "ac.membersDMatches": "आपकी पूरी प्रोफ़ाइल। फ़ोटो सिर्फ़ मैच होने के बाद।",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

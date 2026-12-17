@@ -8,8 +8,9 @@ const TINTS = ["#fbe9ef", "#fdf1dc", "#e6f3ec", "#ece9fb", "#e6f0fb"];
 const INKS = ["#7a0f37", "#6b4000", "#14502f", "#3b2f8a", "#16467a"];
 
 // A suggested person, photo first (as people look at matrimony profiles). The photo only
-// loads for members, through /api/photo, which asks the database first. A non-member is
-// told a photo exists (the public card already says so), never shown it.
+// loads when the database says this viewer may see it (members; or only matches, if the person
+// chose that), through /api/photo, which asks the database again. Otherwise the card says a photo
+// exists and who can see it (the public card already says so), and never links to it.
 export async function SuggestionCard({ card, isMember }: { card: Card; isMember: boolean }) {
   const t = await getT();
   const place = [card.city, card.state].filter(Boolean).join(", ");
@@ -22,7 +23,7 @@ export async function SuggestionCard({ card, isMember }: { card: Card; isMember:
   return (
     <li className="card relative overflow-hidden grid hover:border-line-strong transition-colors">
       <div className="relative aspect-[4/5] bg-sunken">
-        {isMember && card.has_photo ? (
+        {isMember && card.photo_shown ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
           <img
             src={`/api/photo/${card.id}`}
@@ -37,9 +38,9 @@ export async function SuggestionCard({ card, isMember }: { card: Card; isMember:
           >
             <span aria-hidden="true" className="font-semibold text-4xl select-none">{initials}</span>
             <span className="absolute bottom-2 inset-x-2 flex items-center justify-center gap-1.5 rounded-full bg-surface/90 px-2 py-1 text-xs font-semibold text-muted">
-              {card.has_photo
-                ? <><Lock size={13} aria-hidden="true" />{t("sc.photoMembers")}</>
-                : <><Camera size={13} aria-hidden="true" />{t("sc.noPhoto")}</>}
+              {!card.has_photo
+                ? <><Camera size={13} aria-hidden="true" />{t("sc.noPhoto")}</>
+                : <><Lock size={13} aria-hidden="true" />{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}</>}
             </span>
           </div>
         )}

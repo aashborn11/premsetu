@@ -355,3 +355,29 @@ Sources: [Shaadi photo FAQ](https://response.shaadi.com/customer-relations/faq/p
 [BharatMatrimony prices (coupon site)](https://www.grabon.in/matrimony-coupons/) ·
 [Jeevansathi app listing](https://apps.apple.com/in/app/jeevansathi/id969994186) ·
 [Jeevansathi review](https://www.datingscout.com/jeevansathi/review)
+
+---
+
+# Round 13: “Who sees my photo” (17 Dec 2026)
+
+The first gap from round 12. Under *Account and privacy* each person chooses:
+- **All members** (as before, the default), or
+- **Only people I match with**: everyone else sees their initials and 🔒 “Photo after you match”; the photo appears
+  for the other person the moment both have said yes.
+
+## How it is enforced
+- In the database (migration `20261222000001_photo_visibility.sql`): a `photo_visibility` column and one function,
+  `photo_visible(profile)`, that every photo decision goes through: the photo route (`/api/photo`), the lists
+  (browse, suggestions, shortlist) and the profile page. Asking for the photo directly by its address gives 404.
+- Changing this setting **does not send a live profile back to review** (the guard trigger ignores this one column;
+  every other change still goes back, tested).
+- The public card says “Photo after you match” instead of promising a photo to members who would not get it.
+- Hindi: “मेरी फ़ोटो कौन देखे”, “सिर्फ़ जिनसे मेरा मैच हो”, “मैच के बाद फ़ोटो”.
+
+## Checks
+- Database **40/40** (new: default rule; a match sees it, an unmatched member does not, the owner always does;
+  the setting keeps the profile live but a city change still goes to review; only two values allowed; visitors
+  cannot call the function).
+- End to end **33/33** (new: Kavya chooses “only my matches” and stays Live; Rohan's card says “Photo after you
+  match” and asking `/api/photo/<id>` directly gives 404; after they match, Rohan sees her photo).
+- Unit **12/12**, typecheck, lint, build clean.
