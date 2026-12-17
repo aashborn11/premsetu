@@ -629,6 +629,13 @@ const en = {
   "browse.removeFilter": "Remove filter: {f}",
   "browse.ageChip": "Age {a}–{b}",
   "browse.withPhoto": "With photo",
+  "ed.pick": "Tap to choose a photo",
+  "ed.pickOr": "or drag it here",
+  "ed.chosen": "Ready to upload: {name}",
+  "ed.tips": "Tips for a good photo",
+  "ed.tip1": "Just you, face clearly visible",
+  "ed.tip2": "Daylight, no sunglasses or heavy filters",
+  "ed.tip3": "Recent: taken in the last year",
 };
 
 export type Key = keyof typeof en;
@@ -1251,6 +1258,13 @@ const hi: Record<Key, string> = {
   "browse.removeFilter": "फ़िल्टर हटाएँ: {f}",
   "browse.ageChip": "उम्र {a}–{b}",
   "browse.withPhoto": "फ़ोटो वाले",
+  "ed.pick": "फ़ोटो चुनने के लिए टैप करें",
+  "ed.pickOr": "या यहाँ खींचकर लाएँ",
+  "ed.chosen": "अपलोड के लिए तैयार: {name}",
+  "ed.tips": "अच्छी फ़ोटो के लिए सुझाव",
+  "ed.tip1": "सिर्फ़ आप, चेहरा साफ़ दिखे",
+  "ed.tip2": "दिन की रोशनी, बिना चश्मे या भारी फ़िल्टर के",
+  "ed.tip3": "हाल की: पिछले एक साल में ली गई",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

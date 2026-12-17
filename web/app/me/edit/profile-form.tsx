@@ -45,7 +45,7 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
       {s.errors && !s.ok && <p className="notice notice-bad" role="alert">{t("ed.check")}</p>}
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="text-lg font-semibold mb-3">{t("ed.basics")}</legend>
+        <legend className="eyebrow mb-3">{t("ed.basics")}</legend>
         {text("fullName", t("ed.fullName"))}
         {text("phone", t("ed.phone"), { type: "tel", mode: "tel", hint: t("ed.phoneHint") })}
         {select("maritalStatus", t("p.marital"), opts(MARITAL, "opt."), "")}
@@ -54,7 +54,7 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="text-lg font-semibold mb-3">{t("ed.relFam")}</legend>
+        <legend className="eyebrow mb-3">{t("ed.relFam")}</legend>
         {select("religion", t("p.religion"), religions)}
         {text("community", t("ed.community"), { hint: t("ed.communityHint") })}
         {text("motherTongue", t("p.tongue"), { ph: "Hindi" })}
@@ -64,20 +64,20 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="text-lg font-semibold mb-3">{t("ed.where")}</legend>
+        <legend className="eyebrow mb-3">{t("ed.where")}</legend>
         {text("city", t("ed.city"), { ph: "Meerut" })}
         {select("state", t("browse.state"), STATES, t("ed.chooseState"))}
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="text-lg font-semibold mb-3">{t("ed.eduWork")}</legend>
+        <legend className="eyebrow mb-3">{t("ed.eduWork")}</legend>
         {text("education", t("ed.edu"), { ph: t("ed.eduPh") })}
         {text("profession", t("p.work"), { ph: t("ed.workPh") })}
         {text("annualIncomeLakh", t("ed.income"), { mode: "numeric", ph: "8", hint: t("ed.incomeHint") })}
       </fieldset>
 
       <fieldset className="grid gap-2">
-        <legend className="text-lg font-semibold mb-3">{t("ed.aboutYou")}</legend>
+        <legend className="eyebrow mb-3">{t("ed.aboutYou")}</legend>
         <label htmlFor="about" className="sr-only">{t("ed.aboutYou")}</label>
         <textarea id="about" name="about" className="input" maxLength={1200} defaultValue={v.about ?? ""} {...inv("about")}
           placeholder={t("ed.aboutPh")} />
@@ -85,8 +85,8 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
         <E k="about" />
       </fieldset>
 
-      <div className="sticky bottom-0 -mx-5 md:-mx-7 px-5 md:px-7 py-4 bg-surface border-t border-line">
-        <SubmitButton pending={t("common.saving")}>{t("ed.save")}</SubmitButton>
+      <div className="sticky bottom-[4.6rem] md:bottom-0 z-10 -mx-5 md:-mx-7 px-5 md:px-7 py-4 bg-surface/95 backdrop-blur border-t border-line rounded-b-[20px]">
+        <SubmitButton className="btn btn-primary w-full sm:w-auto" pending={t("common.saving")}>{t("ed.save")}</SubmitButton>
       </div>
     </form>
   );

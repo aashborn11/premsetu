@@ -682,3 +682,9 @@ Checks: unit 19/19, end to end 40/40 (with the axe scan), typecheck, lint, build
 - Demo notice is one or two short lines on phones instead of four.
 
 Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
+
+## Round 26: edit profile
+- Photo inputs are now tap-to-choose drop zones with a live preview of the picked photo (`components/photo-picker.tsx`); the real file input stays in the form, so uploads work exactly as before.
+- On phones the sticky "Save profile" bar sits above the bottom tab bar instead of under it; full-width save button on phones.
+- Section legends use the small rose eyebrow style; larger profile photo.
+- Checks: tsc, eslint, unit 19/19, db 57/57, build, e2e 40/40.

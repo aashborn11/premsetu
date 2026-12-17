@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { removePhotoAction, uploadPhotoAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { PhotoPicker } from "@/components/photo-picker";
 import { translator, type Lang } from "@/lib/i18n-dict";
 
 export function PhotoForm({ hasPhoto, lang }: { hasPhoto: boolean; lang: Lang }) {
@@ -12,13 +13,13 @@ export function PhotoForm({ hasPhoto, lang }: { hasPhoto: boolean; lang: Lang })
     <div className="grid gap-3">
       <form action={action} className="grid gap-3">
         <div className="field">
-          <label htmlFor="photo">{hasPhoto ? t("ed.newPhoto") : t("ed.addPhoto")}</label>
-          <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" className="input py-2" aria-invalid={!!s.errors?.photo} />
-          <p className="hint">{t("ed.photoHint")}</p>
+          <p className="label">{hasPhoto ? t("ed.newPhoto") : t("ed.addPhoto")}</p>
+          <PhotoPicker id="photo" name="photo" lang={lang} invalid={!!s.errors?.photo} describedBy="photo-hint" />
+          <p className="hint" id="photo-hint">{t("ed.photoHint")}</p>
           {s.errors?.photo && <p className="error">{s.errors.photo}</p>}
           {s.ok && <p className="text-ok text-sm" role="status">{s.message}</p>}
         </div>
-        <SubmitButton className="btn btn-secondary justify-self-start" pending={t("ed.uploading")}>{t("ed.upload")}</SubmitButton>
+        <SubmitButton className="btn btn-primary justify-self-start" pending={t("ed.uploading")}>{t("ed.upload")}</SubmitButton>
       </form>
       {hasPhoto && (
         <form action={removePhotoAction}>

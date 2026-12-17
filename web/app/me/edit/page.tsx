@@ -34,10 +34,10 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
   };
 
   return (
-    <div className="container-narrow max-w-3xl py-10 grid gap-6">
+    <div className="container-narrow max-w-3xl py-8 md:py-10 grid gap-6">
       <div className="grid gap-2">
         <Link href="/me" className="text-sm">{t("common.back")}</Link>
-        <h1 className="text-3xl font-semibold">{welcome ? t("ed.welcome") : t("ed.title")}</h1>
+        <h1 className="text-4xl font-semibold">{welcome ? t("ed.welcome") : t("ed.title")}</h1>
         {p.status === "approved" && (
           <p className="text-muted">{t("ed.live")}</p>
         )}
@@ -48,7 +48,9 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
       )}
 
       <section className="card p-5 md:p-7 grid gap-4 sm:grid-cols-[auto_1fr] items-start" aria-labelledby="photo-h">
-        <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={112} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
+        <div className="grid gap-3 justify-items-center sm:justify-items-start">
+          <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={132} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
+        </div>
         <div className="grid gap-3">
           <h2 id="photo-h" className="text-lg font-semibold">{t("ed.photo")}</h2>
           <PhotoForm hasPhoto={!!p.photo_path} lang={lang} />
