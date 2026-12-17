@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
 import { z } from "zod";
-import { deleteAccount, signIn, signOut, signUp } from "@/lib/auth";
+import { deleteAccount, demoSignIn, signIn, signOut, signUp } from "@/lib/auth";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
@@ -65,6 +65,12 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   const res = await signIn(parsed.data.email, parsed.data.password);
   if (!res.ok) return out({ errors: { form: res.error }, values: values(fd) });
   redirect(safeNext(fd.get("next"), "/me"));
+}
+
+/** Demo site only: sign in as a sample account with one tap. */
+export async function demoLoginAction(fd: FormData) {
+  const ok = await demoSignIn(String(fd.get("email") ?? ""));
+  redirect(ok ? (fd.get("email") === "admin@premsetu.test" ? "/admin" : "/me") : "/login");
 }
 
 export async function logoutAction() {

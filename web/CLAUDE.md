@@ -14,6 +14,10 @@ a payment adapter (mock gateway until keys exist) · lucide-react icons.
 npm run dev:local     # embedded Postgres (.localdb/, port 54329) + next dev on :3000
 npm run start:local   # same, with the production build (run `npx next build` first)
 ```
+`npm run start:demo` runs the build with the **demo database** (`DATABASE_URL=pglite`, `PREMSETU_DEMO=1`):
+Postgres in WebAssembly inside the server process, built from the same migrations + seed at start, same
+roles and RLS, in memory only (resets on restart). This is what the public Vercel demo runs. It shows a
+demo notice and one-tap sample logins (`demoSignIn`, refused unless PREMSETU_DEMO=1 in local mode).
 First run creates the database from `supabase/migrations` + `supabase/seed.sql`.
 Delete `.localdb/` to start from the seed again. All seeded logins use the password
 `PremSetu@123`: `admin@premsetu.test`, `rohan@…` (member, matched with aditi), `aditi@…`,
@@ -27,7 +31,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - `tests/db/`: 57 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 39 checks in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 40 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a

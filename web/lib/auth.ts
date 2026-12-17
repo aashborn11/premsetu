@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { createServerClient } from "@supabase/ssr";
-import { env } from "./env";
+import { env, isDemo } from "./env";
 import { asOwner, asService } from "./db";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
@@ -201,4 +201,17 @@ export async function deleteAccount(userId: string) {
     await asOwner((q) => q("delete from auth.users where id = $1", [userId]));
   }
   await signOut();
+}
+
+// ── Demo site only: one-tap sign-in as a sample account ─────────────────────
+/** The sample accounts a visitor may try on the public demo, in the order shown. */
+export const DEMO_ACCOUNTS = ["rohan@premsetu.test", "aditi@premsetu.test", "arjun@premsetu.test", "admin@premsetu.test"] as const;
+
+/** Signs in as a sample account without a password. Refuses unless this is the demo site. */
+export async function demoSignIn(email: string): Promise<boolean> {
+  if (!isDemo() || env().PREMSETU_MODE !== "local" || !(DEMO_ACCOUNTS as readonly string[]).includes(email)) return false;
+  const [row] = await asOwner((q) => q<{ id: string }>("select id from auth.users where lower(email) = $1", [email]));
+  if (!row) return false;
+  await setLocalCookie(row.id);
+  return true;
 }

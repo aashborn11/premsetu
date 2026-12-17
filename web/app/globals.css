@@ -122,6 +122,11 @@
   .badge-warn { background: var(--color-warn-soft); color: var(--color-warn); }
   .badge-muted { background: var(--color-sunken); color: var(--color-muted); }
 
+  /* Public demo only: a thin dark bar above the header. */
+  .demo-banner { background: var(--color-ink); color: #fff; }
+  .demo-banner a { color: #fff; }
+  .demo-banner a:hover { color: var(--color-rose-soft); }
+
   .notice { border-radius: var(--radius-card); padding: 0.9rem 1rem; border: 1px solid; }
   /* A person's own words (interest note): set apart, plainly. */
   .quote { border-left: 3px solid var(--color-line-strong); padding: 0.25rem 0 0.25rem 0.75rem; color: var(--color-ink); white-space: pre-line; overflow-wrap: anywhere; }

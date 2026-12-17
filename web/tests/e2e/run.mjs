@@ -46,7 +46,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
 const fresh = async () => { const ctx = await browser.createBrowserContext(); const p = await ctx.newPage(); await p.setViewport({ width: 1280, height: 900 }); return p; };
 const go = (p, path) => p.goto(BASE + path, { waitUntil: 'networkidle0' });
 const text = (p) => p.evaluate(() => document.body.innerText);
-const submit = async (p, selector = 'main form button[type=submit]') => {
+const submit = async (p, selector = 'main form:not([data-demo]) button[type=submit]') => {
   await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), p.click(selector)]);
 };
 // Waits out the loading outline (app/loading.tsx) after a client-side navigation.
@@ -531,7 +531,7 @@ await check('pay by UPI: QR and UPI ID shown; a wrong UTR is explained', async (
   await go(priya, '/membership');
   assert(await priya.$('#upi img[alt*="UPI QR code"]'), 'no QR code');
   const t = await text(priya);
-  assert(t.includes('premsetu.test@okaxis'), 'UPI ID not shown');
+  assert(t.includes('premsetu.test@okaxis') || t.includes('premsetu.demo@notarealbank'), 'UPI ID not shown');
   const href = await priya.$eval('#upi a[href^="upi://pay"]', (a) => a.getAttribute('href'));
   assert(href.includes('am=499.00') && href.includes('cu=INR'), `bad UPI link ${href}`);
   await priya.type('#utr', '12345');
@@ -602,6 +602,19 @@ await check('phone-width pages do not scroll sideways', async () => {
   }
   await go(kavya, '/');
   await kavya.screenshot({ path: 'shots/07-mobile-home.png', fullPage: true });
+});
+// Demo site only (start:demo / Vercel): a notice on every page and one-tap sample logins.
+await check('demo site: notice and one-tap sample accounts (skipped off the demo)', async () => {
+  const p = await fresh();
+  await go(p, '/');
+  if (!(await p.$('.demo-banner'))) { await p.browserContext().close(); return; }
+  assert((await text(p)).includes('not real people'), 'demo notice text missing');
+  await go(p, '/login');
+  await clickButton(p, 'Rohan · member, matched with Aditi');
+  await until(p, () => location.pathname === '/me', { timeout: 10000 });
+  assert((await text(p)).includes('Rohan'), 'not signed in as Rohan');
+  await p.screenshot({ path: 'shots/30-demo-login.png' });
+  await p.browserContext().close();
 });
 await check('deleting the account removes the profile', async () => {
   await go(kavya, '/me/account');

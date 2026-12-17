@@ -26,7 +26,9 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["pg"],
+  serverExternalPackages: ["pg", "@electric-sql/pglite"],
+  // Demo mode builds its database from these files at start-up.
+  outputFileTracingIncludes: { "/**": ["./supabase/**/*.sql", "./node_modules/@electric-sql/pglite/dist/**/*"] },
   turbopack: { root: import.meta.dirname },
   async headers() {
     return [

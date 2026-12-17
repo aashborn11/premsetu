@@ -15,9 +15,11 @@
     "typecheck": "tsc --noEmit",
     "test": "node --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/unit/register.mjs --test tests/unit/",
     "test:db": "node --test tests/db/",
-    "test:e2e": "node tests/e2e/run.mjs"
+    "test:e2e": "node tests/e2e/run.mjs",
+    "start:demo": "node scripts/start-demo.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "lucide-react": "^1.66.0",

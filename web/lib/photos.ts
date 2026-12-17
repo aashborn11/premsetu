@@ -1,7 +1,7 @@
 import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { env } from "./env";
+import { env, writableDir } from "./env";
 
 // Photos are private. Supabase mode: the private "photos" bucket, served through
 // 60-second signed URLs. Local mode: files under .local-uploads/. Either way the
@@ -9,7 +9,7 @@ import { env } from "./env";
 // (as the viewer) whether they may see that profile.
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-const LOCAL_DIR = join(process.cwd(), ".local-uploads");
+const LOCAL_DIR = writableDir(".local-uploads");
 
 /** Detect the real file type from its first bytes; never trust the file name or browser. */
 export function sniffImage(buf: Buffer): { ext: "jpg" | "png" | "webp"; type: string } | null {

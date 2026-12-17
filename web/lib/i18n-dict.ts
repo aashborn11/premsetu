@@ -547,6 +547,15 @@ const en = {
   "md.title": "Your data",
   "md.body": "Download everything PremSetu keeps about you: your profile, phone number, photos list, preferences, interests, shortlist, blocks and payments. One file, readable in any text editor.",
   "md.button": "Download my data",
+  "demo.banner": "Demo site: sample profiles, not real people. Payments are pretend and changes are cleared now and then.",
+  "demo.tryLink": "Try a sample account",
+  "demo.try": "Look around without signing up",
+  "demo.hint": "Tap a sample account to see PremSetu as that person.",
+  "demo.rohan": "Rohan · member, matched with Aditi",
+  "demo.aditi": "Aditi · matched with Rohan",
+  "demo.arjun": "Arjun · not a member yet",
+  "demo.admin": "PremSetu team · checks new profiles",
+  "demo.or": "or log in with your email",
 };
 
 export type Key = keyof typeof en;
@@ -1087,6 +1096,15 @@ const hi: Record<Key, string> = {
   "md.title": "आपका डेटा",
   "md.body": "प्रेमसेतु आपके बारे में जो कुछ रखता है, सब डाउनलोड करें: आपकी प्रोफ़ाइल, फ़ोन नंबर, फ़ोटो की सूची, पसंद, रुचियाँ, सेव की गई प्रोफ़ाइलें, ब्लॉक और भुगतान। एक फ़ाइल, जिसे किसी भी टेक्स्ट एडिटर में पढ़ सकते हैं।",
   "md.button": "मेरा डेटा डाउनलोड करें",
+  "demo.banner": "यह डेमो साइट है: नमूना प्रोफ़ाइल, असली लोग नहीं। पेमेंट नकली है और बदलाव समय-समय पर मिटा दिए जाते हैं।",
+  "demo.tryLink": "नमूना अकाउंट आज़माएँ",
+  "demo.try": "बिना साइन अप किए देखें",
+  "demo.hint": "किसी नमूना अकाउंट पर टैप करें और PremSetu को उनकी नज़र से देखें।",
+  "demo.rohan": "रोहन · सदस्य, अदिति से मैच",
+  "demo.aditi": "अदिति · रोहन से मैच",
+  "demo.arjun": "अर्जुन · अभी सदस्य नहीं",
+  "demo.admin": "PremSetu टीम · नई प्रोफ़ाइल जाँचती है",
+  "demo.or": "या अपने ईमेल से लॉग इन करें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

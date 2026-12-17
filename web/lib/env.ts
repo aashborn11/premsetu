@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 // Every server setting is read and checked here, once. Nothing else reads process.env.
 const schema = z.object({
@@ -25,6 +27,8 @@ const schema = z.object({
   MAIL_PROVIDER: z.enum(["outbox", "resend"]).default("outbox"),
   RESEND_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+  // 1 = public demo: shows a demo notice and one-tap sample logins. Pair with DATABASE_URL=pglite.
+  PREMSETU_DEMO: z.enum(["0", "1"]).default("0"),
 });
 
 type Env = z.infer<typeof schema>;
@@ -55,4 +59,14 @@ export function env(): Env {
   }
   cached = e;
   return e;
+}
+
+/** A folder the server may write to: the project folder locally, the temp folder on Vercel (read-only disk). */
+export function writableDir(name: string): string {
+  return join(process.env.VERCEL ? tmpdir() : process.cwd(), name);
+}
+
+/** True on the public demo site. */
+export function isDemo(): boolean {
+  return env().PREMSETU_DEMO === "1";
 }

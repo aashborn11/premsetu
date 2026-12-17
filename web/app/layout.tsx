@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getLang } from "@/lib/i18n";
 import { translator } from "@/lib/i18n-dict";
 import { SiteFooter } from "@/components/site-footer";
+import { DemoBanner } from "@/components/demo-banner";
 import "./globals.css";
 
 // The header shows who is signed in, so every page is rendered per request.
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-primary">
           {translator(lang)("skip")}
         </a>
+        <DemoBanner />
         <SiteHeader />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter />

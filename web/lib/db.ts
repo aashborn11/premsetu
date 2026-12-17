@@ -1,6 +1,7 @@
 import "server-only";
 import { Pool, type PoolClient } from "pg";
 import { env } from "./env";
+import { connectDemo, type DemoClient } from "./demo-db";
 
 // One pool per server process (kept on globalThis so dev hot-reloads reuse it).
 const g = globalThis as unknown as { __psPool?: Pool };
@@ -19,8 +20,8 @@ function pool(): Pool {
 
 export type Q = <T = Record<string, unknown>>(sql: string, params?: unknown[]) => Promise<T[]>;
 
-async function tx<T>(setup: (c: PoolClient) => Promise<void>, fn: (q: Q) => Promise<T>): Promise<T> {
-  const client = await pool().connect();
+async function tx<T>(setup: (c: PoolClient | DemoClient) => Promise<void>, fn: (q: Q) => Promise<T>): Promise<T> {
+  const client: PoolClient | DemoClient = env().DATABASE_URL === "pglite" ? await connectDemo() : await pool().connect();
   try {
     await client.query("begin");
     await setup(client);
