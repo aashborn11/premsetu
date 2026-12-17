@@ -596,3 +596,24 @@ form. This round changes the whole design system at once, so every page moves to
 - `npm test` and `npm run test:db` now work on Linux and Windows (quoted globs).
 
 Checks: unit 19/19, database 57/57, end to end 40/40 (with the axe scan), typecheck, lint, build clean.
+
+---
+
+# Round 21: a home page that sells (17 Dec 2026)
+
+Modelled on how Hinge, Bumble and the newer Shaadi/Jeevansathi landing pages work: one clear promise,
+real people above the fold, trust in numbers, then privacy, price and questions.
+
+- **Hero:** soft rose/saffron glow, a "Matrimony for every Indian family" pill, a big serif headline,
+  large pill buttons, and three approved profiles fanned like cards with floating "Interest accepted" /
+  "Checked by our team" chips. On phones, a row of profile avatars with the approved count instead.
+- **Facts strip:** ₹499 once · 1 day to check a profile · every religion, community and state ·
+  0 numbers shown before you both say yes. (All true by design, no made-up user counts or reviews.)
+- **People:** up to 8 photo-first cards.
+- **How it works:** three numbered tiles with icons.
+- **Privacy band** (dark plum): number stays yours, you choose who sees your photo, block and report.
+- **Price:** gradient-bordered ₹499 card, plus what is free.
+- **FAQ** as separate cards with a rotating plus; **closing call to action** on a deep brand gradient
+  (white text passes AA at every colour stop).
+
+Checks: unit 19/19, end to end 40/40 (with the axe scan), typecheck, lint, build clean.

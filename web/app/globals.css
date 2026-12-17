@@ -96,6 +96,8 @@
 
   /* Brand gradient (the logo's rose to saffron). Decoration and large text only. */
   .bg-brand { background: linear-gradient(120deg, #c2185b 0%, #e0335f 45%, #f0702a 100%); }
+  /* Deeper version for surfaces with white text on them (AA at every stop). */
+  .bg-brand-deep { background: linear-gradient(120deg, #9e1247 0%, #b8164f 50%, #b4420e 100%); }
   .text-brand {
     background: linear-gradient(100deg, #b0164f 10%, #d6304f 55%, #c25a06 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
