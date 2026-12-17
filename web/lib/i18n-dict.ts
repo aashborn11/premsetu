@@ -739,6 +739,10 @@ const en = {
   "th.dark": "Dark",
   "theme.dark": "Dark mode",
   "theme.light": "Light mode",
+  "share.btn": "Share with family",
+  "share.text": "Have a look at {name}'s profile on PremSetu:",
+  "share.copied": "Link copied: paste it to your family",
+  "share.wa": "WhatsApp",
 };
 
 export type Key = keyof typeof en;
@@ -1471,6 +1475,10 @@ const hi: Record<Key, string> = {
   "th.dark": "डार्क",
   "theme.dark": "डार्क मोड",
   "theme.light": "लाइट मोड",
+  "share.btn": "परिवार को भेजें",
+  "share.text": "PremSetu पर {name} की प्रोफ़ाइल देखिए:",
+  "share.copied": "लिंक कॉपी हो गया: परिवार को भेज दीजिए",
+  "share.wa": "WhatsApp",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

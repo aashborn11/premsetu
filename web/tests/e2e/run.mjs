@@ -502,7 +502,7 @@ await check('shortlist: save a profile and find it on the shortlist page', async
   await go(kavya, '/me/saved');
   assert((await text(kavya)).includes('Arjun'), 'not on the shortlist');
 });
-await check('heart on a card: pops, confirms with a toast, and undoes', async () => {
+await check('heart on a card pops and confirms with a toast; Share with family offers WhatsApp', async () => {
   await go(kavya, '/browse');
   const heart = await kavya.$('button[aria-pressed="false"]');
   assert(heart, 'no unsaved heart on browse');
@@ -513,6 +513,12 @@ await check('heart on a card: pops, confirms with a toast, and undoes', async ()
   assert(await heart.evaluate((b) => b.getAttribute('aria-pressed') === 'true'), 'heart did not fill');
   await heart.click();
   await until(kavya, () => document.querySelector('[data-toast]')?.innerText.includes('Removed'), { timeout: 10000 });
+  // "Share with family" (desktop Chrome has no share sheet here): the toast offers WhatsApp with the profile link.
+  await go(kavya, `/p/${ROHAN}`);
+  await kavya.evaluate(() => { const b = [...document.querySelectorAll('button')].find((e) => e.textContent.trim() === 'Share with family'); b.scrollIntoView({ block: 'center' }); b.click(); });
+  await kavya.waitForSelector('[data-toast] a[href^="https://wa.me/?text="]', { timeout: 10000 });
+  const wa = await kavya.$eval('[data-toast] a', (a) => decodeURIComponent(a.href));
+  assert(wa.includes(`/p/${ROHAN}`) && wa.includes('profile on PremSetu'), `share link: ${wa}`);
 });
 await check('block: the profile disappears, and unblocking brings it back', async () => {
   await go(kavya, `/p/${ARJUN}`);

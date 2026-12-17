@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 
-export type ToastDetail = { text: string; href?: string; link?: string };
+export type ToastDetail = { text: string; href?: string; link?: string; external?: boolean };
 
 /** Show a short confirmation at the bottom of the screen (above the phone tab bar). */
 export function toast(detail: ToastDetail) {
@@ -31,7 +31,9 @@ export function Toaster() {
         <div key={cur.n} data-toast="" className="toast pointer-events-auto flex items-center gap-3 rounded-full bg-plum text-white border border-white/10 pl-4 pr-2 py-2 shadow-[0_10px_30px_rgb(30_10_20/0.3)] max-w-md">
           <CheckCircle2 size={18} aria-hidden="true" className="text-[#7fd6b6] shrink-0" />
           <span className="text-sm font-semibold">{cur.text}</span>
-          {cur.href && cur.link ? (
+          {cur.href && cur.link && cur.external ? (
+            <a href={cur.href} target="_blank" rel="noopener noreferrer" className="ml-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold text-white no-underline hover:bg-white/25 hover:text-white">{cur.link}</a>
+          ) : cur.href && cur.link ? (
             <Link href={cur.href} className="ml-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold text-white no-underline hover:bg-white/25">{cur.link}</Link>
           ) : <span className="w-2" />}
         </div>

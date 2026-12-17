@@ -11,6 +11,7 @@ import { heightText, incomeText, managedText, optLabel, relLabel, type Key } fro
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
+import { ShareButton } from "@/components/share-button";
 import { PhotoStrip } from "@/components/photo-strip";
 import { Lightbox } from "@/components/lightbox";
 import { ActiveBadge } from "@/components/active-badge";
@@ -57,7 +58,8 @@ export default async function ProfilePage({ params, searchParams }: {
             </p>
           </div>
           {viewer?.seeking && viewer.seeking === c.gender && (
-            <div className="flex"><SaveButton id={c.id} saved={view.saved} /></div>
+            <div className="flex flex-wrap gap-2"><SaveButton id={c.id} saved={view.saved} />
+              <ShareButton path={`/p/${c.id}`} label={t("share.btn")} text={t("share.text", { name: c.name })} copied={t("share.copied")} wa={t("share.wa")} /></div>
           )}
           <div className="relative overflow-hidden card p-6 grid gap-4">
             <span aria-hidden="true" className="absolute -right-10 -top-10 size-40 rounded-full bg-brand opacity-10 blur-2xl" />
@@ -387,7 +389,12 @@ export default async function ProfilePage({ params, searchParams }: {
               <Link href="/membership" className="btn btn-primary">{t("p.becomeToSend")}</Link>
             )}
           </div>
-          {viewer?.seeking === p.gender && <SaveButton id={p.id} saved={saved} className="btn btn-secondary w-full" />}
+          {viewer?.seeking === p.gender && (
+            <div className="grid gap-2">
+              <SaveButton id={p.id} saved={saved} className="btn btn-secondary w-full" />
+              <ShareButton path={`/p/${p.id}`} label={t("share.btn")} text={t("share.text", { name: first! })} copied={t("share.copied")} wa={t("share.wa")} className="btn btn-secondary w-full" />
+            </div>
+          )}
           <ProfileSafety id={p.id} first={first!} />
         </aside>
       )}

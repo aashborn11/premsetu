@@ -882,3 +882,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Fixes found by the dark scan: the logo's "Prem"/"Setu" were fixed hex colours (now tokens), the card heart and photo badge used white backgrounds, the toast used the text colour as its background.
 - Checked: screenshots of home, login, register, My PremSetu, Browse, a profile, profile editor and account in dark on phone and desktop; axe finds no serious problems in dark on 18 pages; nothing scrolls sideways at 320/360px (the phone header keeps the toggle in the menu so it fits).
 - e2e: new check "dark mode: follows the system, passes axe, and the toggle and Auto choice are remembered": 47/47.
+
+## Round 62: "Share with family"
+- In India the family decides together, and today that happens in the family WhatsApp group. Every profile (full or card view) now has **Share with family**: on phones it opens the share sheet (WhatsApp, Messages…) with "Have a look at Priya's profile on PremSetu: <link>"; on desktop it copies that text and the toast offers a **WhatsApp** button (WhatsApp Web). English + Hindi.
+- Privacy: only the link is shared. Whoever opens it sees what the site already shows them (visitors and non-members get the public card only), so nothing new is exposed.
+- Profile side panel: Save and Share are stacked full-width buttons (side by side they wrapped to two lines on phones).
+- e2e: the heart/toast check now also shares Rohan's profile and checks the WhatsApp link carries it: 47/47.
