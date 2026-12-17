@@ -143,7 +143,11 @@ connectDatabase()
     });
   })
   .catch((error) => {
+    // Without a database the server cannot do anything useful. Exit with an error so the host
+    // (Render) reports a clear crash and restarts, instead of a live process that never opens
+    // its port and leaves every request hanging until the platform's port scan gives up.
     console.error("MongoDB connection failed:", error.message);
+    process.exit(1);
   });
 
 const shutdown = async () => {

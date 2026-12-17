@@ -223,3 +223,33 @@ After round 8's finding, every table a signed-in person can write to was checked
 ## Checks
 - Database **36/36** (new: photo outside own folder refused; pre-resolved report refused; block cannot be
   moved; unblock still works), unit **12/12**, end to end **29/29**. Typecheck, lint, build clean.
+
+---
+
+# Render crash, 16 Dec 2026 around 9:03 PM (investigated 17 Dec)
+
+The server on Render (`premsetu.onrender.com`) is the **old v1 app** (Express + MongoDB), deployed from `main`.
+
+## Cause
+1. **The database no longer exists.** The v1 server connects to the MongoDB Atlas cluster
+   `premsetu.jqtgpki.mongodb.net`. That name now gives "non-existent domain" in DNS: the cluster was deleted.
+2. **The server then hangs instead of stopping.** In `server/index.js`, if the database connection fails the
+   code only logs `MongoDB connection failed: querySrv ENOTFOUND …` and does nothing else. It never opens its
+   port and never exits. Render's free plan sleeps the service when idle; the next visit wakes it, the start
+   fails as above, Render waits for a port that never opens, and marks the instance as failed. Every request
+   in between hangs (on 17 Dec, `/api/health` gave no answer in 150 seconds).
+3. It was **not a deploy**: nothing has been pushed to `main` since 12 June. 9:03 PM is most likely the moment a
+   visit (or Render's own restart) woke the sleeping service. I could not open Render's logs or dashboard from
+   here, so the exact trigger at 9:03 is inferred, not read from the log.
+
+Reproduced on the laptop with the same settings: the process stays alive, prints that one line, and port
+5099 never answers.
+
+## Fix
+- **Done (on this branch only):** `server/index.js` now exits with code 1 when the database cannot be reached,
+  so Render shows a clear "exited with status 1" and the log line, instead of a silent hang. Checked locally:
+  it prints the error and exits 1. This is not on `main`, so it is not deployed (as asked).
+- **This does not bring v1 back.** Without a database v1 cannot work. Choose one (needs you):
+  - **Recommended:** suspend the Render service (Render dashboard → premsetu → Settings → Suspend) and launch
+    v2 (`premsetu/web`) on Vercel + Supabase when the Supabase slot and Cashfree are ready. v1's data is gone anyway.
+  - Or create a new Atlas cluster, put its address in Render's `MONGO_URI`, and redeploy. v1 would start empty.
