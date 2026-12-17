@@ -762,7 +762,10 @@ await check('demo site: notice and one-tap sample accounts (skipped off the demo
   demoSite = true;
   assert((await text(p)).includes('not real people'), 'demo notice text missing');
   await go(p, '/login');
-  await clickButton(p, 'Rohan · member, matched with Aditi');
+  // Each sample account is a row: name, then role ("member, matched with Aditi").
+  const row = await p.$('form[data-demo]:has(input[value="rohan@premsetu.test"]) button');
+  assert(row && (await row.evaluate((b) => b.innerText)).includes('member, matched with Aditi'), 'Rohan sample row missing');
+  await Promise.all([afterSubmit(p), row.click()]);
   await until(p, () => location.pathname === '/me', { timeout: 10000 });
   assert((await text(p)).includes('Rohan'), 'not signed in as Rohan');
   await p.waitForNetworkIdle({ idleTime: 300, timeout: 10000 }).catch(() => {});
