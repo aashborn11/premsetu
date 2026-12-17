@@ -485,3 +485,27 @@ The check now locks the profile first, so the second upload waits and is refused
 - Database **52/52** (new: two connections upload at the same moment, the 5th is refused).
 - End to end **36/36** (new: Kavya's file has her email, phone, extra photo and her note to Rohan; Rohan's file
   has her interest but not her note, email or number; a visitor gets 401). Unit **15/15**, typecheck, lint, build clean.
+
+---
+
+# Where things stand (end of the 17 Dec 2026 session)
+
+**Done this session, all on `rebuild/next-supabase` and pushed (nothing merged into `main`, nothing deployed):**
+rounds 7–9 pushed; Render crash explained (above); rounds 10–17: empty states, photo-first suggestion cards,
+comparison with the big sites, “who sees my photo”, “Active today/this week”, interest and match emails,
+up to 4 more photos, “Download my data”, plus the photo-limit race fix. Checks at the end: unit 15/15,
+database 52/52, end to end 36/36, typecheck, lint, build clean.
+
+**Needs you (in order):**
+1. **The live v1 site on Render is down for good** (its MongoDB Atlas cluster was deleted). Suspend the Render
+   service (recommended), or make a new Atlas cluster and set `MONGO_URI`. The exit-on-failure fix is only on this
+   branch; it reaches Render only if you merge to `main`.
+2. **A Supabase project** for v2 (the free plan is full: guild-press + beyondway). Then apply the migrations.
+3. **Cashfree account + KYC** for real payments (the mock gateway is refused in production).
+4. **Vercel project** with root `premsetu/web`.
+5. **Resend + a domain you own** to send the emails (`MAIL_PROVIDER=resend`, `RESEND_API_KEY`, `MAIL_FROM`).
+6. **Lawyer review** of the legal pages (and add “Download my data” to the privacy policy's right-to-access text).
+7. Decide whether to open a pull request from this branch (I did not open one).
+
+**Next rounds if you want more:** reports you filed in “Download my data” (needs a narrow read rule);
+a weekly “new people for you” email (needs a scheduler once on Vercel); letting people reorder photos.
