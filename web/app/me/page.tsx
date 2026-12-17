@@ -266,6 +266,12 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 })}
               </ul>
             )}
+            {ints.matches.length > 0 && (
+              <p className="text-sm text-muted flex gap-1.5 items-start pt-2">
+                <Shield size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
+                <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
+              </p>
+            )}
           </section>
 
           {ints.received.length === 0 && receivedSection}

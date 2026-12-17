@@ -369,6 +369,7 @@ await check('the receiver accepts → both see each other\'s number', async () =
   assert((await text(rohan)).includes('+91 91234 56780'), 'Rohan cannot see Kavya\'s number');
   const wa = await rohan.$$eval('a[href^="https://wa.me/"]', (as) => as.map((x) => x.getAttribute('href')));
   assert(wa.length && wa.every((h) => h.startsWith('https://wa.me/919123456780?text=') && h.includes('PremSetu')), `no WhatsApp link after the match: ${wa}`);
+  assert((await text(rohan)).includes('never send money'), 'no safety line where the number is shown');
   const img = await rohan.$eval(`img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(img, 'after the match Rohan still cannot see Kavya\'s photo (only-matches setting)');
   const more = await rohan.$eval(`section[aria-labelledby=more-photos] img[src="${extraSrc}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);

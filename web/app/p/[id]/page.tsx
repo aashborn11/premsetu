@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Blend, Heart, MessageCircle, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
+import { BadgeCheck, Blend, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
 import { inCommon } from "@/lib/common";
@@ -151,6 +151,10 @@ export default async function ProfilePage({ params, searchParams }: {
                 </a>
               </div>
             )}
+            <p className="text-sm text-white/85 flex gap-1.5 items-start">
+              <ShieldCheck size={16} aria-hidden="true" className="shrink-0 mt-0.5" />
+              <span>{t("sf.line")} <Link href="/safety" className="text-white font-semibold">{t("sf.link")}</Link></span>
+            </p>
           </section>
         )}
         {refused && interest === "none" && (
@@ -332,6 +336,10 @@ export default async function ProfilePage({ params, searchParams }: {
                     className="btn btn-secondary btn-lg" aria-label={t("wa.label", { name: first! })}>
                     <MessageCircle size={18} aria-hidden="true" />WhatsApp
                   </a>
+                  <p className="text-sm text-muted flex gap-1.5 items-start">
+                    <ShieldCheck size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
+                    <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
+                  </p>
                   </>
                 ) : (
                   <p className="text-muted">{t("p.phoneLater")}</p>

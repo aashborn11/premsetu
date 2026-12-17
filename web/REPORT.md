@@ -838,3 +838,7 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Matches list: the call button now has the same outline as the WhatsApp button next to it (it looked like a stray icon).
 - "It's a match!" copy now says "call or WhatsApp to introduce your families" (Hindi too), matching its two buttons. Phone screenshot checked.
 - Checks: tsc, eslint, unit 28, build, e2e 45/45.
+
+## Round 56: a safety line wherever a number appears
+- Matrimony fraud in India usually starts right after numbers are exchanged (requests for money, "customs fees", meeting alone). Wherever a match's number now shows (the "It's a match!" moment, the match card on the profile, the Matches list) there is one calm line: "Stay safe: talk first, meet in a public place with family, and never send money." with a link to Safety tips. English + Hindi.
+- e2e asserts the line next to the number: 45/45.

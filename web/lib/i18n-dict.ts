@@ -723,6 +723,8 @@ const en = {
   "wa.hello": "Namaste {name}, we matched on PremSetu. Shall we talk?",
   "wa.label": "Message {name} on WhatsApp",
   "browse.byActive": "Recently active first",
+  "sf.line": "Stay safe: talk first, meet in a public place with family, and never send money.",
+  "sf.link": "Safety tips",
 };
 
 export type Key = keyof typeof en;
@@ -1439,6 +1441,8 @@ const hi: Record<Key, string> = {
   "wa.hello": "नमस्ते {name}, PremSetu पर हमारा मैच हुआ है। क्या हम बात करें?",
   "wa.label": "{name} को WhatsApp पर मैसेज करें",
   "browse.byActive": "हाल में सक्रिय पहले",
+  "sf.line": "सावधान रहें: पहले बात करें, परिवार के साथ किसी सार्वजनिक जगह मिलें, और कभी पैसे न भेजें।",
+  "sf.link": "सुरक्षा सुझाव",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
