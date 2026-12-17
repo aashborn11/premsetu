@@ -698,6 +698,16 @@ const en = {
   "msg.pwSame": "Choose a password different from your current one.",
   "msg.pwWrong": "That is not your current password.",
   "msg.pwCurrent": "Enter your current password.",
+  "lb.close": "Close photo",
+  "lb.prev": "Previous photo",
+  "lb.next": "Next photo",
+  "lb.of": "{n} of {total}",
+  "yl.title": "How you look in lists",
+  "yl.body": "This is your card in Browse and suggestions.",
+  "yl.notLive": "Your card shows in lists once the team approves your profile.",
+  "yl.members": "Members see",
+  "yl.others": "Everyone else sees",
+  "yl.privacy": "Choose who sees your photo",
 };
 
 export type Key = keyof typeof en;
@@ -1389,6 +1399,16 @@ const hi: Record<Key, string> = {
   "msg.pwSame": "मौजूदा पासवर्ड से अलग पासवर्ड चुनें।",
   "msg.pwWrong": "यह आपका मौजूदा पासवर्ड नहीं है।",
   "msg.pwCurrent": "अपना मौजूदा पासवर्ड लिखें।",
+  "lb.close": "फ़ोटो बंद करें",
+  "lb.prev": "पिछली फ़ोटो",
+  "lb.next": "अगली फ़ोटो",
+  "lb.of": "{total} में से {n}",
+  "yl.title": "लिस्ट में आप ऐसे दिखते हैं",
+  "yl.body": "ब्राउज़ और सुझावों में आपका कार्ड ऐसा दिखता है।",
+  "yl.notLive": "टीम की मंज़ूरी के बाद आपका कार्ड लिस्ट में दिखेगा।",
+  "yl.members": "सदस्यों को",
+  "yl.others": "बाकी सबको",
+  "yl.privacy": "चुनें कि आपकी फ़ोटो कौन देखे",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

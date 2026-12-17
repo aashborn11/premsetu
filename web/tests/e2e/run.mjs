@@ -23,8 +23,10 @@ const CHROME = [
 let pass = 0, fail = 0;
 const results = [];
 async function check(name, fn) {
-  try { await fn(); pass++; results.push(`✔ ${name}`); }
-  catch (e) { fail++; results.push(`✖ ${name}\n    ${e.message.split('\n')[0]}`); }
+  const t0 = Date.now();
+  const secs = () => `(${((Date.now() - t0) / 1000).toFixed(1)}s)`;
+  try { await fn(); pass++; results.push(`✔ ${name} ${secs()}`); }
+  catch (e) { fail++; results.push(`✖ ${name} ${secs()}\n    ${e.message.split('\n')[0]}`); }
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
@@ -46,8 +48,14 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
 const fresh = async () => { const ctx = await browser.createBrowserContext(); const p = await ctx.newPage(); await p.setViewport({ width: 1280, height: 900 }); return p; };
 const go = (p, path) => p.goto(BASE + path, { waitUntil: 'networkidle0' });
 const text = (p) => p.evaluate(() => document.body.innerText);
+// A server action answers with a POST; a redirect then fetches the next page. Wait for both, without
+// sitting out a 30-second navigation timeout when the action only shows an error in place.
+const afterSubmit = async (p) => {
+  await p.waitForResponse((r) => r.request().method() === 'POST', { timeout: 20000 }).catch(() => {});
+  await p.waitForNetworkIdle({ idleTime: 400, timeout: 20000 }).catch(() => {});
+};
 const submit = async (p, selector = 'main form:not([data-demo]) button[type=submit]') => {
-  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), p.click(selector)]);
+  await Promise.all([afterSubmit(p), p.click(selector)]);
 };
 // Waits out the loading outline (app/loading.tsx) after a client-side navigation.
 const settle = (p) => p.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), { timeout: 15000 });
@@ -55,7 +63,7 @@ const until = async (p, fn, opts = { timeout: 15000 }) => { await p.waitForFunct
 const clickButton = async (p, label) => {
   const h = await p.$$('button');
   for (const b of h) if ((await b.evaluate((e) => e.textContent.trim())) === label) {
-    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), b.click()]);
+    await Promise.all([afterSubmit(p), b.click()]);
     await settle(p);
     return;
   }
@@ -204,6 +212,11 @@ await check('prompts: contact details refused; an answer shows on the profile', 
   await go(kavya, `/p/${id}`);
   const t = await text(kavya);
   assert(t.includes('A perfect Sunday for me') && t.includes('long phone call with my sister'), 'prompt not on the profile');
+  // Own profile: a preview of the list card, as members and as everyone else see it.
+  const cards = await kavya.$$eval('[aria-labelledby="preview-h"] figure', (fs) => fs.map((f) => f.innerText));
+  assert(cards.length === 2, 'no list-card preview on own profile');
+  assert(cards[0].includes('Morning chai') && !cards[1].includes('Morning chai'), 'preview shows the prompt to the wrong people');
+  assert(t.includes('once the team approves'), 'draft preview does not say it is not in lists yet');
 });
 await check('profile goes to review', async () => {
   await go(kavya, '/me');
@@ -241,7 +254,7 @@ await check('admin approves the profile and it is logged', async () => {
     if ((await a.evaluate((e) => e.innerText)).includes('Kavya Sharma')) {
       await a.$eval('input[name=note]', (e) => { e.value = 'e2e check'; });
       const btn = await a.$('button[value=approved]');
-      await Promise.all([admin.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), btn.click()]);
+      await Promise.all([afterSubmit(admin), btn.click()]);
       done = true; break;
     }
   }
@@ -342,7 +355,7 @@ await check('the receiver accepts → both see each other\'s number', async () =
   let ok = false;
   for (const li of items) if ((await li.evaluate((e) => e.innerText)).includes('Kavya')) {
     const b = await li.$('button[value=accept]');
-    if (b) { await Promise.all([rohan.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), b.click()]); ok = true; break; }
+    if (b) { await Promise.all([afterSubmit(rohan), b.click()]); ok = true; break; }
   }
   assert(ok, 'interest not received');
   assert(new URL(rohan.url()).pathname === `/p/${newId}` && (await text(rohan)).includes("It's a match!"), 'accepting does not open the match moment');
@@ -352,6 +365,15 @@ await check('the receiver accepts → both see each other\'s number', async () =
   assert(img, 'after the match Rohan still cannot see Kavya\'s photo (only-matches setting)');
   const more = await rohan.$eval(`section[aria-labelledby=more-photos] img[src="${extraSrc}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(more, 'after the match Rohan cannot see Kavya\'s second photo');
+  // Tapping a photo opens the full-screen viewer; arrows move; Escape closes.
+  await rohan.click('section[aria-labelledby=more-photos] a[data-lightbox]');
+  await rohan.waitForSelector('dialog[open] img', { timeout: 5000 });
+  assert((await rohan.$eval('dialog[open]', (d) => d.innerText)).includes('2 of 2'), 'viewer does not open on the tapped photo');
+  await rohan.keyboard.press('ArrowLeft');
+  await rohan.waitForFunction(() => document.querySelector('dialog[open]')?.innerText.includes('1 of 2'), { timeout: 3000 });
+  await rohan.screenshot({ path: 'shots/06b-viewer.png' });
+  await rohan.keyboard.press('Escape');
+  await rohan.waitForFunction(() => !document.querySelector('dialog[open]'), { timeout: 3000 });
   await go(kavya, `/p/${ROHAN}`);
   assert((await text(kavya)).includes('+91 98765 00001'), 'Kavya cannot see Rohan\'s number');
   await kavya.screenshot({ path: 'shots/06-match.png', fullPage: true });
@@ -654,7 +676,7 @@ await check('forgot password: a one-time link by email, then log in with the new
   await p.waitForSelector('#password[aria-invalid=true], .error', { timeout: 10000 });
   await p.$eval('#password', (e) => { e.value = ''; });
   await p.type('#password', 'Kavya5678');
-  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), clickButton(p, 'Save new password')]);
+  await clickButton(p, 'Save new password');
   await until(p, () => location.pathname === '/me', { timeout: 15000 });
   assert((await text(p)).includes('Your password is changed'), 'no confirmation after reset');
   // The link works once.

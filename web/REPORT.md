@@ -762,3 +762,12 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Account and privacy page: a "Password" card (current + new password with the live rules checklist). Wrong current password counts towards the same 5-tries lockout as logging in.
 - Security fix: in local mode a password reset or change did not end other sessions. The session cookie's signature now covers a fingerprint of the password hash, so changing it signs out every other browser; the one that made the change stays signed in. Supabase mode signs out other sessions too. (Side effect: everyone on a local/demo database logs in once more after this deploy.)
 - New e2e check (old session gone after reset, wrong current password refused, other browser signed out, this one kept): 43/43.
+
+## Round 40: full-screen photo viewer, faster e2e
+- Tap any profile photo (main or extra) to open it full-screen, Instagram/Hinge style: native `<dialog>` (focus trapped, Esc closes, focus returns to the photo), arrows and ←/→ keys, swipe on phones, "2 of 3" counter. English + Hindi labels. Photos still come only through `/api/photo` (the viewer reuses the same links).
+- e2e: each check now prints its time. The two slowest (login lockout 185 s, forgot password 126 s) were the test helper waiting out a 30-second navigation timeout after forms that answer in place; it now waits for the action's response and a quiet network instead.
+- New e2e step (open the extra photo, "2 of 2", ← gives "1 of 2", Esc closes); screenshot `shots/06b-viewer.png`.
+
+## Round 41: "How you look in lists" on your own profile
+- Viewing your own profile now shows your list card twice, side by side: as members see it (photo unless it is for matches only, height, first prompt, "Active today") and as everyone else sees it (initials, public facts only). Built from your own row with the same rules the card queries use, so nothing new is exposed. A link goes to "Who sees my photo". Drafts are told the card shows in lists once approved. Like Hinge/Bumble's "preview", it answers "what do people actually see?" before a member pays or uploads.
+- e2e: the prompts check also asserts the preview (prompt shown on the members card only, draft notice).

@@ -12,10 +12,13 @@ import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
 import { PhotoStrip } from "@/components/photo-strip";
+import { Lightbox } from "@/components/lightbox";
 import { ActiveBadge } from "@/components/active-badge";
 import { Portrait } from "@/components/portrait";
 import { SubmitButton } from "@/components/submit-button";
 import { NoteComposer } from "@/components/note-composer";
+import { SuggestionCard } from "@/components/suggestion-card";
+import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -155,15 +158,18 @@ export default async function ProfilePage({ params, searchParams }: {
           </p>
         )}
         <div className="card p-2 sm:p-3 grid gap-5 sm:grid-cols-[17rem_1fr] md:grid-cols-[19rem_1fr] items-start">
+          <Lightbox labels={{ close: t("lb.close"), prev: t("lb.prev"), next: t("lb.next"), of: t("lb.of") }}>
           <div className="grid gap-2">
             <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-sunken">
               {showPhoto ? (
-                // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
-                <img
-                  src={`/api/photo/${p.id}?v=${encodeURIComponent(p.updated_at)}`}
-                  alt={t("sc.photoOf", { name: p.full_name })}
-                  className="absolute inset-0 size-full object-cover"
-                />
+                <a href={`/api/photo/${p.id}?v=${encodeURIComponent(p.updated_at)}`} target="_blank" rel="noopener" data-lightbox className="absolute inset-0 cursor-zoom-in">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser */}
+                  <img
+                    src={`/api/photo/${p.id}?v=${encodeURIComponent(p.updated_at)}`}
+                    alt={t("sc.photoOf", { name: p.full_name })}
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                </a>
               ) : (
                 <Portrait id={p.id} name={p.full_name} className="absolute inset-0" textSize="text-7xl" />
               )}
@@ -181,6 +187,7 @@ export default async function ProfilePage({ params, searchParams }: {
               </section>
             )}
           </div>
+          </Lightbox>
           <div className="grid gap-4 p-3 sm:p-4 sm:pl-2 content-start">
             <div className="grid gap-1.5">
               {!own && <ActiveBadge days={p.active_days} t={t} />}
@@ -273,6 +280,37 @@ export default async function ProfilePage({ params, searchParams }: {
           </a>
         </div>
       )}
+
+      {own && (() => {
+        // How this profile shows up in other people's lists. Built from the owner's own row, using the
+        // same rules the card queries apply: members see the photo unless it is for matches only;
+        // visitors and non-members get the public card (no photo, height or prompt).
+        const card: Card = {
+          id: p.id, name: first ?? p.full_name, age: p.age, city: p.city, state: p.state, religion: p.religion,
+          profession: p.profession, education: p.education, height_cm: p.height_cm, gender: p.gender,
+          has_photo: !!p.photo_path, photo_shown: !!p.photo_path && p.photo_visibility !== "matches",
+          photo_for_matches: p.photo_visibility === "matches", active_days: 0, quote: p.prompts?.[0] ?? null,
+        };
+        return (
+          <aside className="grid gap-3 lg:sticky lg:top-24" aria-labelledby="preview-h">
+            <div className="grid gap-1">
+              <h2 id="preview-h" className="font-sans tracking-normal font-bold text-lg">{t("yl.title")}</h2>
+              <p className="text-sm text-muted">{p.status === "approved" ? t("yl.body") : t("yl.notLive")}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <figure className="grid gap-1.5 content-start">
+                <figcaption className="eyebrow">{t("yl.members")}</figcaption>
+                <ul className="grid"><SuggestionCard card={card} isMember /></ul>
+              </figure>
+              <figure className="grid gap-1.5 content-start">
+                <figcaption className="eyebrow">{t("yl.others")}</figcaption>
+                <ul className="grid"><SuggestionCard card={{ ...card, active_days: null, quote: null }} isMember={false} /></ul>
+              </figure>
+            </div>
+            <Link href="/me/account#photo-vis" className="text-sm font-semibold">{t("yl.privacy")}</Link>
+          </aside>
+        );
+      })()}
 
       {!own && (
         <aside id="act" className="grid gap-4 lg:sticky lg:top-24 scroll-mt-24">
