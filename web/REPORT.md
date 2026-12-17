@@ -668,3 +668,17 @@ Checks: end to end 40/40 (fresh database, with the axe scan), typecheck, lint, b
   glow) side by side; UPI section with numbered steps, the QR in a card, and a **Copy** button for the UPI ID.
 
 Checks: unit 19/19, end to end 40/40 (with the axe scan), typecheck, lint, build clean.
+
+---
+
+# Round 25: save with a heart, filters as chips (17 Dec 2026)
+
+- **Heart on every card** (home, browse, suggestions, shortlist) for signed-in people with a profile: one tap
+  saves to or removes from the shortlist, and it flips straight away (optimistic) while the server saves.
+  It is a plain form underneath, so it also works before JavaScript loads. Same database rules as before
+  (you can only save people whose card you can see and whose gender you seek).
+- **Browse:** the result count and the filters in use as rose **chips with ×**; each removes just that filter.
+  Filter box is two columns on phones, so results start higher up.
+- Demo notice is one or two short lines on phones instead of four.
+
+Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.

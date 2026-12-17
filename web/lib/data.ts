@@ -384,6 +384,12 @@ export async function setSaved(uid: string, id: string, save: boolean): Promise<
   }
 }
 
+/** The ids on this person's shortlist (their own rows only, by RLS), to draw the heart on cards. */
+export async function savedIds(uid: string): Promise<Set<string>> {
+  const rows = await asUser(uid, (q) => q<{ profile_id: string }>(`select profile_id from public.shortlist where user_id = auth.uid()`));
+  return new Set(rows.map((r) => r.profile_id));
+}
+
 export async function myShortlist(uid: string): Promise<Card[]> {
   return asUser(uid, (q) => q<Card>(
     `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,

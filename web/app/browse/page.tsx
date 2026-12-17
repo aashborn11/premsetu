@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { browse, PAGE_SIZE } from "@/lib/data";
+import { browse, PAGE_SIZE, savedIds } from "@/lib/data";
 import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
 import { EmptyState } from "@/components/empty-state";
-import { FileSearch, SearchX, Users } from "lucide-react";
+import { FileSearch, SearchX, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getT } from "@/lib/i18n";
 import { optLabel, relLabel } from "@/lib/i18n-dict";
@@ -24,7 +24,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const f = browseSchema.parse(raw);
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
   const [viewer, t] = await Promise.all([currentViewer(), getT()]);
-  const { cards, total } = await browse(viewer, f);
+  const [{ cards, total }, saved] = await Promise.all([browse(viewer, f), viewer?.seeking ? savedIds(viewer.id) : null]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (page: number) => {
     const q = new URLSearchParams();
@@ -58,13 +58,28 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     });
     if (relax.length === 0) everyone = (await browse(viewer, { minAge: 18, maxAge: 80, page: 1 })).total;
   }
+  // The filters in use, each as a chip that removes just that one.
+  const without = (...keys: string[]) => {
+    const q = new URLSearchParams();
+    for (const [k, val] of Object.entries(raw)) if (val && k !== "page" && !keys.includes(k)) q.set(k, val);
+    const qs = q.toString();
+    return qs ? `/browse?${qs}` : "/browse";
+  };
+  const chips: { label: string; href: string }[] = [];
+  if (f.minAge !== DEFAULT_AGE.minAge || f.maxAge !== DEFAULT_AGE.maxAge) chips.push({ label: t("browse.ageChip", { a: f.minAge, b: f.maxAge }), href: without("minAge", "maxAge") });
+  if (f.religion) chips.push({ label: relLabel(t, f.religion) ?? f.religion, href: without("religion") });
+  if (f.state) chips.push({ label: f.state, href: without("state") });
+  if (viewer?.isMember && f.marital) chips.push({ label: optLabel(t, f.marital) ?? f.marital, href: without("marital") });
+  if (viewer?.isMember && f.diet) chips.push({ label: optLabel(t, f.diet) ?? f.diet, href: without("diet") });
+  if (viewer?.isMember && f.tongue) chips.push({ label: f.tongue, href: without("tongue") });
+  if (f.photo) chips.push({ label: t("browse.withPhoto"), href: without("photo") });
   const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort === "age");
   const title = viewer?.seeking === "female" ? t("browse.title.female") : viewer?.seeking === "male" ? t("browse.title.male") : t("browse.title.profiles");
 
   return (
     <div className="container-page py-10 grid gap-8">
       <div className="grid gap-2">
-        <h1 className="text-3xl font-semibold">{title}</h1>
+        <h1 className="text-4xl font-semibold">{title}</h1>
         {!viewer && (
           <p className="text-muted">
             {t("browse.anonA")} <Link href="/register">{t("browse.anonB")}</Link> {t("browse.anonC")}
@@ -152,8 +167,19 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         </details>
       </form>
 
-      {total > 0 && cards.length > 0 && (
-        <p className="text-muted" role="status">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</p>
+      {(chips.length > 0 || (total > 0 && cards.length > 0)) && (
+        <div className="flex flex-wrap items-center gap-2 -mt-2">
+          {total > 0 && cards.length > 0 && (
+            <p className="font-bold mr-2" role="status">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</p>
+          )}
+          {chips.length > 0 && <span className="sr-only">{t("browse.active")}:</span>}
+          {chips.map((c) => (
+            <Link key={c.href} href={c.href} className="inline-flex items-center gap-1.5 rounded-full bg-rose-soft text-rose-ink pl-3 pr-2 py-1 text-sm font-semibold no-underline hover:bg-rose hover:text-white transition-colors"
+              aria-label={t("browse.removeFilter", { f: c.label })}>
+              {c.label}<X size={14} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
       )}
       {total === 0 && f.page > 1 && (
         <div className="card px-6" role="status">
@@ -183,7 +209,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       {cards.length > 0 && (
         <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} />)}
+          {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} />)}
         </ul>
       )}
 

@@ -4,14 +4,17 @@ import type { Card } from "@/lib/data";
 import { getT } from "@/lib/i18n";
 import { heightText, relLabel } from "@/lib/i18n-dict";
 import { Portrait } from "./portrait";
+import { HeartButton } from "./heart-button";
 
 // A person, photo first (the way people look at matrimony profiles, and at every modern
 // people app). The photo only loads when the database says this viewer may see it (members;
 // or only matches, if the person chose that), through /api/photo, which asks the database
 // again. Otherwise the card shows a gradient with initials and says who can see the photo,
 // and never links to it. Every card on the site is an approved profile, hence the check.
-export async function SuggestionCard({ card, isMember, extra = false, priority = false }: {
+export async function SuggestionCard({ card, isMember, extra = false, priority = false, saved }: {
   card: Card;
+  /** Shortlist state; leave out where the viewer cannot save (signed out, or no profile). */
+  saved?: boolean;
   isMember: boolean;
   /** Also show education (lists where there is room). */
   extra?: boolean;
@@ -49,6 +52,9 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
             <span aria-hidden="true" className={`size-2 rounded-full ${days! <= 7 ? "bg-ok" : "bg-line-strong"}`} />
             {active}
           </span>
+        )}
+        {saved !== undefined && (
+          <HeartButton id={card.id} saved={saved} saveLabel={t("sc.save", { name: card.name })} unsaveLabel={t("sc.unsave", { name: card.name })} />
         )}
         {!(isMember && card.photo_shown) && (
           <span className="badge badge-glass absolute bottom-2.5 left-2.5 right-2.5 justify-center text-muted text-xs sm:text-[0.8rem]">

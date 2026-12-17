@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getMyProfile, getPrefs, missingFields, myInterests, suggestions, type InterestRow } from "@/lib/data";
+import { getMyProfile, getPrefs, missingFields, myInterests, savedIds, suggestions, type InterestRow } from "@/lib/data";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { requireViewer } from "@/lib/session";
 import {
@@ -36,7 +36,7 @@ function Person({ r, children }: { r: InterestRow; children?: React.ReactNode })
 export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string }> }) {
   const [{ paid, blocked }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
-  const suggested = prefs ? await suggestions(v, prefs) : [];
+  const [suggested, saved] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id)]);
   const [t, lang]: [T, string] = [await getT(), await getLang()];
   if (!p) {
     return (
@@ -190,7 +190,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </EmptyState>
             ) : (
               <ul className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
-                {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} />)}
+                {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} />)}
               </ul>
             )}
           </section>

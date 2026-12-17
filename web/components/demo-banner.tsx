@@ -9,8 +9,8 @@ export async function DemoBanner() {
   const t = await getT();
   return (
     <div className="demo-banner" role="note">
-      <div className="container-page flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-sm">
-        <Info size={15} aria-hidden="true" className="shrink-0" />
+      <div className="container-page flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 py-1.5 sm:py-2 text-xs sm:text-sm text-center">
+        <Info size={15} aria-hidden="true" className="shrink-0 hidden sm:block" />
         <span>{t("demo.banner")}</span>
         <Link href="/login#demo" className="font-semibold underline underline-offset-2">{t("demo.tryLink")}</Link>
       </div>

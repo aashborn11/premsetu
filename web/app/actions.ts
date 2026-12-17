@@ -237,6 +237,8 @@ export async function toggleSavedAction(fd: FormData) {
   if (!id.success) return;
   await setSaved(v.id, id.data, fd.get("save") === "1");
   revalidatePath(`/p/${id.data}`);
+  revalidatePath("/browse");
+  revalidatePath("/");
   revalidatePath("/me");
   revalidatePath("/me/saved");
 }

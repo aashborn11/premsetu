@@ -623,6 +623,12 @@ const en = {
   "mem.trust1": "Pay once, keep it for life",
   "mem.trust2": "Switched on only when payment is confirmed",
   "mem.trust3": "Refund rules in plain words",
+  "sc.save": "Save {name} to your shortlist",
+  "sc.unsave": "Remove {name} from your shortlist",
+  "browse.active": "Filters on",
+  "browse.removeFilter": "Remove filter: {f}",
+  "browse.ageChip": "Age {a}–{b}",
+  "browse.withPhoto": "With photo",
 };
 
 export type Key = keyof typeof en;
@@ -1239,6 +1245,12 @@ const hi: Record<Key, string> = {
   "mem.trust1": "एक बार दें, हमेशा के लिए",
   "mem.trust2": "पेमेंट पक्का होने पर ही चालू",
   "mem.trust3": "रिफ़ंड के नियम सीधे शब्दों में",
+  "sc.save": "{name} को शॉर्टलिस्ट में सेव करें",
+  "sc.unsave": "{name} को शॉर्टलिस्ट से हटाएँ",
+  "browse.active": "लगे फ़िल्टर",
+  "browse.removeFilter": "फ़िल्टर हटाएँ: {f}",
+  "browse.ageChip": "उम्र {a}–{b}",
+  "browse.withPhoto": "फ़ोटो वाले",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

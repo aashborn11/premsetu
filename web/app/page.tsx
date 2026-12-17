@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Check, EyeOff, HeartHandshake, ImageIcon, PhoneOff, ShieldBan, Sparkles, UserPlus } from "lucide-react";
-import { browse } from "@/lib/data";
+import { browse, savedIds } from "@/lib/data";
 import { currentViewer } from "@/lib/session";
 import { ProfileCard } from "@/components/profile-card";
 import { Portrait } from "@/components/portrait";
@@ -26,6 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const FAQ = ([1, 2, 3, 4, 5, 6] as const).map((n) => ({ q: t(`home.q${n}`), a: t(`home.a${n}`) }));
   const { cards, total } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1 });
   const fan = cards.slice(0, 3);
+  const saved = viewer?.seeking ? await savedIds(viewer.id) : null;
 
   const primary = viewer ? (
     <>
@@ -145,7 +146,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <Link href="/browse" className="btn btn-secondary">{t("home.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {cards.slice(0, 8).map((c, i) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} priority={i < 4} />)}
+            {cards.slice(0, 8).map((c, i) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} priority={i < 4} saved={saved ? saved.has(c.id) : undefined} />)}
           </ul>
         </section>
       )}
