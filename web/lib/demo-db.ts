@@ -23,6 +23,8 @@ async function create(): Promise<PG> {
   const files = (await readdir(join(dir, "migrations"))).filter((f) => f.endsWith(".sql")).sort();
   for (const f of files) await db.exec(await readFile(join(dir, "migrations", f), "utf8"));
   await db.exec(await readFile(join(dir, "seed.sql"), "utf8"));
+  // Demo-only sample activity (interests waiting for the sample accounts' answer).
+  await db.exec(await readFile(join(dir, "demo-seed.sql"), "utf8"));
   return db;
 }
 

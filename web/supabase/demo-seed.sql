@@ -1,0 +1,18 @@
+-- Demo site only: lib/demo-db.ts runs this after seed.sql when DATABASE_URL=pglite.
+-- Not used by local mode, the tests or Supabase. It gives the one-tap sample accounts an interest
+-- waiting for their answer, so visitors see the Accept / Not now moment, the heart of the app.
+-- Senders are members (only members can send interest), and the notes follow the same rules as real ones.
+update public.profiles set is_member = true, member_since = now() - interval '9 days'
+  where id in ('00000000-0000-4000-8000-000000002004', '00000000-0000-4000-8000-000000001005', '00000000-0000-4000-8000-000000002005');
+-- (Not Priya or Karan: the e2e suite pays for membership as them, so they must start as non-members.)
+
+insert into public.interests (from_id, to_id, status, note, created_at) values
+  -- Harleen → Rohan
+  ('00000000-0000-4000-8000-000000002004', '00000000-0000-4000-8000-000000001001', 'pending',
+   'Namaste Rohan, my parents and I liked how close you are to your family. We would be happy to talk.', now() - interval '5 hours'),
+  -- Joseph → Aditi
+  ('00000000-0000-4000-8000-000000001005', '00000000-0000-4000-8000-000000002001', 'pending',
+   'Hello Aditi, long family breakfasts sound perfect to me too. Would your family like to talk?', now() - interval '1 day'),
+  -- Sana → Arjun (Arjun is not a member: he sees the interest and what membership adds)
+  ('00000000-0000-4000-8000-000000002005', '00000000-0000-4000-8000-000000001002', 'pending',
+   'Hi Arjun, I liked that you work with your father. Family business people understand family.', now() - interval '3 hours');

@@ -768,6 +768,8 @@ await check('demo site: notice and one-tap sample accounts (skipped off the demo
   await Promise.all([afterSubmit(p), row.click()]);
   await until(p, () => location.pathname === '/me', { timeout: 10000 });
   assert((await text(p)).includes('Rohan'), 'not signed in as Rohan');
+  // Demo data: an interest waits for Rohan's answer, so visitors see the Accept moment.
+  assert((await text(p)).includes('Harleen') && (await p.$('section[aria-labelledby=received-h] button[value=accept]')), 'no sample interest waiting for Rohan');
   await p.waitForNetworkIdle({ idleTime: 300, timeout: 10000 }).catch(() => {});
   await p.screenshot({ path: 'shots/30-demo-login.png' });
   await p.browserContext().close();

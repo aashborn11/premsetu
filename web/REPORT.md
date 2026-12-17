@@ -896,3 +896,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - e2e found that a click during the 0.3s transition is swallowed (the browser draws the transition on top). People don't click that fast, but the robot does: `clickButton` now waits for transitions to finish, and the forgot-password check waits for the new page's form instead of only the URL.
 - Checks: tsc, eslint, unit 28, build, e2e 47/47.
 - Also ran the whole e2e suite against demo mode (what the public demo runs): it caught that Round 59's new sample-account rows (name and role on two lines) no longer matched the demo check's button text. The check now finds Rohan's row by its account and checks the role text: 47/47 on demo and on local Postgres.
+
+## Round 64: the "someone likes you" moment, in the demo and redesigned
+- The demo's sample accounts never had an interest waiting for them, so visitors never saw the app's key moment. New `supabase/demo-seed.sql` (demo mode only, after the normal seed; tests and Supabase never load it): Harleen → Rohan, Joseph → Aditi, Sana → Arjun, each with a short note. The senders are made members, since only members can send interest. Priya and Karan stay non-members because the e2e suite pays as them.
+- "Interest you received" is redesigned like Hinge's Likes: a big rounded photo/portrait, "Name, age", "city · 5 hours ago", their note as a speech bubble, then two equal big buttons (♥ Accept / Decline) and "See Harleen's profile". It was a small avatar squeezed beside the note. English + Hindi time words ("5 hours ago", "कल").
+- Found while testing: at 360px the "Answer the interest waiting for you" button in an empty state was 58px too wide. Empty-state buttons now wrap their label.
+- e2e: the demo check asserts Rohan has an interest to accept. 47/47 on local Postgres and on demo mode.

@@ -10,7 +10,7 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
-import { Bookmark, Camera, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bookmark, Camera, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
@@ -32,6 +32,45 @@ async function Person({ r, children }: { r: InterestRow; children?: React.ReactN
         {r.note && <blockquote className="quote mt-1">{r.note}</blockquote>}
       </div>
       {children}
+    </li>
+  );
+}
+
+/** How long ago, in plain words: "5 hours ago", "2 days ago". */
+function ago(t: T, iso: string) {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 60) return t("ago.now");
+  const h = Math.round(mins / 60);
+  if (h < 24) return h === 1 ? t("ago.hour") : t("ago.hours", { n: h });
+  const d = Math.round(h / 24);
+  return d === 1 ? t("ago.day") : t("ago.days", { n: d });
+}
+
+/** Someone who sent you interest: photo-first, their note as a speech bubble, two big answers (like Hinge's Likes). */
+async function Received({ r }: { r: InterestRow }) {
+  const t = await getT();
+  return (
+    <li className="py-4 grid gap-3">
+      <div className="flex items-center gap-3">
+        <Link href={`/p/${r.other_id}`} className="shrink-0 rounded-[18px] no-underline" tabIndex={-1} aria-hidden="true">
+          <Avatar id={r.other_id} name={r.name} showPhoto={r.photo_shown} size={68} rounded="card" alt="" />
+        </Link>
+        <div className="grid min-w-0">
+          <Link href={`/p/${r.other_id}`} className="font-bold text-lg text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
+          <span className="text-sm text-muted">{[r.city, ago(t, r.created_at)].filter(Boolean).join(" · ")}</span>
+        </div>
+      </div>
+      {r.note && (
+        <blockquote className="relative rounded-2xl rounded-tl-md bg-blush px-4 py-3 text-ink whitespace-pre-line [overflow-wrap:anywhere]">
+          <span className="sr-only">{t("rc.note", { name: r.name })} </span>{r.note}
+        </blockquote>
+      )}
+      <form action={answerInterestAction} className="grid grid-cols-2 gap-2">
+        <input type="hidden" name="id" value={r.id} />
+        <SubmitButton name="answer" value="accept" className="btn btn-primary"><Heart size={17} aria-hidden="true" />{t("common.accept")}</SubmitButton>
+        <SubmitButton name="answer" value="decline" className="btn btn-secondary">{t("common.decline")}</SubmitButton>
+      </form>
+      <Link href={`/p/${r.other_id}`} className="text-sm justify-self-start">{t("rc.see", { name: r.name })}</Link>
     </li>
   );
 }
@@ -87,15 +126,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </EmptyState>
             ) : (
               <ul className="divide-y divide-line">
-                {ints.received.map((r) => (
-                  <Person key={r.id} r={r}>
-                    <form action={answerInterestAction} className="flex gap-2 w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
-                      <input type="hidden" name="id" value={r.id} />
-                      <SubmitButton name="answer" value="accept">{t("common.accept")}</SubmitButton>
-                      <SubmitButton name="answer" value="decline" className="btn btn-secondary">{t("common.decline")}</SubmitButton>
-                    </form>
-                  </Person>
-                ))}
+                {ints.received.map((r) => <Received key={r.id} r={r} />)}
               </ul>
             )}
           </section>
@@ -239,7 +270,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             {ints.matches.length === 0 ? (
               <EmptyState icon={HeartHandshake} title={t("empty.matchesTitle")}
                 actions={ints.received.length > 0
-                  ? <a href="#received-h" className="btn btn-secondary">{ints.received.length === 1 ? t("empty.answerOne") : t("empty.answerN", { n: ints.received.length })}</a>
+                  ? <a href="#received-h" className="btn btn-secondary btn-wrap">{ints.received.length === 1 ? t("empty.answerOne") : t("empty.answerN", { n: ints.received.length })}</a>
                   : null}>
                 {t("me.matchesNone")}
               </EmptyState>

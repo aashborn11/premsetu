@@ -743,6 +743,13 @@ const en = {
   "share.text": "Have a look at {name}'s profile on PremSetu:",
   "share.copied": "Link copied: paste it to your family",
   "share.wa": "WhatsApp",
+  "ago.now": "Just now",
+  "ago.hour": "1 hour ago",
+  "ago.hours": "{n} hours ago",
+  "ago.day": "Yesterday",
+  "ago.days": "{n} days ago",
+  "rc.note": "{name} wrote:",
+  "rc.see": "See {name}'s profile",
 };
 
 export type Key = keyof typeof en;
@@ -1479,6 +1486,13 @@ const hi: Record<Key, string> = {
   "share.text": "PremSetu पर {name} की प्रोफ़ाइल देखिए:",
   "share.copied": "लिंक कॉपी हो गया: परिवार को भेज दीजिए",
   "share.wa": "WhatsApp",
+  "ago.now": "अभी",
+  "ago.hour": "1 घंटा पहले",
+  "ago.hours": "{n} घंटे पहले",
+  "ago.day": "कल",
+  "ago.days": "{n} दिन पहले",
+  "rc.note": "{name} ने लिखा:",
+  "rc.see": "{name} की प्रोफ़ाइल देखें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

@@ -26,7 +26,8 @@ export function EmptyState({
       <div className="grid gap-1.5 min-w-0 justify-items-start">
         <p className="font-semibold text-ink">{title}</p>
         {children && <div className="text-muted">{children}</div>}
-        {actions && <div className="flex flex-wrap gap-2 mt-1.5">{actions}</div>}
+        {/* Buttons here sit beside an icon on narrow phones: let long labels wrap instead of widening the page. */}
+        {actions && <div className="flex flex-wrap gap-2 mt-1.5 max-w-full [&_.btn]:max-w-full [&_.btn]:whitespace-normal [&_.btn]:text-center">{actions}</div>}
       </div>
     </div>
   );
