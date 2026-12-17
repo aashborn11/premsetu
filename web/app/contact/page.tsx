@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
+import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = { title: "Contact us" };
 
-const EMAIL = "officialpremsetu@gmail.com";
-const PHONE = "+91 74098 68966";
+const EMAIL = BUSINESS.email;
+const PHONE = BUSINESS.phone;
 
 export default function ContactPage() {
   return (
@@ -24,14 +25,14 @@ export default function ContactPage() {
         <section className="card p-5 grid gap-1" aria-labelledby="c-phone">
           <h2 id="c-phone" className="font-semibold flex gap-2 items-center"><Phone size={18} aria-hidden="true" /> Phone</h2>
           <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="font-medium">{PHONE}</a>
-          <p className="text-sm text-muted">Monday to Saturday, 10 am to 6 pm.</p>
+          <p className="text-sm text-muted">{BUSINESS.hours}.</p>
         </section>
         <section className="card p-5 grid gap-1 sm:col-span-2" aria-labelledby="c-addr">
           <h2 id="c-addr" className="font-semibold flex gap-2 items-center"><MapPin size={18} aria-hidden="true" /> Address</h2>
           <address className="not-italic">
-            Karmveer Singh (proprietor, PremSetu)<br />
-            D-5, Teachers Colony, Shradhapuri Phase 2<br />
-            Meerut, Uttar Pradesh 250001, India
+            {BUSINESS.owner} (proprietor, {BUSINESS.trade})<br />
+            {BUSINESS.addressLines[0]}<br />
+            {BUSINESS.addressLines[1]}
           </address>
         </section>
       </div>
@@ -43,16 +44,16 @@ export default function ContactPage() {
           Personal Data Protection Act, 2023, you can raise a complaint about content or your data with:
         </p>
         <dl className="facts">
-          <dt>Name</dt><dd>Karmveer Singh</dd>
+          <dt>Name</dt><dd>{BUSINESS.owner}</dd>
           <dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
           <dt>Phone</dt><dd>{PHONE}</dd>
         </dl>
-        <p>We acknowledge complaints within 24 hours and aim to resolve them within 30 days.</p>
+        <p>We acknowledge complaints within 24 hours and resolve them within 15 days. If you are not satisfied with our answer about your personal data, you may complain to the Data Protection Board of India.</p>
       </section>
 
       <p className="text-muted">
         Read the <Link href="/privacy">privacy policy</Link>, the <Link href="/terms">terms</Link> and the{" "}
-        <Link href="/refund">refund policy</Link>. Worried about someone you met here? See <Link href="/safety">safety tips</Link>.
+        <Link href="/refund">refund policy</Link>, and the <Link href="/delivery">service delivery policy</Link>. Worried about someone you met here? See <Link href="/safety">safety tips</Link>.
       </p>
     </div>
   );

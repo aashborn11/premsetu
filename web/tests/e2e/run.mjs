@@ -581,7 +581,7 @@ await check('pay by UPI: admin confirms → member, emailed, logged', async () =
 await check('no serious accessibility problems on the main pages (axe)', async () => {
   const problems = [];
   for (const [p, path] of [[anon, '/'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],
-    [kavya, '/me'], [kavya, '/me/edit'], [kavya, '/me/preferences'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [kavya, '/browse?tongue=Klingon'], [kavya, '/me/saved'], [admin, '/admin'], [anon, '/terms']]) {
+    [kavya, '/me'], [kavya, '/me/edit'], [kavya, '/me/preferences'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [kavya, '/browse?tongue=Klingon'], [kavya, '/me/saved'], [admin, '/admin'], [anon, '/terms'], [anon, '/privacy'], [anon, '/refund'], [anon, '/delivery'], [anon, '/about'], [anon, '/contact']]) {
     await go(p, path);
     await p.evaluate(AXE);
     const v = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations
@@ -595,7 +595,7 @@ await check('no serious accessibility problems on the main pages (axe)', async (
 // ── Mobile layout + account deletion ──────────────────────────────────────
 await check('phone-width pages do not scroll sideways', async () => {
   await kavya.setViewport({ width: 375, height: 800 });
-  for (const path of ['/', '/browse', '/membership', '/me', `/p/${ROHAN}`, '/terms']) {
+  for (const path of ['/', '/browse', '/membership', '/me', `/p/${ROHAN}`, '/terms', '/privacy', '/about']) {
     await go(kavya, path);
     const over = await kavya.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert(over <= 1, `${path} overflows by ${over}px`);

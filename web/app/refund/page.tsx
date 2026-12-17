@@ -1,194 +1,116 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PolicyShell, PolicySection } from "@/components/policy-shell";
+import { BUSINESS } from "@/lib/business";
 
-// Ported from v1 (client/src/pages/RefundPolicy.jsx). Must be reviewed by a qualified
-// Indian lawyer before taking real payments.
+// Binding text: English only. Keep in step with the membership and payment flow.
 export const metadata: Metadata = { title: "Refund policy" };
 
 export default function Page() {
   return (
-  <PolicyShell
-    title="Refund & Cancellation Policy"
-    subtitle="Please read this policy carefully before purchasing a PremSetu membership."
-    lastUpdated="June 2025"
-  >
-    <PolicySection title="1. Our Membership Fee">
-      <p>
-        PremSetu charges a one-time membership fee for access to premium
-        features, including full profile views, contact details, and
-        in-platform messaging. The current fee is{" "}
-        <strong>₹499 (inclusive of applicable taxes)</strong>, subject to
-        change. The exact amount payable is shown on the Membership page at
-        the time of purchase.
-      </p>
-      <p>
-        Payments are processed by our payment gateway,{" "}
-        <strong>Cashfree Payments</strong>, by UPI, card or net banking.
-        PremSetu does not see or store your card, UPI, or banking credentials.
-      </p>
-    </PolicySection>
+    <PolicyShell
+      title="Refund & Cancellation Policy"
+      subtitle="Please read this before you buy a PremSetu membership."
+      lastUpdated={BUSINESS.legalUpdated}
+    >
+      <PolicySection title="1. What you buy">
+        <p>
+          PremSetu membership is a <strong>one-time payment</strong> (currently {BUSINESS.price}, inclusive of applicable
+          taxes; the amount shown on the <Link href="/membership">Membership</Link> page at the time of payment applies).
+          It lets you see full approved profiles and photos, send interest, and see the phone number of anyone you match
+          with. It never expires and never renews. There is no subscription.
+        </p>
+        <p>You can pay in either of two ways:</p>
+        <ul>
+          <li><strong>Through the payment gateway</strong> (Cashfree Payments) by UPI, card or net banking. Membership
+            starts as soon as the gateway confirms the payment.</li>
+          <li><strong>By UPI directly</strong> to the UPI ID on the Membership page, then sending us the 12-digit UTR.
+            Membership starts when our team matches the payment to our bank statement, normally within a few hours
+            between 9 am and 9 pm. Please do not pay twice while you wait.</li>
+        </ul>
+      </PolicySection>
 
-    <PolicySection title="2. General No-Refund Policy">
-      <p>
-        <strong>
-          Once a membership payment is successfully completed and your account
-          is upgraded to paid status, the fee is non-refundable.
-        </strong>
-      </p>
-      <p>
-        This is because the membership grants immediate access to a digital
-        service (full profile data, contact details, and messaging) that is
-        consumed the moment access is granted. As such, the service is
-        considered fully delivered upon payment confirmation.
-      </p>
-      <p>
-        This no-refund policy applies regardless of:
-      </p>
-      <ul>
-        <li>Whether you found a suitable match or not.</li>
-        <li>
-          Whether you chose to use or not use the paid features after
-          purchase.
-        </li>
-        <li>
-          Whether you decide to close or deactivate your account after
-          payment.
-        </li>
-      </ul>
-      <p>
-        By completing the payment, you explicitly acknowledge and agree to
-        this no-refund policy.
-      </p>
-    </PolicySection>
+      <PolicySection title="2. When we refund in full">
+        <ul>
+          <li><strong>Charged twice</strong> for the same membership (for example two payments, or a gateway payment and a
+            UPI payment). We refund every payment after the first.</li>
+          <li><strong>Paid, but membership was not switched on</strong> because of a fault on our side, or because we could
+            not match a direct UPI payment to your account. Gateway payments are normally settled automatically within
+            24 hours; if your membership is still off after that, write to us.</li>
+          <li><strong>Unauthorised payment</strong> made without your knowledge. Please also report it to your bank or UPI
+            app straight away.</li>
+          <li><strong>Profile not approved.</strong> If you paid and our team then decides not to approve your profile for a
+            reason other than a breach of our <Link href="/terms">Terms</Link>, we refund you in full.</li>
+        </ul>
+      </PolicySection>
 
-    <PolicySection title="3. Exceptions — When a Refund May Be Considered">
-      <p>
-        We will consider a refund request <em>only</em> in the following
-        circumstances:
-      </p>
-      <ul>
-        <li>
-          <strong>Duplicate charge:</strong> Your account was charged more
-          than once for the same membership purchase due to a payment system
-          error. In such cases, the duplicate amount will be refunded in full.
-        </li>
-        <li>
-          <strong>Payment deducted but account not upgraded:</strong> Your
-          payment was successfully debited but your PremSetu account was
-          not upgraded to paid status due to a technical failure on our side.
-          Please allow up to <strong>24 hours</strong> for reconciliation
-          before raising a request.
-        </li>
-        <li>
-          <strong>Unauthorised transaction:</strong> You have evidence that
-          the payment was made without your knowledge or authorisation. You
-          must also report this to your bank/payment provider simultaneously.
-        </li>
-      </ul>
-      <p>
-        PremSetu reserves the right to verify all refund claims before
-        processing. Fraudulent refund requests may result in account
-        suspension.
-      </p>
-    </PolicySection>
+      <PolicySection title="3. When we do not refund">
+        <p>
+          Apart from the cases above, the fee is not refundable once membership is switched on, because the service is
+          delivered the moment it is switched on. In particular we do not refund because:
+        </p>
+        <ul>
+          <li>you did not find a match, or someone did not reply;</li>
+          <li>you changed your mind, or chose not to use the membership;</li>
+          <li>you hid or deleted your profile; or</li>
+          <li>your account was suspended or closed for breaking our <Link href="/terms">Terms</Link>.</li>
+        </ul>
+      </PolicySection>
 
-    <PolicySection title="4. How to Request a Refund">
-      <p>
-        To raise a refund request for any of the eligible exceptions above,
-        please contact us within <strong>7 days of the payment date</strong>:
-      </p>
-      <ul>
-        <li>
-          <strong>Email:</strong> officialpremsetu@gmail.com
-        </li>
-        <li>
-          <strong>Subject line:</strong>{" "}
-          <code>Refund Request — [Your Registered Email] — [Payment Date]</code>
-        </li>
-        <li>
-          <strong>Include:</strong> Your registered email address, the bank
-          reference (UTR) from your bank or UPI app, if you have it, the
-          date and amount of the transaction, and a brief description of the
-          issue.
-        </li>
-      </ul>
-      <p>
-        Requests raised after 7 days of payment will not be entertained except
-        in cases of proven unauthorised transactions.
-      </p>
-    </PolicySection>
+      <PolicySection title="4. How to ask for a refund">
+        <p>Email <strong>{BUSINESS.email}</strong> from the email address you signed up with, and include:</p>
+        <ul>
+          <li>the date and amount of the payment;</li>
+          <li>the UTR or bank reference from your UPI or bank app, if you have it; and</li>
+          <li>a few words on what went wrong.</li>
+        </ul>
+        <p>
+          Please ask within <strong>7 days</strong> of the payment (for an unauthorised payment, as soon as you find out,
+          at any time). We reply within 2 working days and decide within 7 days.
+        </p>
+      </PolicySection>
 
-    <PolicySection title="5. Refund Processing Timeline">
-      <p>
-        Once a refund request is approved:
-      </p>
-      <ul>
-        <li>
-          Refunds are initiated within <strong>5–7 business days</strong> of
-          approval.
-        </li>
-        <li>
-          The refunded amount will be credited through Cashfree to the same
-          UPI ID, card or bank account from which the payment was made.
-        </li>
-        <li>
-          Depending on your bank or payment provider, the credit may take an
-          additional <strong>5–10 business days</strong> to appear in your
-          account.
-        </li>
-        <li>
-          Refunds are processed in Indian Rupees (INR). Any currency
-          conversion charges are borne by the user.
-        </li>
-      </ul>
-    </PolicySection>
+      <PolicySection title="5. How the money comes back">
+        <ul>
+          <li>Gateway payments are refunded through Cashfree to the same card, UPI ID or bank account that paid.</li>
+          <li>Direct UPI payments are refunded by UPI or bank transfer to the account that paid.</li>
+          <li>We start the refund within 5 working days of approving it. Your bank may take a further 5 to 7 working days
+            to show it.</li>
+          <li>Refunds are in Indian Rupees. When a membership payment is refunded (other than a duplicate), the membership
+            is switched off.</li>
+        </ul>
+      </PolicySection>
 
-    <PolicySection title="6. Cancellation of Membership">
-      <p>
-        There is no recurring subscription on PremSetu — your membership is
-        a one-time purchase. There is therefore no "cancellation" in the
-        sense of stopping an auto-renewal.
-      </p>
-      <p>
-        If you wish to close your PremSetu account entirely, you may contact
-        us at officialpremsetu@gmail.com. Account deletion is irreversible.
-        Your paid membership will not be refunded upon account deletion (see
-        Section 2 above).
-      </p>
-    </PolicySection>
+      <PolicySection title="6. Cancellation">
+        <p>
+          There is nothing to cancel: membership is a single payment and never renews. You can hide your profile or delete
+          your account at any time under <strong>My PremSetu → Account and privacy</strong>. Deleting your account does
+          not by itself give a refund (see section 3).
+        </p>
+      </PolicySection>
 
-    <PolicySection title="7. Chargebacks">
-      <p>
-        We ask that you contact us at officialpremsetu@gmail.com{" "}
-        before initiating a chargeback with your bank. Most disputes can be
-        resolved faster through direct communication. Initiating an unjustified
-        chargeback may result in permanent suspension of your account.
-      </p>
-    </PolicySection>
+      <PolicySection title="7. Chargebacks">
+        <p>
+          Please write to us before disputing a payment with your bank: we usually solve problems within a day or two. A
+          chargeback on a membership that was delivered and used may lead to the account being suspended.
+        </p>
+      </PolicySection>
 
-    <PolicySection title="8. Changes to This Policy">
-      <p>
-        We reserve the right to modify this Refund & Cancellation Policy at
-        any time. Changes will be posted on this page with an updated "Last
-        updated" date. The policy in effect at the time of your purchase
-        applies to that purchase.
-      </p>
-    </PolicySection>
-
-    <PolicySection title="9. Contact Us">
-      <p>
-        For refund queries or payment disputes:
-      </p>
-      <p>
-        <strong>Karmveer Singh (Proprietor, PremSetu)</strong>
-        <br />
-        D-5, Teachers Colony, Shradhapuri Phase 2, Meerut, Uttar Pradesh – 250001
-        <br />
-        Email: officialpremsetu@gmail.com
-        <br />
-        Phone: +91 74098 68966
-      </p>
-    </PolicySection>
-  </PolicyShell>
-);
+      <PolicySection title="8. Contact">
+        <p>
+          <strong>{BUSINESS.owner}</strong> (Proprietor, {BUSINESS.trade})
+          <br />
+          {BUSINESS.address}
+          <br />
+          Email: {BUSINESS.email}
+          <br />
+          Phone: {BUSINESS.phone} ({BUSINESS.hours})
+        </p>
+        <p>
+          See also: <Link href="/delivery">Service delivery policy</Link> · <Link href="/terms">Terms</Link> ·{" "}
+          <Link href="/privacy">Privacy Policy</Link>
+        </p>
+      </PolicySection>
+    </PolicyShell>
+  );
 }

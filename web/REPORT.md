@@ -547,3 +547,28 @@ So PremSetu can take money with or without a gateway, the way v1 did, but withou
 - Unit **19/19** (UPI link, UTR cleaning, both new emails). End to end **39/39** (QR and link shown; wrong UTR explained;
   claim waits and is not membership; admin alert email; same UTR refused for someone else; admin confirms →
   member, email, audit log). Typecheck, lint, build clean.
+
+---
+
+# Round 19: legal pages brought up to date (17 Dec 2026)
+
+The Terms, Privacy and Refund pages were still the v1 text (chat, horoscope fields, Cloudinary, deletion by email,
+"June 2025"). A privacy notice that does not match what the app does is itself a legal risk, so all three were
+rewritten against v2 as built, and the pages payment gateways ask for were added.
+
+- **Terms**: matrimonial purpose only (not dating), intermediary status, profiles made by family, team review is not an
+  ID check, both payment ways, the IT Rules 2021 rule 3(1)(b) list of prohibited content and the penalties, reporting
+  and grievance times (24 h acknowledge / 15 days resolve), self-serve deletion, indemnity, severability.
+- **Privacy** (the DPDP Act 2023 / Rules 2025 notice): every kind of data v2 actually keeps, who sees what, processors
+  (Supabase Mumbai, Vercel, Resend, Cashfree), retention, rights with the exact place on the site to use each one
+  (download, edit, delete, withdraw consent, nominate), breach notice, cookies, children, grievance officer.
+- **Refund**: same rules as before (no refund once delivered; duplicate, not switched on, unauthorised), plus direct UPI
+  and a refund if a paid profile is not approved. 7-day request window kept.
+- **New**: `/about` (About us) and `/delivery` (Service delivery policy), both linked in the footer and the sitemap.
+  Cashfree lists About us as mandatory and shipping/delivery as conditional.
+- **Sign-up** now also confirms the intent to marry and that the details are true (MeitY matrimonial advisory).
+- All business details come from one file, `lib/business.ts`.
+
+## Checks
+- End to end **39/39**; the axe scan now covers Terms, Privacy, Refund, Delivery, About and Contact (no serious issues),
+  and Privacy and About are checked at phone width. Unit 19/19, typecheck, lint, build clean.

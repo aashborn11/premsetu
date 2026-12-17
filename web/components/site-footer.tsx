@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { getLang } from "@/lib/i18n";
 import { translator } from "@/lib/i18n-dict";
+import { BUSINESS } from "@/lib/business";
 
 export async function SiteFooter() {
   const lang = await getLang();
@@ -17,6 +18,7 @@ export async function SiteFooter() {
           <h2 className="font-semibold">{t("footer.site")}</h2>
           <Link href="/browse">{t("nav.browse")}</Link>
           <Link href="/membership">{t("nav.membership")}</Link>
+          <Link href="/about">{t("footer.aboutUs")}</Link>
           <Link href="/safety">{t("footer.safety")}</Link>
           <Link href="/contact">{t("footer.contact")}</Link>
         </nav>
@@ -25,12 +27,13 @@ export async function SiteFooter() {
           <Link href="/terms">{t("footer.terms")}</Link>
           <Link href="/privacy">{t("footer.privacy")}</Link>
           <Link href="/refund">{t("footer.refund")}</Link>
+          <Link href="/delivery">{t("footer.delivery")}</Link>
           {t("footer.legalNote") && <p className="text-sm text-muted">{t("footer.legalNote")}</p>}
         </nav>
       </div>
       <div className="border-t border-line">
         <p className="container-page py-4 text-sm text-muted">
-          © {new Date().getFullYear()} PremSetu · Karmveer Singh, sole proprietor, Meerut, Uttar Pradesh
+          © {new Date().getFullYear()} {BUSINESS.trade} · {BUSINESS.owner}, sole proprietor, Meerut, Uttar Pradesh
         </p>
       </div>
     </footer>
