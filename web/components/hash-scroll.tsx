@@ -1,0 +1,30 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+
+// Links like /me#matches-h: Next scrolls to the hash right after a client-side navigation, but pages
+// that stream behind a loading state (/me) do not have that section yet, so nothing happens. After each
+// navigation, wait briefly for the element and scroll to it (scroll-padding keeps it below the header).
+export function HashScroll() {
+  const pathname = usePathname();
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    let tries = 0;
+    let frame = 0;
+    const find = () => {
+      const el = document.getElementById(id);
+      if (el && !document.querySelector('[aria-busy="true"]')) {
+        // Only if the browser has not already put it in view (direct loads, same-page jumps).
+        const top = el.getBoundingClientRect().top;
+        if (top < 0 || top > innerHeight * 0.6) el.scrollIntoView();
+        return;
+      }
+      if (++tries < 120) frame = requestAnimationFrame(find);
+    };
+    frame = requestAnimationFrame(find);
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+  return null;
+}

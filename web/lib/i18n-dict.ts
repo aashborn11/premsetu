@@ -714,6 +714,12 @@ const en = {
   "ed.todoBody": "Fill these in, then send your profile for review. A person checks it, usually within a day.",
   "ed.todoLeft": "Still to add",
   "mem.toMatches": "See your matches",
+  "ac.jWho": "Who sees what",
+  "ac.jPhoto": "Photo",
+  "ac.jEmail": "Emails",
+  "ac.jBlocked": "Blocked",
+  "ac.jData": "Your data",
+  "ac.jDelete": "Delete account",
 };
 
 export type Key = keyof typeof en;
@@ -1421,6 +1427,12 @@ const hi: Record<Key, string> = {
   "ed.todoBody": "इन्हें भरें, फिर प्रोफ़ाइल जाँच के लिए भेजें। हमारी टीम का कोई व्यक्ति इसे आम तौर पर एक दिन में देख लेता है।",
   "ed.todoLeft": "अभी जोड़ना है",
   "mem.toMatches": "अपने मैच देखें",
+  "ac.jWho": "कौन क्या देखे",
+  "ac.jPhoto": "फ़ोटो",
+  "ac.jEmail": "ईमेल",
+  "ac.jBlocked": "ब्लॉक किए",
+  "ac.jData": "आपका डेटा",
+  "ac.jDelete": "अकाउंट मिटाएँ",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

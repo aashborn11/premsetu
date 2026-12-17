@@ -45,7 +45,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         ))}
       </dl>
 
-      <section id="upi" className="grid gap-3 scroll-mt-24" aria-labelledby="upi-title">
+      <section id="upi" className="grid gap-3 scroll-mt-2" aria-labelledby="upi-title">
         <h2 id="upi-title" className="text-xl font-semibold">UPI payments to check</h2>
         <p className="text-muted text-sm">Find each UTR in the bank statement first. Confirm switches membership on and emails the member. Refuse shows your note to the member, who can send a corrected UTR.</p>
         {upi.length === 0 ? <p className="text-muted">Nothing to check.</p> : (

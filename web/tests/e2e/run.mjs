@@ -615,6 +615,14 @@ await check('pay by UPI: admin confirms → member, emailed, logged', async () =
   assert(t.includes('payment.upi_confirmed'), 'not in the audit log');
   await go(priya, '/membership');
   assert((await text(priya)).includes('You are a member.'), 'not a member after confirm');
+  // The member page links straight to the matches section of My PremSetu (it streams in; the link must still land).
+  await priya.click('a[href="/me#matches-h"]');
+  await priya.waitForFunction(() => {
+    const h = document.getElementById('matches-h');
+    if (!h) return false;
+    const top = h.getBoundingClientRect().top;
+    return top >= 0 && top < innerHeight / 2;
+  }, { timeout: 10000 });
   const m = await mailTo('priya@premsetu.test', 'membership is on', since);
   assert(m.text.includes('/browse'), 'no link in the member email');
   await go(priya, '/me');

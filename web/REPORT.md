@@ -798,3 +798,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Membership page for members: no more sales page with "You are a member." tucked into the price card. Members see a confirmation: badge, "You are a member.", since when, what membership gives, and two next steps (Browse profiles, See your matches).
 - Signed in on a phone, the footer was a full marketing footer (brand pitch, two link columns) under every screen, below the tab bar's job. It is now two compact rows of the same links plus the business line (kept for the payment gateway and legal pages). Visitors and wider screens keep the full footer.
 - Checks: tsc, eslint, unit, build, e2e 44/44.
+
+## Round 47: account page jump bar, links to a section actually land there
+- Account and privacy (≈3,900px tall on a phone, 7 sections): the same sticky jump bar as the profile editor (Who sees what · Photo · Emails · Blocked · Password · Your data · Delete account). English + Hindi.
+- Bug: links to a section of another page (Membership → "See your matches" → `/me#matches-h`, the tips on My PremSetu → editor sections, profile preview → photo setting) opened the page at the top, because the section streams in after Next.js tries to scroll. A small `HashScroll` helper in the layout waits for the section and scrolls to it. Section offsets (`scroll-mt-*`) retuned to the new page scroll padding, so jumps stop just under the header (and jump bar) everywhere.
+- e2e: the UPI member check taps "See your matches" and asserts the Matches heading is in view: 44/44.

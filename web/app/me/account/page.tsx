@@ -27,8 +27,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <h1 className="text-3xl font-semibold">{t("me.account")}</h1>
       </div>
 
+      {/* Jump bar (as in the profile editor): every setting one tap away on a long phone page. */}
+      <nav aria-label={t("ed.jump")} className="sticky top-[4.25rem] z-20 -mx-1 px-1 py-2 bg-page/90 backdrop-blur flex gap-2 overflow-x-auto">
+        {([["who", t("ac.jWho")], ...(me ? [["photo-vis", t("ac.jPhoto")], ["email", t("ac.jEmail")]] : []), ["blocked", t("ac.jBlocked")],
+          ["pw", t("cp.title")], ["mydata", t("ac.jData")], ["del", t("ac.jDelete")]] as [string, string][]).map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="chip chip-sm shrink-0 no-underline text-ink">{label}</a>
+        ))}
+      </nav>
+
       <section className="card p-6 grid gap-3" aria-labelledby="who">
-        <h2 id="who" className="font-semibold text-lg">{t("ac.who")}</h2>
+        <h2 id="who" className="font-semibold text-lg scroll-mt-12">{t("ac.who")}</h2>
         <dl className="facts">
           <dt>{t("ac.anyone")}</dt><dd>{t("ac.anyoneD")}</dd>
           <dt>{t("ac.members")}</dt><dd>{vis === "matches" ? t("ac.membersDMatches") : t("ac.membersD")} {t("ac.activeD")}</dd>
@@ -40,7 +48,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       {me && (
         <section className="card p-6 grid gap-3" aria-labelledby="photo-vis">
-          <h2 id="photo-vis" className="font-semibold text-lg">{t("pv.title")}</h2>
+          <h2 id="photo-vis" className="font-semibold text-lg scroll-mt-12">{t("pv.title")}</h2>
           {photo === "saved" && <p className="notice notice-ok" role="status">{t("pv.saved")}</p>}
           <form action={photoVisibilityAction} className="grid gap-3">
             <fieldset className="grid gap-2">
@@ -63,7 +71,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       {me && (
         <section className="card p-6 grid gap-3" aria-labelledby="email">
-          <h2 id="email" className="font-semibold text-lg">{t("em.title")}</h2>
+          <h2 id="email" className="font-semibold text-lg scroll-mt-12">{t("em.title")}</h2>
           {email === "saved" && <p className="notice notice-ok" role="status">{t("pv.saved")}</p>}
           <form action={emailPrefsAction} className="grid gap-3">
             <label className="flex gap-4 items-start justify-between cursor-pointer rounded-2xl bg-page p-4">
@@ -79,7 +87,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       )}
 
       <section className="card p-6 grid gap-3" aria-labelledby="blocked">
-        <h2 id="blocked" className="font-semibold text-lg">{t("ac.blocked")}</h2>
+        <h2 id="blocked" className="font-semibold text-lg scroll-mt-12">{t("ac.blocked")}</h2>
         {blocks.length === 0 ? (
           <EmptyState compact icon={ShieldCheck} title={t("empty.blockedTitle")}>{t("empty.blockedBody")}</EmptyState>
         ) : (
@@ -98,13 +106,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </section>
 
       <section className="card p-6 grid gap-3" aria-labelledby="pw">
-        <h2 id="pw" className="font-semibold text-lg">{t("cp.title")}</h2>
+        <h2 id="pw" className="font-semibold text-lg scroll-mt-12">{t("cp.title")}</h2>
         <PasswordForm lang={lang} />
         <p className="text-sm text-muted">{t("cp.forgot")}</p>
       </section>
 
       <section className="card p-6 grid gap-3" aria-labelledby="mydata">
-        <h2 id="mydata" className="font-semibold text-lg">{t("md.title")}</h2>
+        <h2 id="mydata" className="font-semibold text-lg scroll-mt-12">{t("md.title")}</h2>
         <p className="text-muted">{t("md.body")}</p>
         {/* A plain link: the browser saves the file. Not a <Link>, which would try to render it as a page. */}
         <a href="/api/my-data" download className="btn btn-secondary justify-self-start">
@@ -113,7 +121,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </section>
 
       <section className="card p-6 grid gap-3 border-bad/30" aria-labelledby="del">
-        <h2 id="del" className="font-semibold text-lg">{t("ac.delete")}</h2>
+        <h2 id="del" className="font-semibold text-lg scroll-mt-12">{t("ac.delete")}</h2>
         <p>{t("ac.deleteBody")}</p>
         <DeleteForm lang={lang} />
       </section>

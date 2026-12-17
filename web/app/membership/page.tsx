@@ -131,7 +131,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
       </div>
 
       {showUpi && (
-        <section id="upi" className="card p-6 md:p-8 grid gap-6 max-w-4xl w-full mx-auto scroll-mt-24" aria-labelledby="upi-title">
+        <section id="upi" className="card p-6 md:p-8 grid gap-6 max-w-4xl w-full mx-auto scroll-mt-2" aria-labelledby="upi-title">
           <h2 id="upi-title" className="text-2xl font-semibold">{gateway ? t("mem.upiOr") : t("mem.upiTitle")}</h2>
           {claim?.status === "created" ? (
             <p className="notice notice-warn" role="status">{t("mem.upiWaiting", { utr: claim.utr })}</p>

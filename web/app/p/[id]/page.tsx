@@ -313,7 +313,7 @@ export default async function ProfilePage({ params, searchParams }: {
       })()}
 
       {!own && (
-        <aside id="act" className="grid gap-4 lg:sticky lg:top-24 scroll-mt-24">
+        <aside id="act" className="grid gap-4 lg:sticky lg:top-24 scroll-mt-2">
           <div className="card p-5 grid gap-3 border-t-4 border-t-rose">
             {interest === "matched" ? (
               <>

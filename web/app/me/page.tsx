@@ -76,7 +76,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
   const receivedSection = (
           <section className={`card p-6 grid gap-1 ${ints.received.length ? "!border-rose/40 ring-4 ring-rose-soft" : ""}`} aria-labelledby="received-h">
-            <h2 id="received-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-24"><span className="icon-tile size-9 rounded-xl"><Inbox size={17} aria-hidden="true" /></span>{t("me.received")}</h2>
+            <h2 id="received-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-2"><span className="icon-tile size-9 rounded-xl"><Inbox size={17} aria-hidden="true" /></span>{t("me.received")}</h2>
             {ints.received.length === 0 ? (
               <EmptyState icon={Inbox} title={t("empty.receivedTitle")} actions={receivedHint.action}>
                 {receivedHint.body}
@@ -198,7 +198,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
           <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="suggested-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-24"><span className="icon-tile size-9 rounded-xl"><Sparkles size={17} aria-hidden="true" /></span>{t("me.suggested")}</h2>
+              <h2 id="suggested-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-2"><span className="icon-tile size-9 rounded-xl"><Sparkles size={17} aria-hidden="true" /></span>{t("me.suggested")}</h2>
               <Link href="/me/preferences" className="text-sm">{prefs ? t("me.changePrefs") : t("me.setPrefs")}</Link>
             </div>
             {!prefs ? (
@@ -231,7 +231,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
 
           <section className="card p-6 grid gap-1" aria-labelledby="matches-h">
-            <h2 id="matches-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-24"><span className="icon-tile size-9 rounded-xl"><HeartHandshake size={17} aria-hidden="true" /></span>{t("me.matches")}</h2>
+            <h2 id="matches-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-2"><span className="icon-tile size-9 rounded-xl"><HeartHandshake size={17} aria-hidden="true" /></span>{t("me.matches")}</h2>
             {ints.matches.length === 0 ? (
               <EmptyState icon={HeartHandshake} title={t("empty.matchesTitle")}
                 actions={ints.received.length > 0
@@ -253,7 +253,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           {ints.received.length === 0 && receivedSection}
 
           <section className="card p-6 grid gap-1" aria-labelledby="sent-h">
-            <h2 id="sent-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-24"><span className="icon-tile size-9 rounded-xl"><Send size={17} aria-hidden="true" /></span>{t("me.sent")}</h2>
+            <h2 id="sent-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-2"><span className="icon-tile size-9 rounded-xl"><Send size={17} aria-hidden="true" /></span>{t("me.sent")}</h2>
             {ints.sent.length === 0 ? (
               <EmptyState icon={Send} title={t("empty.sentTitle")}
                 actions={v.isMember
