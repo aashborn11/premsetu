@@ -84,7 +84,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         <div className="grid gap-6">
           <section className="card p-6 grid gap-4" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
-              <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={64} version={p.updated_at} />
+              <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={64} version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
               <div className="grid gap-1 flex-1 min-w-[8rem]">
                 <h2 id="profile-h" className="font-semibold text-lg">{t("me.yourProfile")}</h2>
                 <span className={`badge ${status.badge} justify-self-start`}>{status.text}</span>

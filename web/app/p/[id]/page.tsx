@@ -10,6 +10,7 @@ import { heightText, incomeText, managedText, optLabel, relLabel } from "@/lib/i
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
+import { ActiveBadge } from "@/components/active-badge";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { ProfileSafety } from "./profile-safety";
@@ -98,7 +99,7 @@ export default async function ProfilePage({ params, searchParams }: {
         )}
         <div className="card p-6 grid gap-5 sm:grid-cols-[auto_1fr] items-center">
           <div className="grid gap-1.5 justify-items-center">
-            <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path && p.photo_ok} size={140} rounded="card" version={p.updated_at} />
+            <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path && p.photo_ok} size={140} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
             {p.photo_path && !p.photo_ok && <span className="badge badge-muted"><Lock size={12} aria-hidden="true" />{t("sc.photoMatches")}</span>}
           </div>
           <div className="grid gap-1">
@@ -106,6 +107,7 @@ export default async function ProfilePage({ params, searchParams }: {
             <p className="text-lg text-muted">{p.age} · {[p.city, p.state].filter(Boolean).join(", ")}</p>
             <p>{[p.profession, p.education].filter(Boolean).join(" · ")}</p>
             {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
+            {!own && <ActiveBadge days={p.active_days} t={t} />}
           </div>
         </div>
         {p.about && (

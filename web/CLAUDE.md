@@ -24,7 +24,7 @@ Delete `.localdb/` to start from the seed again. All seeded logins use the passw
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
-- `tests/db/`: 40 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 43 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
 - `tests/e2e/run.mjs`: 33 checks in headless Chrome through the whole journey, plus an axe scan.
 
@@ -58,6 +58,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Photo rule: `photo_visible(pid)` (all members, or only matches if `photo_visibility = 'matches'`). Every photo
   path goes through it: `photoPathFor`, `photo_shown` in card queries, `photo_ok` on profiles. `profiles_guard` ignores
   `photo_visibility` so the setting never sends a live profile back to review.
+- Activity: `activity` table (date only, no grants); written by `touch_active()` in `getViewer`, read only as
+  `active_days(pid)` (0–14, members only). Never put activity on `profiles` (the guard would send profiles to review).
 - Shortlist rows are private; you can only save profiles whose card you can see and whose gender you seek.
 
 ## Conventions

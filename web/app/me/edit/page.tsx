@@ -44,7 +44,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
       )}
 
       <section className="card p-5 md:p-7 grid gap-4 sm:grid-cols-[auto_1fr] items-start" aria-labelledby="photo-h">
-        <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={112} rounded="card" version={p.updated_at} />
+        <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={112} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
         <div className="grid gap-3">
           <h2 id="photo-h" className="text-lg font-semibold">{t("ed.photo")}</h2>
           <PhotoForm hasPhoto={!!p.photo_path} lang={lang} />

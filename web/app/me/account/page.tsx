@@ -30,7 +30,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <h2 id="who" className="font-semibold text-lg">{t("ac.who")}</h2>
         <dl className="facts">
           <dt>{t("ac.anyone")}</dt><dd>{t("ac.anyoneD")}</dd>
-          <dt>{t("ac.members")}</dt><dd>{vis === "matches" ? t("ac.membersDMatches") : t("ac.membersD")}</dd>
+          <dt>{t("ac.members")}</dt><dd>{vis === "matches" ? t("ac.membersDMatches") : t("ac.membersD")} {t("ac.activeD")}</dd>
           <dt>{t("ac.matches")}</dt><dd>{t("ac.matchesD")}</dd>
           <dt>{t("ac.never")}</dt><dd>{t("ac.neverD")}</dd>
         </dl>

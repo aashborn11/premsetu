@@ -503,6 +503,10 @@ const en = {
   "pv.save": "Save",
   "pv.saved": "Saved. This applies straight away.",
   "ac.membersDMatches": "Your full profile. Your photo only after you match.",
+  "act.today": "Active today",
+  "act.week": "Active this week",
+  "act.twoWeeks": "Active in the last 2 weeks",
+  "ac.activeD": "Members also see roughly when you were last here: today, this week or the last 2 weeks. Never the time.",
 };
 
 export type Key = keyof typeof en;
@@ -999,6 +1003,10 @@ const hi: Record<Key, string> = {
   "pv.save": "सेव करें",
   "pv.saved": "सेव हो गया। यह तुरंत लागू है।",
   "ac.membersDMatches": "आपकी पूरी प्रोफ़ाइल। फ़ोटो सिर्फ़ मैच होने के बाद।",
+  "act.today": "आज सक्रिय",
+  "act.week": "इस हफ़्ते सक्रिय",
+  "act.twoWeeks": "पिछले 2 हफ़्ते में सक्रिय",
+  "ac.activeD": "सदस्य यह भी मोटे तौर पर देखते हैं कि आप आख़िरी बार कब आए: आज, इस हफ़्ते या पिछले 2 हफ़्ते में। समय कभी नहीं।",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

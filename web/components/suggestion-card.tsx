@@ -3,6 +3,7 @@ import { Camera, Lock } from "lucide-react";
 import type { Card } from "@/lib/data";
 import { getT } from "@/lib/i18n";
 import { heightText, relLabel } from "@/lib/i18n-dict";
+import { ActiveBadge } from "./active-badge";
 
 const TINTS = ["#fbe9ef", "#fdf1dc", "#e6f3ec", "#ece9fb", "#e6f0fb"];
 const INKS = ["#7a0f37", "#6b4000", "#14502f", "#3b2f8a", "#16467a"];
@@ -21,7 +22,7 @@ export async function SuggestionCard({ card, isMember }: { card: Card; isMember:
   const initials = card.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   return (
-    <li className="card relative overflow-hidden grid hover:border-line-strong transition-colors">
+    <li className="card relative overflow-hidden grid content-start hover:border-line-strong transition-colors">
       <div className="relative aspect-[4/5] bg-sunken">
         {isMember && card.photo_shown ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
@@ -53,6 +54,7 @@ export async function SuggestionCard({ card, isMember }: { card: Card; isMember:
         </h3>
         {place && <p className="text-sm text-muted truncate">{place}</p>}
         {facts && <p className="text-sm line-clamp-2">{facts}</p>}
+        <ActiveBadge days={card.active_days} t={t} className="mt-0.5" />
       </div>
     </li>
   );

@@ -11,6 +11,7 @@ export function Avatar({
   size = 72,
   rounded = "full",
   version,
+  alt,
 }: {
   id: string;
   name: string;
@@ -18,6 +19,8 @@ export function Avatar({
   size?: number;
   rounded?: "full" | "card";
   version?: string;
+  /** Screen-reader text for the photo, in the reader's language. */
+  alt?: string;
 }) {
   const radius = rounded === "full" ? "9999px" : "var(--radius-card)";
   if (showPhoto) {
@@ -25,7 +28,7 @@ export function Avatar({
       // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
       <img
         src={`/api/photo/${id}${version ? `?v=${encodeURIComponent(version)}` : ""}`}
-        alt={`Photo of ${name}`}
+        alt={alt ?? `Photo of ${name}`}
         width={size}
         height={size}
         loading="lazy"

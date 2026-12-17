@@ -237,6 +237,7 @@ await check('suggestion cards: members see the photo, others only that one exist
   assert(!html.includes(`/api/photo/${newId}`), 'non-member page links the photo');
   const card = await a.$$eval('section[aria-labelledby=suggested-h] ul li', (ls, id) => ls.find((l) => l.querySelector(`a[href="/p/${id}"]`))?.innerText ?? '', newId);
   assert(card.includes('Photo for members'), `no "Photo for members" on Kavya's card: ${card}`);
+  assert(!card.includes('Active'), 'a non-member sees when Kavya was active');
   await a.browserContext().close();
 });
 await check('"only my matches": the photo disappears for other members, the profile stays live', async () => {
@@ -253,6 +254,7 @@ await check('"only my matches": the photo disappears for other members, the prof
   assert(!html.includes(`/api/photo/${newId}`), 'Rohan (not matched) still gets the photo link');
   const card = await r.$$eval('section[aria-labelledby=suggested-h] ul li', (ls, id) => ls.find((l) => l.querySelector(`a[href="/p/${id}"]`))?.innerText ?? '', newId);
   assert(card.includes('Photo after you match'), `card does not say "Photo after you match": ${card}`);
+  assert(card.includes('Active today'), `a member does not see that Kavya was active today: ${card}`);
   const direct = await r.goto(`${BASE}/api/photo/${newId}`);
   assert(direct.status() === 404, `photo served to an unmatched member (${direct.status()})`);
   await r.browserContext().close();

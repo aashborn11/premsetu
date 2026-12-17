@@ -381,3 +381,25 @@ The first gap from round 12. Under *Account and privacy* each person chooses:
 - End to end **33/33** (new: Kavya chooses “only my matches” and stays Live; Rohan's card says “Photo after you
   match” and asking `/api/photo/<id>` directly gives 404; after they match, Rohan sees her photo).
 - Unit **12/12**, typecheck, lint, build clean.
+
+---
+
+# Round 14: “Active today” (17 Dec 2026)
+
+- Members now see **“Active today”, “Active this week” or “Active in the last 2 weeks”** on suggestion cards,
+  browse cards, the shortlist and profile pages. People not seen for over two weeks show nothing. It answers the
+  first question on every matrimony site: is this person still looking?
+- **Suggestions** put recently active people first (after those whose photo you can see).
+- **Privacy by design** (migration `20261223000001_activity.sql`): only the **date** is stored, never the time;
+  members only ever see one of three buckets; non-members and visitors see nothing; nobody can read or change the
+  table directly. It is written at most once a day when a signed-in person opens a page. *Account and privacy*
+  now says so: “Members also see roughly when you were last here… Never the time.”
+- Kept in its own table on purpose: writing to the profile would send live profiles back to review.
+- Fixed from round 11's notes: photo descriptions for screen readers are now in Hindi too. And suggestion cards no
+  longer stretch their photo when a neighbouring card is taller.
+
+## Checks
+- Database **43/43** (new: today shows 0 to members and nothing to non-members; a month-old visit shows nothing;
+  the table cannot be read or written directly; visitors cannot call either function; touching activity keeps the
+  profile live). End to end **33/33** (Rohan sees “Active today” on Kavya's card; Arjun, not a member, does not).
+  Unit **12/12**, typecheck, lint, build clean.

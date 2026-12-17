@@ -45,6 +45,7 @@ export type Profile = {
   photo_visibility: "members" | "matches";
   /** Whether the person reading this may see the photo (photo rule only; null photo is separate). */
   photo_ok: boolean;
+  active_days: number | null;
   managed_by: string;
   status: Status;
   is_member: boolean;
@@ -69,10 +70,12 @@ export type Card = {
   photo_shown?: boolean;
   /** The person shows their photo only to matches. */
   photo_for_matches?: boolean;
+  /** Days since last active (0–14), members only; null when older or unknown. */
+  active_days?: number | null;
 };
 
 const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth,
-  public.photo_visible(p.id) as photo_ok`;
+  public.photo_visible(p.id) as photo_ok, public.active_days(p.id) as active_days`;
 
 export async function getViewer(user: { id: string; email: string }): Promise<Viewer> {
   return asUser(user.id, async (q) => {
@@ -81,6 +84,7 @@ export async function getViewer(user: { id: string; email: string }): Promise<Vi
          from public.profiles p where p.id = auth.uid()`,
     );
     const [adm] = row ? [{ admin: row.admin }] : await q<{ admin: boolean }>("select public.is_admin() as admin");
+    if (row) await q("select public.touch_active()"); // date only, at most one write a day
     return {
       id: user.id,
       email: user.email,
@@ -220,6 +224,7 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
               p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
+              public.active_days(p.id) as active_days,
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
         order by ${order} ${lim}`
@@ -271,9 +276,11 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
     ? `select p.id, p.full_name as name, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state, p.religion,
               p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
-              p.photo_visibility = 'matches' as photo_for_matches
+              p.photo_visibility = 'matches' as photo_for_matches,
+              public.active_days(p.id) as active_days
          from public.profiles p where ${where.join(" and ")}
-        order by (p.photo_path is not null and public.photo_visible(p.id)) desc, p.updated_at desc limit 6`
+        order by (p.photo_path is not null and public.photo_visible(p.id)) desc,
+                 coalesce(public.active_days(p.id), 99), p.updated_at desc limit 6`
     : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches
          from public.profile_cards c where ${where.join(" and ")}
         order by c.has_photo desc, c.id limit 6`;
