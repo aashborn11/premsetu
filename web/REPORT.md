@@ -851,3 +851,16 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 ## Round 58: the empty shortlist suggests people to start with
 - "Saved" was a dead end for new people (empty card + one button). Like Hinge/Bumble's empty tabs, it now shows "Start with these": up to 4 people from the same suggestions as My PremSetu (your preferences, nobody you already sent or got interest from), each with the save heart. Shown only when the shortlist is empty and preferences are set; same RLS-bound queries, so non-members see cards only.
 - Checks: tsc, eslint, unit 28, build, e2e 45/45.
+
+## Final checks (night of 17 Dec, ~00:45 IST)
+- tsc, eslint, unit 28/28, `next build`, RLS tests 60/60 (`npm run test:db`), e2e 45/45 against the local Postgres build and against demo mode.
+
+## Needs you (only you can do these)
+1. **Vercel `premsetu-web`**: the project is not in the Vercel account connected here (the team has only `client` and `premsetu`), so I could not change it. In its Settings → Build and Deployment set **Root Directory = `web`**, **Framework Preset = Next.js**, and turn **off** any Output Directory override (the "Output Directory public is empty" error comes from a static/Other preset). `web/vercel.json` already pins framework, install and build. For the demo add env vars `DATABASE_URL=pglite`, `PREMSETU_DEMO=1`, `SESSION_SECRET=<long random>`, then redeploy from branch `rebuild/next-supabase`.
+2. **Supabase**: create a project (the free plan is full), apply `supabase/migrations`, seed only the admin, set `PREMSETU_MODE=supabase` + keys; in Authentication → URL configuration set the Site URL and add `<site>/auth/confirm` to Redirect URLs.
+3. **Cashfree**: finish KYC, add `CASHFREE_*` keys, `PAYMENT_PROVIDER=cashfree`, webhook `<site>/api/payments/webhook/cashfree`. Until then: UPI only (`PAYMENT_PROVIDER=none`).
+4. **Real UPI details**: `UPI_ID`, `UPI_PAYEE`, `ADMIN_EMAIL` (claims alert goes there).
+5. **Email**: a Resend account + verified sending domain, `MAIL_PROVIDER=resend` and its key.
+6. **Lawyer review** of Terms, Privacy, Refund, Service delivery.
+7. **v1**: the Render service is down and its MongoDB Atlas cluster is gone, so the old site no longer works; decide whether to retire it.
+8. **Merge decision**: everything is on `rebuild/next-supabase` (no PR opened). Open a PR into `main` when you are ready to switch.
