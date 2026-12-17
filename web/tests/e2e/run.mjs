@@ -616,6 +616,24 @@ await check('pay by UPI: admin confirms → member, emailed, logged', async () =
   await priya.screenshot({ path: 'shots/14-upi-member.png', fullPage: false });
 });
 
+await check('nothing scrolls sideways on a small phone (360px)', async () => {
+  const p = await fresh();
+  await p.setViewport({ width: 360, height: 780 });
+  const wide = async (who) => {
+    const bad = [];
+    for (const path of who ? ['/me', '/browse', '/membership', '/me/edit', '/me/account', '/me/saved'] : ['/', '/browse', '/login', '/register', '/membership', '/contact', '/safety', '/about']) {
+      await go(p, path);
+      const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (w > 0) bad.push(`${path} +${w}px`);
+    }
+    return bad;
+  };
+  const bad = [...await wide(null)];
+  await login(p, 'arjun@premsetu.test');
+  bad.push(...await wide('arjun'));
+  assert(!bad.length, `pages wider than the phone: ${bad.join(', ')}`);
+  await p.browserContext().close();
+});
 await check('no serious accessibility problems on the main pages (axe)', async () => {
   const problems = [];
   for (const [p, path] of [[anon, '/'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],

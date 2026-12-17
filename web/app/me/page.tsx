@@ -132,7 +132,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem] items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <div className="grid gap-6">
           <section className="card p-6 grid gap-4" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
@@ -203,7 +203,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             </div>
             {!prefs ? (
               <EmptyState icon={SlidersHorizontal} title={t("empty.prefsTitle")}
-                actions={<Link href="/me/preferences" className="btn btn-secondary">{t("me.prefsCta")}</Link>}>
+                actions={<Link href="/me/preferences" className="btn btn-secondary btn-wrap">{t("me.prefsCta")}</Link>}>
                 {t("me.prefsIntro")}
               </EmptyState>
             ) : suggested.length === 0 ? (

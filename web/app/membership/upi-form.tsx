@@ -21,7 +21,7 @@ export function UpiForm({ lang }: { lang: Lang }) {
         <p id="utr-hint" className="hint">{t("mem.utrHint")}</p>
         {s.errors?.utr && <p className="error" role="alert">{s.errors.utr}</p>}
       </div>
-      <SubmitButton className="btn btn-primary justify-self-start" pending={t("common.sending")}>{t("mem.utrSend")}</SubmitButton>
+      <SubmitButton className="btn btn-primary btn-wrap justify-self-start" pending={t("common.sending")}>{t("mem.utrSend")}</SubmitButton>
     </form>
   );
 }

@@ -771,3 +771,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 ## Round 41: "How you look in lists" on your own profile
 - Viewing your own profile now shows your list card twice, side by side: as members see it (photo unless it is for matches only, height, first prompt, "Active today") and as everyone else sees it (initials, public facts only). Built from your own row with the same rules the card queries use, so nothing new is exposed. A link goes to "Who sees my photo". Drafts are told the card shows in lists once approved. Like Hinge/Bumble's "preview", it answers "what do people actually see?" before a member pays or uploads.
 - e2e: the prompts check also asserts the preview (prompt shown on the members card only, draft notice).
+
+## Round 42: no sideways scrolling on small phones
+- Found by measuring every page at 360px and 320px (common budget Android widths), English and Hindi: Contact (+81px), My PremSetu for non-members (+30px) and Membership (+9px at 320px) scrolled sideways, cutting off the right edge of cards (visible in the phone screenshots).
+- Cause: CSS grids without a column template size to their widest content. Fix at the root: every `.grid` now defaults to one shrinkable column (base layer; any `grid-cols-*` still wins). Plus: long button labels may wrap (`btn-wrap`), the contact facts list wraps long emails, the UPI step wraps long UPI IDs.
+- Re-checked: no page wider than the screen at 320 or 360px, signed out, member and non-member, both languages; desktop and phone screenshots unchanged otherwise.
+- New e2e check (8 public + 6 signed-in pages at 360px): 44/44.

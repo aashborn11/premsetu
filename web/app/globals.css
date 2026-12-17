@@ -47,6 +47,10 @@
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
 @layer base {
+  /* A grid with no column template sizes its one column to its content, so one long word or
+     no-wrap row pushes the whole page past a 360px phone. Default to a column that may shrink;
+     any grid-cols-* utility (utilities layer) still wins. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
   html {
     background: var(--color-page);
     color: var(--color-ink);
@@ -215,7 +219,10 @@
   .notice-bad { background: var(--color-bad-soft); border-color: #f1c2be; color: #7d1a13; }
   .notice-info { background: var(--color-rose-soft); border-color: #f2c6d5; color: var(--color-rose-ink); }
 
-  .facts { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.5rem 1.25rem; }
+  .facts { display: grid; grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr); gap: 0.5rem 1.25rem; }
+  .facts dd { overflow-wrap: anywhere; }
+  /* Long labels may wrap on narrow phones instead of pushing the page sideways. */
+  .btn-wrap { white-space: normal; text-align: center; text-wrap: balance; }
   .facts dt { color: var(--color-muted); }
   .facts dd { margin: 0; font-weight: 500; }
 

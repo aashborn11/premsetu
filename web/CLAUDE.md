@@ -31,7 +31,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - `tests/db/`: 60 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 43 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 44 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -104,6 +104,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Forms: `useActionState` + server action + Zod; use `useFormKey(state)` on any form with
   `<select>`s (React 19 resets selects after an action otherwise).
 - Never `String.replace` with replacement strings when patching files from scripts.
+- Every `.grid` defaults to one shrinkable column (`minmax(0,1fr)`, base layer in `globals.css`), so long words or
+  no-wrap rows cannot push a page wider than a 360px phone. Use `btn-wrap` on buttons with long labels.
 - No root `loading.tsx`: it makes `notFound()` answer 200. Put loading states on pages that cannot 404.
 - New migrations go in `supabase/migrations/`; `dev:local` applies unapplied ones on start.
 
