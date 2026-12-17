@@ -13,8 +13,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/unit/register.mjs --test tests/unit/",
-    "test:db": "node --test tests/db/",
+    "test": "node --no-warnings=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/unit/register.mjs --test \"tests/unit/*.test.ts\"",
+    "test:db": "node --test \"tests/db/*.test.mjs\"",
     "test:e2e": "node tests/e2e/run.mjs",
     "start:demo": "node scripts/start-demo.mjs"
   },

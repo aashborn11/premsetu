@@ -1,8 +1,7 @@
 // A person's photo, or their initials when there is none or the viewer may not
 // see it. Photos always come through /api/photo/<id>, which checks access.
 
-const TINTS = ["#fbe9ef", "#fdf1dc", "#e6f3ec", "#ece9fb", "#e6f0fb"];
-const INKS = ["#7a0f37", "#6b4000", "#14502f", "#3b2f8a", "#16467a"];
+import { initialsOf, tone } from "./portrait";
 
 export function Avatar({
   id,
@@ -37,15 +36,14 @@ export function Avatar({
       />
     );
   }
-  const n = [...id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % TINTS.length;
-  const initials = name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const [a, b] = tone(id);
   return (
     <span
       aria-hidden="true"
-      className="grid place-items-center font-semibold shrink-0 select-none"
-      style={{ width: size, height: size, borderRadius: radius, background: TINTS[n], color: INKS[n], fontSize: size * 0.34 }}
+      className="grid place-items-center font-display font-semibold shrink-0 select-none text-white"
+      style={{ width: size, height: size, borderRadius: radius, background: `radial-gradient(120% 90% at 20% 10%, ${a}, ${b})`, fontSize: size * 0.36 }}
     >
-      {initials}
+      {initialsOf(name)}
     </span>
   );
 }

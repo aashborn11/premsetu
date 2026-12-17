@@ -572,3 +572,27 @@ rewritten against v2 as built, and the pages payment gateways ask for were added
 ## Checks
 - End to end **39/39**; the axe scan now covers Terms, Privacy, Refund, Delivery, About and Contact (no serious issues),
   and Privacy and About are checked at phone width. Unit 19/19, typecheck, lint, build clean.
+
+---
+
+# Round 20: a modern look, and the Vercel fix (17 Dec 2026)
+
+The audience is millennials who judge an app in seconds by how it looks. v2 worked but read like a
+form. This round changes the whole design system at once, so every page moves together.
+
+- **Type:** Fraunces (warm display serif, headings) + Plus Jakarta Sans (body), self-hosted by `next/font`
+  (no request to Google from the visitor's browser; the CSP is unchanged).
+- **Surfaces:** blush page, white cards with soft shadows and 20 px corners, pill buttons with a rose glow,
+  12 px inputs with a soft focus ring, glass header, dark plum footer with the Hindi tagline.
+- **People cards are photo-first everywhere** (home, browse, shortlist, suggestions), 2 across on phones,
+  up to 4 on desktop, like Hinge/Bumble/Shaadi's newer app. No photo (or not allowed to see it) → a gradient
+  portrait with initials, the same colours for the same person, instead of a flat grey box.
+  "Checked" tick on every card (every listed profile is approved by the team).
+- **Phones, signed in:** an app-style bottom tab bar (For you · Browse · Saved · Profile) with the
+  waiting-interest count on "For you".
+- **Vercel:** the failed deploy ("Output Directory public is empty") means the project built the repo root
+  (the old CRA app) instead of the Next.js app. `web/vercel.json` now pins framework, install and build
+  commands; the project's **Root Directory must be `web`** (see the end of this file).
+- `npm test` and `npm run test:db` now work on Linux and Windows (quoted globs).
+
+Checks: unit 19/19, database 57/57, end to end 40/40 (with the axe scan), typecheck, lint, build clean.

@@ -1,60 +1,77 @@
 import Link from "next/link";
-import { Camera, Lock } from "lucide-react";
+import { BadgeCheck, Camera, Lock, MapPin } from "lucide-react";
 import type { Card } from "@/lib/data";
 import { getT } from "@/lib/i18n";
 import { heightText, relLabel } from "@/lib/i18n-dict";
-import { ActiveBadge } from "./active-badge";
+import { Portrait } from "./portrait";
 
-const TINTS = ["#fbe9ef", "#fdf1dc", "#e6f3ec", "#ece9fb", "#e6f0fb"];
-const INKS = ["#7a0f37", "#6b4000", "#14502f", "#3b2f8a", "#16467a"];
-
-// A suggested person, photo first (as people look at matrimony profiles). The photo only
-// loads when the database says this viewer may see it (members; or only matches, if the person
-// chose that), through /api/photo, which asks the database again. Otherwise the card says a photo
-// exists and who can see it (the public card already says so), and never links to it.
-export async function SuggestionCard({ card, isMember }: { card: Card; isMember: boolean }) {
+// A person, photo first (the way people look at matrimony profiles, and at every modern
+// people app). The photo only loads when the database says this viewer may see it (members;
+// or only matches, if the person chose that), through /api/photo, which asks the database
+// again. Otherwise the card shows a gradient with initials and says who can see the photo,
+// and never links to it. Every card on the site is an approved profile, hence the check.
+export async function SuggestionCard({ card, isMember, extra = false, priority = false }: {
+  card: Card;
+  isMember: boolean;
+  /** Also show education (lists where there is room). */
+  extra?: boolean;
+  priority?: boolean;
+}) {
   const t = await getT();
   const place = [card.city, card.state].filter(Boolean).join(", ");
-  const facts = [relLabel(t, card.religion), card.profession, isMember ? heightText(t, card.height_cm, false) : null]
+  const facts = [
+    relLabel(t, card.religion),
+    card.profession,
+    isMember && extra ? card.education : null,
+    isMember ? heightText(t, card.height_cm, false) : null,
+  ]
     .filter(Boolean)
     .join(" · ");
-  const n = [...card.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % TINTS.length;
-  const initials = card.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const days = card.active_days;
+  const active = days == null ? null : days === 0 ? t("act.today") : days <= 7 ? t("act.week") : t("act.twoWeeks");
 
   return (
-    <li className="card relative overflow-hidden grid content-start hover:border-line-strong transition-colors">
-      <div className="relative aspect-[4/5] bg-sunken">
+    <li className="card card-hover group relative overflow-hidden grid content-start">
+      <div className="relative aspect-[4/5] bg-sunken overflow-hidden">
         {isMember && card.photo_shown ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
           <img
             src={`/api/photo/${card.id}`}
             alt={t("sc.photoOf", { name: card.name })}
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover"
+            loading={priority ? "eager" : "lazy"}
+            className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div
-            className="absolute inset-0 grid place-items-center"
-            style={{ background: TINTS[n], color: INKS[n] }}
-          >
-            <span aria-hidden="true" className="font-semibold text-4xl select-none">{initials}</span>
-            <span className="absolute bottom-2 inset-x-2 flex items-center justify-center gap-1.5 rounded-full bg-surface/90 px-2 py-1 text-xs font-semibold text-muted">
-              {!card.has_photo
-                ? <><Camera size={13} aria-hidden="true" />{t("sc.noPhoto")}</>
-                : <><Lock size={13} aria-hidden="true" />{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}</>}
-            </span>
-          </div>
+          <Portrait id={card.id} name={card.name} className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]" />
+        )}
+        {active && (
+          <span className="badge badge-glass absolute top-2.5 left-2.5 text-xs sm:text-[0.8rem]">
+            <span aria-hidden="true" className={`size-2 rounded-full ${days! <= 7 ? "bg-ok" : "bg-line-strong"}`} />
+            {active}
+          </span>
+        )}
+        {!(isMember && card.photo_shown) && (
+          <span className="badge badge-glass absolute bottom-2.5 left-2.5 right-2.5 justify-center text-muted text-xs sm:text-[0.8rem]">
+            {!card.has_photo
+              ? <><Camera size={13} aria-hidden="true" />{t("sc.noPhoto")}</>
+              : <><Lock size={13} aria-hidden="true" />{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}</>}
+          </span>
         )}
       </div>
-      <div className="grid gap-0.5 p-3 min-w-0">
-        <h3 className="font-semibold leading-tight">
-          <Link href={`/p/${card.id}`} className="text-ink no-underline hover:underline after:absolute after:inset-0">
+      <div className="grid gap-1 p-3 sm:p-4 min-w-0">
+        <h3 className="font-bold text-[0.98rem] sm:text-[1.05rem] leading-tight flex items-center gap-1.5">
+          <Link href={`/p/${card.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] truncate">
             {card.name}, {card.age}
           </Link>
+          <BadgeCheck size={17} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" />
         </h3>
-        {place && <p className="text-sm text-muted truncate">{place}</p>}
-        {facts && <p className="text-sm line-clamp-2">{facts}</p>}
-        <ActiveBadge days={card.active_days} t={t} className="mt-0.5" />
+        {place && (
+          <p className="text-sm text-muted flex items-center gap-1 min-w-0">
+            <MapPin size={14} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">{place}</span>
+          </p>
+        )}
+        {facts && <p className="text-sm text-ink/80 line-clamp-2">{facts}</p>}
       </div>
     </li>
   );

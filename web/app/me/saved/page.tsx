@@ -31,7 +31,7 @@ export default async function SavedPage() {
           </EmptyState>
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} />)}
         </ul>
       )}

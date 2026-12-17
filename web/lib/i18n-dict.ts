@@ -556,6 +556,12 @@ const en = {
   "demo.arjun": "Arjun · not a member yet",
   "demo.admin": "PremSetu team · checks new profiles",
   "demo.or": "or log in with your email",
+  "tab.forYou": "For you",
+  "tab.browse": "Browse",
+  "tab.saved": "Saved",
+  "tab.profile": "Profile",
+  "tab.label": "App sections",
+  "sc.checked": "Profile checked by our team",
 };
 
 export type Key = keyof typeof en;
@@ -1105,6 +1111,12 @@ const hi: Record<Key, string> = {
   "demo.arjun": "अर्जुन · अभी सदस्य नहीं",
   "demo.admin": "PremSetu टीम · नई प्रोफ़ाइल जाँचती है",
   "demo.or": "या अपने ईमेल से लॉग इन करें",
+  "tab.forYou": "आपके लिए",
+  "tab.browse": "खोजें",
+  "tab.saved": "सेव किए",
+  "tab.profile": "प्रोफ़ाइल",
+  "tab.label": "ऐप के हिस्से",
+  "sc.checked": "हमारी टीम ने प्रोफ़ाइल जाँची",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

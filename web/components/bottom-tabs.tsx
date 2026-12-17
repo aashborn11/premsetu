@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Heart, Home, Search, UserRound } from "lucide-react";
+
+const ICONS = { home: Home, search: Search, heart: Heart, user: UserRound } as const;
+type Tab = { href: string; label: string; icon: keyof typeof ICONS };
+
+export function BottomTabs({ tabs, label, waiting, waitingText }: { tabs: Tab[]; label: string; waiting: number; waitingText: string }) {
+  const path = usePathname();
+  // The longest matching href wins, so /me/saved lights "Saved", not "For you".
+  const active = tabs
+    .filter((t) => path === t.href || path.startsWith(t.href + "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  return (
+    <>
+      <div className="h-20 md:hidden" aria-hidden="true" />
+      <nav
+        aria-label={label}
+        className="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+      >
+        <ul className="grid grid-cols-4">
+          {tabs.map((tab) => {
+            const Icon = ICONS[tab.icon];
+            const on = tab.href === active;
+            return (
+              <li key={tab.href}>
+                <Link
+                  href={tab.href}
+                  aria-current={on ? "page" : undefined}
+                  className={`relative flex flex-col items-center gap-0.5 pt-2.5 pb-2 text-xs font-semibold no-underline ${on ? "text-rose" : "text-muted hover:text-ink"}`}
+                >
+                  <span className={`grid place-items-center h-8 w-14 rounded-full transition-colors ${on ? "bg-rose-soft" : ""}`}>
+                    <Icon size={21} strokeWidth={on ? 2.4 : 1.9} aria-hidden="true" fill={on && tab.icon === "heart" ? "currentColor" : "none"} />
+                  </span>
+                  {tab.label}
+                  {tab.icon === "home" && waiting > 0 && (
+                    <span className="absolute top-1.5 left-1/2 ml-2 grid min-w-5 h-5 place-items-center rounded-full bg-rose px-1 text-[11px] font-bold text-white ring-2 ring-surface">
+                      {waiting}<span className="sr-only"> {waitingText}</span>
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
+}

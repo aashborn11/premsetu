@@ -1,21 +1,25 @@
 @import "tailwindcss";
 
-/* PremSetu v2 design tokens — the only place colours, radius and type live.
-   Calm and plain: a light page, dark text, one accent (rose) used for actions
-   and links. Orange appears only in the logo; as text it fails contrast. */
+/* PremSetu v2 design tokens: the only place colours, radius, shadows and type live.
+   Warm and modern: a soft blush page, white cards that float a little, one action colour
+   (rose) and the logo's rose-to-saffron gradient for brand moments (hero, portraits, badges).
+   Every text pair is WCAG AA; orange is never used for small text. */
 @theme {
-  --color-page: #fbf8f6;
+  --color-page: #fcf8f6;
   --color-surface: #ffffff;
-  --color-sunken: #f4eeea;
-  --color-ink: #1f1a1c;
-  --color-muted: #5e5458;        /* 7.0:1 on page */
-  --color-line: #e7dfdb;
-  --color-line-strong: #cfc4bf;
+  --color-sunken: #f5eeeb;
+  --color-blush: #fdf0f3;
+  --color-ink: #1d1418;
+  --color-muted: #5b5055;        /* 7.1:1 on page */
+  --color-line: #ece3df;
+  --color-line-strong: #d4c8c3;
 
   --color-rose: #b0164f;         /* 6.4:1 on white: buttons, links */
   --color-rose-dark: #8e1140;
   --color-rose-soft: #fbe9ef;
   --color-rose-ink: #7a0f37;     /* text on rose-soft */
+  --color-saffron: #e8730c;      /* decoration only, never small text */
+  --color-plum: #2a1020;         /* dark brand surfaces */
 
   --color-ok: #1d6b45;
   --color-ok-soft: #e6f3ec;
@@ -24,12 +28,23 @@
   --color-bad: #a3241b;
   --color-bad-soft: #fcebea;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
-  --font-display: ui-serif, Georgia, "Noto Serif", "Nirmala UI", "Noto Serif Devanagari", "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Noto Serif", "Nirmala UI", "Noto Serif Devanagari", serif;
 
-  --radius-card: 14px;
-  --radius-control: 10px;
+  --radius-card: 20px;
+  --radius-control: 999px;
+  --radius-input: 12px;
+
+  --shadow-card: 0 1px 2px rgb(42 16 32 / 0.04), 0 4px 16px -6px rgb(42 16 32 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(42 16 32 / 0.05), 0 18px 40px -16px rgb(42 16 32 / 0.22);
+  --shadow-glow: 0 10px 30px -10px rgb(176 22 79 / 0.55);
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
 }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
 @layer base {
   html {
@@ -44,8 +59,9 @@
     display: flex;
     flex-direction: column;
   }
+  h1, h2 { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.02em; }
   h1, h2, h3 {
-    line-height: 1.2;
+    line-height: 1.15;
     text-wrap: balance;
     letter-spacing: -0.01em;
   }
@@ -65,71 +81,114 @@
 }
 
 @layer components {
-  .container-page { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .container-page { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1.25rem; }
   .container-narrow { width: 100%; max-width: 40rem; margin-inline: auto; padding-inline: 1.25rem; }
 
   .card {
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  /* A card that is one big link: lifts a little on hover. */
+  .card-hover { transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+  .card-hover:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: var(--color-line-strong); }
+
+  /* Brand gradient (the logo's rose to saffron). Decoration and large text only. */
+  .bg-brand { background: linear-gradient(120deg, #c2185b 0%, #e0335f 45%, #f0702a 100%); }
+  .text-brand {
+    background: linear-gradient(100deg, #b0164f 10%, #d6304f 55%, #c25a06 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .bg-glow {
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(240 112 42 / 0.13), transparent 60%),
+      radial-gradient(50rem 30rem at 0% 0%, rgb(194 24 91 / 0.12), transparent 60%),
+      var(--color-page);
   }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    min-height: 2.75rem; padding: 0.55rem 1.1rem;
+    min-height: 2.75rem; padding: 0.55rem 1.25rem;
     border-radius: var(--radius-control);
-    font-weight: 600; text-decoration: none; white-space: nowrap;
+    font-weight: 650; text-decoration: none; white-space: nowrap;
     border: 1px solid transparent; cursor: pointer;
-    transition: background-color 120ms, border-color 120ms, color 120ms;
+    transition: background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms, transform 150ms;
   }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-primary { background: var(--color-rose); color: #fff; }
-  .btn-primary:hover { background: var(--color-rose-dark); color: #fff; }
+  .btn-primary { background: var(--color-rose); color: #fff; box-shadow: 0 6px 18px -8px rgb(176 22 79 / 0.7); }
+  .btn-primary:hover { background: var(--color-rose-dark); color: #fff; box-shadow: var(--shadow-glow); }
   .btn-secondary { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line-strong); }
   .btn-secondary:hover { border-color: var(--color-ink); color: var(--color-ink); }
-  .btn-quiet { background: transparent; color: var(--color-rose); padding-inline: 0.5rem; }
+  .btn-quiet { background: transparent; color: var(--color-rose); padding-inline: 0.75rem; }
   .btn-quiet:hover { background: var(--color-rose-soft); color: var(--color-rose-dark); }
   .btn-danger { background: var(--color-surface); color: var(--color-bad); border-color: var(--color-line-strong); }
   .btn-danger:hover { border-color: var(--color-bad); color: var(--color-bad); }
+  .btn-lg { min-height: 3.25rem; padding-inline: 1.6rem; font-size: 1.05rem; }
+  .btn-sm { min-height: 2.25rem; padding: 0.3rem 0.9rem; font-size: 0.9rem; }
+  /* Light button on a dark or gradient surface. */
+  .btn-on-dark { background: #fff; color: var(--color-rose-dark); }
+  .btn-on-dark:hover { background: var(--color-rose-soft); color: var(--color-rose-dark); }
 
   .field { display: grid; gap: 0.35rem; }
   .field > label, .label { font-weight: 600; font-size: 0.95rem; }
   .hint { font-size: 0.875rem; color: var(--color-muted); }
   .error { font-size: 0.875rem; color: var(--color-bad); }
   .input {
-    width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem;
+    width: 100%; min-height: 2.85rem; padding: 0.55rem 0.85rem;
     background: var(--color-surface);
     border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-input);
+    transition: border-color 120ms, box-shadow 120ms;
   }
   .input:hover { border-color: var(--color-muted); }
-  .input:focus { outline: 3px solid var(--color-rose-soft); border-color: var(--color-rose); outline-offset: 0; }
+  .input:focus { outline: none; border-color: var(--color-rose); box-shadow: 0 0 0 4px var(--color-rose-soft); }
   .input[aria-invalid="true"] { border-color: var(--color-bad); }
   select.input {
     appearance: none; padding-right: 2.25rem; cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235e5458' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 0.85rem center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b5055' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.95rem center;
   }
   textarea.input { min-height: 8rem; resize: vertical; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-rose); }
+
+  /* Choice chips: a radio or checkbox inside a label that looks like a pill. */
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;
+    min-height: 2.5rem; padding: 0.4rem 1rem; border-radius: 999px;
+    border: 1px solid var(--color-line-strong); background: var(--color-surface);
+    font-weight: 600; font-size: 0.95rem; transition: all 120ms;
+  }
+  .chip:hover { border-color: var(--color-ink); }
+  .chip:has(input:checked) { background: var(--color-rose-soft); border-color: var(--color-rose); color: var(--color-rose-ink); }
+  .chip:has(input:focus-visible) { outline: 3px solid var(--color-rose); outline-offset: 2px; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
 
   .badge {
     display: inline-flex; align-items: center; gap: 0.3rem;
-    padding: 0.15rem 0.55rem; border-radius: 999px;
-    font-size: 0.8rem; font-weight: 600;
+    padding: 0.18rem 0.6rem; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 650;
   }
   .badge-rose { background: var(--color-rose-soft); color: var(--color-rose-ink); }
   .badge-ok { background: var(--color-ok-soft); color: var(--color-ok); }
   .badge-warn { background: var(--color-warn-soft); color: var(--color-warn); }
   .badge-muted { background: var(--color-sunken); color: var(--color-muted); }
+  .badge-glass { background: rgb(255 255 255 / 0.9); color: var(--color-ink); backdrop-filter: blur(6px); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+
+  /* A small icon tile, e.g. beside a section title. */
+  .icon-tile { display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 14px; background: var(--color-rose-soft); color: var(--color-rose-ink); }
+
+  .eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-rose); }
 
   /* Public demo only: a thin dark bar above the header. */
-  .demo-banner { background: var(--color-ink); color: #fff; }
+  .demo-banner { background: var(--color-plum); color: #fff; }
   .demo-banner a { color: #fff; }
   .demo-banner a:hover { color: var(--color-rose-soft); }
 
-  .notice { border-radius: var(--radius-card); padding: 0.9rem 1rem; border: 1px solid; }
+  .notice { border-radius: 16px; padding: 0.9rem 1rem; border: 1px solid; }
   /* A person's own words (interest note): set apart, plainly. */
-  .quote { border-left: 3px solid var(--color-line-strong); padding: 0.25rem 0 0.25rem 0.75rem; color: var(--color-ink); white-space: pre-line; overflow-wrap: anywhere; }
+  .quote { border-left: 3px solid var(--color-rose); background: var(--color-blush); border-radius: 0 12px 12px 0; padding: 0.5rem 0.75rem; color: var(--color-ink); white-space: pre-line; overflow-wrap: anywhere; }
   .notice-ok { background: var(--color-ok-soft); border-color: #b9dcc8; color: #14502f; }
   .notice-warn { background: var(--color-warn-soft); border-color: #f0d29d; color: #6b4000; }
   .notice-bad { background: var(--color-bad-soft); border-color: #f1c2be; color: #7d1a13; }
@@ -138,6 +197,11 @@
   .facts { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.5rem 1.25rem; }
   .facts dt { color: var(--color-muted); }
   .facts dd { margin: 0; font-weight: 500; }
+
+  /* Horizontal scroller (phones): cards snap one by one. */
+  .snap-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 1fr); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .snap-row::-webkit-scrollbar { display: none; }
+  .snap-row > * { scroll-snap-align: start; }
 
   .prose-legal h2 { font-size: 1.2rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.5rem; }
   .prose-legal h3 { font-size: 1.05rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.35rem; }

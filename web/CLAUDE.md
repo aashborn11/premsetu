@@ -81,8 +81,14 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Shortlist rows are private; you can only save profiles whose card you can see and whose gender you seek.
 
 ## Conventions
-- Calm, plain design: light theme, rose `#b0164f` + the logo's orange only in the mark,
-  no decoration, facts first, WCAG AA. Tokens and component classes in `app/globals.css`.
+- Warm, modern, photo-first design for a millennial audience (Round 20 on): blush page, white cards with
+  soft shadows, pill buttons, Fraunces (headings, `font-display`) + Plus Jakarta Sans (body) via `next/font`,
+  rose `#b0164f` for actions and the logo's rose-to-saffron gradient (`bg-brand`, `text-brand`) for brand
+  moments only. Facts first, WCAG AA (never orange for small text). Tokens and component classes
+  (`.card`, `.card-hover`, `.btn-*`, `.chip`, `.badge-*`, `.eyebrow`) live in `app/globals.css`.
+- People without a visible photo get `<Portrait>` (gradient + initials, same colours per id); every person
+  in a list uses the one photo-first card (`SuggestionCard`, wrapped by `ProfileCard`).
+- Phones, signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`).
 - Plain English copy, short sentences. Legal pages keep their full formal text.
 - All-community positioning: never single out a caste, religion or region.
 - Forms: `useActionState` + server action + Zod; use `useFormKey(state)` on any form with
@@ -97,7 +103,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 2. Cashfree → `PAYMENT_PROVIDER=cashfree`, `CASHFREE_*` keys, webhook URL
    `<site>/api/payments/webhook/cashfree`. The app refuses the mock gateway in production.
    UPI direct: `UPI_ID`, `UPI_PAYEE`, `ADMIN_EMAIL` (works with or without Cashfree; `none` = UPI only).
-3. Vercel project with root `premsetu/web`. Lawyer review of the legal pages.
+3. Vercel project `premsetu-web`: Root Directory **`web`** (the folder inside the repo), Framework Next.js,
+   no Output Directory override. `web/vercel.json` pins framework, install and build commands. Lawyer review of the legal pages.
 
 ## Language (Hindi)
 - All interface text for translated pages lives in `lib/i18n-dict.ts` (`en` and `hi`; TypeScript makes

@@ -26,13 +26,13 @@ export function PremSetuMark({ size = 32, className = "" }: { size?: number; cla
   );
 }
 
-export function Logo({ size = 30 }: { size?: number }) {
+export function Logo({ size = 30, onDark = false }: { size?: number; onDark?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
       <PremSetuMark size={size} />
       <span className="text-[1.3rem] font-bold tracking-tight">
-        <span className="text-[#b0164f]">Prem</span>
-        <span className="text-[#b34f00]">Setu</span>
+        <span className={onDark ? "text-white" : "text-[#b0164f]"}>Prem</span>
+        <span className={onDark ? "text-[#ffc59a]" : "text-[#b34f00]"}>Setu</span>
       </span>
     </span>
   );

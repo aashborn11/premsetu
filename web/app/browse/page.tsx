@@ -77,8 +77,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         )}
       </div>
 
-      <form method="get" className="card p-4 grid gap-4" aria-label={t("browse.filter")}>
-       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end">
+      <form method="get" className="card p-4 sm:p-5 grid gap-4" aria-label={t("browse.filter")}>
+       <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end">
         <div className="field">
           <label htmlFor="minAge">{t("browse.ageFrom")}</label>
           <select id="minAge" name="minAge" className="input" defaultValue={f.minAge}>
@@ -105,8 +105,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             {STATES.map((s) => <option key={s}>{s}</option>)}
           </select>
         </div>
-        <div className="flex gap-2">
-          <button className="btn btn-primary" type="submit">{t("browse.show")}</button>
+        <div className="flex gap-2 col-span-2 lg:col-span-1">
+          <button className="btn btn-primary flex-1 lg:flex-none" type="submit">{t("browse.show")}</button>
           <Link href="/browse" className="btn btn-quiet">{t("browse.clear")}</Link>
         </div>
        </div>
@@ -182,7 +182,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       )}
 
       {cards.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} />)}
         </ul>
       )}

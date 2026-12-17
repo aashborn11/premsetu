@@ -16,14 +16,17 @@ export async function SiteHeader() {
   const waiting = v?.hasProfile ? await pendingReceivedCount(v.id) : 0;
   const links = (
     <>
-      <Link href="/browse" className="hover:text-rose">{t("nav.browse")}</Link>
-      {!v?.isMember && <Link href="/membership" className="hover:text-rose">{t("nav.membership")}</Link>}
-      {v?.isAdmin && <Link href="/admin" className="hover:text-rose">{t("nav.admin")}</Link>}
+      <Link href="/browse" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.browse")}</Link>
+      {!v?.isMember && <Link href="/membership" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.membership")}</Link>}
+      {v?.isAdmin && <Link href="/admin" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.admin")}</Link>}
     </>
   );
   const account = v ? (
     <>
-      <Link href="/me" className="btn btn-secondary">
+      <Link href="/me" className="btn btn-secondary pl-1.5">
+        <span aria-hidden="true" className="grid place-items-center size-8 rounded-full bg-brand text-white text-sm font-bold">
+          {(v.firstName ?? v.email).charAt(0).toUpperCase()}
+        </span>
         {t("nav.my")}
         {waiting > 0 && (
           <span className="ml-1 inline-grid min-w-5 h-5 place-items-center rounded-full bg-rose px-1.5 text-xs font-bold text-white">
@@ -48,12 +51,12 @@ export async function SiteHeader() {
   );
 
   return (
-    <header className="border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80 sticky top-0 z-20">
-      <div className="container-page flex h-16 items-center gap-6">
+    <header className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
+      <div className="container-page flex h-[4.25rem] items-center gap-4">
         <Link href="/" aria-label="PremSetu home" className="no-underline text-ink shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden md:flex items-center gap-6 font-medium text-ink [&_a]:no-underline [&_a]:text-ink">
+        <nav aria-label="Main" className="hidden md:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
           {links}
         </nav>
         <div className="ml-auto hidden md:flex items-center gap-2">{switcher}{account}</div>
@@ -63,7 +66,7 @@ export async function SiteHeader() {
             <summary className="btn btn-secondary list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
               <Menu size={20} aria-hidden="true" />
             </summary>
-            <div className="absolute right-0 mt-2 w-64 card p-3 grid gap-2 shadow-lg [&_a]:no-underline">
+            <div className="absolute right-0 mt-2 w-72 card p-3 grid gap-2 shadow-[var(--shadow-lift)] animate-rise [&_a]:no-underline">
               <nav aria-label="Main" className="grid gap-1 font-medium [&>a]:px-2 [&>a]:py-2 [&>a]:text-ink">{links}</nav>
               <div className="grid gap-2 border-t border-line pt-3 [&_.btn]:w-full [&_form]:w-full">{account}</div>
             </div>

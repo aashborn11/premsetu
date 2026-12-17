@@ -70,7 +70,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </div>
             <Link href="/browse" className="btn btn-secondary">{t("home.seeAll")}</Link>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {cards.slice(0, 6).map((c) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} />)}
           </ul>
         </section>
