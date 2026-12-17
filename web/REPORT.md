@@ -734,3 +734,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Members browsing (Browse and "Suggested for you") see each person's first prompt answer on their card, as a short serif quote (2 lines). Screen readers hear the question first.
 - Comes from the member query on `profiles` (RLS), not from `profile_cards`; non-members and signed-out visitors never get it.
 - Checks: tsc, eslint, unit, build, e2e 41/41.
+
+## Round 35: edit page jump bar, Hindi check of new features
+- /me/edit: a sticky row of section chips under the header (Photo · More photos · Profile details · Prompts) so nobody has to scroll a long form to reach prompts.
+- Hindi checked on the match moment, prompts and note openers (phone width): text fits, Mukta renders.
+- Phone menu checked open: solid card, nothing overlapping.
+- Checks: tsc, eslint, unit, build, e2e 41/41.

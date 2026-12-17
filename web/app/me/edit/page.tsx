@@ -45,6 +45,12 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
         )}
       </div>
 
+      <nav aria-label={t("ed.jump")} className="sticky top-[4.25rem] z-20 -mx-1 px-1 py-2 bg-page/90 backdrop-blur flex gap-2 overflow-x-auto">
+        {([["#photo-h", t("ed.photo")], ...(p.photo_path ? [["#more-h", t("ed.more")]] : []), ["#details", t("ed.details")], ["#prompts-h", t("pq.title")]] as [string, string][]).map(([href, label]) => (
+          <a key={href} href={href} className="chip chip-sm shrink-0 no-underline text-ink">{label}</a>
+        ))}
+      </nav>
+
       {(incomplete || welcome) && missing.length > 0 && (
         <p className="notice notice-warn">{t("ed.toSend", { fields: listText(t, missing) })}</p>
       )}
@@ -54,7 +60,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
           <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={132} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
         </div>
         <div className="grid gap-3">
-          <h2 id="photo-h" className="scroll-mt-24 text-lg font-semibold">{t("ed.photo")}</h2>
+          <h2 id="photo-h" className="scroll-mt-32 text-lg font-semibold">{t("ed.photo")}</h2>
           <PhotoForm hasPhoto={!!p.photo_path} lang={lang} />
         </div>
       </section>
@@ -62,7 +68,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
       {p.photo_path && (
         <section className="card p-5 md:p-7 grid gap-4" aria-labelledby="more-h">
           <div className="grid gap-1">
-            <h2 id="more-h" className="scroll-mt-24 text-lg font-semibold">{t("ed.more")} <span className="text-muted font-normal">({extras.length}/{MAX_EXTRA_PHOTOS})</span></h2>
+            <h2 id="more-h" className="scroll-mt-32 text-lg font-semibold">{t("ed.more")} <span className="text-muted font-normal">({extras.length}/{MAX_EXTRA_PHOTOS})</span></h2>
             <p className="hint">{t("ed.moreHint")}</p>
           </div>
           {extras.length > 0 && (
@@ -86,13 +92,13 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
         </section>
       )}
 
-      <section className="card p-5 md:p-7" aria-label={t("ed.details")}>
+      <section id="details" className="card p-5 md:p-7 scroll-mt-28" aria-label={t("ed.details")}>
         <ProfileForm d={defaults} lang={lang} />
       </section>
 
       <section className="card p-5 md:p-7 grid gap-4" aria-labelledby="prompts-h">
         <div className="grid gap-1">
-          <h2 id="prompts-h" className="scroll-mt-24 text-2xl font-semibold flex items-center gap-2">
+          <h2 id="prompts-h" className="scroll-mt-32 text-2xl font-semibold flex items-center gap-2">
             <span className="icon-tile size-9"><MessageSquareQuote size={17} aria-hidden="true" /></span>{t("pq.title")}
           </h2>
           <p className="text-muted">{t("pq.lead")}</p>

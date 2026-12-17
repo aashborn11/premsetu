@@ -672,6 +672,7 @@ const en = {
   "ns.common": "We have something in common: {x}.",
   "ns.hello": "Namaste {name}, my family and I liked your profile.",
   "ns.talk": "Would your family like to talk?",
+  "ed.jump": "Jump to a section",
 };
 
 export type Key = keyof typeof en;
@@ -1337,6 +1338,7 @@ const hi: Record<Key, string> = {
   "ns.common": "हम दोनों में कुछ मिलता है: {x}।",
   "ns.hello": "नमस्ते {name}, मुझे और मेरे परिवार को आपकी प्रोफ़ाइल अच्छी लगी।",
   "ns.talk": "क्या आपका परिवार बात करना चाहेगा?",
+  "ed.jump": "किसी हिस्से पर जाएँ",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
