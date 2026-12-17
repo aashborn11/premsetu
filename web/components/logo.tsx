@@ -31,8 +31,8 @@ export function Logo({ size = 30, onDark = false }: { size?: number; onDark?: bo
     <span className="inline-flex items-center gap-2">
       <PremSetuMark size={size} />
       <span className="text-[1.3rem] font-bold tracking-tight">
-        <span className={onDark ? "text-white" : "text-[#b0164f]"}>Prem</span>
-        <span className={onDark ? "text-[#ffc59a]" : "text-[#b34f00]"}>Setu</span>
+        <span className={onDark ? "text-white" : "text-rose"}>Prem</span>
+        <span className={onDark ? "text-[#ffc59a]" : "text-saffron-ink"}>Setu</span>
       </span>
     </span>
   );

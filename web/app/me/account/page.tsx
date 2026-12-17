@@ -9,6 +9,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
 import { PasswordForm } from "./password-form";
 import { getLang, getT } from "@/lib/i18n";
+import { cookies } from "next/headers";
+import { ThemePicker, type Theme } from "@/components/theme-toggle";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -20,6 +22,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const [{ photo, email }, blocks, me, mail] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id), getEmailPrefs(v.id)]);
   const vis = me?.photo_visibility ?? "members";
   const [t, lang] = [await getT(), await getLang()];
+  const tc = (await cookies()).get("theme")?.value;
+  const theme: Theme = tc === "light" || tc === "dark" ? tc : "auto";
   return (
     <div className="container-narrow py-10 grid gap-6">
       <div className="grid gap-2">
@@ -29,7 +33,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       {/* Jump bar (as in the profile editor): every setting one tap away on a long phone page. */}
       <nav aria-label={t("ed.jump")} className="sticky top-[4.25rem] z-20 -mx-1 px-1 py-2 bg-page/90 backdrop-blur flex gap-2 overflow-x-auto">
-        {([["who", t("ac.jWho")], ...(me ? [["photo-vis", t("ac.jPhoto")], ["email", t("ac.jEmail")]] : []), ["blocked", t("ac.jBlocked")],
+        {([["who", t("ac.jWho")], ...(me ? [["photo-vis", t("ac.jPhoto")], ["email", t("ac.jEmail")]] : []), ["blocked", t("ac.jBlocked")], ["look", t("ac.jLook")],
           ["pw", t("cp.title")], ["mydata", t("ac.jData")], ["del", t("ac.jDelete")]] as [string, string][]).map(([id, label]) => (
           <a key={id} href={`#${id}`} className="chip chip-sm shrink-0 no-underline text-ink">{label}</a>
         ))}
@@ -103,6 +107,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="card p-6 grid gap-3" aria-labelledby="look">
+        <h2 id="look" className="font-semibold text-lg scroll-mt-12">{t("th.title")}</h2>
+        <p className="text-sm text-muted">{t("th.body")}</p>
+        <ThemePicker initial={theme} legend={t("th.title")} labels={{ auto: t("th.auto"), light: t("th.light"), dark: t("th.dark") }} />
       </section>
 
       <section className="card p-6 grid gap-3" aria-labelledby="pw">

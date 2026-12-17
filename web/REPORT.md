@@ -875,3 +875,10 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Saving someone from any card used to just turn the heart pink. Now, like Instagram's "Saved" bar: the heart does a small pop, and a dark pill rises above the tab bar, "Saved to your shortlist · View" (View opens Saved); un-saving says "Removed from your shortlist". English + Hindi.
 - `components/toaster.tsx`: one global `<Toaster>` in the layout (a polite live region, so screen readers hear it) and a `toast({ text, href, link })` helper any client component can call. Animations honour reduced motion.
 - e2e: new check "heart on a card: pops, confirms with a toast, and undoes": 46/46.
+
+## Round 61: dark mode (big one)
+- Most millennial phones run in dark mode at night, when people browse matrimony apps most. PremSetu now has a full **dark theme** in warm plum (not grey): it follows the phone/computer setting by default, the desktop header has a moon/sun button, the phone menu has a "Dark mode / Light mode" row, and Account → **Appearance** offers Auto / Light / Dark (English + Hindi).
+- How: every colour was already a token, so dark mode is a second set of token values (`globals.css`). Filled buttons get their own `--color-action` so white text stays readable while rose links turn light pink. The choice is a `theme` cookie; the server puts `data-theme` on `<html>`, so there is no white flash on load. The browser's own controls, scrollbars and the address-bar colour switch too.
+- Fixes found by the dark scan: the logo's "Prem"/"Setu" were fixed hex colours (now tokens), the card heart and photo badge used white backgrounds, the toast used the text colour as its background.
+- Checked: screenshots of home, login, register, My PremSetu, Browse, a profile, profile editor and account in dark on phone and desktop; axe finds no serious problems in dark on 18 pages; nothing scrolls sideways at 320/360px (the phone header keeps the toggle in the menu so it fits).
+- e2e: new check "dark mode: follows the system, passes axe, and the toggle and Auto choice are remembered": 47/47.

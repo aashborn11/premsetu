@@ -31,7 +31,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - `tests/db/`: 60 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 46 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 47 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -96,6 +96,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   rose `#b0164f` for actions and the logo's rose-to-saffron gradient (`bg-brand`, `text-brand`) for brand
   moments only. Facts first, WCAG AA (never orange for small text). Tokens and component classes
   (`.card`, `.card-hover`, `.btn-*`, `.chip`, `.badge-*`, `.eyebrow`) live in `app/globals.css`.
+- Dark mode: tokens in `globals.css` (the dark block appears twice, explicit Dark and Auto on a dark system: keep both
+  copies identical). Use tokens, never fixed hex for text; filled rose surfaces use `--color-action` (`bg-rose`, `.btn-primary`),
+  rose text stays `text-rose` (light pink in dark). The `theme` cookie (auto/light/dark) sets `data-theme` on `<html>` server-side.
 - People without a visible photo get `<Portrait>` (gradient + initials, same colours per id); every person
   in a list uses the one photo-first card (`SuggestionCard`, wrapped by `ProfileCard`).
 - Phones, signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`).

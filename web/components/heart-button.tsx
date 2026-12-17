@@ -30,7 +30,7 @@ export function HeartButton({ id, saved, saveLabel, unsaveLabel, toasts }: {
         type="submit"
         aria-label={on ? unsaveLabel : saveLabel}
         aria-pressed={on}
-        className={`grid place-items-center size-10 rounded-full backdrop-blur shadow-[0_2px_8px_rgb(0_0_0/0.15)] transition-transform active:scale-90 cursor-pointer ${on ? "bg-rose text-white" : "bg-white/90 text-ink hover:text-rose"}`}
+        className={`grid place-items-center size-10 rounded-full backdrop-blur shadow-[0_2px_8px_rgb(0_0_0/0.15)] transition-transform active:scale-90 cursor-pointer ${on ? "bg-rose text-white" : "bg-surface/90 text-ink hover:text-rose"}`}
       >
         <Heart key={pop} className={pop ? "heart-pop" : undefined} size={19} fill={on ? "currentColor" : "none"} strokeWidth={2.2} aria-hidden="true" />
       </button>

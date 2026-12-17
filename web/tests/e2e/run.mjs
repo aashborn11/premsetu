@@ -700,6 +700,38 @@ await check('no serious accessibility problems on the main pages (axe)', async (
   assert(problems.length === 0, problems.join(' | '));
 });
 
+await check('dark mode: follows the system, passes axe, and the toggle and Auto choice are remembered', async () => {
+  const problems = [];
+  const scan = async (p, path) => {
+    await go(p, path);
+    await p.evaluate(AXE);
+    const v = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations
+      .filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target}`));
+    for (const x of v) problems.push(`dark ${path} ${x}`);
+  };
+  await anon.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  await go(anon, '/');
+  const page = await anon.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-page').trim());
+  assert(page === '#151013', `system dark not followed (page colour ${page})`);
+  for (const path of ['/', '/browse', '/login', '/register', '/membership']) await scan(anon, path);
+  await anon.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  // Header toggle on a light system: dark at once, and still dark after a reload (cookie).
+  await go(kavya, '/me');
+  await kavya.evaluate(() => {
+    const bs = [...document.querySelectorAll('header button')];
+    let b = bs.find((x) => x.textContent.includes('Switch to dark mode') && x.offsetParent);
+    if (!b) { document.querySelector('header details').open = true; b = bs.find((x) => x.textContent.includes('Dark mode') && x.offsetParent); }
+    b.click();
+  });
+  assert(await kavya.evaluate(() => document.documentElement.dataset.theme === 'dark'), 'toggle did not switch');
+  for (const path of ['/me', '/me/account', `/p/${ROHAN}`, '/me/edit']) await scan(kavya, path);
+  assert(await kavya.evaluate(() => document.documentElement.dataset.theme === 'dark'), 'choice not remembered');
+  // Account page: Auto goes back to the system setting.
+  await go(kavya, '/me/account');
+  await kavya.evaluate(() => document.querySelector('input[name=theme][value=auto]').click());
+  assert(await kavya.evaluate(() => !document.documentElement.dataset.theme && document.cookie.includes('theme=auto')), 'Auto not applied');
+  assert(problems.length === 0, problems.join(' | '));
+});
 // ── Mobile layout + account deletion ──────────────────────────────────────
 await check('phone-width pages do not scroll sideways', async () => {
   await kavya.setViewport({ width: 375, height: 800 });

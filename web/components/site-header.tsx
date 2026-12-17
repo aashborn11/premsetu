@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 import { Logo } from "./logo";
 import { LangSwitch } from "./lang-switch";
+import { ThemeToggle } from "./theme-toggle";
 import { currentViewer } from "@/lib/session";
 import { pendingReceivedCount } from "@/lib/data";
 import { getLang } from "@/lib/i18n";
@@ -49,6 +50,7 @@ export async function SiteHeader() {
       <LangSwitch lang={lang} />
     </Suspense>
   );
+  const themer = <ThemeToggle darkLabel={t("theme.toDark")} lightLabel={t("theme.toLight")} />;
 
   return (
     <header className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
@@ -59,7 +61,7 @@ export async function SiteHeader() {
         <nav aria-label="Main" className="hidden md:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
           {links}
         </nav>
-        <div className="ml-auto hidden md:flex items-center gap-2">{switcher}{account}</div>
+        <div className="ml-auto hidden md:flex items-center gap-2">{themer}{switcher}{account}</div>
         <div className="ml-auto flex items-center gap-1 md:hidden">
           {switcher}
           <details className="relative group">
@@ -68,7 +70,10 @@ export async function SiteHeader() {
             </summary>
             <div className="absolute right-0 mt-2 w-72 card p-3 grid gap-2 shadow-[var(--shadow-lift)] animate-rise [&_a]:no-underline">
               <nav aria-label="Main" className="grid gap-1 font-medium [&>a]:px-2 [&>a]:py-2 [&>a]:text-ink">{links}</nav>
-              <div className="grid gap-2 border-t border-line pt-3 [&_.btn]:w-full [&_form]:w-full">{account}</div>
+              <div className="grid gap-2 border-t border-line pt-3 [&_.btn]:w-full [&_form]:w-full">
+                <ThemeToggle darkLabel={t("theme.toDark")} lightLabel={t("theme.toLight")} wide={{ dark: t("theme.dark"), light: t("theme.light") }} />
+                {account}
+              </div>
             </div>
           </details>
         </div>

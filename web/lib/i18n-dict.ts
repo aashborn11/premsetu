@@ -729,6 +729,16 @@ const en = {
   "toast.saved": "Saved to your shortlist",
   "toast.removed": "Removed from your shortlist",
   "toast.view": "View",
+  "theme.toDark": "Switch to dark mode",
+  "theme.toLight": "Switch to light mode",
+  "ac.jLook": "Appearance",
+  "th.title": "Appearance",
+  "th.body": "Auto follows your phone or computer. Saved on this device.",
+  "th.auto": "Auto",
+  "th.light": "Light",
+  "th.dark": "Dark",
+  "theme.dark": "Dark mode",
+  "theme.light": "Light mode",
 };
 
 export type Key = keyof typeof en;
@@ -1451,6 +1461,16 @@ const hi: Record<Key, string> = {
   "toast.saved": "आपकी शॉर्टलिस्ट में सेव हो गया",
   "toast.removed": "शॉर्टलिस्ट से हटा दिया",
   "toast.view": "देखें",
+  "theme.toDark": "डार्क मोड चालू करें",
+  "theme.toLight": "लाइट मोड चालू करें",
+  "ac.jLook": "रूप-रंग",
+  "th.title": "रूप-रंग",
+  "th.body": "ऑटो आपके फ़ोन या कंप्यूटर की सेटिंग के हिसाब से चलता है। यह इसी डिवाइस पर सेव होता है।",
+  "th.auto": "ऑटो",
+  "th.light": "लाइट",
+  "th.dark": "डार्क",
+  "theme.dark": "डार्क मोड",
+  "theme.light": "लाइट मोड",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

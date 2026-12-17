@@ -18,7 +18,10 @@
   --color-rose-dark: #8e1140;
   --color-rose-soft: #fbe9ef;
   --color-rose-ink: #7a0f37;     /* text on rose-soft */
+  --color-action: #b0164f;       /* filled buttons, white text on it (same as rose in light) */
+  --color-action-dark: #8e1140;
   --color-saffron: #e8730c;      /* decoration only, never small text */
+  --color-saffron-ink: #b34f00;  /* the logo's "Setu" (large bold text only) */
   --color-plum: #2a1020;         /* dark brand surfaces */
 
   --color-ok: #1d6b45;
@@ -136,8 +139,8 @@
   }
   .btn:active:not(:disabled) { transform: scale(0.98); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-primary { background: var(--color-rose); color: #fff; box-shadow: 0 6px 18px -8px rgb(176 22 79 / 0.7); }
-  .btn-primary:hover { background: var(--color-rose-dark); color: #fff; box-shadow: var(--shadow-glow); }
+  .btn-primary { background: var(--color-action); color: #fff; box-shadow: 0 6px 18px -8px rgb(176 22 79 / 0.7); }
+  .btn-primary:hover { background: var(--color-action-dark); color: #fff; box-shadow: var(--shadow-glow); }
   .btn-secondary { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line-strong); }
   .btn-secondary:hover { border-color: var(--color-ink); color: var(--color-ink); }
   .btn-quiet { background: transparent; color: var(--color-rose); padding-inline: 0.75rem; }
@@ -194,7 +197,7 @@
     width: 1.2rem; height: 1.2rem; border-radius: 999px; background: #fff;
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: transform 150ms;
   }
-  .switch:checked { background: var(--color-rose); }
+  .switch:checked { background: var(--color-action); }
   .switch:checked::after { transform: translateX(1.15rem); }
   .switch:focus-visible { outline: 3px solid var(--color-rose); outline-offset: 2px; }
   .chip-check:has(input:checked)::before { content: "✓"; font-weight: 800; }
@@ -255,3 +258,107 @@
 /* Devanagari needs a little more room for its upper and lower marks. */
 :lang(hi) body, body:lang(hi) { line-height: 1.7; }
 :lang(hi) h1, :lang(hi) h2, :lang(hi) h3 { line-height: 1.4; }
+
+/* ── Dark mode ─────────────────────────────────────────────────────────────
+   Follows the phone/computer setting unless the person picked Light or Dark (cookie "theme",
+   set by ThemeToggle; the layout puts data-theme on <html>, so there is no flash). The same
+   rules appear twice: once for an explicit Dark choice, once for "Auto" on a dark system.
+   Keep the two copies identical. Rose text turns light pink; filled buttons use --color-action. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #151013;
+  --color-surface: #1f171b;
+  --color-sunken: #2a2025;
+  --color-blush: #2b1a22;
+  --color-ink: #f7eff2;
+  --color-muted: #c2b2b9;
+  --color-line: #34282e;
+  --color-line-strong: #4d3d45;
+  --color-rose: #ff7ba3;
+  --color-rose-dark: #ffa6c0;
+  --color-rose-soft: #3b1a28;
+  --color-rose-ink: #ffc4d6;
+  --color-action: #c2185b;
+  --color-action-dark: #a3134b;
+  --color-plum: #0c0709;
+  --color-saffron-ink: #ffb27a;
+  --color-ok: #73d3a5;
+  --color-ok-soft: #13301f;
+  --color-warn: #f3b968;
+  --color-warn-soft: #34250c;
+  --color-bad: #ff8f85;
+  --color-bad-soft: #3b1715;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -6px rgb(0 0 0 / 0.45);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.7);
+}
+@layer components {
+  :root[data-theme="dark"] .btn-on-dark { background: #fff; color: #8e1140; }
+  :root[data-theme="dark"] .btn-on-dark:hover { background: #fbe9ef; color: #8e1140; }
+  :root[data-theme="dark"] .badge-glass { background: rgb(31 23 27 / 0.86); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
+  :root[data-theme="dark"] .notice-ok { border-color: #2b5a40; color: #a8e6c6; }
+  :root[data-theme="dark"] .notice-warn { border-color: #6b4a14; color: #f6cf8f; }
+  :root[data-theme="dark"] .notice-bad { border-color: #6e2a25; color: #ffb3ac; }
+  :root[data-theme="dark"] .notice-info { border-color: #5a2840; }
+  :root[data-theme="dark"] .text-brand { background-image: linear-gradient(100deg, #ff6f9c 10%, #ff8a6a 55%, #ffb066 100%); }
+  :root[data-theme="dark"] .bg-glow { background:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(240 112 42 / 0.10), transparent 60%),
+      radial-gradient(50rem 30rem at 0% 0%, rgb(194 24 91 / 0.16), transparent 60%),
+      var(--color-page); }
+  :root[data-theme="dark"] select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c2b2b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+}
+@layer utilities {
+  :root[data-theme="dark"] .bg-rose { background-color: var(--color-action); }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --color-page: #151013;
+  --color-surface: #1f171b;
+  --color-sunken: #2a2025;
+  --color-blush: #2b1a22;
+  --color-ink: #f7eff2;
+  --color-muted: #c2b2b9;
+  --color-line: #34282e;
+  --color-line-strong: #4d3d45;
+  --color-rose: #ff7ba3;
+  --color-rose-dark: #ffa6c0;
+  --color-rose-soft: #3b1a28;
+  --color-rose-ink: #ffc4d6;
+  --color-action: #c2185b;
+  --color-action-dark: #a3134b;
+  --color-plum: #0c0709;
+  --color-saffron-ink: #ffb27a;
+  --color-ok: #73d3a5;
+  --color-ok-soft: #13301f;
+  --color-warn: #f3b968;
+  --color-warn-soft: #34250c;
+  --color-bad: #ff8f85;
+  --color-bad-soft: #3b1715;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -6px rgb(0 0 0 / 0.45);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.7);
+  }
+  @layer components {
+  :root:not([data-theme="light"]) .btn-on-dark { background: #fff; color: #8e1140; }
+  :root:not([data-theme="light"]) .btn-on-dark:hover { background: #fbe9ef; color: #8e1140; }
+  :root:not([data-theme="light"]) .badge-glass { background: rgb(31 23 27 / 0.86); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
+  :root:not([data-theme="light"]) .notice-ok { border-color: #2b5a40; color: #a8e6c6; }
+  :root:not([data-theme="light"]) .notice-warn { border-color: #6b4a14; color: #f6cf8f; }
+  :root:not([data-theme="light"]) .notice-bad { border-color: #6e2a25; color: #ffb3ac; }
+  :root:not([data-theme="light"]) .notice-info { border-color: #5a2840; }
+  :root:not([data-theme="light"]) .text-brand { background-image: linear-gradient(100deg, #ff6f9c 10%, #ff8a6a 55%, #ffb066 100%); }
+  :root:not([data-theme="light"]) .bg-glow { background:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(240 112 42 / 0.10), transparent 60%),
+      radial-gradient(50rem 30rem at 0% 0%, rgb(194 24 91 / 0.16), transparent 60%),
+      var(--color-page); }
+  :root:not([data-theme="light"]) select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c2b2b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  }
+  @layer utilities {
+  :root:not([data-theme="light"]) .bg-rose { background-color: var(--color-action); }
+  }
+}
+/* Small helpers for icons that differ by theme (the header toggle). */
+.when-dark { display: none; }
+:root[data-theme="dark"] .when-dark { display: inline; } :root[data-theme="dark"] .when-light { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .when-dark { display: inline; } :root:not([data-theme="light"]) .when-light { display: none; }
+}
