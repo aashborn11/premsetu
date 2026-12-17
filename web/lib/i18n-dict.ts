@@ -589,6 +589,16 @@ const en = {
   "home.popular": "Most families choose this",
   "home.free": "Free",
   "home.freeB": "Make a profile, look around, get suggestions",
+  "p.secBasics": "The basics",
+  "p.secWork": "Education and work",
+  "p.secFamily": "Faith, family and lifestyle",
+  "p.lockedList": "What members see",
+  "p.l1": "Photos",
+  "p.l2": "About them, in their own words",
+  "p.l3": "Education, work and income",
+  "p.l4": "Family, diet and height",
+  "p.l5": "Send interest, and the phone number when you both say yes",
+  "p.quick": "At a glance",
 };
 
 export type Key = keyof typeof en;
@@ -1171,6 +1181,16 @@ const hi: Record<Key, string> = {
   "home.popular": "ज़्यादातर परिवार यही चुनते हैं",
   "home.free": "मुफ़्त",
   "home.freeB": "प्रोफ़ाइल बनाएँ, देखें, सुझाव पाएँ",
+  "p.secBasics": "बुनियादी बातें",
+  "p.secWork": "पढ़ाई और काम",
+  "p.secFamily": "धर्म, परिवार और रहन-सहन",
+  "p.lockedList": "सदस्य क्या देखते हैं",
+  "p.l1": "फ़ोटो",
+  "p.l2": "उनके बारे में, उनके शब्दों में",
+  "p.l3": "पढ़ाई, काम और आमदनी",
+  "p.l4": "परिवार, खान-पान और लंबाई",
+  "p.l5": "रुचि भेजें, और दोनों की हाँ पर फ़ोन नंबर",
+  "p.quick": "एक नज़र में",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

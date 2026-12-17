@@ -617,3 +617,21 @@ real people above the fold, trust in numbers, then privacy, price and questions.
   (white text passes AA at every colour stop).
 
 Checks: unit 19/19, end to end 40/40 (with the axe scan), typecheck, lint, build clean.
+
+---
+
+# Round 22: profile pages people want to read (17 Dec 2026)
+
+- **Full profile:** a large 4:5 photo (or gradient portrait) beside the name in big serif type with the
+  "checked" tick, place and age, an "Active" line, and **quick-fact chips with icons** (work, education,
+  height, mother tongue, diet, family). "About" is set in large serif type, like a quote. Extra photos sit
+  as thumbnails under the main photo.
+- **Details** are grouped into three cards: The basics · Education and work · Faith, family and lifestyle.
+- **Action box** has a rose top edge; a match shows a bigger "call" button.
+- **Phones:** a sticky "Send interest" (or "… is interested in you") button above the tab bar jumps to the
+  action box, so the next step is always one tap away.
+- **Locked profile (visitors, non-members):** big portrait, name, chips, and a clear "What members see"
+  list (photos, their own words, education/work/income, family/diet/height, interest and phone) with the
+  sign-up or ₹499 button.
+
+Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.

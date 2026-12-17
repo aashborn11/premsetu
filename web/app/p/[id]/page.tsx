@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Lock, Phone } from "lucide-react";
+import { BadgeCheck, Briefcase, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { viewProfile, extraPhotos } from "@/lib/data";
 import { phoneLabel } from "@/lib/fields";
@@ -12,7 +12,7 @@ import { answerInterestAction, sendInterestAction, withdrawInterestAction } from
 import { SaveButton } from "@/components/save-button";
 import { PhotoStrip } from "@/components/photo-strip";
 import { ActiveBadge } from "@/components/active-badge";
-import { Avatar } from "@/components/avatar";
+import { Portrait } from "@/components/portrait";
 import { SubmitButton } from "@/components/submit-button";
 import { ProfileSafety } from "./profile-safety";
 
@@ -35,34 +35,50 @@ export default async function ProfilePage({ params, searchParams }: {
 
   if (view.kind === "card") {
     const c = view.card;
+    const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), t("p.l5")];
     return (
-      <div className="container-narrow py-12 grid gap-6">
-        <div className="card p-6 flex gap-5 items-center">
-          <Avatar id={c.id} name={c.name} showPhoto={false} size={88} />
-          <div className="grid gap-1">
-            <h1 className="text-2xl font-semibold">{c.name}, {c.age}</h1>
-            <p className="text-muted">{[c.city, c.state].filter(Boolean).join(", ")}</p>
-            <p>{[relLabel(t, c.religion), c.profession].filter(Boolean).join(" · ")}</p>
-          </div>
+      <div className="container-page py-8 md:py-12 grid gap-6 md:grid-cols-[20rem_1fr] lg:grid-cols-[24rem_1fr] items-start max-w-5xl">
+        <div className="card p-2 grid gap-2">
+          <Portrait id={c.id} name={c.name} className="relative aspect-[4/5] rounded-[14px]" textSize="text-7xl">
+            <span className="badge badge-glass absolute bottom-3 left-3 right-3 justify-center text-muted"><Lock size={13} aria-hidden="true" />{t("sc.photoMembers")}</span>
+          </Portrait>
         </div>
-        {viewer?.seeking && viewer.seeking === c.gender && (
-          <div className="flex"><SaveButton id={c.id} saved={view.saved} /></div>
-        )}
-        <div className="card p-6 grid gap-3">
-          <h2 className="font-semibold flex gap-2 items-center"><Lock size={18} aria-hidden="true" /> {t("p.fullFor")}</h2>
-          <p className="text-muted">{t("p.fullForBody")}</p>
-          <div className="flex flex-wrap gap-3">
-            {viewer ? (
-              <Link href="/membership" className="btn btn-primary">{t("p.become499")}</Link>
-            ) : (
-              <>
-                <Link href="/register" className="btn btn-primary">{t("p.create")}</Link>
-                <Link href={`/login?next=/p/${c.id}`} className="btn btn-secondary">{t("p.login")}</Link>
-              </>
-            )}
+        <div className="grid gap-5">
+          <div className="grid gap-2">
+            <h1 className="text-4xl font-semibold flex items-center gap-2">{c.name}, {c.age}<BadgeCheck size={24} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" /></h1>
+            <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{[c.city, c.state].filter(Boolean).join(", ")}</p>
+            <p className="flex flex-wrap gap-2">
+              {[relLabel(t, c.religion), c.profession].filter(Boolean).map((x) => <span key={x} className="badge badge-muted text-sm py-1 px-3">{x}</span>)}
+            </p>
           </div>
+          {viewer?.seeking && viewer.seeking === c.gender && (
+            <div className="flex"><SaveButton id={c.id} saved={view.saved} /></div>
+          )}
+          <div className="relative overflow-hidden card p-6 grid gap-4">
+            <span aria-hidden="true" className="absolute -right-10 -top-10 size-40 rounded-full bg-brand opacity-10 blur-2xl" />
+            <h2 className="font-sans font-bold text-lg flex gap-2 items-center tracking-normal"><span className="icon-tile size-9"><Lock size={17} aria-hidden="true" /></span>{t("p.fullFor")}</h2>
+            <p className="text-muted">{t("p.fullForBody")}</p>
+            <div className="grid gap-1">
+              <p className="text-sm font-bold">{t("p.lockedList")}</p>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {LOCKED.map((x) => (
+                  <li key={x} className="flex gap-2 items-center text-sm"><Sparkles size={15} className="text-rose shrink-0" aria-hidden="true" />{x}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {viewer ? (
+                <Link href="/membership" className="btn btn-primary">{t("p.become499")}</Link>
+              ) : (
+                <>
+                  <Link href="/register" className="btn btn-primary">{t("p.create")}</Link>
+                  <Link href={`/login?next=/p/${c.id}`} className="btn btn-secondary">{t("p.login")}</Link>
+                </>
+              )}
+            </div>
+          </div>
+          {viewer?.hasProfile && viewer.id !== c.id && <ProfileSafety id={c.id} first={c.name} />}
         </div>
-        {viewer?.hasProfile && viewer.id !== c.id && <ProfileSafety id={c.id} first={c.name} />}
       </div>
     );
   }
@@ -71,23 +87,38 @@ export default async function ProfilePage({ params, searchParams }: {
   const first = p.full_name.split(" ")[0];
   const own = viewer?.id === p.id;
   const extras = viewer && p.photo_path && p.photo_ok ? await extraPhotos(viewer.id, p.id) : [];
-  const facts: [string, string | null][] = [
-    [t("p.age"), `${p.age}`],
-    [t("p.lives"), [p.city, p.state].filter(Boolean).join(", ") || null],
-    [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
-    [t("p.tongue"), p.mother_tongue],
-    [t("p.marital"), optLabel(t, p.marital_status)],
-    [t("p.height"), heightText(t, p.height_cm)],
-    [t("p.education"), p.education],
-    [t("p.work"), p.profession],
-    [t("p.income"), incomeText(t, p.annual_income_lakh)],
-    [t("p.diet"), optLabel(t, p.diet)],
-    [t("p.family"), optLabel(t, p.family_type)],
-    [t("p.manglik"), optLabel(t, p.manglik)],
+  const groups: { title: string; rows: [string, string | null][] }[] = [
+    { title: t("p.secBasics"), rows: [
+      [t("p.age"), `${p.age}`],
+      [t("p.lives"), [p.city, p.state].filter(Boolean).join(", ") || null],
+      [t("p.marital"), optLabel(t, p.marital_status)],
+      [t("p.height"), heightText(t, p.height_cm)],
+      [t("p.tongue"), p.mother_tongue],
+    ] },
+    { title: t("p.secWork"), rows: [
+      [t("p.education"), p.education],
+      [t("p.work"), p.profession],
+      [t("p.income"), incomeText(t, p.annual_income_lakh)],
+    ] },
+    { title: t("p.secFamily"), rows: [
+      [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
+      [t("p.family"), optLabel(t, p.family_type)],
+      [t("p.diet"), optLabel(t, p.diet)],
+      [t("p.manglik"), optLabel(t, p.manglik)],
+    ] },
   ];
+  const chips: [typeof Briefcase, string | null][] = [
+    [Briefcase, p.profession],
+    [GraduationCap, p.education],
+    [Ruler, heightText(t, p.height_cm, false)],
+    [Languages, p.mother_tongue],
+    [UtensilsCrossed, optLabel(t, p.diet)],
+    [UsersRound, optLabel(t, p.family_type)],
+  ];
+  const showPhoto = !!p.photo_path && p.photo_ok;
 
   return (
-    <div className="container-page py-10 grid gap-8 lg:grid-cols-[1fr_22rem] items-start">
+    <div className="container-page py-8 md:py-10 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_21rem] items-start">
       <article className="grid gap-6">
         {refused && interest === "none" && (
           <p className="notice notice-warn" role="alert">
@@ -99,50 +130,104 @@ export default async function ProfilePage({ params, searchParams }: {
             {t("p.ownA")} <Link href="/me/edit" className="font-semibold">{t("p.ownB")}</Link>
           </p>
         )}
-        <div className="card p-6 grid gap-5 sm:grid-cols-[auto_1fr] items-center">
-          <div className="grid gap-1.5 justify-items-center">
-            <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path && p.photo_ok} size={140} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
-            {p.photo_path && !p.photo_ok && <span className="badge badge-muted"><Lock size={12} aria-hidden="true" />{t("sc.photoMatches")}</span>}
+        <div className="card p-2 sm:p-3 grid gap-5 sm:grid-cols-[17rem_1fr] md:grid-cols-[19rem_1fr] items-start">
+          <div className="grid gap-2">
+            <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-sunken">
+              {showPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
+                <img
+                  src={`/api/photo/${p.id}?v=${encodeURIComponent(p.updated_at)}`}
+                  alt={t("sc.photoOf", { name: p.full_name })}
+                  className="absolute inset-0 size-full object-cover"
+                />
+              ) : (
+                <Portrait id={p.id} name={p.full_name} className="absolute inset-0" textSize="text-7xl" />
+              )}
+              {p.photo_path && !p.photo_ok && (
+                <span className="badge badge-glass absolute bottom-3 left-3 right-3 justify-center text-muted"><Lock size={13} aria-hidden="true" />{t("sc.photoMatches")}</span>
+              )}
+              {!p.photo_path && (
+                <span className="badge badge-glass absolute bottom-3 left-3 right-3 justify-center text-muted"><Camera size={13} aria-hidden="true" />{t("sc.noPhoto")}</span>
+              )}
+            </div>
+            {extras.length > 0 && (
+              <section aria-labelledby="more-photos" className="grid gap-1.5">
+                <h2 id="more-photos" className="sr-only">{t("p.morePhotos")}</h2>
+                <PhotoStrip profileId={p.id} ids={extras} size={64} label={(n) => t("p.photoN", { n, name: p.full_name })} />
+              </section>
+            )}
           </div>
-          <div className="grid gap-1">
-            <h1 className="text-3xl font-semibold">{p.full_name}</h1>
-            <p className="text-lg text-muted">{p.age} · {[p.city, p.state].filter(Boolean).join(", ")}</p>
-            <p>{[p.profession, p.education].filter(Boolean).join(" · ")}</p>
-            {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
-            {!own && <ActiveBadge days={p.active_days} t={t} />}
+          <div className="grid gap-4 p-3 sm:p-4 sm:pl-2 content-start">
+            <div className="grid gap-1.5">
+              {!own && <ActiveBadge days={p.active_days} t={t} />}
+              <h1 className="text-4xl md:text-5xl font-semibold flex flex-wrap items-center gap-x-2">
+                {p.full_name}
+                <BadgeCheck size={26} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" />
+              </h1>
+              <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {[p.city, p.state].filter(Boolean).join(", ")}</p>
+              {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
+            </div>
+            <div className="grid gap-2">
+              <p className="sr-only">{t("p.quick")}</p>
+              <ul className="flex flex-wrap gap-2">
+                {chips.filter(([, v]) => v).map(([Icon, v]) => (
+                  <li key={v} className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1.5 text-sm font-semibold">
+                    <Icon size={15} className="text-rose" aria-hidden="true" />{v}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {p.about && (
+              <section className="grid gap-2 mt-1" aria-labelledby="about">
+                <h2 id="about" className="eyebrow font-sans tracking-[0.08em]">{t("p.about")}</h2>
+                <p className="whitespace-pre-line font-display text-xl leading-relaxed">{p.about}</p>
+              </section>
+            )}
           </div>
         </div>
-        {extras.length > 0 && (
-          <section className="card p-6 grid gap-3" aria-labelledby="more-photos">
-            <h2 id="more-photos" className="font-semibold text-lg">{t("p.morePhotos")}</h2>
-            <PhotoStrip profileId={p.id} ids={extras} size={120} label={(n) => t("p.photoN", { n, name: p.full_name })} />
-          </section>
-        )}
-        {p.about && (
-          <section className="card p-6 grid gap-2" aria-labelledby="about">
-            <h2 id="about" className="font-semibold text-lg">{t("p.about")}</h2>
-            <p className="whitespace-pre-line">{p.about}</p>
-          </section>
-        )}
-        <section className="card p-6 grid gap-3" aria-labelledby="details">
-          <h2 id="details" className="font-semibold text-lg">{t("p.details")}</h2>
-          <dl className="facts">
-            {facts.filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="contents"><dt>{k}</dt><dd>{v}</dd></div>
-            ))}
-          </dl>
+        <section className="grid gap-4" aria-labelledby="details">
+          <h2 id="details" className="text-2xl font-semibold">{t("p.details")}</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            {groups.map((g) => {
+              const rows = g.rows.filter(([, v]) => v);
+              if (!rows.length) return null;
+              return (
+                <div key={g.title} className="card p-5 grid gap-3 content-start">
+                  <h3 className="font-bold">{g.title}</h3>
+                  <dl className="grid gap-2.5">
+                    {rows.map(([k, v]) => (
+                      <div key={k} className="grid gap-0.5"><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
+                    ))}
+                  </dl>
+                </div>
+              );
+            })}
+          </div>
         </section>
       </article>
 
+      {/* Phones: the next step stays in reach while reading (the full form is lower down). */}
+      {!own && viewer?.isMember && (interest === "none" || interest === "received") && (
+        <div className="lg:hidden h-14" aria-hidden="true" />
+      )}
+      {!own && viewer?.isMember && (interest === "none" || interest === "received") && (
+        <div className="lg:hidden fixed inset-x-0 bottom-[4.6rem] z-20 px-4 pointer-events-none" data-sticky-act>
+          <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full shadow-[var(--shadow-glow)]">
+            <HeartHandshake size={19} aria-hidden="true" />
+            {interest === "received" ? t("p.receivedT", { name: first! }) : t("p.sendInterest")}
+          </a>
+        </div>
+      )}
+
       {!own && (
-        <aside className="grid gap-4 lg:sticky lg:top-24">
-          <div className="card p-5 grid gap-3">
+        <aside id="act" className="grid gap-4 lg:sticky lg:top-24 scroll-mt-24">
+          <div className="card p-5 grid gap-3 border-t-4 border-t-rose">
             {interest === "matched" ? (
               <>
-                <p className="badge badge-ok justify-self-start">{t("p.match")}</p>
+                <p className="badge badge-ok justify-self-start text-sm py-1 px-3"><HeartHandshake size={15} aria-hidden="true" />{t("p.match")}</p>
                 <p>{t("p.matchBody")}</p>
                 {phone ? (
-                  <a href={`tel:${phone}`} className="btn btn-primary"><Phone size={18} aria-hidden="true" /> {phoneLabel(phone)}</a>
+                  <a href={`tel:${phone}`} className="btn btn-primary btn-lg"><Phone size={18} aria-hidden="true" /> {phoneLabel(phone)}</a>
                 ) : (
                   <p className="text-muted">{t("p.phoneLater")}</p>
                 )}
