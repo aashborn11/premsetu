@@ -5,6 +5,9 @@ import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
+import { EmptyState } from "@/components/empty-state";
+import { FileSearch, SearchX, Users } from "lucide-react";
+import type { Key } from "@/lib/i18n-dict";
 import { getT } from "@/lib/i18n";
 import { optLabel, relLabel } from "@/lib/i18n-dict";
 
@@ -28,6 +31,33 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     for (const [k, val] of Object.entries({ ...raw, page: String(page) })) if (val) q.set(k, val);
     return `/browse?${q}`;
   };
+  // Nothing found on page 1: work out which single filter, taken away, would show people.
+  const relax: { key: Key; href: string; n: number }[] = [];
+  let everyone = 0;
+  const DEFAULT_AGE = { minAge: 18, maxAge: 60 };
+  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue ||
+    f.minAge !== DEFAULT_AGE.minAge || f.maxAge !== DEFAULT_AGE.maxAge);
+  if (total === 0 && f.page === 1 && anyFilter) {
+    const drops: [Key, string[], Partial<typeof f>][] = [];
+    if (f.state) drops.push(["empty.drop.state", ["state"], { state: undefined }]);
+    if (f.religion) drops.push(["empty.drop.religion", ["religion"], { religion: undefined }]);
+    if (f.minAge > 18 || f.maxAge < 80) drops.push(["empty.drop.age", ["minAge", "maxAge"], { minAge: 18, maxAge: 80 }]);
+    if (f.photo) drops.push(["empty.drop.photo", ["photo"], { photo: undefined }]);
+    if (viewer?.isMember) {
+      if (f.marital) drops.push(["empty.drop.marital", ["marital"], { marital: undefined }]);
+      if (f.diet) drops.push(["empty.drop.diet", ["diet"], { diet: undefined }]);
+      if (f.tongue) drops.push(["empty.drop.tongue", ["tongue"], { tongue: undefined }]);
+    }
+    const counts = await Promise.all(drops.map(([, , change]) => browse(viewer, { ...f, ...change, page: 1 }).then((r) => r.total)));
+    drops.forEach(([key, names, change], i) => {
+      if (!counts[i]) return;
+      const q = new URLSearchParams();
+      for (const [k, val] of Object.entries(raw)) if (val && k !== "page" && !names.includes(k)) q.set(k, val);
+      if ("minAge" in change) { q.set("minAge", "18"); q.set("maxAge", "80"); }
+      relax.push({ key, href: `/browse?${q}`, n: counts[i]! });
+    });
+    if (relax.length === 0) everyone = (await browse(viewer, { minAge: 18, maxAge: 80, page: 1 })).total;
+  }
   const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort === "age");
   const title = viewer?.seeking === "female" ? t("browse.title.female") : viewer?.seeking === "male" ? t("browse.title.male") : t("browse.title.profiles");
 
@@ -122,9 +152,34 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         </details>
       </form>
 
-      <p className="text-muted" role="status">
-        {total === 0 ? t("browse.none") : `${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}
-      </p>
+      {total > 0 && cards.length > 0 && (
+        <p className="text-muted" role="status">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</p>
+      )}
+      {total === 0 && f.page > 1 && (
+        <div className="card px-6" role="status">
+          <EmptyState icon={FileSearch} title={t("empty.pageTitle")}
+            actions={<Link href={link(1)} className="btn btn-secondary">{t("empty.firstPage")}</Link>}>
+            {t("empty.pageBody")}
+          </EmptyState>
+        </div>
+      )}
+      {total === 0 && f.page === 1 && (
+        <div className="card px-6" role="status">
+          {anyFilter ? (
+            <EmptyState icon={SearchX} title={t("empty.browseTitle")}
+              actions={<>
+                {relax.map((r) => <Link key={r.key} href={r.href} className="btn btn-secondary">{t(r.key, { n: r.n })}</Link>)}
+                <Link href={relax.length ? "/browse" : "/browse?minAge=18&maxAge=80"} className={relax.length ? "btn btn-quiet" : "btn btn-secondary"}>
+                  {relax.length || !everyone ? t("empty.clearAll") : t("empty.clearAllN", { n: everyone })}
+                </Link>
+              </>}>
+              {relax.length > 0 ? t("empty.browseBody") : t("empty.browseBodyAll")}
+            </EmptyState>
+          ) : (
+            <EmptyState icon={Users} title={t("empty.browseNoneTitle")}>{t("empty.browseNoneBody")}</EmptyState>
+          )}
+        </div>
+      )}
 
       {cards.length > 0 && (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

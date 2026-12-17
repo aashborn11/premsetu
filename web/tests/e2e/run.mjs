@@ -176,6 +176,12 @@ await check('profile goes to review', async () => {
   assert(t.includes('Being checked'), 'status not pending');
   newId = await kavya.$eval('a[href^="/p/"]', (a) => a.getAttribute('href').slice(3));
 });
+await check('empty boxes on My PremSetu say why and what to do next', async () => {
+  const t = await text(kavya);
+  assert(t.includes('No interest received yet') && t.includes('waiting for our team'), 'received box does not explain the review');
+  assert(t.includes('You have not sent interest yet'), 'no sent empty state');
+  assert(await kavya.$('a[href="/membership"]'), 'no way to become a member from the empty sent box');
+});
 await check('a pending profile is not visible to others yet', async () => {
   const r = await anon.goto(`${BASE}/p/${newId}`);
   assert(r.status() === 404, `status ${r.status()}`);
@@ -364,6 +370,19 @@ await check('member filters narrow the results', async () => {
   const veg = Number((await text(kavya)).match(/(\d+) (people|person)/)?.[1] ?? 0);
   assert(all > 0 && veg > 0 && veg < all, `all=${all} veg=${veg}`);
 });
+await check('no results: offers one filter to take away, with how many it would show', async () => {
+  await go(kavya, '/browse?tongue=Klingon&minAge=18&maxAge=60');
+  const t = await text(kavya);
+  assert(t.includes('No one matches all these filters'), 'no empty state');
+  const chip = await kavya.$$eval('a', (as) => as.map((a) => [a.textContent, a.getAttribute('href')]).find(([x]) => /^Any mother tongue \(\d+\)$/.test(x)));
+  assert(chip, 'no "Any mother tongue (n)" link');
+  const n = Number(chip[0].match(/\d+/)[0]);
+  await go(kavya, chip[1]);
+  assert((await text(kavya)).includes(`${n} ${n === 1 ? 'person' : 'people'}`), 'count on the link does not match the page');
+  await kavya.screenshot({ path: 'shots/11-browse-empty.png' });
+  await go(kavya, '/browse?page=99');
+  assert((await text(kavya)).includes('This page is empty'), 'page past the end says nobody matches');
+});
 await check('the header shows waiting interests', async () => {
   const sneha = await fresh();
   await login(sneha, 'sneha@premsetu.test');
@@ -404,7 +423,7 @@ await check('five wrong passwords lock the login for 15 minutes', async () => {
 await check('no serious accessibility problems on the main pages (axe)', async () => {
   const problems = [];
   for (const [p, path] of [[anon, '/'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],
-    [kavya, '/me'], [kavya, '/me/edit'], [kavya, '/me/preferences'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [admin, '/admin'], [anon, '/terms']]) {
+    [kavya, '/me'], [kavya, '/me/edit'], [kavya, '/me/preferences'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [kavya, '/browse?tongue=Klingon'], [kavya, '/me/saved'], [admin, '/admin'], [anon, '/terms']]) {
     await go(p, path);
     await p.evaluate(AXE);
     const v = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations

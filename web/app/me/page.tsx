@@ -8,6 +8,8 @@ import {
 } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
+import { EmptyState } from "@/components/empty-state";
+import { HeartHandshake, Inbox, Send, SlidersHorizontal, Sparkles } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
@@ -55,6 +57,13 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     approved: { badge: "badge-ok", text: t("me.st.approved"), body: t("me.st.approvedBody") },
     hidden: { badge: "badge-muted", text: t("me.st.hidden"), body: t("me.st.hiddenBody") },
   }[p.status];
+
+  const receivedHint: { body: string; action: React.ReactNode } =
+    p.status === "draft" ? { body: t("empty.receivedDraft"), action: <Link href="/me/edit" className="btn btn-secondary">{t("empty.finish")}</Link> }
+    : p.status === "pending_review" ? { body: t("empty.receivedPending"), action: null }
+    : p.status === "hidden" ? { body: t("empty.receivedHidden"), action: null }
+    : !p.photo_path ? { body: t("empty.receivedPhoto"), action: <Link href="/me/edit#photo-h" className="btn btn-secondary">{t("empty.addPhoto")}</Link> }
+    : { body: t("empty.receivedWait"), action: v.isMember ? <Link href="/browse" className="btn btn-quiet">{t("common.browse")}</Link> : null };
 
   return (
     <div className="container-page py-10 grid gap-8">
@@ -116,15 +125,18 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               <Link href="/me/preferences" className="text-sm">{prefs ? t("me.changePrefs") : t("me.setPrefs")}</Link>
             </div>
             {!prefs ? (
-              <div className="grid gap-3 justify-items-start">
-                <p className="text-muted">{t("me.prefsIntro")}</p>
-                <Link href="/me/preferences" className="btn btn-secondary">{t("me.prefsCta")}</Link>
-              </div>
+              <EmptyState icon={SlidersHorizontal} title={t("empty.prefsTitle")}
+                actions={<Link href="/me/preferences" className="btn btn-secondary">{t("me.prefsCta")}</Link>}>
+                {t("me.prefsIntro")}
+              </EmptyState>
             ) : suggested.length === 0 ? (
-              <p className="text-muted">
-                {t("me.noSuggestA")}{" "}
-                <Link href="/browse">{t("me.noSuggestB")}</Link>.
-              </p>
+              <EmptyState icon={Sparkles} title={t("empty.suggestTitle")}
+                actions={<>
+                  <Link href="/me/preferences" className="btn btn-secondary">{t("empty.widen")}</Link>
+                  <Link href="/browse" className="btn btn-quiet">{t("empty.browseAll")}</Link>
+                </>}>
+                {t("empty.suggestBody")}
+              </EmptyState>
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {suggested.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} />)}
@@ -135,7 +147,12 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <section className="card p-6 grid gap-1" aria-labelledby="matches-h">
             <h2 id="matches-h" className="font-semibold text-lg">{t("me.matches")}</h2>
             {ints.matches.length === 0 ? (
-              <p className="text-muted">{t("me.matchesNone")}</p>
+              <EmptyState icon={HeartHandshake} title={t("empty.matchesTitle")}
+                actions={ints.received.length > 0
+                  ? <a href="#received-h" className="btn btn-secondary">{ints.received.length === 1 ? t("empty.answerOne") : t("empty.answerN", { n: ints.received.length })}</a>
+                  : null}>
+                {t("me.matchesNone")}
+              </EmptyState>
             ) : (
               <ul className="divide-y divide-line">
                 {ints.matches.map((r) => (
@@ -150,7 +167,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <section className="card p-6 grid gap-1" aria-labelledby="received-h">
             <h2 id="received-h" className="font-semibold text-lg">{t("me.received")}</h2>
             {ints.received.length === 0 ? (
-              <p className="text-muted">{t("me.receivedNone")}</p>
+              <EmptyState icon={Inbox} title={t("empty.receivedTitle")} actions={receivedHint.action}>
+                {receivedHint.body}
+              </EmptyState>
             ) : (
               <ul className="divide-y divide-line">
                 {ints.received.map((r) => (
@@ -169,7 +188,12 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <section className="card p-6 grid gap-1" aria-labelledby="sent-h">
             <h2 id="sent-h" className="font-semibold text-lg">{t("me.sent")}</h2>
             {ints.sent.length === 0 ? (
-              <p className="text-muted">{v.isMember ? <>{t("me.sentNoneA")} <Link href="/browse">{t("common.browse")}</Link></> : t("me.sentNoneMember")}</p>
+              <EmptyState icon={Send} title={t("empty.sentTitle")}
+                actions={v.isMember
+                  ? <Link href="/browse" className="btn btn-secondary">{t("common.browse")}</Link>
+                  : <Link href="/membership" className="btn btn-secondary">{t("me.become")}</Link>}>
+                {v.isMember ? t("empty.sentMember") : t("empty.sentNonMember")}
+              </EmptyState>
             ) : (
               <ul className="divide-y divide-line">
                 {ints.sent.map((r) => (

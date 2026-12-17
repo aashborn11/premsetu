@@ -161,7 +161,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <span className="text-muted whitespace-nowrap">{when(a.at)}</span>
               </li>
             ))}
-            {o.audit.length === 0 && <li className="p-3 text-muted">Empty.</li>}
+            {o.audit.length === 0 && <li className="p-3 text-muted">No admin actions yet.</li>}
           </ul>
         </section>
       </div>

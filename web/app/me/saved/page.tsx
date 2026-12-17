@@ -4,6 +4,8 @@ import { myShortlist } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { ProfileCard } from "@/components/profile-card";
 import { getT } from "@/lib/i18n";
+import { EmptyState } from "@/components/empty-state";
+import { Bookmark } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -22,9 +24,11 @@ export default async function SavedPage() {
         <p className="text-muted">{t("sl.lead")}</p>
       </div>
       {cards.length === 0 ? (
-        <div className="card p-6 grid gap-3 justify-items-start">
-          <p>{t("sl.empty")}</p>
-          <Link href="/browse" className="btn btn-primary">{t("common.browse")}</Link>
+        <div className="card px-6">
+          <EmptyState icon={Bookmark} title={t("empty.slTitle")}
+            actions={<Link href="/browse" className="btn btn-primary">{t("common.browse")}</Link>}>
+            {t("empty.slBody")}
+          </EmptyState>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

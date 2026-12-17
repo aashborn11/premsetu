@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/empty-state";
+import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { myBlocks } from "@/lib/data";
@@ -37,7 +39,7 @@ export default async function AccountPage() {
       <section className="card p-6 grid gap-3" aria-labelledby="blocked">
         <h2 id="blocked" className="font-semibold text-lg">{t("ac.blocked")}</h2>
         {blocks.length === 0 ? (
-          <p className="text-muted">{t("ac.blockedNone")}</p>
+          <EmptyState compact icon={ShieldCheck} title={t("empty.blockedTitle")}>{t("empty.blockedBody")}</EmptyState>
         ) : (
           <ul className="divide-y divide-line">
             {blocks.map((b) => (

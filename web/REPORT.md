@@ -253,3 +253,33 @@ Reproduced on the laptop with the same settings: the process stays alive, prints
   - **Recommended:** suspend the Render service (Render dashboard → premsetu → Settings → Suspend) and launch
     v2 (`premsetu/web`) on Vercel + Supabase when the Supabase slot and Cashfree are ready. v1's data is gone anyway.
   - Or create a new Atlas cluster, put its address in Render's `MONGO_URI`, and redeploy. v1 would start empty.
+
+---
+
+# Round 10: helpful empty states (17 Dec 2026)
+
+Every box that can be empty now says what will appear there, **why** it is empty for this person, and the one
+next step, with a quiet icon (new `components/empty-state.tsx`). In English and Hindi.
+
+## Browse with no results
+- Instead of "No one matches", it offers to **take away one filter, with how many people each would show**:
+  “Any state (7)”, “Any age (1)”, “Any religion (3)”… Each count is real (the same query, one filter less),
+  and only filters that would actually help are offered. If no single filter helps: “Clear all filters (5)”.
+- If nothing at all is live yet: “Our team checks every new profile before it appears here.”
+- **Bug fixed:** a page number past the end (e.g. `?page=99`) used to say “No one matches these filters”.
+  It now says “This page is empty” with a link to page 1.
+
+## My PremSetu
+- **Interest received, none yet:** the reason depends on the person: a draft (“nobody can see your profile until
+  it is finished and approved” + *Finish your profile*), waiting for review, hidden, live without a photo
+  (*Add a photo*), or live with a photo (“it can take a few days; you can also send interest first”).
+- **Matches, none yet:** if interest is waiting, a button jumps to it (“Answer 2 interests waiting for you”).
+- **Interest sent, none yet:** members get *Browse profiles*; non-members are told it comes with membership.
+- **Suggested for you, nobody new:** *Widen preferences* or *Browse everyone*.
+- **Shortlist** and **blocked list** empty states in the same style. Admin: “Empty.” → “No admin actions yet.”
+
+## Checks
+- End to end **31/31** (new: empty My PremSetu explains the review; no-results page offers “Any mother tongue (n)”
+  and clicking it really shows n people; `?page=99` says the page is empty; axe now also scans the no-results
+  page and the shortlist). Database **36/36**, unit **12/12**, typecheck, lint, build clean.
+- Screenshot: `shots/11-browse-empty.png`.
