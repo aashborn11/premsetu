@@ -888,3 +888,10 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Privacy: only the link is shared. Whoever opens it sees what the site already shows them (visitors and non-members get the public card only), so nothing new is exposed.
 - Profile side panel: Save and Share are stacked full-width buttons (side by side they wrapped to two lines on phones).
 - e2e: the heart/toast check now also shares Rohan's profile and checks the WhatsApp link carries it: 47/47.
+
+## Round 63: page transitions and a photo that grows into the profile
+- Pages no longer just swap: the old page fades out in ~0.1s and the new one fades in while rising 8px (React's `<ViewTransition>` in `app/template.tsx`, the View Transitions API). The header and the phone tab bar stay perfectly still above it, like a native app.
+- Tap a card and its photo **morphs** into the big photo on the profile (shared name `ph-<id>` on the card photo and the profile photo), the way Hinge and Instagram open a post. The own-profile preview cards opt out so the same person is never named twice on a page.
+- Browsers without View Transitions (older Safari/Firefox) simply swap pages as before; reduced-motion users get no animation.
+- e2e found that a click during the 0.3s transition is swallowed (the browser draws the transition on top). People don't click that fast, but the robot does: `clickButton` now waits for transitions to finish, and the forgot-password check waits for the new page's form instead of only the URL.
+- Checks: tsc, eslint, unit 28, build, e2e 47/47.

@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { BadgeCheck, Camera, Lock, MapPin } from "lucide-react";
 import type { Card } from "@/lib/data";
@@ -11,7 +12,7 @@ import { HeartButton } from "./heart-button";
 // or only matches, if the person chose that), through /api/photo, which asks the database
 // again. Otherwise the card shows a gradient with initials and says who can see the photo,
 // and never links to it. Every card on the site is an approved profile, hence the check.
-export async function SuggestionCard({ card, isMember, extra = false, priority = false, saved }: {
+export async function SuggestionCard({ card, isMember, extra = false, priority = false, saved, morph = true }: {
   card: Card;
   /** Shortlist state; leave out where the viewer cannot save (signed out, or no profile). */
   saved?: boolean;
@@ -19,6 +20,8 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
   /** Also show education (lists where there is room). */
   extra?: boolean;
   priority?: boolean;
+  /** Photo morphs into the profile photo on open. Off where the same person shows twice (own-profile preview). */
+  morph?: boolean;
 }) {
   const t = await getT();
   const place = [card.city, card.state].filter(Boolean).join(", ");
@@ -35,6 +38,8 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
 
   return (
     <li className="card card-hover group relative overflow-hidden grid content-start">
+      {/* Same name as the photo on the profile page: the photo grows into place when the profile opens. */}
+      <ViewTransition name={morph ? `ph-${card.id}` : undefined} share="morph" default="none">
       <div className="relative aspect-[4/5] bg-sunken overflow-hidden">
         {isMember && card.photo_shown ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
@@ -65,6 +70,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
           </span>
         )}
       </div>
+      </ViewTransition>
       <div className="grid gap-1 p-3 sm:p-4 min-w-0">
         <h3 className="font-bold text-[0.98rem] sm:text-[1.05rem] leading-tight">
           {/* First name only, like Hinge and Bumble: full names are on the profile, and lists stay readable. The name may shorten; the age and tick never do. All inline (not flex), so "Name, 29" stays one

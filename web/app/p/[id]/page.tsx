@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Blend, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
@@ -45,9 +46,11 @@ export default async function ProfilePage({ params, searchParams }: {
     return (
       <div className="container-page py-8 md:py-12 grid gap-6 md:grid-cols-[20rem_1fr] lg:grid-cols-[24rem_1fr] items-start max-w-5xl">
         <div className="card p-2 grid gap-2">
+          <ViewTransition name={`ph-${c.id}`} share="morph" default="none">
           <Portrait id={c.id} name={c.name} className="relative aspect-[4/5] rounded-[14px]" textSize="text-7xl">
             <span className="badge badge-glass absolute bottom-3 left-3 right-3 justify-center text-muted"><Lock size={13} aria-hidden="true" />{t("sc.photoMembers")}</span>
           </Portrait>
+          </ViewTransition>
         </div>
         <div className="grid gap-5">
           <div className="grid gap-2">
@@ -172,6 +175,7 @@ export default async function ProfilePage({ params, searchParams }: {
         <div className="card p-2 sm:p-3 grid gap-5 sm:grid-cols-[17rem_1fr] md:grid-cols-[19rem_1fr] items-start">
           <Lightbox labels={{ close: t("lb.close"), prev: t("lb.prev"), next: t("lb.next"), of: t("lb.of") }}>
           <div className="grid gap-2">
+            <ViewTransition name={`ph-${p.id}`} share="morph" default="none">
             <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-sunken">
               {showPhoto ? (
                 <a href={`/api/photo/${p.id}?v=${encodeURIComponent(p.updated_at)}`} target="_blank" rel="noopener" data-lightbox className="absolute inset-0 cursor-zoom-in">
@@ -192,6 +196,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 <span className="badge badge-glass absolute bottom-3 left-3 right-3 justify-center text-muted"><Camera size={13} aria-hidden="true" />{t("sc.noPhoto")}</span>
               )}
             </div>
+            </ViewTransition>
             {extras.length > 0 && (
               <section aria-labelledby="more-photos" className="grid gap-1.5">
                 <h2 id="more-photos" className="sr-only">{t("p.morePhotos")}</h2>
@@ -312,11 +317,11 @@ export default async function ProfilePage({ params, searchParams }: {
             <div className="grid grid-cols-2 gap-3">
               <figure className="grid gap-1.5 content-start">
                 <figcaption className="eyebrow">{t("yl.members")}</figcaption>
-                <ul className="grid"><SuggestionCard card={card} isMember /></ul>
+                <ul className="grid"><SuggestionCard card={card} isMember morph={false} /></ul>
               </figure>
               <figure className="grid gap-1.5 content-start">
                 <figcaption className="eyebrow">{t("yl.others")}</figcaption>
-                <ul className="grid"><SuggestionCard card={{ ...card, active_days: null, quote: null }} isMember={false} /></ul>
+                <ul className="grid"><SuggestionCard card={{ ...card, active_days: null, quote: null }} isMember={false} morph={false} /></ul>
               </figure>
             </div>
             <Link href="/me/account#photo-vis" className="text-sm font-semibold">{t("yl.privacy")}</Link>

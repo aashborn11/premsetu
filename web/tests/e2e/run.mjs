@@ -60,7 +60,11 @@ const submit = async (p, selector = 'main form:not([data-demo]) button[type=subm
 // Waits out the loading outline (app/loading.tsx) after a client-side navigation.
 const settle = (p) => p.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), { timeout: 15000 });
 const until = async (p, fn, opts = { timeout: 15000 }) => { await p.waitForFunction(fn, opts); await settle(p); };
+// Page transitions (View Transitions) draw over the page for ~0.3s and swallow clicks meanwhile: wait them out.
+const transitionsDone = (p) => p.waitForFunction(() => !document.documentElement.getAnimations({ subtree: true })
+  .some((a) => String(a.effect?.pseudoElement ?? '').startsWith('::view-transition')), { timeout: 5000 }).catch(() => {});
 const clickButton = async (p, label) => {
+  await transitionsDone(p);
   const h = await p.$$('button');
   for (const b of h) if ((await b.evaluate((e) => e.textContent.trim())) === label) {
     // Centre it first: on phones the fixed tab bar covers the bottom edge, where a bare click would land.
@@ -779,7 +783,9 @@ await check('forgot password: a one-time link by email, then log in with the new
   const mark = (await mails()).length;
   const p = await fresh();
   await go(p, '/login');
-  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('a[href="/forgot"]')]);
+  await p.click('a[href="/forgot"]');
+  // Client navigation with a page transition: wait for the new page's form, not just the new URL.
+  await p.waitForFunction(() => location.pathname === '/forgot' && [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Send me a link'), { timeout: 15000 });
   await p.type('#email', NEW_EMAIL);
   await clickButton(p, 'Send me a link');
   await p.waitForFunction(() => document.body.innerText.includes('If there is an account for that email'), { timeout: 10000 });

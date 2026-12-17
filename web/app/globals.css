@@ -362,3 +362,20 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .when-dark { display: inline; } :root:not([data-theme="light"]) .when-light { display: none; }
 }
+
+/* ── Page transitions (React <ViewTransition>, app/template.tsx) ───────────────
+   The old page fades out fast; the new one fades in and rises 8px. A card's photo morphs into the
+   profile photo (name ph-<id>, class "morph"). Browsers without View Transitions just swap pages. */
+::view-transition-old(.page-out) { animation: 110ms ease-in both vt-out; }
+::view-transition-new(.page-in) { animation: 240ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both vt-in; }
+::view-transition-group(.morph) { animation-duration: 340ms; animation-timing-function: cubic-bezier(0.3, 0.8, 0.25, 1); }
+::view-transition-old(.morph), ::view-transition-new(.morph) { height: 100%; object-fit: cover; }
+/* Header and phone tab bar stay put, drawn above the moving page (else the page covers the tab bar mid-way). */
+::view-transition-group(site-header), ::view-transition-group(tab-bar) { animation: none; z-index: 50; }
+::view-transition-old(site-header), ::view-transition-old(tab-bar) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(tab-bar) { animation: none; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

@@ -99,6 +99,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Dark mode: tokens in `globals.css` (the dark block appears twice, explicit Dark and Auto on a dark system: keep both
   copies identical). Use tokens, never fixed hex for text; filled rose surfaces use `--color-action` (`bg-rose`, `.btn-primary`),
   rose text stays `text-rose` (light pink in dark). The `theme` cookie (auto/light/dark) sets `data-theme` on `<html>` server-side.
+- Page transitions: `app/template.tsx` wraps each page in React `<ViewTransition>` (CSS at the end of `globals.css`); a
+  card photo and the profile photo share the name `ph-<id>` (never render the same person's card twice on one page with
+  `morph` on). Clicks during the ~0.3s transition are swallowed, so e2e `clickButton` waits for it (`transitionsDone`).
 - People without a visible photo get `<Portrait>` (gradient + initials, same colours per id); every person
   in a list uses the one photo-first card (`SuggestionCard`, wrapped by `ProfileCard`).
 - Phones, signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`).
