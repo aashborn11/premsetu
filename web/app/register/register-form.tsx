@@ -72,7 +72,8 @@ export function RegisterForm({ lang }: { lang: Lang }) {
       <fieldset className="grid gap-2">
         <legend className="label">{t("reg.dob")}</legend>
         <p className="hint">{t("reg.dobHint")}</p>
-        <div className="grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
+        <div className="@container">
+        <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] @[18.5rem]:grid-cols-[4.75rem_minmax(0,1fr)_5.5rem] gap-2 [&>select]:pl-3.5 [&>select]:pr-8 [&>select]:bg-[position:right_0.75rem_center]">
           <select name="dobDay" aria-label={t("reg.day")} className="input" defaultValue={v.dobDay ?? ""} required {...inv("dobDay")}>
             <option value="" disabled>{t("reg.day")}</option>
             {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
@@ -81,10 +82,11 @@ export function RegisterForm({ lang }: { lang: Lang }) {
             <option value="" disabled>{t("reg.month")}</option>
             {MONTHS.map((m, i) => <option key={m} value={i + 1}>{t(`month.${i + 1}` as Key)}</option>)}
           </select>
-          <select name="dobYear" aria-label={t("reg.year")} className="input" defaultValue={v.dobYear ?? ""} required {...inv("dobYear")}>
+          <select name="dobYear" aria-label={t("reg.year")} className="input col-span-2 @[18.5rem]:col-span-1" defaultValue={v.dobYear ?? ""} required {...inv("dobYear")}>
             <option value="" disabled>{t("reg.year")}</option>
             {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
+        </div>
         </div>
         <Err s={s} k="dobDay" />
         <Err s={s} k="dobMonth" />
