@@ -635,3 +635,20 @@ Checks: unit 19/19, end to end 40/40 (with the axe scan), typecheck, lint, build
   sign-up or ₹499 button.
 
 Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
+
+---
+
+# Round 23: My PremSetu feels like an app home (17 Dec 2026)
+
+- **Greeting + three stat tiles** (Matches · Waiting for your answer · Interest you sent), each a link to its
+  section; "waiting" turns rose when someone is waiting.
+- **Profile card:** the avatar sits inside a **completion ring** (like LinkedIn / Bumble), with "Live" and
+  "89% complete" beside it.
+- **Interest waiting for you moves to the top**, highlighted, when there is any, so the one thing to do
+  today is first.
+- **Suggested for you:** a swipeable row on phones (snap scrolling), 3–4 across on desktop.
+- Section titles with icon tiles; account links as a tidy menu with icons and chevrons.
+- Test fix: one end-to-end check sliced the page text up to the first "Matches"; the new stat tile also says
+  "Matches", so it now slices after the "Suggested for you" heading (same check).
+
+Checks: end to end 40/40 (fresh database, with the axe scan), typecheck, lint, build clean.

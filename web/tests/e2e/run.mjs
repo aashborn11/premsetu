@@ -429,7 +429,8 @@ await check('preferences drive "Suggested for you"', async () => {
   await kavya.waitForFunction(() => document.body.innerText.includes('Suggestions on My PremSetu'), { timeout: 10000 });
   await go(kavya, '/me');
   const t = await text(kavya);
-  const block = t.slice(t.indexOf('Suggested for you'), t.indexOf('Matches'));
+  const from = t.indexOf('Suggested for you');
+  const block = t.slice(from, t.indexOf('Matches', from));
   assert(block.includes('Arjun'), `Arjun (33, Hindu) should be suggested: ${block.slice(0, 200)}`);
   assert(!block.includes('Karan') && !block.includes('Imran'), 'non-Hindu suggested');
   assert(!block.includes('Rohan'), 'an existing match was suggested');

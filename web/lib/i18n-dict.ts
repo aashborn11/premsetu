@@ -599,6 +599,11 @@ const en = {
   "p.l4": "Family, diet and height",
   "p.l5": "Send interest, and the phone number when you both say yes",
   "p.quick": "At a glance",
+  "me.statMatches": "Matches",
+  "me.statWaiting": "Waiting for your answer",
+  "me.statSent": "Interest you sent",
+  "me.today": "Here is what is new for you today.",
+  "me.completePct": "{n}% complete",
 };
 
 export type Key = keyof typeof en;
@@ -1191,6 +1196,11 @@ const hi: Record<Key, string> = {
   "p.l4": "परिवार, खान-पान और लंबाई",
   "p.l5": "रुचि भेजें, और दोनों की हाँ पर फ़ोन नंबर",
   "p.quick": "एक नज़र में",
+  "me.statMatches": "मैच",
+  "me.statWaiting": "आपके जवाब का इंतज़ार",
+  "me.statSent": "आपकी भेजी रुचि",
+  "me.today": "आज आपके लिए क्या नया है, यह रहा।",
+  "me.completePct": "{n}% पूरी",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

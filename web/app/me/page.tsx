@@ -9,7 +9,7 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
-import { HeartHandshake, Inbox, Send, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Bookmark, ChevronRight, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
@@ -21,10 +21,10 @@ export const dynamic = "force-dynamic";
 
 function Person({ r, children }: { r: InterestRow; children?: React.ReactNode }) {
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3">
-      <Avatar id={r.other_id} name={r.name} showPhoto={false} size={44} />
+    <li className="flex flex-wrap items-center gap-3 py-3.5">
+      <Avatar id={r.other_id} name={r.name} showPhoto={false} size={52} />
       <div className="grid min-w-0 flex-1">
-        <Link href={`/p/${r.other_id}`} className="font-semibold text-ink">{r.name}, {r.age}</Link>
+        <Link href={`/p/${r.other_id}`} className="font-bold text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
         {r.city && <span className="text-sm text-muted">{r.city}</span>}
         {r.note && <blockquote className="quote mt-1">{r.note}</blockquote>}
       </div>
@@ -65,9 +65,51 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     : !p.photo_path ? { body: t("empty.receivedPhoto"), action: <Link href="/me/edit#photo-h" className="btn btn-secondary">{t("empty.addPhoto")}</Link> }
     : { body: t("empty.receivedWait"), action: v.isMember ? <Link href="/browse" className="btn btn-quiet">{t("common.browse")}</Link> : null };
 
+  const receivedSection = (
+          <section className={`card p-6 grid gap-1 ${ints.received.length ? "!border-rose/40 ring-4 ring-rose-soft" : ""}`} aria-labelledby="received-h">
+            <h2 id="received-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-24"><span className="icon-tile size-9 rounded-xl"><Inbox size={17} aria-hidden="true" /></span>{t("me.received")}</h2>
+            {ints.received.length === 0 ? (
+              <EmptyState icon={Inbox} title={t("empty.receivedTitle")} actions={receivedHint.action}>
+                {receivedHint.body}
+              </EmptyState>
+            ) : (
+              <ul className="divide-y divide-line">
+                {ints.received.map((r) => (
+                  <Person key={r.id} r={r}>
+                    <form action={answerInterestAction} className="flex gap-2">
+                      <input type="hidden" name="id" value={r.id} />
+                      <SubmitButton name="answer" value="accept">{t("common.accept")}</SubmitButton>
+                      <SubmitButton name="answer" value="decline" className="btn btn-secondary">{t("common.decline")}</SubmitButton>
+                    </form>
+                  </Person>
+                ))}
+              </ul>
+            )}
+          </section>
+  );
+
   return (
-    <div className="container-page py-10 grid gap-8">
-      <h1 className="text-3xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
+    <div className="container-page py-8 md:py-10 grid gap-6 md:gap-8">
+      <div className="grid gap-5">
+        <div className="grid gap-1">
+          <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
+          <p className="text-muted text-lg">{t("me.today")}</p>
+        </div>
+        <ul className="grid grid-cols-3 gap-3 max-w-2xl">
+          {[
+            { n: ints.matches.length, label: t("me.statMatches"), href: "#matches-h", hot: false },
+            { n: ints.received.length, label: t("me.statWaiting"), href: "#received-h", hot: ints.received.length > 0 },
+            { n: ints.sent.length, label: t("me.statSent"), href: "#sent-h", hot: false },
+          ].map((s) => (
+            <li key={s.href}>
+              <a href={s.href} className={`card card-hover grid gap-0.5 p-3 sm:p-4 no-underline h-full ${s.hot ? "!border-rose bg-rose-soft" : ""}`}>
+                <span className={`font-display text-3xl font-semibold ${s.hot ? "text-rose" : "text-ink"}`}>{s.n}</span>
+                <span className="text-xs sm:text-sm font-semibold text-muted leading-snug">{s.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
       {paid && p.is_member && (
         <p className="notice notice-ok" role="status">
           {t("me.paid")}{" "}
@@ -84,10 +126,17 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         <div className="grid gap-6">
           <section className="card p-6 grid gap-4" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
-              <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={64} version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
+              <span className="rounded-full p-[3px] shrink-0" style={{ background: `conic-gradient(var(--color-rose) ${percent * 3.6}deg, var(--color-line) 0)` }}>
+                <span className="block rounded-full ring-[3px] ring-surface">
+                  <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={68} version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
+                </span>
+              </span>
               <div className="grid gap-1 flex-1 min-w-[8rem]">
-                <h2 id="profile-h" className="font-semibold text-lg">{t("me.yourProfile")}</h2>
-                <span className={`badge ${status.badge} justify-self-start`}>{status.text}</span>
+                <h2 id="profile-h" className="font-sans tracking-normal font-bold text-lg">{t("me.yourProfile")}</h2>
+                <div className="flex flex-wrap gap-2 items-center">
+                  <span className={`badge ${status.badge}`}>{status.text}</span>
+                  <span className="text-sm text-muted">{t("me.completePct", { n: percent })}</span>
+                </div>
               </div>
               <div className="flex gap-2 w-full sm:w-auto [&>a]:flex-1 sm:[&>a]:flex-none">
                 <Link href="/me/edit" className="btn btn-secondary">{t("me.edit")}</Link>
@@ -119,9 +168,11 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             </div>
           </section>
 
+          {ints.received.length > 0 && receivedSection}
+
           <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="suggested-h" className="font-semibold text-lg">{t("me.suggested")}</h2>
+              <h2 id="suggested-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-24"><span className="icon-tile size-9 rounded-xl"><Sparkles size={17} aria-hidden="true" /></span>{t("me.suggested")}</h2>
               <Link href="/me/preferences" className="text-sm">{prefs ? t("me.changePrefs") : t("me.setPrefs")}</Link>
             </div>
             {!prefs ? (
@@ -138,14 +189,14 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {t("empty.suggestBody")}
               </EmptyState>
             ) : (
-              <ul className="grid gap-3 grid-cols-2 sm:grid-cols-3">
+              <ul className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
                 {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} />)}
               </ul>
             )}
           </section>
 
           <section className="card p-6 grid gap-1" aria-labelledby="matches-h">
-            <h2 id="matches-h" className="font-semibold text-lg">{t("me.matches")}</h2>
+            <h2 id="matches-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-24"><span className="icon-tile size-9 rounded-xl"><HeartHandshake size={17} aria-hidden="true" /></span>{t("me.matches")}</h2>
             {ints.matches.length === 0 ? (
               <EmptyState icon={HeartHandshake} title={t("empty.matchesTitle")}
                 actions={ints.received.length > 0
@@ -164,29 +215,10 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             )}
           </section>
 
-          <section className="card p-6 grid gap-1" aria-labelledby="received-h">
-            <h2 id="received-h" className="font-semibold text-lg">{t("me.received")}</h2>
-            {ints.received.length === 0 ? (
-              <EmptyState icon={Inbox} title={t("empty.receivedTitle")} actions={receivedHint.action}>
-                {receivedHint.body}
-              </EmptyState>
-            ) : (
-              <ul className="divide-y divide-line">
-                {ints.received.map((r) => (
-                  <Person key={r.id} r={r}>
-                    <form action={answerInterestAction} className="flex gap-2">
-                      <input type="hidden" name="id" value={r.id} />
-                      <SubmitButton name="answer" value="accept">{t("common.accept")}</SubmitButton>
-                      <SubmitButton name="answer" value="decline" className="btn btn-secondary">{t("common.decline")}</SubmitButton>
-                    </form>
-                  </Person>
-                ))}
-              </ul>
-            )}
-          </section>
+          {ints.received.length === 0 && receivedSection}
 
           <section className="card p-6 grid gap-1" aria-labelledby="sent-h">
-            <h2 id="sent-h" className="font-semibold text-lg">{t("me.sent")}</h2>
+            <h2 id="sent-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-24"><span className="icon-tile size-9 rounded-xl"><Send size={17} aria-hidden="true" /></span>{t("me.sent")}</h2>
             {ints.sent.length === 0 ? (
               <EmptyState icon={Send} title={t("empty.sentTitle")}
                 actions={v.isMember
@@ -215,8 +247,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         </div>
 
         <aside className="grid gap-4">
-          <div className="card p-5 grid gap-3">
-            <h2 className="font-semibold">{t("me.membership")}</h2>
+          <div className={`card p-5 grid gap-3 ${p.is_member ? "" : "bg-blush !border-rose/30"}`}>
+            <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
             {p.is_member ? (
               <>
                 <span className="badge badge-ok justify-self-start">{t("me.member")}</span>
@@ -231,12 +263,20 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </>
             )}
           </div>
-          <div className="card p-5 grid gap-2 text-sm">
-            <h2 className="font-semibold text-base">{t("me.accountBox")}</h2>
-            <p className="text-muted">{v.email}</p>
-            <Link href="/me/saved">{t("me.shortlist")}</Link>
-            <Link href="/me/account">{t("me.account")}</Link>
-            <Link href="/safety">{t("me.safety")}</Link>
+          <div className="card p-2 grid text-sm">
+            <div className="px-3 pt-3 pb-2">
+              <h2 className="font-sans tracking-normal font-bold text-base">{t("me.accountBox")}</h2>
+              <p className="text-muted truncate">{v.email}</p>
+            </div>
+            {[
+              { href: "/me/saved", label: t("me.shortlist"), Icon: Bookmark },
+              { href: "/me/account", label: t("me.account"), Icon: UserCog },
+              { href: "/safety", label: t("me.safety"), Icon: Shield },
+            ].map(({ href, label, Icon }) => (
+              <Link key={href} href={href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink font-semibold no-underline hover:bg-sunken">
+                <Icon size={17} className="text-rose" aria-hidden="true" />{label}<ChevronRight size={16} className="ml-auto text-muted" aria-hidden="true" />
+              </Link>
+            ))}
           </div>
         </aside>
       </div>
