@@ -214,6 +214,31 @@ await check('admin approves the profile and it is logged', async () => {
   assert(t.includes('profile.status'), 'no audit entry');
   await admin.screenshot({ path: 'shots/04-admin.png', fullPage: true });
 });
+await check('suggestion cards: members see the photo, others only that one exists', async () => {
+  // Rohan (member, prefers 24-32) should now be offered Kavya (26, approved, has a photo).
+  const r = await fresh();
+  await login(r, 'rohan@premsetu.test');
+  await go(r, '/me');
+  const img = `section[aria-labelledby=suggested-h] ul img[src="/api/photo/${newId}"]`;
+  await r.waitForSelector(img, { timeout: 10000 });
+  const loaded = await r.$eval(img, (e) => e.complete && e.naturalWidth > 0);
+  assert(loaded, 'member sees a broken photo');
+  await r.screenshot({ path: 'shots/12-suggested-photos.png' });
+  await r.browserContext().close();
+  // Arjun is not a member: he is told a photo exists, and the page never asks for it.
+  const a = await fresh();
+  await login(a, 'arjun@premsetu.test');
+  await go(a, '/me/preferences');
+  await a.select('#ageMin', '24');
+  await a.select('#ageMax', '30');
+  await clickButton(a, 'Save preferences');
+  await go(a, '/me');
+  const html = await a.content();
+  assert(!html.includes(`/api/photo/${newId}`), 'non-member page links the photo');
+  const card = await a.$$eval('section[aria-labelledby=suggested-h] ul li', (ls, id) => ls.find((l) => l.querySelector(`a[href="/p/${id}"]`))?.innerText ?? '', newId);
+  assert(card.includes('Photo for members'), `no "Photo for members" on Kavya's card: ${card}`);
+  await a.browserContext().close();
+});
 
 // ── Membership via the test gateway ───────────────────────────────────────
 await check('pay with the test gateway → member', async () => {

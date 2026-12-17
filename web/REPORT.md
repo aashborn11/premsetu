@@ -283,3 +283,26 @@ next step, with a quiet icon (new `components/empty-state.tsx`). In English and 
   and clicking it really shows n people; `?page=99` says the page is empty; axe now also scans the no-results
   page and the shortlist). Database **36/36**, unit **12/12**, typecheck, lint, build clean.
 - Screenshot: `shots/11-browse-empty.png`.
+
+---
+
+# Round 11: photos on suggestion cards (17 Dec 2026)
+
+- **“Suggested for you” is now photo first**: a tall 4:5 photo with name, age, place and a line of facts under it,
+  three across on a computer and two on a phone, the way people actually look at matrimony profiles.
+- Three honest states for the picture:
+  - **Members** see the photo (still served only through `/api/photo`, which asks the database first).
+  - **Non-members**, when the person has a photo: their initials and a 🔒 “Photo for members” label. The page never
+    even contains the photo's address. This tells them nothing new: the public card already says whether a photo exists.
+  - **No photo**: initials and “No photo yet”.
+- Profiles with a photo were already offered first; now that is visible.
+- Hindi: “फ़ोटो सदस्यों के लिए”, “अभी फ़ोटो नहीं”, and the photo's description for screen readers.
+
+## Checks
+- End to end **32/32** (new: Rohan, a member, is offered Kavya and her photo really loads; Arjun, not a member,
+  sees “Photo for members” on her card and the page has no link to her photo). Unit **12/12**, database **36/36**,
+  typecheck, lint, build clean. Screenshot: `shots/12-suggested-photos.png`.
+
+## Noticed, not changed
+- The small round avatar elsewhere still says “Photo of …” in English for screen readers in Hindi mode. Small; next
+  time `Avatar` is touched.

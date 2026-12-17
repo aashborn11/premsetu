@@ -490,6 +490,9 @@ const en = {
   "empty.blockedBody": "Use “Block” on a profile to stop someone seeing you, and to stop seeing them.",
   "empty.clearAllN": "Clear all filters ({n})",
   "empty.browseBodyAll": "Taking away just one filter is not enough. Clear them and start wider.",
+  "sc.photoOf": "Photo of {name}",
+  "sc.photoMembers": "Photo for members",
+  "sc.noPhoto": "No photo yet",
 };
 
 export type Key = keyof typeof en;
@@ -973,6 +976,9 @@ const hi: Record<Key, string> = {
   "empty.blockedBody": "किसी प्रोफ़ाइल पर “ब्लॉक” दबाएँ ताकि न वे आपको देखें, न आप उन्हें।",
   "empty.clearAllN": "सारे फ़िल्टर हटाएँ ({n})",
   "empty.browseBodyAll": "सिर्फ़ एक फ़िल्टर हटाने से काम नहीं बनेगा। सारे हटाकर बड़े दायरे से शुरू करें।",
+  "sc.photoOf": "{name} की फ़ोटो",
+  "sc.photoMembers": "फ़ोटो सदस्यों के लिए",
+  "sc.noPhoto": "अभी फ़ोटो नहीं",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

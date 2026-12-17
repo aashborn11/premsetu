@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getMyProfile, getPrefs, missingFields, myInterests, suggestions, type InterestRow } from "@/lib/data";
-import { ProfileCard } from "@/components/profile-card";
+import { SuggestionCard } from "@/components/suggestion-card";
 import { requireViewer } from "@/lib/session";
 import {
   answerInterestAction, hideProfileAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
@@ -138,8 +138,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {t("empty.suggestBody")}
               </EmptyState>
             ) : (
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {suggested.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} />)}
+              <ul className="grid gap-3 grid-cols-2 sm:grid-cols-3">
+                {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} />)}
               </ul>
             )}
           </section>
