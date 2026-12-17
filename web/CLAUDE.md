@@ -29,9 +29,9 @@ On Linux, run unit tests as `node --import ./tests/unit/register.mjs --test 'tes
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
-- `tests/db/`: 57 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 60 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 40 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 41 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -78,6 +78,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   `MAIL_PROVIDER=outbox` writes `.local-outbox/mail.jsonl` (e2e reads it); `resend` sends for real.
 - "Download my data" (`/api/my-data`, `myDataExport`): runs as the person, so RLS bounds it. Other people by id +
   card first name only; never notes others wrote. Add every new table that holds a person's data to it.
+- Prompts: `profiles.prompts` jsonb, checked by `prompts_ok()` (max 3, fixed question ids = `PROMPT_IDS` in
+  `lib/fields.ts`, 1–200 chars, no extra keys). On profiles, so review, RLS and the export cover them; never in `profile_cards`.
+  Answers are checked with `hasContactDetails` like "about".
 - Shortlist rows are private; you can only save profiles whose card you can see and whose gender you seek.
 
 ## Conventions

@@ -96,3 +96,9 @@ export function managedLabel(by: string | null | undefined, gender: "male" | "fe
   const who: Record<string, string> = { parent: "parent", sibling: "brother or sister", relative: "relative", friend: "friend" };
   return by && who[by] ? `Profile created by ${their} ${who[by]}` : null;
 }
+
+/** Profile prompt questions (ids; the text is `pq.<id>` in i18n). The DB check lists the same ids. */
+export const PROMPT_IDS = ["sunday", "family", "values", "food", "laugh", "looking"] as const;
+export type PromptId = (typeof PROMPT_IDS)[number];
+export type Prompt = { q: PromptId; a: string };
+export const MAX_PROMPTS = 3;

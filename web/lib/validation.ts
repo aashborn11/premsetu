@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ageOn, MIN_AGE, RELIGIONS, STATES } from "./fields";
+import { ageOn, MIN_AGE, PROMPT_IDS, RELIGIONS, STATES, type Prompt, type PromptId } from "./fields";
 
 // Every form is checked here on the server before anything touches the database.
 // The database has its own checks too (enums, lengths, legal age), so a bypass of
@@ -94,6 +94,30 @@ export const profileSchema = z.object({
   }),
   phone,
 });
+
+/** Profile prompts: fields q0/a0 … q2/a2. A slot with neither is skipped. */
+export const promptsSchema = z
+  .object(Object.fromEntries([0, 1, 2].flatMap((i) => [
+    [`q${i}`, z.union([z.enum(PROMPT_IDS), z.literal("")]).catch("")],
+    [`a${i}`, z.string().trim().max(200, "Keep each answer under 200 characters.").catch("")],
+  ])) as Record<string, z.ZodType<string>>)
+  .transform((v, ctx) => {
+    const out: Prompt[] = [];
+    for (const i of [0, 1, 2]) {
+      const q = v[`q${i}`] as PromptId | "";
+      const a = v[`a${i}`] ?? "";
+      if (!q && !a) continue;
+      if (!q) { ctx.addIssue({ code: "custom", path: [`q${i}`], message: "Pick a question for this answer." }); continue; }
+      if (!a) { ctx.addIssue({ code: "custom", path: [`a${i}`], message: "Write an answer, or clear the question." }); continue; }
+      if (out.some((p) => p.q === q)) { ctx.addIssue({ code: "custom", path: [`q${i}`], message: "Choose a different question for each answer." }); continue; }
+      if (hasContactDetails(a)) {
+        ctx.addIssue({ code: "custom", path: [`a${i}`], message: "Please remove phone numbers, emails and social media handles. Contact details are shared only after a mutual match." });
+        continue;
+      }
+      out.push({ q, a });
+    }
+    return out;
+  });
 
 /** Spots a phone number, email or @handle hidden in free text. */
 export function hasContactDetails(text: string): boolean {

@@ -8,6 +8,9 @@ import { requireAdmin } from "@/lib/session";
 import { adminReportAction, adminStatusAction, adminUpiAction } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
+import { translator, type Key } from "@/lib/i18n-dict";
+
+const tEn = translator("en");
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -120,6 +123,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {[p.city, p.state, p.religion, p.community, p.mother_tongue, label(MARITAL, p.marital_status), heightLabel(p.height_cm), p.education, p.profession, label(DIETS, p.diet)].filter(Boolean).join(" · ")}
               </p>
               {p.about && <p className="whitespace-pre-line">{p.about}</p>}
+              {(p.prompts ?? []).length > 0 && (
+                <dl className="grid gap-1.5 text-sm">
+                  {p.prompts.map((x) => (
+                    <div key={x.q}><dt className="font-semibold text-muted">{tEn(`pq.${x.q}` as Key)}</dt><dd className="whitespace-pre-line">{x.a}</dd></div>
+                  ))}
+                </dl>
+              )}
               <PhotoStrip profileId={p.id} ids={extras.get(p.id) ?? []} size={72} label={(n) => `Photo ${n} of ${p.full_name}`} />
               <p className="text-xs text-muted">Updated {when(p.updated_at)}</p>
             </div>

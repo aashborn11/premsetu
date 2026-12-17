@@ -13,14 +13,14 @@ import { deleteAccount, demoSignIn, signIn, signOut, signUp } from "@/lib/auth";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
-  addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
+  addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
 import { localise } from "@/lib/i18n-dict";
-import { fieldErrors, interestNoteSchema, loginSchema, prefsSchema, profileSchema, registerSchema, reportSchema } from "@/lib/validation";
+import { fieldErrors, interestNoteSchema, loginSchema, prefsSchema, profileSchema, promptsSchema, registerSchema, reportSchema } from "@/lib/validation";
 
 // Every action: validate with Zod, take the user id from the session (never from
 // the form), and let the database's own rules have the final say.
@@ -104,6 +104,20 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
       : p && missingFields(p).length === 0
         ? "Saved. Your profile is complete: send it for review from My PremSetu."
         : "Saved.",
+  });
+}
+
+export async function savePromptsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/edit");
+  const parsed = promptsSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
+  await setMyPrompts(v.id, parsed.data);
+  revalidatePath("/me");
+  revalidatePath("/me/edit");
+  return out({
+    ok: true,
+    message: v.status === "approved" ? "Saved. Your changes go to our team for a quick check before they show to others." : "Saved.",
+    values: values(fd),
   });
 }
 

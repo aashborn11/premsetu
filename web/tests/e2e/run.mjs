@@ -191,6 +191,20 @@ await check('a second photo can be added (up to 4 more)', async () => {
   assert(ok, 'the owner sees a broken extra photo');
   assert((await text(kavya)).includes('(1/4)'), 'no count of extra photos');
 });
+await check('prompts: contact details refused; an answer shows on the profile', async () => {
+  await kavya.select('#q0', 'sunday');
+  await kavya.type('#a0', 'Message me on insta @kavya.j');
+  await clickButton(kavya, 'Save prompts');
+  await kavya.waitForSelector('#a0-err', { timeout: 10000 });
+  await kavya.$eval('#a0', (e) => { e.value = ''; });
+  await kavya.type('#a0', 'Morning chai on the terrace and a long phone call with my sister.');
+  await clickButton(kavya, 'Save prompts');
+  await kavya.waitForFunction(() => !document.querySelector('#a0-err') && document.body.innerText.includes('Saved.'), { timeout: 10000 });
+  const id = await kavya.$eval('img[src*="/api/photo/"]', (e) => e.getAttribute('src').split('/')[3].split('?')[0]);
+  await go(kavya, `/p/${id}`);
+  const t = await text(kavya);
+  assert(t.includes('A perfect Sunday for me') && t.includes('long phone call with my sister'), 'prompt not on the profile');
+});
 await check('profile goes to review', async () => {
   await go(kavya, '/me');
   await clickButton(kavya, 'Send for review').catch(async (e) => {

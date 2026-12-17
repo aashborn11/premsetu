@@ -706,3 +706,10 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - New panel on full profiles (members, and your own facts vs theirs): same city (or state), mother tongue, religion, diet, family type, shown as chips under the main card. Pure helper `lib/common.ts` with 3 unit tests (blank never counts; same city name in another state doesn't count).
 - Only compares facts the viewer can already see on that page plus their own profile; no new query of anyone else's data.
 - Checks: tsc, eslint, unit 22/22, build, e2e 40/40.
+
+## Round 30: profile prompts (big feature)
+- People can answer up to 3 short questions (Hinge-style): "A perfect Sunday for me…", "My family in one line…", "What matters most to me…", "The food I can never say no to…", "What always makes me laugh…", "I'm looking for someone who…". English + Hindi.
+- Shown on full profiles as large serif quote cards (members only, like the rest of the full profile); edited in a new "Prompts" card on /me/edit; shown to admins in the review queue.
+- Safety: new migration `20261228000001_prompts.sql`. `profiles.prompts` jsonb with a DB check `prompts_ok()` (array of ≤3, known question ids, no repeats, 1–200 chars, exactly `q`/`a`). Lives on `profiles`, so RLS, "Download my data" and the review guard apply: changing prompts on a live profile sends it back to review. Not in `profile_cards`. Answers with phone numbers, emails or handles are refused.
+- Demo seed: sample answers for Aditi, Sneha, Rohan and Arjun.
+- Tests: 3 new DB tests (bad shapes refused, back-to-review, cards have no prompts): 60/60. 3 new unit tests for the form schema: 25/25. New e2e check (contact details refused, answer appears on the profile): 41/41.

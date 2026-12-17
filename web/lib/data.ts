@@ -1,5 +1,6 @@
 import "server-only";
 import { asService, asUser, type Q } from "./db";
+import type { Prompt } from "./fields";
 
 // All reads and writes go through here. Each one runs as the signed-in user, so
 // the database's row-level security decides what comes back. Only payment
@@ -40,6 +41,8 @@ export type Profile = {
   family_type: string | null;
   manglik: string | null;
   about: string | null;
+  /** Up to 3 answers to fixed questions; checked by the DB (`prompts_ok`). */
+  prompts: Prompt[];
   photo_path: string | null;
   /** Who may see the photo: all members, or only people this person has matched with. */
   photo_visibility: "members" | "matches";
@@ -162,6 +165,11 @@ export async function updateMyProfile(uid: string, d: ProfileInput) {
       [d.phone],
     );
   });
+}
+
+/** Saves prompt answers. A change to a live profile sends it back to review (profiles_guard). */
+export async function setMyPrompts(uid: string, prompts: Prompt[]) {
+  await asUser(uid, (q) => q(`update public.profiles set prompts = $1::jsonb where id = auth.uid()`, [JSON.stringify(prompts)]));
 }
 
 export async function setMyPhotoPath(uid: string, path: string | null) {

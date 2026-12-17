@@ -9,6 +9,8 @@ import { requireViewer } from "@/lib/session";
 import { Avatar } from "@/components/avatar";
 import { PhotoForm } from "./photo-form";
 import { ProfileForm } from "./profile-form";
+import { PromptsForm } from "./prompts-form";
+import { MessageSquareQuote } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText } from "@/lib/i18n-dict";
 
@@ -86,6 +88,16 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
 
       <section className="card p-5 md:p-7" aria-label={t("ed.details")}>
         <ProfileForm d={defaults} lang={lang} />
+      </section>
+
+      <section className="card p-5 md:p-7 grid gap-4" aria-labelledby="prompts-h">
+        <div className="grid gap-1">
+          <h2 id="prompts-h" className="text-2xl font-semibold flex items-center gap-2">
+            <span className="icon-tile size-9"><MessageSquareQuote size={17} aria-hidden="true" /></span>{t("pq.title")}
+          </h2>
+          <p className="text-muted">{t("pq.lead")}</p>
+        </div>
+        <PromptsForm lang={lang} prompts={p.prompts ?? []} />
       </section>
     </div>
   );

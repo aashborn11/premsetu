@@ -7,7 +7,7 @@ import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
 import { inCommon } from "@/lib/common";
 import { phoneLabel } from "@/lib/fields";
 import { getT } from "@/lib/i18n";
-import { heightText, incomeText, managedText, optLabel, relLabel } from "@/lib/i18n-dict";
+import { heightText, incomeText, managedText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
@@ -210,6 +210,19 @@ export default async function ProfilePage({ params, searchParams }: {
                 );
               })}
             </ul>
+          </section>
+        )}
+        {(p.prompts ?? []).length > 0 && (
+          <section className="grid gap-3" aria-labelledby="prompts">
+            <h2 id="prompts" className="sr-only">{t("pq.title")}</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {p.prompts.map((x, i) => (
+                <figure key={x.q} className={`card p-6 grid gap-2 content-start ${p.prompts.length % 2 === 1 && i === p.prompts.length - 1 ? "md:col-span-2" : ""}`}>
+                  <figcaption className="text-sm font-bold text-rose-ink">{t(`pq.${x.q}` as Key)}</figcaption>
+                  <blockquote className="font-display text-2xl leading-snug whitespace-pre-line [overflow-wrap:anywhere]">{x.a}</blockquote>
+                </figure>
+              ))}
+            </div>
           </section>
         )}
         <section className="grid gap-4" aria-labelledby="details">

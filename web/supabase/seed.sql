@@ -81,3 +81,13 @@ update public.profiles set managed_by = 'sibling' where id = '00000000-0000-4000
 insert into public.partner_prefs (id, age_min, age_max, religions, states) values
   ('00000000-0000-4000-8000-000000001001', 24, 32, '{}', '{}'),
   ('00000000-0000-4000-8000-000000002001', 27, 36, '{Hindu}', '{}');
+
+-- Round 30: sample prompt answers, so the demo shows what prompts look like.
+update public.profiles set prompts = '[{"q":"sunday","a":"Long breakfast with my family, a walk in the park, then a movie I have already seen five times."},{"q":"family","a":"Loud, warm and always feeding someone. My mother runs the house; my father runs the jokes."}]'::jsonb
+  where id = '00000000-0000-4000-8000-000000002001';
+update public.profiles set prompts = '[{"q":"food","a":"Filter coffee and my grandmother''s rasam. I will happily cook for anyone who asks."},{"q":"looking","a":"Someone kind and curious, who likes quiet evenings as much as I do."}]'::jsonb
+  where id = '00000000-0000-4000-8000-000000002002';
+update public.profiles set prompts = '[{"q":"values","a":"Honesty, patience, and keeping promises, small or big."},{"q":"laugh","a":"Old Bollywood songs sung badly, especially by me."},{"q":"sunday","a":"Cricket in the morning, chai with friends, and an early night."}]'::jsonb
+  where id = '00000000-0000-4000-8000-000000001001';
+update public.profiles set prompts = '[{"q":"family","a":"A big joint family in Jaipur. Festivals at our house mean thirty people and one kitchen."}]'::jsonb
+  where id = '00000000-0000-4000-8000-000000001002';
