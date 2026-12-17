@@ -1,0 +1,8 @@
+.localdb
+.local-uploads
+.local-outbox
+shots
+.next
+node_modules
+.env*
+tsconfig.tsbuildinfo

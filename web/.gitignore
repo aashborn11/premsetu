@@ -9,3 +9,5 @@ shots/
 .local-uploads/
 .localdb/
 .local-outbox/
+
+.vercel
