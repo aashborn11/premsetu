@@ -657,6 +657,11 @@ const en = {
   "msg.writeAnswer": "Write an answer, or clear the question.",
   "msg.differentQ": "Choose a different question for each answer.",
   "msg.answerLong": "Keep each answer under 200 characters.",
+  "tip.title": "Make your profile stand out",
+  "tip.prompt": "Answer a prompt: it gives people something to talk about",
+  "tip.morePrompts": "Answer another prompt (you can have 3)",
+  "tip.photos": "Add a few more photos: family, travel, everyday life",
+  "tip.photo": "Add a clear photo of your face",
 };
 
 export type Key = keyof typeof en;
@@ -1307,6 +1312,11 @@ const hi: Record<Key, string> = {
   "msg.writeAnswer": "जवाब लिखें, या सवाल हटा दें।",
   "msg.differentQ": "हर जवाब के लिए अलग सवाल चुनें।",
   "msg.answerLong": "हर जवाब 200 अक्षरों से कम रखें।",
+  "tip.title": "अपनी प्रोफ़ाइल को ख़ास बनाएँ",
+  "tip.prompt": "एक सवाल का जवाब दें: इससे बात शुरू करना आसान होता है",
+  "tip.morePrompts": "एक और सवाल का जवाब दें (3 तक)",
+  "tip.photos": "कुछ और फ़ोटो जोड़ें: परिवार, घूमना, रोज़ की ज़िंदगी",
+  "tip.photo": "अपने चेहरे की साफ़ फ़ोटो जोड़ें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

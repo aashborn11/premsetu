@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getMyProfile, getPrefs, missingFields, myInterests, savedIds, suggestions, type InterestRow } from "@/lib/data";
+import { getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, savedIds, suggestions, type InterestRow } from "@/lib/data";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { requireViewer } from "@/lib/session";
 import {
@@ -9,7 +9,7 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
-import { Bookmark, ChevronRight, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bookmark, Camera, ChevronRight, MessageSquareQuote, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
@@ -36,7 +36,7 @@ function Person({ r, children }: { r: InterestRow; children?: React.ReactNode })
 export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string }> }) {
   const [{ paid, blocked }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
-  const [suggested, saved] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id)]);
+  const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
   const [t, lang]: [T, string] = [await getT(), await getLang()];
   if (!p) {
     return (
@@ -48,6 +48,15 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const missing = missingFields(p);
   const TOTAL_FIELDS = 9;
   const percent = Math.round(((TOTAL_FIELDS - missing.length) / TOTAL_FIELDS) * 100);
+
+  // Nudges once the basics are done: things that make people stop and read.
+  const promptCount = p.prompts?.length ?? 0;
+  const tips: { href: string; icon: typeof Camera; text: string }[] = p.status === "draft" && missing.length ? [] : [
+    ...(!p.photo_path ? [{ href: "/me/edit#photo-h", icon: Camera, text: t("tip.photo") }] : []),
+    ...(promptCount === 0 ? [{ href: "/me/edit#prompts-h", icon: MessageSquareQuote, text: t("tip.prompt") }]
+      : promptCount < 3 ? [{ href: "/me/edit#prompts-h", icon: MessageSquareQuote, text: t("tip.morePrompts") }] : []),
+    ...(p.photo_path && extraPaths.length === 0 ? [{ href: "/me/edit#more-h", icon: Camera, text: t("tip.photos") }] : []),
+  ];
 
   const status = {
     draft: missing.length
@@ -144,6 +153,22 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </div>
             </div>
             <p className="text-muted">{status.body}</p>
+            {tips.length > 0 && (
+              <div className="rounded-2xl bg-blush p-4 grid gap-2">
+                <p className="text-sm font-bold flex items-center gap-1.5"><Wand2 size={15} className="text-rose" aria-hidden="true" />{t("tip.title")}</p>
+                <ul className="grid gap-1.5">
+                  {tips.map((x) => (
+                    <li key={x.href + x.text}>
+                      <Link href={x.href} className="group flex items-center gap-2.5 rounded-xl bg-surface px-3 py-2.5 no-underline text-ink font-semibold text-sm shadow-card hover:text-rose-ink">
+                        <x.icon size={16} className="text-rose shrink-0" aria-hidden="true" />
+                        <span className="flex-1">{x.text}</span>
+                        <ChevronRight size={16} className="text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {p.status === "draft" && (
               <div className="grid gap-1">
                 <div className="flex justify-between text-sm"><span>{t("me.complete")}</span><span className="font-semibold">{percent}%</span></div>

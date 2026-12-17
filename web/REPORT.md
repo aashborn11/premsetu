@@ -713,3 +713,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Safety: new migration `20261228000001_prompts.sql`. `profiles.prompts` jsonb with a DB check `prompts_ok()` (array of ≤3, known question ids, no repeats, 1–200 chars, exactly `q`/`a`). Lives on `profiles`, so RLS, "Download my data" and the review guard apply: changing prompts on a live profile sends it back to review. Not in `profile_cards`. Answers with phone numbers, emails or handles are refused.
 - Demo seed: sample answers for Aditi, Sneha, Rohan and Arjun.
 - Tests: 3 new DB tests (bad shapes refused, back-to-review, cards have no prompts): 60/60. 3 new unit tests for the form schema: 25/25. New e2e check (contact details refused, answer appears on the profile): 41/41.
+
+## Round 31: loading skeletons and "stand out" nudges
+- Browse and My PremSetu (and pages under /me) show skeletons shaped like the real photo cards while loading on a slow connection (`components/skeletons.tsx`; pulse only when motion is allowed). Still no root loading.tsx.
+- My PremSetu: a "Make your profile stand out" box with one-tap links (no photo → add one; no or few prompts → answer one; no extra photos → add some). Each link jumps to the right section of the editor.
+- Checks: tsc, eslint, unit, build, e2e 41/41.
