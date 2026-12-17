@@ -695,3 +695,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Safety: tips in a 2-column grid with gradient number tiles; "If something feels wrong" is a dark plum band with the emergency numbers.
 - 404: brand-gradient compass badge on a soft glow.
 - Checks: tsc, eslint, unit 19/19, build, e2e 40/40.
+
+## Round 28: Hindi typography
+- Hindi now uses Mukta (Devanagari subset, self-hosted by next/font) instead of whatever system font the phone has. Latin words in Hindi pages still use Jakarta/Fraunces; the browser picks per letter.
+- Under `lang="hi-IN"`: no negative letter-spacing on headings (it broke the headline's top line) and a little more line height.
+- Checked home and My PremSetu in Hindi on phone and desktop.
+- Checks: tsc, eslint, unit, build, e2e 40/40.

@@ -28,8 +28,8 @@
   --color-bad: #a3241b;
   --color-bad-soft: #fcebea;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, "Noto Serif", "Nirmala UI", "Noto Serif Devanagari", serif;
+  --font-sans: var(--font-jakarta), var(--font-mukta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif;
+  --font-display: var(--font-fraunces), var(--font-mukta), ui-serif, Georgia, "Noto Serif", "Nirmala UI", "Noto Serif Devanagari", serif;
 
   --radius-card: 20px;
   --radius-control: 999px;
@@ -60,6 +60,9 @@
     flex-direction: column;
   }
   h1, h2 { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.02em; }
+  /* Devanagari: no negative tracking (it breaks the headline), a little more line height. */
+  :lang(hi) h1, :lang(hi) h2, :lang(hi) h3 { letter-spacing: 0; line-height: 1.3; }
+  :lang(hi) body { line-height: 1.65; }
   h1, h2, h3 {
     line-height: 1.15;
     text-wrap: balance;

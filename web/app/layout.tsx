@@ -4,13 +4,15 @@ import { getLang } from "@/lib/i18n";
 import { translator } from "@/lib/i18n-dict";
 import { SiteFooter } from "@/components/site-footer";
 import { DemoBanner } from "@/components/demo-banner";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, Mukta, Plus_Jakarta_Sans } from "next/font/google";
 import { BottomNav } from "@/components/bottom-nav";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no request to Google from the visitor's browser.
 const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["SOFT", "opsz"] });
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+// Hindi: the Latin fonts have no Devanagari, so the browser takes those letters from Mukta.
+const deva = Mukta({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-mukta", display: "swap" });
 
 // The header shows who is signed in, so every page is rendered per request.
 export const dynamic = "force-dynamic";
@@ -35,7 +37,7 @@ export const viewport: Viewport = { themeColor: "#b0164f" };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang === "hi" ? "hi-IN" : "en-IN"} className={`${display.variable} ${sans.variable}`}>
+    <html lang={lang === "hi" ? "hi-IN" : "en-IN"} className={`${display.variable} ${sans.variable} ${deva.variable}`}>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-primary">
           {translator(lang)("skip")}
