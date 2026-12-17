@@ -353,7 +353,6 @@ const en = {
   "ed.welcome": "Welcome! Now tell families about you",
   "ed.title": "Edit your profile",
   "ed.live": "Your profile is live. Changes are checked by our team before they show.",
-  "ed.toSend": "To send your profile for review, add: {fields}.",
   "ed.photo": "Photo",
   "ed.details": "Profile details",
   "ed.newPhoto": "Choose a new photo",
@@ -710,6 +709,10 @@ const en = {
   "yl.privacy": "Choose who sees your photo",
   "browse.filtersBtn": "Filters",
   "browse.filtersOn": "{n} filters on",
+  "ed.todoTitle": "Finish your profile",
+  "ed.todoCount": "{done} of {total} done",
+  "ed.todoBody": "Fill these in, then send your profile for review. A person checks it, usually within a day.",
+  "ed.todoLeft": "Still to add",
 };
 
 export type Key = keyof typeof en;
@@ -1056,7 +1059,6 @@ const hi: Record<Key, string> = {
   "ed.welcome": "स्वागत है! अब परिवारों को अपने बारे में बताइए",
   "ed.title": "अपनी प्रोफ़ाइल बदलें",
   "ed.live": "आपकी प्रोफ़ाइल लाइव है। बदलाव दिखने से पहले हमारी टीम जाँचती है।",
-  "ed.toSend": "जाँच के लिए भेजने से पहले जोड़ें: {fields}।",
   "ed.photo": "फ़ोटो",
   "ed.details": "प्रोफ़ाइल की जानकारी",
   "ed.newPhoto": "नई फ़ोटो चुनें",
@@ -1413,6 +1415,10 @@ const hi: Record<Key, string> = {
   "yl.privacy": "चुनें कि आपकी फ़ोटो कौन देखे",
   "browse.filtersBtn": "फ़िल्टर",
   "browse.filtersOn": "{n} फ़िल्टर लगे हैं",
+  "ed.todoTitle": "अपनी प्रोफ़ाइल पूरी करें",
+  "ed.todoCount": "{total} में से {done} हो गए",
+  "ed.todoBody": "इन्हें भरें, फिर प्रोफ़ाइल जाँच के लिए भेजें। हमारी टीम का कोई व्यक्ति इसे आम तौर पर एक दिन में देख लेता है।",
+  "ed.todoLeft": "अभी जोड़ना है",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

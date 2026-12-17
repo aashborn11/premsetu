@@ -63,6 +63,8 @@ const until = async (p, fn, opts = { timeout: 15000 }) => { await p.waitForFunct
 const clickButton = async (p, label) => {
   const h = await p.$$('button');
   for (const b of h) if ((await b.evaluate((e) => e.textContent.trim())) === label) {
+    // Centre it first: on phones the fixed tab bar covers the bottom edge, where a bare click would land.
+    await b.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     await Promise.all([afterSubmit(p), b.click()]);
     await settle(p);
     return;
@@ -164,6 +166,9 @@ await check('a woman of 26 can sign up and lands on her profile editor', async (
   await clickButton(kavya, 'Create free profile');
   await until(kavya, () => location.pathname === '/me/edit', { timeout: 15000 });
   assert((await text(kavya)).includes('Welcome'), 'no welcome');
+  // A checklist of what is left before review, each item a jump link to its field.
+  assert((await text(kavya)).includes('0 of 9 done'), 'no review checklist');
+  assert(await kavya.$('section[aria-labelledby="todo-h"] a[href="#city"]') && await kavya.$('section[aria-labelledby="todo-h"] a[href="#photo-h"]'), 'checklist does not link to the fields');
 });
 await check('"About" with a phone number in it is refused', async () => {
   await kavya.select('#religion', 'Hindu');

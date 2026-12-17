@@ -18,6 +18,7 @@ export function BottomTabs({ tabs, label, waiting, waitingText }: { tabs: Tab[];
       <div className="h-20 md:hidden" aria-hidden="true" />
       <nav
         aria-label={label}
+        data-tabbar
         className="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="grid grid-cols-4">

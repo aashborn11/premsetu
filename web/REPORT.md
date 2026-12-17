@@ -788,3 +788,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Home on phones: "People on PremSetu" is now one swipeable row instead of 8 stacked cards (page about 960px shorter, so "How it works" and the price come sooner). Tablet/desktop keep the grid.
 - Stat tile "Every / religion, community and state" read oddly; now "All / religions and communities welcome" (Hindi too).
 - `npm run test:db`: 60/60. e2e 44/44.
+
+## Round 45: profile checklist for new members, nothing hides behind the tab bar
+- Profile editor, drafts: the one-line "To send your profile for review, add: religion, mother tongue, city…" is now a checklist card: "Finish your profile · 3 of 9 done", a progress bar, and one chip per missing item (+ City, + Height, + A photo…). Each chip jumps to its field and focuses it. English + Hindi.
+- Found while testing on a phone: scrolling something into view (jump links, keyboard focus, find-in-page) could leave it under the fixed bottom tab bar or the sticky header; the e2e browser even tapped "Browse" while aiming at "Change password". Now the page has scroll padding for the header and, on phones, the tab bar, so focused fields and buttons always stop in the visible area. Tests also centre a button before clicking it.
+- e2e: the sign-up check asserts the checklist and its links: 44/44.

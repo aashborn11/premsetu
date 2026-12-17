@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields } from "@/lib/data";
+import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields, NEEDED_FIELDS, type NeededField } from "@/lib/data";
 import { removeExtraPhotoAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { ExtraPhotoForm } from "./extra-photo-form";
@@ -10,7 +10,7 @@ import { Avatar } from "@/components/avatar";
 import { PhotoForm } from "./photo-form";
 import { ProfileForm } from "./profile-form";
 import { PromptsForm } from "./prompts-form";
-import { MessageSquareQuote } from "lucide-react";
+import { MessageSquareQuote, Plus } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText } from "@/lib/i18n-dict";
 
@@ -51,9 +51,37 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
         ))}
       </nav>
 
-      {(incomplete || welcome) && missing.length > 0 && (
-        <p className="notice notice-warn">{t("ed.toSend", { fields: listText(t, missing) })}</p>
-      )}
+      {missing.length > 0 && p.status === "draft" && (() => {
+        // What is left before review, as a checklist: progress, then one chip per missing field that
+        // jumps to it (the photo chip goes to the photo section; its file input is hidden in the drop zone).
+        const target: Record<NeededField, string> = {
+          religion: "religion", mother_tongue: "motherTongue", city: "city", state: "state", education: "education",
+          profession: "profession", height_cm: "heightCm", about: "about", photo_path: "photo-h",
+        };
+        const done = NEEDED_FIELDS.length - missing.length;
+        return (
+          <section className={`card p-5 grid gap-3 border-t-4 ${incomplete ? "border-t-warn" : "border-t-rose"}`} aria-labelledby="todo-h">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="todo-h" className="font-sans tracking-normal font-bold text-lg">{t("ed.todoTitle")}</h2>
+              <span className="text-sm font-semibold text-muted shrink-0">{t("ed.todoCount", { done, total: NEEDED_FIELDS.length })}</span>
+            </div>
+            <div className="h-2 rounded-full bg-sunken overflow-hidden" role="progressbar" aria-label={t("ed.todoTitle")}
+              aria-valuemin={0} aria-valuemax={NEEDED_FIELDS.length} aria-valuenow={done}>
+              <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${Math.max(4, (done / NEEDED_FIELDS.length) * 100)}%` }} />
+            </div>
+            <p className="text-sm text-muted">{t("ed.todoBody")}</p>
+            <ul className="flex flex-wrap gap-2" aria-label={t("ed.todoLeft")}>
+              {missing.map((k) => (
+                <li key={k}>
+                  <a href={`#${target[k]}`} className="chip chip-sm no-underline text-ink">
+                    <Plus size={14} aria-hidden="true" /><span className="inline-block first-letter:uppercase">{listText(t, [k])}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
 
       <section className="card p-5 md:p-7 grid gap-4 sm:grid-cols-[auto_1fr] items-start" aria-labelledby="photo-h">
         <div className="grid gap-3 justify-items-center sm:justify-items-start">

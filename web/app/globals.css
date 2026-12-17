@@ -51,6 +51,12 @@
      no-wrap row pushes the whole page past a 360px phone. Default to a column that may shrink;
      any grid-cols-* utility (utilities layer) still wins. */
   .grid { grid-template-columns: minmax(0, 1fr); }
+  /* Anything scrolled into view (jump links, keyboard focus, find-in-page) stops below the sticky
+     header and, on phones, above the bottom tab bar instead of hiding behind them. */
+  html { scroll-padding-top: 5.5rem; }
+  @media (max-width: 767.98px) { html:has([data-tabbar]) { scroll-padding-bottom: 6rem; } }
+  /* Form fields: room for their label and the editor's sticky section bar too. */
+  input, select, textarea { scroll-margin-top: 5.5rem; }
   html {
     background: var(--color-page);
     color: var(--color-ink);
