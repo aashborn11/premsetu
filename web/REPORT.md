@@ -793,3 +793,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Profile editor, drafts: the one-line "To send your profile for review, add: religion, mother tongue, city…" is now a checklist card: "Finish your profile · 3 of 9 done", a progress bar, and one chip per missing item (+ City, + Height, + A photo…). Each chip jumps to its field and focuses it. English + Hindi.
 - Found while testing on a phone: scrolling something into view (jump links, keyboard focus, find-in-page) could leave it under the fixed bottom tab bar or the sticky header; the e2e browser even tapped "Browse" while aiming at "Change password". Now the page has scroll padding for the header and, on phones, the tab bar, so focused fields and buttons always stop in the visible area. Tests also centre a button before clicking it.
 - e2e: the sign-up check asserts the checklist and its links: 44/44.
+
+## Round 46: a real "you're a member" page, slim footer in the app
+- Membership page for members: no more sales page with "You are a member." tucked into the price card. Members see a confirmation: badge, "You are a member.", since when, what membership gives, and two next steps (Browse profiles, See your matches).
+- Signed in on a phone, the footer was a full marketing footer (brand pitch, two link columns) under every screen, below the tab bar's job. It is now two compact rows of the same links plus the business line (kept for the payment gateway and legal pages). Visitors and wider screens keep the full footer.
+- Checks: tsc, eslint, unit, build, e2e 44/44.

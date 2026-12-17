@@ -9,7 +9,7 @@ import { startCheckoutAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { getLang, getT } from "@/lib/i18n";
 import { gatewayEnabled } from "@/lib/payments";
-import { myUpiClaim } from "@/lib/data";
+import { getMyProfile, myUpiClaim } from "@/lib/data";
 import { upiLink, upiNote } from "@/lib/upi";
 import QRCode from "qrcode";
 import { UpiForm } from "./upi-form";
@@ -35,6 +35,40 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
   const qr = showUpi
     ? `data:image/svg+xml;base64,${Buffer.from(await QRCode.toString(link, { type: "svg", margin: 2, errorCorrectionLevel: "M" })).toString("base64")}`
     : "";
+
+  // Members get a confirmation, not a sales page: when it started, what it gives, where to go next.
+  if (v?.isMember) {
+    const me = v.hasProfile ? await getMyProfile(v.id) : null;
+    const since = me?.member_since
+      ? new Date(me.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" })
+      : null;
+    return (
+      <div className="bg-glow">
+        <div className="container-narrow max-w-xl py-12 md:py-16 grid gap-6 justify-items-center text-center">
+          <span className="grid place-items-center size-20 rounded-full bg-brand text-white shadow-glow motion-safe:animate-rise">
+            <BadgeCheck size={40} aria-hidden="true" />
+          </span>
+          <div className="grid gap-2">
+            <p className="eyebrow">{t("mem.eyebrow")}</p>
+            <h1 className="text-4xl md:text-5xl font-semibold">{t("mem.youAre")}</h1>
+            {since && <p className="text-lg text-muted">{t("me.since", { date: since })}</p>}
+          </div>
+          <ul className="card p-5 sm:p-6 grid gap-3 w-full text-left">
+            {MEMBER.map((x) => (
+              <li key={x} className="flex gap-3 items-center">
+                <span className="grid place-items-center size-7 shrink-0 rounded-full bg-rose-soft text-rose"><Check size={15} aria-hidden="true" /></span>{x}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/browse" className="btn btn-primary btn-lg">{t("nav.browse")}</Link>
+            <Link href="/me#matches-h" className="btn btn-secondary btn-lg">{t("mem.toMatches")}</Link>
+          </div>
+          <p className="text-sm text-muted"><Link href="/refund">{t("footer.refund")}</Link></p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-glow">

@@ -713,6 +713,7 @@ const en = {
   "ed.todoCount": "{done} of {total} done",
   "ed.todoBody": "Fill these in, then send your profile for review. A person checks it, usually within a day.",
   "ed.todoLeft": "Still to add",
+  "mem.toMatches": "See your matches",
 };
 
 export type Key = keyof typeof en;
@@ -1419,6 +1420,7 @@ const hi: Record<Key, string> = {
   "ed.todoCount": "{total} में से {done} हो गए",
   "ed.todoBody": "इन्हें भरें, फिर प्रोफ़ाइल जाँच के लिए भेजें। हमारी टीम का कोई व्यक्ति इसे आम तौर पर एक दिन में देख लेता है।",
   "ed.todoLeft": "अभी जोड़ना है",
+  "mem.toMatches": "अपने मैच देखें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
