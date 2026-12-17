@@ -724,3 +724,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - My PremSetu: when there are fewer than 4 suggestions, a "See everyone" tile fills the row and links to Browse.
 - Admin reviewed visually: no changes needed (prompts now show in the review queue since Round 30).
 - Checks: tsc, eslint, unit, build, e2e 41/41.
+
+## Round 33: note openers when sending interest
+- The "Add a short note" box now offers tap-to-use openers: a greeting, one about their first prompt ("I liked your answer to “A perfect Sunday for me”."), one about something you share (from Round 29), and "Would your family like to talk?". Tapping adds the line; people can edit it. Live 0/300 counter.
+- Same form post and server checks as before (`#note`, contact details still refused).
+- Checks: tsc, eslint, unit, build, e2e 41/41.

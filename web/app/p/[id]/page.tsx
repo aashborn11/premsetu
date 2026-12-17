@@ -15,6 +15,7 @@ import { PhotoStrip } from "@/components/photo-strip";
 import { ActiveBadge } from "@/components/active-badge";
 import { Portrait } from "@/components/portrait";
 import { SubmitButton } from "@/components/submit-button";
+import { NoteComposer } from "@/components/note-composer";
 import { ProfileSafety } from "./profile-safety";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -314,11 +315,13 @@ export default async function ProfilePage({ params, searchParams }: {
                 <p className="text-muted">{t("p.like", { name: first! })}</p>
                 <form action={sendInterestAction} className="grid gap-3">
                   <input type="hidden" name="to" value={p.id} />
-                  <div className="field">
-                    <label htmlFor="note">{t("p.noteLabel")}</label>
-                    <textarea id="note" name="note" className="input min-h-20" maxLength={300} placeholder={t("p.notePh")} />
-                    <p className="hint">{t("p.noteHint")}</p>
-                  </div>
+                  <NoteComposer label={t("p.noteLabel")} hint={t("p.noteHint")} placeholder={t("p.notePh")} startersLabel={t("ns.title")}
+                    starters={[
+                      t("ns.hello", { name: first! }),
+                      ...(p.prompts ?? []).slice(0, 1).map((x) => t("ns.prompt", { q: t(`pq.${x.q}` as Key).replace(/…$/, "") })),
+                      ...shared.slice(0, 1).map((c) => t("ns.common", { x: sharedText(c) })),
+                      t("ns.talk"),
+                    ]} />
                   <SubmitButton className="btn btn-primary w-full" pending={t("common.sending")}>{t("p.sendInterest")}</SubmitButton>
                 </form>
               </>

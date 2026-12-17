@@ -667,6 +667,11 @@ const en = {
   "mt.call": "Call {name}",
   "me.seeAll": "See everyone",
   "me.seeAllB": "Browse all profiles with your filters",
+  "ns.title": "Tap to start your note",
+  "ns.prompt": "I liked your answer to “{q}”.",
+  "ns.common": "We have something in common: {x}.",
+  "ns.hello": "Namaste {name}, my family and I liked your profile.",
+  "ns.talk": "Would your family like to talk?",
 };
 
 export type Key = keyof typeof en;
@@ -1327,6 +1332,11 @@ const hi: Record<Key, string> = {
   "mt.call": "{name} को फ़ोन करें",
   "me.seeAll": "सबको देखें",
   "me.seeAllB": "अपने फ़िल्टर से सारी प्रोफ़ाइल देखें",
+  "ns.title": "नोट शुरू करने के लिए टैप करें",
+  "ns.prompt": "मुझे “{q}” पर आपका जवाब अच्छा लगा।",
+  "ns.common": "हम दोनों में कुछ मिलता है: {x}।",
+  "ns.hello": "नमस्ते {name}, मुझे और मेरे परिवार को आपकी प्रोफ़ाइल अच्छी लगी।",
+  "ns.talk": "क्या आपका परिवार बात करना चाहेगा?",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
