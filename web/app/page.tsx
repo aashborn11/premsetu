@@ -145,7 +145,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </div>
             <Link href="/browse" className="btn btn-secondary">{t("home.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
-          <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {/* Phones: one swipeable row (the next section stays close); wider screens: the grid. */}
+          <ul className="snap-row -mx-5 px-5 scroll-px-5 pb-1 [grid-auto-columns:11.5rem] sm:grid sm:grid-flow-row sm:mx-0 sm:px-0 sm:overflow-visible gap-3 sm:gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {cards.slice(0, 8).map((c, i) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} priority={i < 4} saved={saved ? saved.has(c.id) : undefined} />)}
           </ul>
         </section>

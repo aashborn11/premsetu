@@ -782,3 +782,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Browse on phones: the four filter boxes and buttons used to fill the whole first screen. They now fold into one "Filters" bar showing what is set ("18–60 · Hindu · Anywhere") and how many filters are on; tap to open the same form. Tablets and desktop are unchanged. Results start on the first screen, like Airbnb or any dating app.
 - Cards: long names used to cut off the age ("Harleen Kaur, …"). Now the name shortens and the age and tick always show. Kept inline so screen readers still hear "Harleen Kaur, 32" as one phrase (flex would have split it).
 - e2e: the 360px check also opens the phone filter bar: 44/44.
+
+## Round 44: Hindi check, shorter phone home page, database tests
+- Hindi read-through on a phone of this session's new parts (filter bar, list-card preview, photo viewer labels): all translated, nothing clipped.
+- Home on phones: "People on PremSetu" is now one swipeable row instead of 8 stacked cards (page about 960px shorter, so "How it works" and the price come sooner). Tablet/desktop keep the grid.
+- Stat tile "Every / religion, community and state" read oddly; now "All / religions and communities welcome" (Hindi too).
+- `npm run test:db`: 60/60. e2e 44/44.
