@@ -729,3 +729,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - The "Add a short note" box now offers tap-to-use openers: a greeting, one about their first prompt ("I liked your answer to “A perfect Sunday for me”."), one about something you share (from Round 29), and "Would your family like to talk?". Tapping adds the line; people can edit it. Live 0/300 counter.
 - Same form post and server checks as before (`#note`, contact details still refused).
 - Checks: tsc, eslint, unit, build, e2e 41/41.
+
+## Round 34: a line of personality on member cards
+- Members browsing (Browse and "Suggested for you") see each person's first prompt answer on their card, as a short serif quote (2 lines). Screen readers hear the question first.
+- Comes from the member query on `profiles` (RLS), not from `profile_cards`; non-members and signed-out visitors never get it.
+- Checks: tsc, eslint, unit, build, e2e 41/41.

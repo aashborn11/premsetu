@@ -75,6 +75,8 @@ export type Card = {
   photo_for_matches?: boolean;
   /** Days since last active (0–14), members only; null when older or unknown. */
   active_days?: number | null;
+  /** Their first prompt answer: member lists only (read from profiles under RLS, never from profile_cards). */
+  quote?: Prompt | null;
 };
 
 const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth,
@@ -275,7 +277,7 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
               p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
-              public.active_days(p.id) as active_days,
+              public.active_days(p.id) as active_days, p.prompts -> 0 as quote,
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
         order by ${order} ${lim}`
@@ -328,7 +330,7 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
               p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
-              public.active_days(p.id) as active_days
+              public.active_days(p.id) as active_days, p.prompts -> 0 as quote
          from public.profiles p where ${where.join(" and ")}
         order by (p.photo_path is not null and public.photo_visible(p.id)) desc,
                  coalesce(public.active_days(p.id), 99), p.updated_at desc limit 6`

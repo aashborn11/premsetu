@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, Camera, Lock, MapPin } from "lucide-react";
 import type { Card } from "@/lib/data";
 import { getT } from "@/lib/i18n";
-import { heightText, relLabel } from "@/lib/i18n-dict";
+import { heightText, relLabel, type Key } from "@/lib/i18n-dict";
 import { Portrait } from "./portrait";
 import { HeartButton } from "./heart-button";
 
@@ -78,6 +78,12 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
           </p>
         )}
         {facts && <p className="text-sm text-ink/80 line-clamp-2">{facts}</p>}
+        {isMember && card.quote && (
+          <p className="mt-1.5 rounded-xl bg-blush px-2.5 py-2 text-[0.85rem] leading-snug font-display italic [overflow-wrap:anywhere]">
+            <span className="sr-only">{t(`pq.${card.quote.q}` as Key)} </span>
+            <span className="line-clamp-2">“{card.quote.a}”</span>
+          </p>
+        )}
       </div>
     </li>
   );
