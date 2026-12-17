@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Blend, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
+import { BadgeCheck, Blend, Heart, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
 import { inCommon } from "@/lib/common";
@@ -25,9 +25,9 @@ export const dynamic = "force-dynamic";
 
 export default async function ProfilePage({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ refused?: string }>;
+  searchParams: Promise<{ refused?: string; matched?: string }>;
 }) {
-  const [{ id }, { refused }] = await Promise.all([params, searchParams]);
+  const [{ id }, { refused, matched }] = await Promise.all([params, searchParams]);
   if (!z.string().uuid().safeParse(id).success) notFound();
   const viewer = await currentViewer();
   const view = await viewProfile(viewer, id);
@@ -129,6 +129,20 @@ export default async function ProfilePage({ params, searchParams }: {
   return (
     <div className="container-page py-8 md:py-10 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_21rem] items-start">
       <article className="grid gap-6">
+        {matched === "1" && interest === "matched" && (
+          <section className="relative overflow-hidden rounded-[24px] bg-brand-deep text-white p-6 md:p-8 grid gap-3 shadow-glow" aria-labelledby="matched-h" role="status">
+            {[["left-[6%]", "top-3", 22, "0s"], ["left-[78%]", "top-6", 30, "1.2s"], ["left-[88%]", "bottom-4", 18, "0.6s"], ["left-[55%]", "-top-2", 16, "1.8s"]].map(([l, tp, sz, d]) => (
+              <Heart key={`${l}${tp}`} size={sz as number} fill="currentColor" aria-hidden="true"
+                className={`absolute ${l} ${tp} text-white/25 motion-safe:animate-float`} style={{ animationDelay: d as string }} />
+            ))}
+            <p className="badge badge-glass justify-self-start text-rose-ink"><HeartHandshake size={14} aria-hidden="true" />PremSetu</p>
+            <h2 id="matched-h" className="text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
+            <p className="text-lg text-white/90 max-w-xl">{t("mt.body", { name: first! })}</p>
+            {phone && (
+              <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark justify-self-start"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
+            )}
+          </section>
+        )}
         {refused && interest === "none" && (
           <p className="notice notice-warn" role="alert">
             {refused === "note" ? t("err.contact") : t("p.refused")}

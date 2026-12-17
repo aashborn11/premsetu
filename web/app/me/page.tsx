@@ -216,6 +216,15 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             ) : (
               <ul className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
                 {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} />)}
+                {suggested.length < 4 && (
+                  <li className="snap-start">
+                    <Link href="/browse" className="card card-hover h-full min-h-56 p-5 grid content-center justify-items-center gap-3 text-center no-underline text-ink bg-glow border-dashed">
+                      <span className="grid place-items-center size-12 rounded-full bg-brand text-white" aria-hidden="true"><ChevronRight size={22} /></span>
+                      <span className="font-bold">{t("me.seeAll")}</span>
+                      <span className="text-sm text-muted">{t("me.seeAllB")}</span>
+                    </Link>
+                  </li>
+                )}
               </ul>
             )}
           </section>

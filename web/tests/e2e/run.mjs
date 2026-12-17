@@ -345,6 +345,7 @@ await check('the receiver accepts → both see each other\'s number', async () =
     if (b) { await Promise.all([rohan.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), b.click()]); ok = true; break; }
   }
   assert(ok, 'interest not received');
+  assert(new URL(rohan.url()).pathname === `/p/${newId}` && (await text(rohan)).includes("It's a match!"), 'accepting does not open the match moment');
   await go(rohan, `/p/${newId}`);
   assert((await text(rohan)).includes('+91 91234 56780'), 'Rohan cannot see Kavya\'s number');
   const img = await rohan.$eval(`img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);

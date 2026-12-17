@@ -718,3 +718,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Browse and My PremSetu (and pages under /me) show skeletons shaped like the real photo cards while loading on a slow connection (`components/skeletons.tsx`; pulse only when motion is allowed). Still no root loading.tsx.
 - My PremSetu: a "Make your profile stand out" box with one-tap links (no photo → add one; no or few prompts → answer one; no extra photos → add some). Each link jumps to the right section of the editor.
 - Checks: tsc, eslint, unit, build, e2e 41/41.
+
+## Round 32: the match moment
+- Accepting an interest now opens the other person's profile with an "It's a match!" card (brand gradient, soft floating hearts that respect reduced motion) and a big "Call {name}" button. Accepting from My PremSetu or from their profile both land there. The e2e journey now checks this.
+- My PremSetu: when there are fewer than 4 suggestions, a "See everyone" tile fills the row and links to Browse.
+- Admin reviewed visually: no changes needed (prompts now show in the review queue since Round 30).
+- Checks: tsc, eslint, unit, build, e2e 41/41.
