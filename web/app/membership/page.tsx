@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { BadgeCheck, Check, Infinity as Forever, ReceiptText, ShieldCheck } from "lucide-react";
+import { CopyButton } from "@/components/copy-button";
 import { env } from "@/lib/env";
 import { rupees } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
@@ -36,35 +37,47 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
     : "";
 
   return (
-    <div className="container-page py-12 grid gap-10">
-      <div className="grid gap-3 max-w-2xl">
-        <h1 className="text-3xl md:text-4xl font-semibold">{t("mem.title", { price })}</h1>
+    <div className="bg-glow">
+    <div className="container-page py-10 md:py-14 grid gap-10">
+      <div className="grid gap-4 max-w-2xl mx-auto text-center justify-items-center">
+        <p className="eyebrow">{t("mem.eyebrow")}</p>
+        <h1 className="text-4xl md:text-5xl font-semibold">{t("mem.title", { price })}</h1>
         <p className="text-lg text-muted">{t("mem.lead")}</p>
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
+          {[[Forever, t("mem.trust1")], [ShieldCheck, t("mem.trust2")], [ReceiptText, t("mem.trust3")]].map(([Icon, x]) => {
+            const I = Icon as typeof Check;
+            return <li key={x as string} className="flex items-center gap-1.5"><I size={16} className="text-rose" aria-hidden="true" />{x as string}</li>;
+          })}
+        </ul>
       </div>
 
       {status === "failed" && <p className="notice notice-bad" role="alert">{t("mem.failed")}</p>}
       {status === "pending" && <p className="notice notice-warn" role="status">{t("mem.pending")}</p>}
 
-      <div className="grid gap-6 md:grid-cols-2 items-start">
-        <section className="card p-6 grid gap-4" aria-labelledby="free">
-          <h2 id="free" className="text-xl font-semibold">{t("mem.free")}</h2>
-          <ul className="grid gap-2">
-            {FREE.map((t) => <li key={t} className="flex gap-2"><Check size={18} className="text-muted mt-0.5 shrink-0" aria-hidden="true" />{t}</li>)}
+      <div className="grid gap-6 md:grid-cols-2 items-stretch max-w-4xl w-full mx-auto">
+        <section className="card p-7 grid gap-5 content-start" aria-labelledby="free">
+          <div className="grid gap-1">
+            <h2 id="free" className="text-2xl font-semibold">{t("mem.free")}</h2>
+            <p className="font-display text-4xl font-semibold">₹0</p>
+          </div>
+          <ul className="grid gap-3">
+            {FREE.map((t) => <li key={t} className="flex gap-3 items-center"><span className="grid place-items-center size-6 shrink-0 rounded-full bg-sunken text-muted" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>{t}</li>)}
           </ul>
         </section>
-        <section className="card p-6 grid gap-4 border-rose" aria-labelledby="member">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="member" className="text-xl font-semibold">{t("mem.member")}</h2>
-            <p><span className="text-3xl font-bold">{price}</span> <span className="text-muted">{t("home.once")}</span></p>
+        <div className="rounded-[22px] p-[2px] bg-brand shadow-[var(--shadow-glow)]">
+        <section className="h-full rounded-[20px] bg-surface p-7 grid gap-5 content-start" aria-labelledby="member">
+          <div className="grid gap-1">
+            <h2 id="member" className="text-2xl font-semibold flex items-center gap-2">{t("mem.member")}<BadgeCheck size={22} className="text-rose" aria-hidden="true" /></h2>
+            <p><span className="font-display text-4xl font-semibold">{price}</span> <span className="text-muted font-semibold">{t("home.once")}</span></p>
           </div>
-          <ul className="grid gap-2">
-            {MEMBER.map((t) => <li key={t} className="flex gap-2"><Check size={18} className="text-ok mt-0.5 shrink-0" aria-hidden="true" />{t}</li>)}
+          <ul className="grid gap-3">
+            {MEMBER.map((t) => <li key={t} className="flex gap-3 items-center font-medium"><span className="grid place-items-center size-6 shrink-0 rounded-full bg-rose-soft text-rose" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>{t}</li>)}
           </ul>
           {v?.isMember ? (
             <p className="notice notice-ok">{t("mem.youAre")} <Link href="/browse">{t("nav.browse")}</Link></p>
           ) : v && gateway ? (
             <form action={startCheckoutAction} className="grid gap-2">
-              <SubmitButton pending={t("mem.opening")}>{t("mem.pay", { price })}</SubmitButton>
+              <SubmitButton className="btn btn-primary btn-lg w-full" pending={t("mem.opening")}>{t("mem.pay", { price })}</SubmitButton>
               <p className="hint">
                 {mock
                   ? t("mem.test")
@@ -72,19 +85,20 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
               </p>
             </form>
           ) : v ? (
-            <a href="#upi" className="btn btn-primary">{t("mem.upiTitle")}</a>
+            <a href="#upi" className="btn btn-primary btn-lg w-full">{t("mem.upiTitle")}</a>
           ) : (
             <div className="grid gap-2">
-              <Link href="/register" className="btn btn-primary">{t("mem.createFirst")}</Link>
+              <Link href="/register" className="btn btn-primary btn-lg w-full">{t("mem.createFirst")}</Link>
               <p className="hint">{t("mem.haveOne")} <Link href="/login?next=/membership">{t("nav.login")}</Link></p>
             </div>
           )}
         </section>
+        </div>
       </div>
 
       {showUpi && (
-        <section id="upi" className="card p-6 grid gap-5 max-w-3xl scroll-mt-24" aria-labelledby="upi-title">
-          <h2 id="upi-title" className="text-xl font-semibold">{gateway ? t("mem.upiOr") : t("mem.upiTitle")}</h2>
+        <section id="upi" className="card p-6 md:p-8 grid gap-6 max-w-4xl w-full mx-auto scroll-mt-24" aria-labelledby="upi-title">
+          <h2 id="upi-title" className="text-2xl font-semibold">{gateway ? t("mem.upiOr") : t("mem.upiTitle")}</h2>
           {claim?.status === "created" ? (
             <p className="notice notice-warn" role="status">{t("mem.upiWaiting", { utr: claim.utr })}</p>
           ) : (
@@ -96,18 +110,18 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
               )}
               <div className="grid gap-5 sm:grid-cols-[auto_1fr] items-start">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qr} alt={t("mem.upiQrAlt", { price, upi: upiId! })} width={200} height={200} className="rounded-lg border border-line bg-white justify-self-center" />
+                <img src={qr} alt={t("mem.upiQrAlt", { price, upi: upiId! })} width={200} height={200} className="rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)] justify-self-center" />
                 <div className="grid gap-3 content-start">
-                  <p>{t("mem.upiStep1", { price, upi: upiId! })}</p>
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                    <dt className="text-muted">{t("mem.upiId")}</dt><dd className="font-semibold select-all break-all">{upiId}</dd>
+                  <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-rose text-white text-sm font-bold" aria-hidden="true">1</span><span>{t("mem.upiStep1", { price, upi: upiId! })}</span></p>
+                  <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm rounded-2xl bg-sunken p-4">
+                    <dt className="text-muted">{t("mem.upiId")}</dt><dd className="flex flex-wrap items-center gap-2"><span className="font-bold select-all break-all">{upiId}</span><CopyButton text={upiId!} label={t("common.copy")} done={t("common.copied")} /></dd>
                     <dt className="text-muted">{t("mem.upiPayee")}</dt><dd>{env().UPI_PAYEE}</dd>
                   </dl>
-                  <a href={link} className="btn btn-secondary justify-self-start sm:hidden">{t("mem.upiApp")}</a>
+                  <a href={link} className="btn btn-primary justify-self-start sm:hidden">{t("mem.upiApp")}</a>
                 </div>
               </div>
               <div className="grid gap-2">
-                <p>{t("mem.upiStep2")}</p>
+                <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-rose text-white text-sm font-bold" aria-hidden="true">2</span><span>{t("mem.upiStep2")}</span></p>
                 <UpiForm lang={lang} />
               </div>
             </>
@@ -116,10 +130,11 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
         </section>
       )}
 
-      <section className="max-w-2xl grid gap-2 text-muted" aria-label="About payment">
+      <section className="max-w-2xl w-full mx-auto grid gap-2 text-muted text-sm text-center" aria-label="About payment">
         <p>{t("mem.about1")}</p>
         <p>{t("mem.about2a")} <Link href="/refund">{t("mem.about2b")}</Link> {t("mem.about2c")}</p>
       </section>
+    </div>
     </div>
   );
 }

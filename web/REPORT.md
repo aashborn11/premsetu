@@ -652,3 +652,19 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
   "Matches", so it now slices after the "Suggested for you" heading (same check).
 
 Checks: end to end 40/40 (fresh database, with the axe scan), typecheck, lint, build clean.
+
+---
+
+# Round 24: sign-up, log-in and membership that feel trustworthy (17 Dec 2026)
+
+- **Log in / sign up** share a split screen on desktop: a dark brand panel (logo, the Hindi tagline, three
+  trust points) beside the form. Phones get just the form.
+- **Show/hide password** button on both forms, and on sign-up a **live checklist** (8+ characters, capital,
+  small letter, number) that ticks green as you type: the same rule the server checks.
+- Sign-up is split into "1 · About the profile" and "2 · Your account"; option tiles are rounded and turn
+  rose when chosen; big full-width submit buttons.
+- Log in: "Welcome back"; on the demo site the one-tap sample accounts sit under the form, two across.
+- **Membership:** centred headline with three trust points; Free (₹0) vs Member (₹499, gradient border and
+  glow) side by side; UPI section with numbered steps, the QR in a card, and a **Copy** button for the UPI ID.
+
+Checks: unit 19/19, end to end 40/40 (with the axe scan), typecheck, lint, build clean.

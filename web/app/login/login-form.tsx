@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { loginAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { PasswordField } from "@/components/password-field";
 import { translator, type Lang } from "@/lib/i18n-dict";
 
 export function LoginForm({ next, lang }: { next: string; lang: Lang }) {
@@ -21,10 +22,10 @@ export function LoginForm({ next, lang }: { next: string; lang: Lang }) {
       </div>
       <div className="field">
         <label htmlFor="password">{t("login.password")}</label>
-        <input id="password" name="password" type="password" className="input" autoComplete="current-password" required aria-invalid={!!s.errors?.password} />
+        <PasswordField lang={lang} autoComplete="current-password" invalid={!!s.errors?.password} />
         {s.errors?.password && <p className="error">{s.errors.password}</p>}
       </div>
-      <SubmitButton pending={t("login.pending")}>{t("login.submit")}</SubmitButton>
+      <SubmitButton className="btn btn-primary btn-lg w-full" pending={t("login.pending")}>{t("login.submit")}</SubmitButton>
       <p className="text-center text-muted">{t("login.new")} <Link href="/register">{t("reg.title")}</Link></p>
     </form>
   );

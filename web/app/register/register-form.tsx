@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { registerAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { PasswordField } from "@/components/password-field";
 import { useFormKey } from "@/components/use-form-key";
 import { MANAGED_BY, MONTHS } from "@/lib/fields";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
@@ -27,11 +28,12 @@ export function RegisterForm({ lang }: { lang: Lang }) {
 
   return (
     <form key={formKey} action={action} className="grid gap-5" noValidate>
+      <p className="eyebrow">1 · {t("reg.step1")}</p>
       <fieldset className="grid gap-3">
         <legend className="label mb-1">{t("reg.for")}</legend>
         <div className="grid grid-cols-2 gap-3">
           {[["male", t("reg.man")], ["female", t("reg.woman")]].map(([val, lab]) => (
-            <label key={val} className="card p-3 flex gap-2 items-center cursor-pointer has-[:checked]:border-rose has-[:checked]:bg-rose-soft">
+            <label key={val} className="flex gap-2.5 items-center cursor-pointer rounded-2xl border border-line-strong bg-surface px-4 py-3 font-semibold transition-colors hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink">
               <input type="radio" name="gender" value={val} defaultChecked={v.gender === val} required />
               {lab}
             </label>
@@ -44,7 +46,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <legend className="label mb-1">{t("reg.seeking")}</legend>
         <div className="grid grid-cols-2 gap-3">
           {[["female", t("reg.bride")], ["male", t("reg.groom")]].map(([val, lab]) => (
-            <label key={val} className="card p-3 flex gap-2 items-center cursor-pointer has-[:checked]:border-rose has-[:checked]:bg-rose-soft">
+            <label key={val} className="flex gap-2.5 items-center cursor-pointer rounded-2xl border border-line-strong bg-surface px-4 py-3 font-semibold transition-colors hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink">
               <input type="radio" name="seeking" value={val} defaultChecked={v.seeking === val} required />
               {lab}
             </label>
@@ -89,6 +91,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <Err s={s} k="dobYear" />
       </fieldset>
 
+      <p className="eyebrow border-t border-line pt-5">2 · {t("reg.step2")}</p>
       <div className="field">
         <label htmlFor="phone">{t("reg.phone")}</label>
         <input id="phone" name="phone" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" defaultValue={v.phone} required {...inv("phone")} />
@@ -104,12 +107,12 @@ export function RegisterForm({ lang }: { lang: Lang }) {
 
       <div className="field">
         <label htmlFor="password">{t("reg.password")}</label>
-        <input id="password" name="password" className="input" type="password" autoComplete="new-password" required {...inv("password")} />
-        <p className="hint">{t("reg.passwordHint")}</p>
+        <p className="hint" id="pw-hint">{t("reg.passwordHint")}</p>
+        <PasswordField lang={lang} autoComplete="new-password" rules invalid={!!s.errors?.password} describedBy={s.errors?.password ? "password-err" : "pw-hint"} />
         <Err s={s} k="password" />
       </div>
 
-      <div className="grid gap-3 rounded-[14px] bg-sunken p-4">
+      <div className="grid gap-3 rounded-2xl bg-sunken p-4">
         <label className="flex gap-3 items-start">
           <input type="checkbox" name="consentTerms" className="mt-1 size-4 shrink-0" defaultChecked={v.consentTerms === "on"} required />
           <span>{t("reg.consent1a")} <Link href="/terms" target="_blank">{t("reg.consent1b")}</Link> {t("reg.consent1c")} <Link href="/privacy" target="_blank">{t("reg.consent1d")}</Link>{lang === "hi" ? " " : ""}{t("reg.consent1e")}</span>
@@ -122,7 +125,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <Err s={s} k="consentData" />
       </div>
 
-      <SubmitButton pending={t("reg.pending")}>{t("reg.submit")}</SubmitButton>
+      <SubmitButton className="btn btn-primary btn-lg w-full" pending={t("reg.pending")}>{t("reg.submit")}</SubmitButton>
       <p className="text-center text-muted">{t("reg.have")} <Link href="/login">{t("nav.login")}</Link></p>
     </form>
   );
