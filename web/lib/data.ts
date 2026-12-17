@@ -481,12 +481,17 @@ export async function withdrawInterest(uid: string, interestId: string) {
   await asUser(uid, (q) => q(`delete from public.interests where id = $1 and from_id = auth.uid()`, [interestId]));
 }
 
-export type InterestRow = { id: string; other_id: string; name: string; age: number; city: string | null; status: string; created_at: string; note: string | null };
+export type InterestRow = {
+  id: string; other_id: string; name: string; age: number; city: string | null; status: string; created_at: string; note: string | null;
+  /** The viewer may load their photo (the photo rule, decided by the database, as on cards). */
+  photo_shown: boolean;
+};
 
 export async function myInterests(uid: string) {
   return asUser(uid, async (q) => {
     // Names come from the public card view, so they show even for non-members.
-    const base = `select i.id, c.id as other_id, c.first_name as name, c.age, c.city, i.status, i.created_at::text, i.note
+    const base = `select i.id, c.id as other_id, c.first_name as name, c.age, c.city, i.status, i.created_at::text, i.note,
+                         (c.has_photo and public.photo_visible(c.id)) as photo_shown
                     from public.interests i join public.profile_cards c on c.id = `;
     const received = await q<InterestRow>(`${base} i.from_id where i.to_id = auth.uid() and i.status = 'pending' order by i.created_at desc`);
     const sent = await q<InterestRow>(`${base} i.to_id where i.from_id = auth.uid() and i.status <> 'accepted' order by i.created_at desc`);

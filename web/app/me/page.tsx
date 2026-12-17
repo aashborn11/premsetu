@@ -19,10 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-function Person({ r, children }: { r: InterestRow; children?: React.ReactNode }) {
+async function Person({ r, children }: { r: InterestRow; children?: React.ReactNode }) {
+  const t = await getT();
   return (
     <li className="flex flex-wrap items-center gap-3 py-3.5">
-      <Avatar id={r.other_id} name={r.name} showPhoto={false} size={52} />
+      <Avatar id={r.other_id} name={r.name} showPhoto={r.photo_shown} size={52} alt={t("sc.photoOf", { name: r.name })} />
       {/* At least ~10rem for the name: on narrow phones the status and buttons wrap below instead of squeezing it. */}
       <div className="grid min-w-0 flex-1 basis-40">
         <Link href={`/p/${r.other_id}`} className="font-bold text-ink no-underline hover:underline">{r.name}, {r.age}</Link>

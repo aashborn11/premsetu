@@ -825,3 +825,7 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 ## Round 52: the browser tests pass on the demo database too
 - The public demo (Vercel, `start:demo`) had not been run through the e2e suite this session. Doing so found two checks that assumed emails are sent; the demo deliberately sends none. On the demo they now check the demo answer instead ("This demo site does not send emails…") and change the sign-up password. The demo-login screenshot also waits for the page to finish loading (an old copy showed it unstyled, mid-load).
 - e2e: 45/45 against `start:local` and 45/45 against `start:demo`.
+
+## Round 53: real photos in your Matches and Interest lists
+- My PremSetu's Matches / Interest received / Interest sent lists always showed initials, even for people whose photo you may see. They now show the photo whenever the database's photo rule allows it (`photo_visible`, the same rule as cards and the shortlist): members see members' photos, "matches only" photos appear once you match, non-members still see initials. Photos still load only through `/api/photo`.
+- e2e: after the match, Rohan's Matches list shows Kavya's ("matches only") photo: 45/45.

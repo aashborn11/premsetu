@@ -373,6 +373,11 @@ await check('the receiver accepts → both see each other\'s number', async () =
   assert(img, 'after the match Rohan still cannot see Kavya\'s photo (only-matches setting)');
   const more = await rohan.$eval(`section[aria-labelledby=more-photos] img[src="${extraSrc}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(more, 'after the match Rohan cannot see Kavya\'s second photo');
+  // The Matches list on My PremSetu shows her photo too (same photo rule as cards).
+  await go(rohan, '/me');
+  const inList = await rohan.$eval(`section[aria-labelledby=matches-h] img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
+  assert(inList, 'the Matches list shows initials instead of the match\'s photo');
+  await go(rohan, `/p/${newId}`);
   // Tapping a photo opens the full-screen viewer; arrows move; Escape closes.
   await rohan.click('section[aria-labelledby=more-photos] a[data-lightbox]');
   await rohan.waitForSelector('dialog[open] img', { timeout: 5000 });
