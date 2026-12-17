@@ -847,3 +847,7 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Hindi screenshots at 360px of the member page, Matches, account and footer: all fine. The 320/360px overflow scan (English and Hindi) found nothing.
 - Register: the Day dropdown was clipped ("Da y") on phones. The date of birth row now uses a container query: Day + Month + Year on one row when there is room (390px phones and up), and Year moves to its own full-width row on narrower phones, so "September" and the Hindi labels always fit. Tighter select padding on these three.
 - Checks: tsc, eslint, unit 28, build, e2e 45/45.
+
+## Round 58: the empty shortlist suggests people to start with
+- "Saved" was a dead end for new people (empty card + one button). Like Hinge/Bumble's empty tabs, it now shows "Start with these": up to 4 people from the same suggestions as My PremSetu (your preferences, nobody you already sent or got interest from), each with the save heart. Shown only when the shortlist is empty and preferences are set; same RLS-bound queries, so non-members see cards only.
+- Checks: tsc, eslint, unit 28, build, e2e 45/45.

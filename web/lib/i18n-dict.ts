@@ -725,6 +725,7 @@ const en = {
   "browse.byActive": "Recently active first",
   "sf.line": "Stay safe: talk first, meet in a public place with family, and never send money.",
   "sf.link": "Safety tips",
+  "sl.ideas": "Start with these",
 };
 
 export type Key = keyof typeof en;
@@ -1443,6 +1444,7 @@ const hi: Record<Key, string> = {
   "browse.byActive": "हाल में सक्रिय पहले",
   "sf.line": "सावधान रहें: पहले बात करें, परिवार के साथ किसी सार्वजनिक जगह मिलें, और कभी पैसे न भेजें।",
   "sf.link": "सुरक्षा सुझाव",
+  "sl.ideas": "इनसे शुरू करें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
