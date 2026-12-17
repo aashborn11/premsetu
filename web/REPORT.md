@@ -745,3 +745,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Web app manifest (`app/manifest.ts`): "Add to home screen" opens PremSetu full-screen at My PremSetu, with the bottom tabs, rose theme colour. PNG icons generated at build (`/app-icon/192`, `/app-icon/512`, maskable) plus an iPhone `apple-icon`.
 - The WhatsApp/social share picture (`opengraph-image`) redrawn in the new style: logo, headline, three fact pills and three fanned initial cards (no real people). Profile pages still have no share preview and stay `noindex`.
 - Checks: tsc, eslint, unit, build, e2e 41/41.
+
+## Round 37: speed and Lighthouse
+- Lighthouse (phone, slow 4G simulated) on home, browse, membership, register: accessibility 98–100, best practices 100, SEO 100 (membership redirects signed-out visitors to the noindex login, as intended), layout shift 0.
+- Fonts were the slow part (≈480 KB preloaded). Dropped the unused Fraunces "SOFT" axis (120 KB → 67 KB) and Mukta (Hindi) is no longer preloaded: browsers fetch it only when Devanagari text is on the page. LCP: home 5.7 s → 4.3 s, browse 4.9 s → 3.8 s (simulated slow 4G; demo database adds server time).
+- Browse: the result count is now an h2 (inside the live region), so card headings follow in order. Browse accessibility 98 → 100.
+- Checks: tsc, eslint, unit, build, e2e 41/41.

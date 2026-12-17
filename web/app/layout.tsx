@@ -9,10 +9,12 @@ import { BottomNav } from "@/components/bottom-nav";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no request to Google from the visitor's browser.
-const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["SOFT", "opsz"] });
+const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 // Hindi: the Latin fonts have no Devanagari, so the browser takes those letters from Mukta.
-const deva = Mukta({ subsets: ["devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-mukta", display: "swap" });
+const deva = Mukta({ subsets: ["devanagari"], weight: ["400", "600", "700"], variable: "--font-mukta", display: "swap",
+  // Only Hindi pages need it: the browser fetches it when Devanagari text appears (unicode-range), so no preload.
+  preload: false });
 
 // The header shows who is signed in, so every page is rendered per request.
 export const dynamic = "force-dynamic";

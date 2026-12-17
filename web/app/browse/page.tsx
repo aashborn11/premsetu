@@ -170,7 +170,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {(chips.length > 0 || (total > 0 && cards.length > 0)) && (
         <div className="flex flex-wrap items-center gap-2 -mt-2">
           {total > 0 && cards.length > 0 && (
-            <p className="font-bold mr-2" role="status">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</p>
+            <div role="status" className="mr-2"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
           )}
           {chips.length > 0 && <span className="sr-only">{t("browse.active")}:</span>}
           {chips.map((c) => (
