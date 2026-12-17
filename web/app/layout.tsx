@@ -7,6 +7,7 @@ import { DemoBanner } from "@/components/demo-banner";
 import { Fraunces, Mukta, Plus_Jakarta_Sans } from "next/font/google";
 import { BottomNav } from "@/components/bottom-nav";
 import { HashScroll } from "@/components/hash-scroll";
+import { Toaster } from "@/components/toaster";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no request to Google from the visitor's browser.
@@ -51,6 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteFooter />
         <BottomNav />
         <HashScroll />
+        <Toaster />
       </body>
     </html>
   );

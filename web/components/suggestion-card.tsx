@@ -54,7 +54,8 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
           </span>
         )}
         {saved !== undefined && (
-          <HeartButton id={card.id} saved={saved} saveLabel={t("sc.save", { name: card.name })} unsaveLabel={t("sc.unsave", { name: card.name })} />
+          <HeartButton id={card.id} saved={saved} saveLabel={t("sc.save", { name: card.name })} unsaveLabel={t("sc.unsave", { name: card.name })}
+            toasts={{ saved: t("toast.saved"), removed: t("toast.removed"), view: t("toast.view") }} />
         )}
         {!(isMember && card.photo_shown) && (
           <span className="badge badge-glass absolute bottom-2.5 left-2.5 right-2.5 justify-center text-muted text-xs sm:text-[0.8rem]">

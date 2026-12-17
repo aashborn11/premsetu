@@ -870,3 +870,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Heights use no-break spaces, so "5 ft 4 in" never splits across two lines on a card (English and Hindi).
 - Login (demo site): the sample accounts now come first, as rows with an avatar, the name in bold and the role underneath (they were wrapping pills), then an "or log in with your email" divider, then the form. Before, the divider sat under the email form and read backwards.
 - Checks: tsc, eslint, unit 28, build, e2e 45/45.
+
+## Round 60: the heart pops and a toast confirms
+- Saving someone from any card used to just turn the heart pink. Now, like Instagram's "Saved" bar: the heart does a small pop, and a dark pill rises above the tab bar, "Saved to your shortlist · View" (View opens Saved); un-saving says "Removed from your shortlist". English + Hindi.
+- `components/toaster.tsx`: one global `<Toaster>` in the layout (a polite live region, so screen readers hear it) and a `toast({ text, href, link })` helper any client component can call. Animations honour reduced motion.
+- e2e: new check "heart on a card: pops, confirms with a toast, and undoes": 46/46.

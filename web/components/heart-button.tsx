@@ -1,15 +1,27 @@
 "use client";
 
-import { useOptimistic } from "react";
+import { useOptimistic, useState } from "react";
+import { toast } from "./toaster";
 import { Heart } from "lucide-react";
 import { toggleSavedAction } from "@/app/actions";
 
 /** Shortlist heart on a card. A plain form (works before JavaScript loads); flips at once with JS. */
-export function HeartButton({ id, saved, saveLabel, unsaveLabel }: { id: string; saved: boolean; saveLabel: string; unsaveLabel: string }) {
+export function HeartButton({ id, saved, saveLabel, unsaveLabel, toasts }: {
+  id: string; saved: boolean; saveLabel: string; unsaveLabel: string;
+  /** Confirmation texts: saved, removed, and the "View" link to the shortlist. */
+  toasts?: { saved: string; removed: string; view: string };
+}) {
   const [on, setOn] = useOptimistic(saved);
+  const [pop, setPop] = useState(0);
   return (
     <form
-      action={async (fd) => { setOn(!on); await toggleSavedAction(fd); }}
+      action={async (fd) => {
+        const next = !on;
+        setOn(next);
+        if (next) setPop((n) => n + 1);
+        await toggleSavedAction(fd);
+        if (toasts) toast(next ? { text: toasts.saved, href: "/me/saved", link: toasts.view } : { text: toasts.removed });
+      }}
       className="absolute top-2.5 right-2.5 z-10"
     >
       <input type="hidden" name="id" value={id} />
@@ -20,7 +32,7 @@ export function HeartButton({ id, saved, saveLabel, unsaveLabel }: { id: string;
         aria-pressed={on}
         className={`grid place-items-center size-10 rounded-full backdrop-blur shadow-[0_2px_8px_rgb(0_0_0/0.15)] transition-transform active:scale-90 cursor-pointer ${on ? "bg-rose text-white" : "bg-white/90 text-ink hover:text-rose"}`}
       >
-        <Heart size={19} fill={on ? "currentColor" : "none"} strokeWidth={2.2} aria-hidden="true" />
+        <Heart key={pop} className={pop ? "heart-pop" : undefined} size={19} fill={on ? "currentColor" : "none"} strokeWidth={2.2} aria-hidden="true" />
       </button>
     </form>
   );

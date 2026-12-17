@@ -502,6 +502,18 @@ await check('shortlist: save a profile and find it on the shortlist page', async
   await go(kavya, '/me/saved');
   assert((await text(kavya)).includes('Arjun'), 'not on the shortlist');
 });
+await check('heart on a card: pops, confirms with a toast, and undoes', async () => {
+  await go(kavya, '/browse');
+  const heart = await kavya.$('button[aria-pressed="false"]');
+  assert(heart, 'no unsaved heart on browse');
+  await heart.click();
+  await kavya.waitForSelector('[data-toast]', { timeout: 10000 });
+  const t1 = await kavya.$eval('[data-toast]', (e) => e.innerText);
+  assert(t1.includes('Saved to your shortlist') && t1.includes('View'), `toast said: ${t1}`);
+  assert(await heart.evaluate((b) => b.getAttribute('aria-pressed') === 'true'), 'heart did not fill');
+  await heart.click();
+  await until(kavya, () => document.querySelector('[data-toast]')?.innerText.includes('Removed'), { timeout: 10000 });
+});
 await check('block: the profile disappears, and unblocking brings it back', async () => {
   await go(kavya, `/p/${ARJUN}`);
   await kavya.evaluate(() => [...document.querySelectorAll('summary')].find((s) => s.textContent.trim() === 'Block Arjun').click());
