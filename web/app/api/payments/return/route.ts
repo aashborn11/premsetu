@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrder } from "@/lib/data";
 import { env } from "@/lib/env";
-import { applyVerifiedPayment, payments } from "@/lib/payments";
+import { applyVerifiedPayment, gatewayEnabled, payments } from "@/lib/payments";
 import { ORDER_ID } from "@/lib/payments/types";
 import { getUser } from "@/lib/auth";
 
@@ -16,6 +16,7 @@ export async function GET(req: Request) {
   const order = await getOrder(orderId);
   if (!order || order.user_id !== user.id) return NextResponse.redirect(`${site}/membership`);
   if (order.status === "paid") return NextResponse.redirect(`${site}/me?paid=1`);
+  if (!gatewayEnabled() || order.provider === "upi") return NextResponse.redirect(`${site}/membership`);
 
   let result;
   try {

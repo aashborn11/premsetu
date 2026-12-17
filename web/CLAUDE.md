@@ -20,13 +20,14 @@ Delete `.localdb/` to start from the seed again. All seeded logins use the passw
 `arjun@…`, `sneha@…` and others in the seed. One server at a time: the laptop has little RAM.
 
 ## Checks (all must pass before a commit)
+On Linux, run unit tests as `node --import ./tests/unit/register.mjs --test 'tests/unit/*.test.ts'` (folder form is Windows-only), and run Postgres tests as a non-root user.
 ```bash
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
-- `tests/db/`: 52 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 57 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 36 checks in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 39 checks in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -41,7 +42,12 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   edit to a live profile sends it back to review.
 - Legal age is enforced in the DB check and in Zod: men 21+, women 18+.
 - Membership is granted **only** by `complete_payment()`, called after a signature-verified
-  webhook or a server-to-gateway order check (`/api/payments/return`). Never from the browser.
+  webhook or a server-to-gateway order check (`/api/payments/return`), or by an admin confirming
+  a UPI claim through `admin_review_upi()` (logged with the admin's id). Never from the browser.
+- Pay by UPI directly (`UPI_ID` set): the member's UTR claim is written by the server (`recordUpiClaim`,
+  service role, server's price). DB rules: UTR is 12 digits, backs one payment (`payments_utr_once`,
+  freed by a refusal), one open claim per person (`payments_one_open_upi`). Confirm emails the member;
+  `ADMIN_EMAIL` gets an alert per claim. Gateway payments email the member too (`applyVerifiedPayment`).
 - Photos are private: `/api/photo/[id]` asks the DB (as the viewer) first.
 - Admin = row in `admin_users` + (Supabase mode) TOTP two-step sign-in (AAL2). Every admin
   action is written to the append-only `audit_log`.
@@ -84,8 +90,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ## Going live (not done yet)
 1. A Supabase project (free plan is full: guild-press + beyondway) → apply migrations +
    seed admin only, set `PREMSETU_MODE=supabase` and the Supabase keys.
-2. Cashfree account + KYC → `PAYMENT_PROVIDER=cashfree`, `CASHFREE_*` keys, webhook URL
+2. Cashfree → `PAYMENT_PROVIDER=cashfree`, `CASHFREE_*` keys, webhook URL
    `<site>/api/payments/webhook/cashfree`. The app refuses the mock gateway in production.
+   UPI direct: `UPI_ID`, `UPI_PAYEE`, `ADMIN_EMAIL` (works with or without Cashfree; `none` = UPI only).
 3. Vercel project with root `premsetu/web`. Lawyer review of the legal pages.
 
 ## Language (Hindi)

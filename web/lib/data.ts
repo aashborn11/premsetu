@@ -511,6 +511,58 @@ export async function completeOrder(orderId: string): Promise<string | null> {
   });
 }
 
+// ── Pay by UPI directly (round 18) ───────────────────────────────────────────
+export type UpiClaim = { order: string; utr: string; status: "created" | "paid" | "failed"; review_note: string | null; claimed_at: string };
+
+/** The person's latest UPI claim, read as them (RLS: own rows only). */
+export async function myUpiClaim(uid: string): Promise<UpiClaim | null> {
+  const [r] = await asUser(uid, (q) => q<UpiClaim>(
+    `select provider_order_id as order, utr, status::text as status, review_note, claimed_at::text
+       from public.payments where user_id = auth.uid() and provider = 'upi'
+      order by created_at desc limit 1`));
+  return r ?? null;
+}
+
+/**
+ * Records "I paid, here is my UTR". Server-written, like every payment row; the amount is the
+ * server's price, never the browser's. Grants nothing: an admin confirms it after checking the bank.
+ */
+export async function recordUpiClaim(uid: string, orderId: string, amountPaise: number, utr: string):
+  Promise<"ok" | "used" | "waiting" | "member"> {
+  return asService(async (q) => {
+    const [p] = await q<{ is_member: boolean }>(`select is_member from public.profiles where id = $1`, [uid]);
+    if (!p || p.is_member) return "member";
+    try {
+      await q(`insert into public.payments (user_id, provider, provider_order_id, amount_paise, utr, claimed_at)
+               values ($1, 'upi', $2, $3, $4, now())`, [uid, orderId, amountPaise, utr]);
+      return "ok";
+    } catch (e) {
+      const c = (e as { constraint?: string }).constraint;
+      if (c === "payments_utr_once") return "used";
+      if (c === "payments_one_open_upi") return "waiting";
+      throw e;
+    }
+  });
+}
+
+export type UpiToCheck = { order: string; user_id: string | null; name: string | null; phone: string | null; amount_paise: number; utr: string; claimed_at: string };
+
+export async function adminUpiQueue(uid: string): Promise<UpiToCheck[]> {
+  return asUser(uid, (q) => q<UpiToCheck>(
+    `select y.provider_order_id as order, y.user_id, p.full_name as name, c.phone, y.amount_paise, y.utr, y.claimed_at::text
+       from public.payments y
+       left join public.profiles p on p.id = y.user_id
+       left join public.profile_contacts c on c.id = y.user_id
+      where y.provider = 'upi' and y.status = 'created'
+      order by y.claimed_at`));
+}
+
+/** Admin confirms or refuses a UPI claim (logged in the database). Returns the member's id. */
+export async function adminReviewUpi(uid: string, orderId: string, ok: boolean, note: string | null): Promise<string | null> {
+  const [r] = await asUser(uid, (q) => q<{ u: string | null }>(`select public.admin_review_upi($1, $2, $3) as u`, [orderId, ok, note]));
+  return r?.u ?? null;
+}
+
 export async function markOrderFailed(orderId: string) {
   await asService((q) =>
     q(`update public.payments set status = 'failed' where provider_order_id = $1 and status = 'created'`, [orderId]),
@@ -536,12 +588,13 @@ export async function adminResolveReport(uid: string, id: string, hide: boolean,
 
 export async function adminOverview(uid: string) {
   return asUser(uid, async (q) => {
-    const [counts] = await q<{ profiles: number; approved: number; pending: number; members: number; reports: number }>(
+    const [counts] = await q<{ profiles: number; approved: number; pending: number; members: number; reports: number; upi: number }>(
       `select count(*)::int as profiles,
               count(*) filter (where status = 'approved')::int as approved,
               count(*) filter (where status = 'pending_review')::int as pending,
               count(*) filter (where is_member)::int as members,
-              (select count(*)::int from public.reports where resolved_at is null) as reports
+              (select count(*)::int from public.reports where resolved_at is null) as reports,
+              (select count(*)::int from public.payments where provider = 'upi' and status = 'created') as upi
          from public.profiles`,
     );
     const reports = await q<{ id: string; reported_id: string; name: string; reason: string; created_at: string; status: string; same: number }>(
@@ -623,7 +676,7 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
       blocked: await many(`select jsonb_build_object('profile', b.blocked_id, 'blocked', b.created_at) as j
         from public.blocks b where b.blocker_id = auth.uid() order by b.created_at`),
       payments: await many(`select jsonb_build_object('order', provider_order_id, 'provider', provider, 'amount_rupees', amount_paise / 100.0,
-          'status', status, 'created', created_at, 'paid', paid_at) as j from public.payments where user_id = auth.uid() order by created_at`),
+          'status', status, 'created', created_at, 'paid', paid_at, 'utr', utr, 'review_note', review_note) as j from public.payments where user_id = auth.uid() order by created_at`),
       not_included: "Reports you filed are kept by our team for safety and are not in this file. Ask us for them at the contact page.",
     };
   });

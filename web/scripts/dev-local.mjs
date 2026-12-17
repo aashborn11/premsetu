@@ -71,6 +71,9 @@ const child = spawn(process.execPath, [nextBin, prod ? 'start' : 'dev', '-p', pr
     SESSION_SECRET: secret,
     SITE_URL: process.env.SITE_URL ?? `http://localhost:${process.env.PORT ?? '3000'}`,
     PAYMENT_PROVIDER: 'mock',
+    // Pay by UPI directly is shown too; a made-up UPI ID locally.
+    UPI_ID: process.env.UPI_ID ?? 'premsetu.test@okaxis',
+    ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? 'admin@premsetu.test',
   },
 });
 

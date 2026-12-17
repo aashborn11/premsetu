@@ -10,11 +10,17 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
-  PAYMENT_PROVIDER: z.enum(["mock", "cashfree"]).default("mock"),
+  // "none": no gateway; members pay by UPI directly (UPI_ID must be set).
+  PAYMENT_PROVIDER: z.enum(["mock", "cashfree", "none"]).default("mock"),
   MEMBERSHIP_PRICE_PAISE: z.coerce.number().int().positive().default(49900),
   CASHFREE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   CASHFREE_APP_ID: z.string().optional(),
   CASHFREE_SECRET_KEY: z.string().optional(),
+  // Pay by UPI directly, checked by the team. Shown when UPI_ID is set (with or without a gateway).
+  UPI_ID: z.string().regex(/^[\w.\-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/, "UPI_ID must look like name@bank").optional(),
+  UPI_PAYEE: z.string().max(60).default("PremSetu"),
+  // Gets a short email when a member sends a UPI payment to check (optional).
+  ADMIN_EMAIL: z.string().email().optional(),
   // Email: "outbox" writes to .local-outbox/mail.jsonl; "resend" sends for real.
   MAIL_PROVIDER: z.enum(["outbox", "resend"]).default("outbox"),
   RESEND_API_KEY: z.string().optional(),
@@ -37,6 +43,9 @@ export function env(): Env {
   }
   if (e.PAYMENT_PROVIDER === "cashfree" && (!e.CASHFREE_APP_ID || !e.CASHFREE_SECRET_KEY)) {
     throw new Error("PAYMENT_PROVIDER=cashfree needs CASHFREE_APP_ID and CASHFREE_SECRET_KEY");
+  }
+  if (e.PAYMENT_PROVIDER === "none" && !e.UPI_ID) {
+    throw new Error("PAYMENT_PROVIDER=none needs UPI_ID, or members would have no way to pay");
   }
   if (e.MAIL_PROVIDER === "resend" && (!e.RESEND_API_KEY || !e.MAIL_FROM)) {
     throw new Error("MAIL_PROVIDER=resend needs RESEND_API_KEY and MAIL_FROM (e.g. PremSetu <hello@your-domain>)");

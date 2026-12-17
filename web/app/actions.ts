@@ -4,16 +4,19 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { notifySafely } from "@/lib/notify";
+import { notifyMemberSafely, notifySafely, notifyUpiClaimSafely } from "@/lib/notify";
+import { randomUUID } from "node:crypto";
+import { env } from "@/lib/env";
+import { cleanUtr } from "@/lib/upi";
 import { z } from "zod";
 import { deleteAccount, signIn, signOut, signUp } from "@/lib/auth";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
-  addExtraPhoto, removeExtraPhoto, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
+  addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
-import { startMembershipCheckout } from "@/lib/payments";
+import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
 import { localise } from "@/lib/i18n-dict";
@@ -282,10 +285,29 @@ export async function startCheckoutAction() {
   const v = await currentViewer();
   if (!v) redirect("/login?next=/membership");
   if (v.isMember) redirect("/me");
+  if (!gatewayEnabled()) redirect("/membership");
   const p = await getMyProfile(v.id);
   if (!p?.phone) redirect("/me/edit");
   const url = await startMembershipCheckout({ id: v.id, name: p.full_name, email: v.email, phone: p.phone });
   redirect(url);
+}
+
+/** A member says they paid by UPI and gives the UTR. Records a claim; the team confirms it after checking the bank. */
+export async function claimUpiAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await currentViewer();
+  if (!v) redirect("/login?next=/membership");
+  if (!env().UPI_ID) return out({ errors: { utr: "Something went wrong. Reload the page." } });
+  if (v.isMember) return out({ errors: { utr: "You are already a member." } });
+  const utr = cleanUtr(String(fd.get("utr") ?? ""));
+  if (!utr) return out({ errors: { utr: "The UTR is the 12-digit number in your UPI app (UTR or UPI Ref No.)." }, values: values(fd) });
+  const amount = env().MEMBERSHIP_PRICE_PAISE;
+  const r = await recordUpiClaim(v.id, `ps_${randomUUID().replace(/-/g, "")}`, amount, utr);
+  if (r === "used") return out({ errors: { utr: "This UTR has already been sent. If you think that is wrong, write to us." }, values: values(fd) });
+  if (r === "waiting") return out({ errors: { utr: "Your earlier payment is still being checked. Please wait for it." } });
+  if (r === "member") return out({ errors: { utr: "You are already a member." } });
+  after(() => notifyUpiClaimSafely(v.id, utr, amount));
+  revalidatePath("/membership");
+  return out({ ok: true, message: "Thank you. We will check your payment and switch on your membership, usually within a few hours. We will email you." });
 }
 
 // ── Admin ───────────────────────────────────────────────────────────────────
@@ -305,5 +327,18 @@ export async function adminReportAction(fd: FormData) {
   if (!id.success) return;
   const note = String(fd.get("note") ?? "").slice(0, 300) || null;
   await adminResolveReport(v.id, id.data, fd.get("decision") === "hide", note);
+  revalidatePath("/admin");
+}
+
+const ORDER = z.string().regex(/^ps_[0-9a-f]{32}$/);
+
+export async function adminUpiAction(fd: FormData) {
+  const v = await requireAdmin();
+  const order = ORDER.safeParse(fd.get("order"));
+  if (!order.success) return;
+  const ok = fd.get("decision") === "confirm";
+  const note = String(fd.get("note") ?? "").trim().slice(0, 300) || null;
+  const uid = await adminReviewUpi(v.id, order.data, ok, note);
+  if (uid && ok) after(() => notifyMemberSafely(uid));
   revalidatePath("/admin");
 }

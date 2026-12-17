@@ -509,3 +509,41 @@ database 52/52, end to end 36/36, typecheck, lint, build clean.
 
 **Next rounds if you want more:** reports you filed in “Download my data” (needs a narrow read rule);
 a weekly “new people for you” email (needs a scheduler once on Vercel); letting people reorder photos.
+
+---
+
+# Round 18: pay by UPI directly (17 Dec 2026)
+
+So PremSetu can take money with or without a gateway, the way v1 did, but without v1's weakness
+(v1 let anyone press "I have paid" and become a member).
+
+## For members (*Membership* page)
+- A **QR code**, the UPI ID and payee name, and on phones an **Open UPI app** button with ₹499 filled in.
+- After paying, they type the **12-digit UTR** (spaces and a "UTR:" label are fine). The page then says:
+  “We have your UTR … our team checks it against our bank statement and switches on your membership,
+  usually within a few hours (9 am to 9 pm). We will email you. Please don't pay again.”
+- If the team refuses it, the member sees the reason and can send a corrected UTR.
+- Cashfree stays as the instant option when it is set up; UPI shows next to it (or alone, `PAYMENT_PROVIDER=none`).
+- English and Hindi.
+
+## For the team (*Admin*)
+- **UPI payments to check**: name, amount, UTR, time, phone. **Confirm paid** (membership on + email to the member)
+  or **Refuse** with a note. Both logged with the admin's id (`payment.upi_confirmed` / `payment.upi_refused`).
+- An email to `ADMIN_EMAIL` for every new UTR (first name, amount, UTR, link to Admin).
+
+## Rules in the database (migration `20261227000001_upi_manual.sql`)
+- Claims are written by the server only, at the server's price. Nothing is granted by a claim.
+- A UTR is 12 digits and can back only one payment (a refused one frees it). One claim waits per person.
+- Only an admin can confirm, through `admin_review_upi()`, which locks the row (two admins cannot both act)
+  and only touches open UPI claims (never a gateway order).
+
+## Also
+- Gateway payments now email the member “Your PremSetu membership is on” too.
+- “Download my data” includes the UTR and the team's note on your payments.
+
+## Checks
+- Database **57/57** (5 new: members cannot write or confirm a claim; UTR format, once only, one open claim;
+  refusal frees the UTR and is logged; confirm → member, logged, only once; a gateway order cannot be confirmed this way).
+- Unit **19/19** (UPI link, UTR cleaning, both new emails). End to end **39/39** (QR and link shown; wrong UTR explained;
+  claim waits and is not membership; admin alert email; same UTR refused for someone else; admin confirms →
+  member, email, audit log). Typecheck, lint, build clean.

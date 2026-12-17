@@ -522,6 +522,62 @@ await check('five wrong passwords lock the login for 15 minutes', async () => {
   await p.browserContext().close();
 });
 
+// ── Pay by UPI directly (round 18) ────────────────────────────────────────
+const UTR = '412356789012';
+let priya;
+await check('pay by UPI: QR and UPI ID shown; a wrong UTR is explained', async () => {
+  priya = await fresh();
+  await login(priya, 'priya@premsetu.test');
+  await go(priya, '/membership');
+  assert(await priya.$('#upi img[alt*="UPI QR code"]'), 'no QR code');
+  const t = await text(priya);
+  assert(t.includes('premsetu.test@okaxis'), 'UPI ID not shown');
+  const href = await priya.$eval('#upi a[href^="upi://pay"]', (a) => a.getAttribute('href'));
+  assert(href.includes('am=499.00') && href.includes('cu=INR'), `bad UPI link ${href}`);
+  await priya.type('#utr', '12345');
+  await clickButton(priya, 'I have paid: send for checking');
+  await until(priya, () => document.body.innerText.includes('12-digit number'));
+});
+await check('pay by UPI: the UTR waits for the team; it cannot be used twice', async () => {
+  const since = (await mails()).length;
+  await priya.$eval('#utr', (e) => { e.value = ''; });
+  await priya.type('#utr', 'UTR 4123 5678 9012');
+  await clickButton(priya, 'I have paid: send for checking');
+  // The page refreshes straight into the "being checked" notice.
+  await until(priya, () => /We will check your payment|We have your UTR/.test(document.body.innerText));
+  await go(priya, '/membership');
+  assert((await text(priya)).includes(`We have your UTR ${UTR}`), 'waiting notice missing after reload');
+  assert(!(await priya.$('#utr')), 'form still offered while a payment is being checked');
+  await go(priya, '/me');
+  assert(!(await text(priya)).includes('Membership never expires'), 'member before the team checked');
+  const alert = await mailTo('admin@premsetu.test', UTR, since);
+  assert(alert.text.startsWith('Priya says they paid ₹499'), `alert: ${alert.text.slice(0, 60)}`);
+  const karan = await fresh();
+  await login(karan, 'karan@premsetu.test');
+  await go(karan, '/membership');
+  await karan.type('#utr', UTR);
+  await clickButton(karan, 'I have paid: send for checking');
+  await until(karan, () => document.body.innerText.includes('already been sent'));
+  await karan.browserContext().close();
+});
+await check('pay by UPI: admin confirms → member, emailed, logged', async () => {
+  const since = (await mails()).length;
+  await go(admin, '/admin');
+  assert((await text(admin)).includes(UTR), 'UTR not in the admin list');
+  await admin.screenshot({ path: 'shots/13-admin-upi.png', fullPage: false });
+  await clickButton(admin, 'Confirm paid');
+  await go(admin, '/admin');
+  const t = await text(admin);
+  assert(!t.includes(`UTR ${UTR}`), 'still waiting after confirm');
+  assert(t.includes('payment.upi_confirmed'), 'not in the audit log');
+  await go(priya, '/membership');
+  assert((await text(priya)).includes('You are a member.'), 'not a member after confirm');
+  const m = await mailTo('priya@premsetu.test', 'membership is on', since);
+  assert(m.text.includes('/browse'), 'no link in the member email');
+  await go(priya, '/me');
+  await priya.screenshot({ path: 'shots/14-upi-member.png', fullPage: false });
+});
+
 await check('no serious accessibility problems on the main pages (axe)', async () => {
   const problems = [];
   for (const [p, path] of [[anon, '/'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],

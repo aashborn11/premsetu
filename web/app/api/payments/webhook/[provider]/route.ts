@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { applyVerifiedPayment, payments } from "@/lib/payments";
+import { applyVerifiedPayment, gatewayEnabled, payments } from "@/lib/payments";
 
 // Gateway → our server. The signature is checked on the raw body before
 // anything is read; an unsigned or tampered request changes nothing.
 export async function POST(req: Request, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
+  if (!gatewayEnabled()) return NextResponse.json({ error: "unknown provider" }, { status: 404 });
   const p = payments();
   if (provider !== p.name) return NextResponse.json({ error: "unknown provider" }, { status: 404 });
   const raw = await req.text();

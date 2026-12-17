@@ -2,7 +2,8 @@ import "server-only";
 import { asOwner, asService } from "./db";
 import { env } from "./env";
 import { sendMail } from "./mail";
-import { buildMail, type MailKind, type Person } from "./mail-text";
+import { buildMail, buildMemberMail, buildUpiAlert, type MailKind, type Person } from "./mail-text";
+import { rupees } from "./fields";
 
 // Emails about interests. Runs after the response has gone (next/server `after`), so a slow or
 // failing mail service never slows or breaks the page. Reads with the service role because it
@@ -52,5 +53,27 @@ export async function notifySafely(kind: MailKind, fromId: string, toId: string)
     await notify(kind, fromId, toId);
   } catch (e) {
     console.error(`[notify] ${kind} email failed:`, (e as Error).message);
+  }
+}
+
+/** "Your membership is on". Never throws. */
+export async function notifyMemberSafely(uid: string) {
+  try {
+    const to = await emailOf(uid);
+    if (to) await sendMail(buildMemberMail(to, env().SITE_URL));
+  } catch (e) {
+    console.error("[notify] member email failed:", (e as Error).message);
+  }
+}
+
+/** Tells the team a UPI payment is waiting to be checked (only if ADMIN_EMAIL is set). Never throws. */
+export async function notifyUpiClaimSafely(uid: string, utr: string, amountPaise: number) {
+  try {
+    const to = env().ADMIN_EMAIL;
+    if (!to) return;
+    const [p] = await asService((q) => q<{ full_name: string }>(`select full_name from public.profiles where id = $1`, [uid]));
+    await sendMail(buildUpiAlert(to, env().SITE_URL, p?.full_name ?? "Someone", utr, rupees(amountPaise)));
+  } catch (e) {
+    console.error("[notify] UPI alert failed:", (e as Error).message);
   }
 }

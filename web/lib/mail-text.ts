@@ -45,3 +45,32 @@ ${p(footEn, "font-size:13px;color:#5e5458")}
 </div></body></html>`;
   return { to, subject: en.subject, text, html };
 }
+
+const shell = (body: string) => `<!doctype html><html><body style="margin:0;background:#fbf8f6;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1f1a1c">
+<div style="max-width:520px;margin:0 auto;padding:24px">
+<p style="margin:0 0 20px;font-weight:700;color:#b0164f">PremSetu</p>
+${body}
+</div></body></html>`;
+const para = (s: string, style = "") => `<p style="margin:0 0 12px;${style}">${esc(s)}</p>`;
+const button = (href: string, label: string) =>
+  `<p style="margin:20px 0 28px"><a href="${esc(href)}" style="background:#b0164f;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">${esc(label)}</a></p>`;
+
+/** To the member, when their payment is confirmed (UPI after the team's check). Always sent: it is about their purchase. */
+export function buildMemberMail(to: string, site: string): Mail {
+  const link = `${site.replace(/\/$/, "")}/browse`;
+  const en = ["Your PremSetu membership is now on.", "You can see full profiles and photos, send interest, and see the phone number of anyone you match with. It never expires."];
+  const hi = ["आपकी PremSetu सदस्यता अब चालू है।", "अब आप पूरी प्रोफ़ाइल और फ़ोटो देख सकते हैं, रुचि भेज सकते हैं, और जिनसे मैच हो उनका फ़ोन नंबर देख सकते हैं। यह कभी ख़त्म नहीं होती।"];
+  const text = [...en, link, "", ...hi].join("\n");
+  const html = shell(`${en.map((l) => para(l)).join("\n")}
+${button(link, "Browse profiles")}
+<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
+  return { to, subject: "Your PremSetu membership is on", text, html };
+}
+
+/** To the team, when someone sends a UPI payment to check. First name and UTR only. */
+export function buildUpiAlert(to: string, site: string, firstName: string, utr: string, rupeesText: string): Mail {
+  const link = `${site.replace(/\/$/, "")}/admin#upi`;
+  const first = firstName.trim().split(/\s+/)[0] ?? "";
+  const lines = [`${first} says they paid ${rupeesText} by UPI.`, `UTR: ${utr}`, "Find it in the bank statement, then confirm or refuse it in Admin."];
+  return { to, subject: `UPI payment to check: ${utr}`, text: [...lines, link].join("\n"), html: shell(`${lines.map((l) => para(l)).join("\n")}\n${button(link, "Open Admin")}`) };
+}

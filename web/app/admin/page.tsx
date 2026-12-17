@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { adminOverview, adminQueue, adminSearch, extraPhotos } from "@/lib/data";
+import { adminOverview, adminQueue, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
 import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
 import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees } from "@/lib/fields";
 import { requireAdmin } from "@/lib/session";
-import { adminReportAction, adminStatusAction } from "@/app/actions";
+import { adminReportAction, adminStatusAction, adminUpiAction } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -20,7 +20,7 @@ const STATUS: Record<string, [string, string]> = {
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
-  const [queue, o, mfa, hits] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q)]);
+  const [queue, o, mfa, hits, upi] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id)]);
   const extras = new Map(await Promise.all(queue.map(async (p) => [p.id, await extraPhotos(v.id, p.id)] as const)));
 
   return (
@@ -33,14 +33,42 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <p className="text-muted">Every action on this page is written to the audit log with your name.</p>
       </div>
 
-      <dl className="grid gap-3 grid-cols-2 md:grid-cols-5">
-        {[["To review", o.counts.pending], ["Live profiles", o.counts.approved], ["All profiles", o.counts.profiles], ["Members", o.counts.members], ["Open reports", o.counts.reports]].map(([k, n]) => (
+      <dl className="grid gap-3 grid-cols-2 md:grid-cols-6">
+        {[["To review", o.counts.pending], ["UPI to check", o.counts.upi], ["Live profiles", o.counts.approved], ["All profiles", o.counts.profiles], ["Members", o.counts.members], ["Open reports", o.counts.reports]].map(([k, n]) => (
           <div key={k} className="card p-4">
             <dt className="text-sm text-muted">{k}</dt>
             <dd className="text-2xl font-bold">{n}</dd>
           </div>
         ))}
       </dl>
+
+      <section id="upi" className="grid gap-3 scroll-mt-24" aria-labelledby="upi-title">
+        <h2 id="upi-title" className="text-xl font-semibold">UPI payments to check</h2>
+        <p className="text-muted text-sm">Find each UTR in the bank statement first. Confirm switches membership on and emails the member. Refuse shows your note to the member, who can send a corrected UTR.</p>
+        {upi.length === 0 ? <p className="text-muted">Nothing to check.</p> : (
+          <ul className="card divide-y divide-line" aria-label="UPI payments waiting">
+            {upi.map((y) => (
+              <li key={y.order} className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
+                <div className="grid gap-1">
+                  <p>
+                    {y.user_id ? <Link href={`/p/${y.user_id}`} className="font-semibold">{y.name}</Link> : <span className="text-muted">Deleted account</span>}
+                    {" "}<span className="font-semibold">{rupees(y.amount_paise)}</span>
+                  </p>
+                  <p className="text-sm">UTR <span className="font-mono font-semibold select-all">{y.utr}</span></p>
+                  <p className="text-sm text-muted">{[when(y.claimed_at), phoneLabel(y.phone)].filter(Boolean).join(" · ")}</p>
+                </div>
+                <form action={adminUpiAction} className="flex flex-wrap gap-2 items-center">
+                  <input type="hidden" name="order" value={y.order} />
+                  <label htmlFor={`unote-${y.order}`} className="sr-only">Note for the member</label>
+                  <input id={`unote-${y.order}`} name="note" className="input w-60" maxLength={300} placeholder="Note (shown if refused)" />
+                  <SubmitButton name="decision" value="confirm" className="btn btn-primary" pending="…">Confirm paid</SubmitButton>
+                  <SubmitButton name="decision" value="refuse" className="btn btn-danger" pending="…">Refuse</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="grid gap-3" aria-labelledby="find">
         <h2 id="find" className="text-xl font-semibold">Find a profile</h2>

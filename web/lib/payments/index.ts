@@ -1,15 +1,18 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { env } from "../env";
+import { notifyMemberSafely } from "../notify";
 import { completeOrder, getOrder, markOrderFailed, recordOrder } from "../data";
 import { createCashfreeProvider } from "./cashfree";
 import { createMockProvider } from "./mock";
 import type { PaymentProvider, VerifiedPayment } from "./types";
 
-const g = globalThis as unknown as { __psPay?: ReturnType<typeof build> };
+const g = globalThis as unknown as { __psPay?: PaymentProvider };
 
-function build() {
+function build(): PaymentProvider {
   const e = env();
+  if (e.PAYMENT_PROVIDER === "none") throw new Error("No payment gateway is set up (PAYMENT_PROVIDER=none)");
   if (e.PAYMENT_PROVIDER === "cashfree") {
     return createCashfreeProvider({
       appId: e.CASHFREE_APP_ID!,
@@ -21,12 +24,18 @@ function build() {
   return createMockProvider(e.SESSION_SECRET, e.SITE_URL);
 }
 
+/** True when members can pay through a gateway (Cashfree, or the test gateway locally). */
+export function gatewayEnabled(): boolean {
+  return env().PAYMENT_PROVIDER !== "none";
+}
+
 export function payments(): PaymentProvider {
   g.__psPay ??= build();
   return g.__psPay;
 }
 
 export function cashfree() {
+  if (!gatewayEnabled()) return null;
   const p = payments();
   return p.name === "cashfree" ? (p as ReturnType<typeof createCashfreeProvider>) : null;
 }
@@ -54,5 +63,7 @@ export async function applyVerifiedPayment(v: VerifiedPayment): Promise<string |
   }
   if (v.status !== "paid") return null;
   if (v.amountPaise !== order.amount_paise || v.currency !== "INR") return null;
-  return completeOrder(v.orderId);
+  const uid = await completeOrder(v.orderId);
+  if (uid) after(() => notifyMemberSafely(uid));
+  return uid;
 }
