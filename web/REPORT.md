@@ -813,3 +813,11 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Most Indian families make first contact on WhatsApp, not a cold call. Once two people match, the profile (side card and the "It's a match!" moment) now has a "WhatsApp" button next to Call. It opens a chat with a polite first line typed in ("Namaste Aditi, we matched on PremSetu. Shall we talk?", Hindi when the site is in Hindi); the person still presses send.
 - Privacy unchanged: the link is built only from a number the database already lets this viewer see (matched members), so nobody else gets it. e2e asserts the link appears after the match and that visitors get no call or WhatsApp link.
 - `whatsappLink()` in `lib/fields.ts` + 3 unit tests (country code, spacing, Hindi encoding): unit 28, e2e 44/44.
+
+## Round 50: Lighthouse re-check after this session's UI work
+- Phone, simulated slow 4G, demo build: home 84 / 100 / 100 / 100 (performance / accessibility / best practices / SEO), LCP 4.1 s (Round 37: 4.3 s); browse 87 / 100 / 100 / 100, LCP 3.8 s; register 90 / 100 / 100 / 100, LCP 3.4 s. Layout shift 0 everywhere.
+- On the demo site the largest paint on phones is the three-line demo banner; a live site (no banner) paints the hero heading instead. Nothing cheap left: one 14 KB stylesheet, 20 ms server time.
+
+## Round 51: "Recently active first" for members
+- Browse → More filters → Order: members can now pick "Recently active first" (Hindi too), like dating apps that surface people who will actually reply. Ordered by the existing `active_days()` (members only, day precision, nothing older than 14 days), so it shows no more than the "Active today / this week" badges already do. Visitors and non-members are not offered it, and a hand-typed `?sort=active` falls back to the normal order for them.
+- New e2e check (members' list is in activity order; visitors have no such option): 45/45.

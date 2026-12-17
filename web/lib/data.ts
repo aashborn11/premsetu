@@ -241,7 +241,7 @@ export function missingFields(p: Profile): NeededField[] {
 // ── Browsing ────────────────────────────────────────────────────────────────
 export type BrowseFilters = {
   minAge: number; maxAge: number; religion?: string; state?: string; page: number;
-  marital?: string; diet?: string; tongue?: string; photo?: "1"; sort?: "new" | "age";
+  marital?: string; diet?: string; tongue?: string; photo?: "1"; sort?: "new" | "age" | "active";
 };
 export const PAGE_SIZE = 12;
 
@@ -267,7 +267,10 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     if (f.tongue) { params.push(f.tongue); where.push(`lower(p.mother_tongue) = lower($${params.length})`); }
   }
   const order = viewer?.isMember
-    ? (f.sort === "age" ? `p.date_of_birth desc, p.id` : `p.updated_at desc, p.id`)
+    ? (f.sort === "age" ? `p.date_of_birth desc, p.id`
+      // Most recently active first (members only: active_days is null for anyone else, and older than 14 days).
+      : f.sort === "active" ? `public.active_days(p.id) asc nulls last, p.updated_at desc, p.id`
+      : `p.updated_at desc, p.id`)
     : (f.sort === "age" ? `c.age, c.id` : `c.id`);
   params.push(PAGE_SIZE, (f.page - 1) * PAGE_SIZE);
   const lim = `limit $${params.length - 1} offset $${params.length}`;

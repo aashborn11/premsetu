@@ -82,7 +82,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), f.tongue] : []),
     f.photo ? t("browse.withPhoto") : null,
   ].filter(Boolean).join(" · ");
-  const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort === "age");
+  const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort !== "new");
   const title = viewer?.seeking === "female" ? t("browse.title.female") : viewer?.seeking === "male" ? t("browse.title.male") : t("browse.title.profiles");
 
   return (
@@ -168,6 +168,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
               <select id="sort" name="sort" className="input" defaultValue={f.sort}>
                 <option value="new">{t("browse.recent")}</option>
                 <option value="age">{t("browse.youngest")}</option>
+                {viewer?.isMember && <option value="active">{t("browse.byActive")}</option>}
               </select>
             </div>
             <label className="flex gap-2 items-center h-11 font-medium">

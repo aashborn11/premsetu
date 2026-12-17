@@ -722,6 +722,7 @@ const en = {
   "ac.jDelete": "Delete account",
   "wa.hello": "Namaste {name}, we matched on PremSetu. Shall we talk?",
   "wa.label": "Message {name} on WhatsApp",
+  "browse.byActive": "Recently active first",
 };
 
 export type Key = keyof typeof en;
@@ -1437,6 +1438,7 @@ const hi: Record<Key, string> = {
   "ac.jDelete": "अकाउंट मिटाएँ",
   "wa.hello": "नमस्ते {name}, PremSetu पर हमारा मैच हुआ है। क्या हम बात करें?",
   "wa.label": "{name} को WhatsApp पर मैसेज करें",
+  "browse.byActive": "हाल में सक्रिय पहले",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

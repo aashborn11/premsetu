@@ -632,6 +632,15 @@ await check('pay by UPI: admin confirms → member, emailed, logged', async () =
   await priya.screenshot({ path: 'shots/14-upi-member.png', fullPage: false });
 });
 
+await check('members can sort by recently active; visitors cannot', async () => {
+  await go(rohan, '/browse?sort=active');
+  assert(await rohan.$eval('#sort', (e) => e.value) === 'active', 'members have no "recently active" sort');
+  const days = await rohan.$$eval('main ul li', (lis) => lis.map((li) => /Active today/.test(li.innerText) ? 0 : /this week/i.test(li.innerText) ? 1 : 2));
+  assert(days.length > 0 && days.every((d, i) => i === 0 || days[i - 1] <= d), `not sorted by activity: ${days}`);
+  await go(anon, '/browse?sort=active');
+  assert(!(await anon.$('#sort option[value=active]')), 'visitors are offered the activity sort');
+  assert((await text(anon)).includes('people'), 'a visitor asking for ?sort=active gets no list');
+});
 await check('nothing scrolls sideways on a small phone (360px)', async () => {
   const p = await fresh();
   await p.setViewport({ width: 360, height: 780 });
