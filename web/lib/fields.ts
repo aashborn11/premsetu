@@ -82,6 +82,14 @@ export function phoneLabel(phone: string | null | undefined): string | null {
   return m ? `+91 ${m[1]} ${m[2]}` : phone;
 }
 
+/** A WhatsApp chat link with a first message typed in (the person still presses send). Indian
+ *  numbers without a country code get +91. Only ever built for numbers the viewer may already see. */
+export function whatsappLink(phone: string, text: string): string {
+  let digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) digits = "91" + digits;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
 export const MANAGED_BY = [
   { value: "self", label: "Myself" },
   { value: "parent", label: "A parent" },

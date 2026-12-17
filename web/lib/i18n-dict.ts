@@ -720,6 +720,8 @@ const en = {
   "ac.jBlocked": "Blocked",
   "ac.jData": "Your data",
   "ac.jDelete": "Delete account",
+  "wa.hello": "Namaste {name}, we matched on PremSetu. Shall we talk?",
+  "wa.label": "Message {name} on WhatsApp",
 };
 
 export type Key = keyof typeof en;
@@ -1433,6 +1435,8 @@ const hi: Record<Key, string> = {
   "ac.jBlocked": "ब्लॉक किए",
   "ac.jData": "आपका डेटा",
   "ac.jDelete": "अकाउंट मिटाएँ",
+  "wa.hello": "नमस्ते {name}, PremSetu पर हमारा मैच हुआ है। क्या हम बात करें?",
+  "wa.label": "{name} को WhatsApp पर मैसेज करें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

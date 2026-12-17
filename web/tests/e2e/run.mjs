@@ -113,6 +113,7 @@ await check('signed-out profile page shows the card only: no phone, no photo', a
   const t = await text(anon);
   assert(t.includes('full profile is for members'), 'lock notice missing');
   assert(!t.includes('9876500001') && !t.includes('Gujarati'), 'locked field leaked');
+  assert(!(await anon.$('a[href^="https://wa.me/"], a[href^="tel:"]')), 'a call or WhatsApp link shown to a visitor');
   const r = await anon.goto(`${BASE}/api/photo/${ROHAN}`);
   assert(r.status() === 404, `photo status ${r.status()}`);
 });
@@ -366,6 +367,8 @@ await check('the receiver accepts → both see each other\'s number', async () =
   assert(new URL(rohan.url()).pathname === `/p/${newId}` && (await text(rohan)).includes("It's a match!"), 'accepting does not open the match moment');
   await go(rohan, `/p/${newId}`);
   assert((await text(rohan)).includes('+91 91234 56780'), 'Rohan cannot see Kavya\'s number');
+  const wa = await rohan.$$eval('a[href^="https://wa.me/"]', (as) => as.map((x) => x.getAttribute('href')));
+  assert(wa.length && wa.every((h) => h.startsWith('https://wa.me/919123456780?text=') && h.includes('PremSetu')), `no WhatsApp link after the match: ${wa}`);
   const img = await rohan.$eval(`img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(img, 'after the match Rohan still cannot see Kavya\'s photo (only-matches setting)');
   const more = await rohan.$eval(`section[aria-labelledby=more-photos] img[src="${extraSrc}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);

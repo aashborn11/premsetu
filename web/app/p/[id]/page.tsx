@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Blend, Heart, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
+import { BadgeCheck, Blend, Heart, MessageCircle, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
 import { inCommon } from "@/lib/common";
-import { phoneLabel } from "@/lib/fields";
+import { phoneLabel, whatsappLink } from "@/lib/fields";
 import { getT } from "@/lib/i18n";
 import { heightText, incomeText, managedText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
@@ -143,7 +143,13 @@ export default async function ProfilePage({ params, searchParams }: {
             <h2 id="matched-h" className="text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
             <p className="text-lg text-white/90 max-w-xl">{t("mt.body", { name: first! })}</p>
             {phone && (
-              <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark justify-self-start"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
+              <div className="flex flex-wrap gap-2">
+                <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
+                <a href={whatsappLink(phone, t("wa.hello", { name: first! }))} target="_blank" rel="noopener noreferrer"
+                  className="btn btn-lg border-white/50 text-white hover:bg-white/10" aria-label={t("wa.label", { name: first! })}>
+                  <MessageCircle size={18} aria-hidden="true" />WhatsApp
+                </a>
+              </div>
             )}
           </section>
         )}
@@ -320,7 +326,13 @@ export default async function ProfilePage({ params, searchParams }: {
                 <p className="badge badge-ok justify-self-start text-sm py-1 px-3"><HeartHandshake size={15} aria-hidden="true" />{t("p.match")}</p>
                 <p>{t("p.matchBody")}</p>
                 {phone ? (
+                  <>
                   <a href={`tel:${phone}`} className="btn btn-primary btn-lg"><Phone size={18} aria-hidden="true" /> {phoneLabel(phone)}</a>
+                  <a href={whatsappLink(phone, t("wa.hello", { name: first! }))} target="_blank" rel="noopener noreferrer"
+                    className="btn btn-secondary btn-lg" aria-label={t("wa.label", { name: first! })}>
+                    <MessageCircle size={18} aria-hidden="true" />WhatsApp
+                  </a>
+                  </>
                 ) : (
                   <p className="text-muted">{t("p.phoneLater")}</p>
                 )}

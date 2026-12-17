@@ -808,3 +808,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - My PremSetu, "Interest you received/sent": on a 360px phone the name column was squeezed by the buttons ("Sneha," / "31" on two lines). The name now keeps at least ~10rem; Accept/Decline drop below as two full-width buttons, and "Waiting · Withdraw" sits on its own line at the right.
 - Change password: "Current password" now has the same show/hide eye as "New password" (one `PasswordField` component, with id/name props).
 - Checks: tsc, eslint, build, e2e 44/44.
+
+## Round 49: WhatsApp after a match
+- Most Indian families make first contact on WhatsApp, not a cold call. Once two people match, the profile (side card and the "It's a match!" moment) now has a "WhatsApp" button next to Call. It opens a chat with a polite first line typed in ("Namaste Aditi, we matched on PremSetu. Shall we talk?", Hindi when the site is in Hindi); the person still presses send.
+- Privacy unchanged: the link is built only from a number the database already lets this viewer see (matched members), so nobody else gets it. e2e asserts the link appears after the match and that visitors get no call or WhatsApp link.
+- `whatsappLink()` in `lib/fields.ts` + 3 unit tests (country code, spacing, Hindi encoding): unit 28, e2e 44/44.
