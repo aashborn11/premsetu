@@ -39,20 +39,28 @@ function sign(payload: string) {
   return createHmac("sha256", env().SESSION_SECRET).update(payload).digest("base64url");
 }
 
-function readLocalCookie(value: string | undefined): string | null {
+// The signature also covers a fingerprint of the password hash: changing or resetting the password
+// signs out every other browser (their cookies no longer verify).
+const fingerprint = (stored: string | null) => createHash("sha256").update(stored ?? "").digest("base64url");
+const sessionSig = (uid: string, exp: string, stored: string | null) => sign(`${uid}.${exp}.${fingerprint(stored)}`);
+
+function parseLocalCookie(value: string | undefined): { uid: string; exp: string; sig: string } | null {
   if (!value) return null;
   const [uid, exp, sig] = value.split(".");
-  if (!uid || !exp || !sig) return null;
-  const expected = Buffer.from(sign(`${uid}.${exp}`));
-  const given = Buffer.from(sig);
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  if (!uid || !exp || !sig || !/^[0-9a-f-]{36}$/.test(uid)) return null;
   if (Number(exp) < Date.now() / 1000) return null;
-  return uid;
+  return { uid, exp, sig };
 }
 
-async function setLocalCookie(uid: string) {
-  const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
-  (await cookies()).set(COOKIE, `${uid}.${exp}.${sign(`${uid}.${exp}`)}`, {
+function sessionValid(c: { uid: string; exp: string; sig: string }, stored: string | null) {
+  const expected = Buffer.from(sessionSig(c.uid, c.exp, stored));
+  const given = Buffer.from(c.sig);
+  return expected.length === given.length && timingSafeEqual(expected, given);
+}
+
+async function setLocalCookie(uid: string, stored: string | null) {
+  const exp = String(Math.floor(Date.now() / 1000) + MAX_AGE);
+  (await cookies()).set(COOKIE, `${uid}.${exp}.${sessionSig(uid, exp, stored)}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -82,10 +90,11 @@ export async function getUser(): Promise<SessionUser | null> {
     const { data } = await (await supabase()).auth.getUser();
     return data.user ? { id: data.user.id, email: data.user.email ?? "" } : null;
   }
-  const uid = readLocalCookie((await cookies()).get(COOKIE)?.value);
-  if (!uid) return null;
-  const rows = await asOwner((q) => q<{ id: string; email: string }>("select id, email from auth.users where id = $1", [uid]));
-  return rows[0] ?? null;
+  const c = parseLocalCookie((await cookies()).get(COOKIE)?.value);
+  if (!c) return null;
+  const [row] = await asOwner((q) =>
+    q<{ id: string; email: string; encrypted_password: string | null }>("select id, email, encrypted_password from auth.users where id = $1", [c.uid]));
+  return row && sessionValid(c, row.encrypted_password) ? { id: row.id, email: row.email } : null;
 }
 
 export async function requireUser(next = "/me"): Promise<SessionUser> {
@@ -113,7 +122,7 @@ export async function signUp(email: string, password: string): Promise<AuthResul
   const [row] = await asOwner((q) =>
     q<{ id: string }>("insert into auth.users (email, encrypted_password) values ($1, $2) returning id", [mail, hash]),
   );
-  await setLocalCookie(row!.id);
+  await setLocalCookie(row!.id, hash);
   return { ok: true, userId: row!.id };
 }
 
@@ -147,7 +156,7 @@ async function checkCredentials(mail: string, password: string): Promise<AuthRes
     ),
   );
   if (!row || !(await checkPassword(password, row.encrypted_password))) return fail;
-  await setLocalCookie(row.id);
+  await setLocalCookie(row.id, row.encrypted_password);
   return { ok: true, userId: row.id };
 }
 
@@ -155,7 +164,6 @@ async function checkCredentials(mail: string, password: string): Promise<AuthRes
 // Local mode: a stateless link token "<uid>.<expiry>.<sig>". The signature covers a fingerprint of the
 // current password hash, so the link stops working once the password changes (single use) or after 1 hour.
 const RESET_TTL = 60 * 60;
-const fingerprint = (stored: string | null) => createHash("sha256").update(stored ?? "").digest("base64url");
 const resetSig = (uid: string, exp: number, stored: string | null) => sign(`reset:${uid}.${exp}.${fingerprint(stored)}`);
 
 async function storedHash(uid: string) {
@@ -211,14 +219,16 @@ export async function resetAllowed(token: string | undefined): Promise<boolean> 
 /** Sets the new password and signs the person in. */
 export async function resetPassword(token: string | undefined, password: string): Promise<boolean> {
   if (env().PREMSETU_MODE === "supabase") {
-    const { error } = await (await supabase()).auth.updateUser({ password });
+    const sb = await supabase();
+    const { error } = await sb.auth.updateUser({ password });
+    if (!error) await sb.auth.signOut({ scope: "others" });
     return !error;
   }
   const uid = token ? await checkResetToken(token) : null;
   if (!uid) return false;
   const hash = await hashPassword(password);
   await asOwner((q) => q("update auth.users set encrypted_password = $2 where id = $1", [uid, hash]));
-  await setLocalCookie(uid);
+  await setLocalCookie(uid, hash);
   return true;
 }
 
@@ -234,6 +244,30 @@ export async function completeEmailLink(params: URLSearchParams): Promise<boolea
     return !(await sb.auth.verifyOtp({ token_hash: tokenHash, type })).error;
   }
   return false;
+}
+
+/** Signed in: checks the current password (same lockout as logins), then sets the new one. */
+export async function changePassword(userId: string, email: string, current: string, next: string): Promise<"ok" | "wrong" | "locked"> {
+  const mail = email.trim().toLowerCase();
+  const key = attemptKey(mail);
+  if (!(await loginAllowed(key))) return "locked";
+  if (env().PREMSETU_MODE === "supabase") {
+    const sb = await supabase();
+    const { data, error } = await sb.auth.signInWithPassword({ email: mail, password: current });
+    await noteLogin(key, !error && data.user?.id === userId);
+    if (error || data.user?.id !== userId) return "wrong";
+    if ((await sb.auth.updateUser({ password: next })).error) return "wrong";
+    await sb.auth.signOut({ scope: "others" });
+    return "ok";
+  }
+  const row = await storedHash(userId);
+  const ok = !!row && (await checkPassword(current, row.encrypted_password));
+  await noteLogin(key, ok);
+  if (!ok) return "wrong";
+  const hash = await hashPassword(next);
+  await asOwner((q) => q("update auth.users set encrypted_password = $2 where id = $1", [userId, hash]));
+  await setLocalCookie(userId, hash);
+  return "ok";
 }
 
 export async function signOut() {
@@ -295,8 +329,9 @@ export const DEMO_ACCOUNTS = ["rohan@premsetu.test", "aditi@premsetu.test", "arj
 /** Signs in as a sample account without a password. Refuses unless this is the demo site. */
 export async function demoSignIn(email: string): Promise<boolean> {
   if (!isDemo() || env().PREMSETU_MODE !== "local" || !(DEMO_ACCOUNTS as readonly string[]).includes(email)) return false;
-  const [row] = await asOwner((q) => q<{ id: string }>("select id from auth.users where lower(email) = $1", [email]));
+  const [row] = await asOwner((q) =>
+    q<{ id: string; encrypted_password: string | null }>("select id, encrypted_password from auth.users where lower(email) = $1", [email]));
   if (!row) return false;
-  await setLocalCookie(row.id);
+  await setLocalCookie(row.id, row.encrypted_password);
   return true;
 }

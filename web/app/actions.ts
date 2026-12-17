@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
 import { z } from "zod";
-import { deleteAccount, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
+import { changePassword, deleteAccount, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
 import { buildResetMail } from "@/lib/mail-text";
 import {
@@ -90,6 +90,18 @@ export async function resetPasswordAction(_: FormState, fd: FormData): Promise<F
     return out({ errors: { form: "This link has expired or was already used. Ask for a new one." } });
   }
   redirect("/me?reset=1");
+}
+
+export async function changePasswordAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/account");
+  const parsed = z.object({ current: z.string().min(1, "Enter your current password."), password })
+    .safeParse({ current: fd.get("current"), password: fd.get("password") });
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error) });
+  if (parsed.data.current === parsed.data.password) return out({ errors: { password: "Choose a password different from your current one." } });
+  const res = await changePassword(v.id, v.email, parsed.data.current, parsed.data.password);
+  if (res === "locked") return out({ errors: { current: "Too many wrong passwords. Please wait 15 minutes and try again." } });
+  if (res === "wrong") return out({ errors: { current: "That is not your current password." } });
+  return out({ ok: true, message: "Password changed." });
 }
 
 /** Demo site only: sign in as a sample account with one tap. */

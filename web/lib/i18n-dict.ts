@@ -690,6 +690,14 @@ const en = {
   "msg.resetLimited": "Too many requests for this email. Please wait 15 minutes and try again.",
   "msg.resetDemo": "This demo site does not send emails. Use one of the sample accounts on the login page.",
   "msg.resetExpired": "This link has expired or was already used. Ask for a new one.",
+  "cp.title": "Password",
+  "cp.current": "Current password",
+  "cp.submit": "Change password",
+  "cp.forgot": "Don't know your current password? Use “Forgot password?” on the login page.",
+  "msg.pwChanged": "Password changed.",
+  "msg.pwSame": "Choose a password different from your current one.",
+  "msg.pwWrong": "That is not your current password.",
+  "msg.pwCurrent": "Enter your current password.",
 };
 
 export type Key = keyof typeof en;
@@ -1373,6 +1381,14 @@ const hi: Record<Key, string> = {
   "msg.resetLimited": "इस ईमेल के लिए बहुत बार कहा गया। 15 मिनट रुककर फिर कोशिश करें।",
   "msg.resetDemo": "यह डेमो साइट ईमेल नहीं भेजती। लॉग इन पेज पर किसी नमूना खाते का इस्तेमाल करें।",
   "msg.resetExpired": "यह लिंक पुराना हो गया है या इस्तेमाल हो चुका है। नया लिंक मँगाएँ।",
+  "cp.title": "पासवर्ड",
+  "cp.current": "मौजूदा पासवर्ड",
+  "cp.submit": "पासवर्ड बदलें",
+  "cp.forgot": "मौजूदा पासवर्ड याद नहीं? लॉग इन पेज पर “पासवर्ड भूल गए?” इस्तेमाल करें।",
+  "msg.pwChanged": "पासवर्ड बदल गया।",
+  "msg.pwSame": "मौजूदा पासवर्ड से अलग पासवर्ड चुनें।",
+  "msg.pwWrong": "यह आपका मौजूदा पासवर्ड नहीं है।",
+  "msg.pwCurrent": "अपना मौजूदा पासवर्ड लिखें।",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

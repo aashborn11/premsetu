@@ -7,6 +7,7 @@ import { requireViewer } from "@/lib/session";
 import { emailPrefsAction, photoVisibilityAction, unblockAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
+import { PasswordForm } from "./password-form";
 import { getLang, getT } from "@/lib/i18n";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -94,6 +95,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="card p-6 grid gap-3" aria-labelledby="pw">
+        <h2 id="pw" className="font-semibold text-lg">{t("cp.title")}</h2>
+        <PasswordForm lang={lang} />
+        <p className="text-sm text-muted">{t("cp.forgot")}</p>
       </section>
 
       <section className="card p-6 grid gap-3" aria-labelledby="mydata">

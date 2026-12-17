@@ -673,6 +673,35 @@ await check('forgot password: a one-time link by email, then log in with the new
   await submit(q);
   assert(!q.url().includes('/login'), 'new password does not work');
 });
+await check('change password: other browsers are signed out, this one stays in', async () => {
+  // kavya's original browser was signed in before the reset above: that session must be gone.
+  await go(kavya, '/me');
+  assert(kavya.url().includes('/login'), 'an old session survived the password reset');
+  await go(kavya, '/login');
+  await kavya.type('#email', NEW_EMAIL);
+  await kavya.type('#password', 'Kavya5678');
+  await submit(kavya);
+  const other = await fresh();
+  await go(other, '/login');
+  await other.type('#email', NEW_EMAIL);
+  await other.type('#password', 'Kavya5678');
+  await submit(other);
+  await go(kavya, '/me/account');
+  await kavya.type('#current', 'Wrong1234');
+  await kavya.type('#password', 'Kavya9012');
+  await clickButton(kavya, 'Change password');
+  await kavya.waitForSelector('#current-err', { timeout: 10000 });
+  await kavya.$eval('#current', (e) => { e.value = ''; });
+  await kavya.$eval('#password', (e) => { e.value = ''; });
+  await kavya.type('#current', 'Kavya5678');
+  await kavya.type('#password', 'Kavya9012');
+  await clickButton(kavya, 'Change password');
+  await kavya.waitForFunction(() => document.body.innerText.includes('Password changed.'), { timeout: 10000 });
+  await go(kavya, '/me');
+  assert(!kavya.url().includes('/login'), 'changing the password signed this browser out');
+  await go(other, '/me');
+  assert(other.url().includes('/login'), 'the other browser is still signed in');
+});
 await check('deleting the account removes the profile', async () => {
   await go(kavya, '/me/account');
   await kavya.type('#confirm', 'DELETE');

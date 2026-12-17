@@ -31,7 +31,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - `tests/db/`: 60 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 42 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 43 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -85,6 +85,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   (`login_allowed`/`note_login`, key `reset:<email>`). Local mode: stateless link token `<uid>.<exp>.<HMAC>` whose
   signature covers a hash of the current password hash, so it works once and for 1 hour; no table. Supabase mode:
   Supabase's own email; its links land on `/auth/confirm` (code or token_hash → session → `next`). Demo: no emails.
+- Sessions (local mode): cookie `<uid>.<exp>.<HMAC>`; the HMAC covers a fingerprint of the password hash, so a password
+  change or reset signs out every other browser (the browser that changed it gets a fresh cookie). Supabase mode calls
+  `signOut({ scope: "others" })`. Change password (/me/account) needs the current one and shares the login lockout.
 - Shortlist rows are private; you can only save profiles whose card you can see and whose gender you seek.
 
 ## Conventions

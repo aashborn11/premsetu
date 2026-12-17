@@ -757,3 +757,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Safe by design: the answer is the same whether or not the email has an account (and no email is sent for unknown ones); 5 requests per email per 15 minutes; local-mode links are signed, expire in 1 hour and stop working once used (the signature covers the current password hash, so no new table). Demo site explains it sends no emails.
 - Supabase mode: password reset uses Supabase's own email. Found and fixed a go-live gap: nothing turned Supabase email links (sign-up confirmation too) into a session. New `/auth/confirm` route handles both `code` and `token_hash` links. **Needs you at go-live:** add `<site>/auth/confirm` to Supabase's Redirect URLs (CLAUDE.md, Going live).
 - New e2e check (reset journey, unknown email gets nothing, link works once, old password refused, new one works): 42/42.
+
+## Round 39: change password, sign out other devices
+- Account and privacy page: a "Password" card (current + new password with the live rules checklist). Wrong current password counts towards the same 5-tries lockout as logging in.
+- Security fix: in local mode a password reset or change did not end other sessions. The session cookie's signature now covers a fingerprint of the password hash, so changing it signs out every other browser; the one that made the change stays signed in. Supabase mode signs out other sessions too. (Side effect: everyone on a local/demo database logs in once more after this deploy.)
+- New e2e check (old session gone after reset, wrong current password refused, other browser signed out, this one kept): 43/43.
