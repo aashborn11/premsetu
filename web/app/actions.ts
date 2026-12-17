@@ -3,11 +3,13 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifySafely } from "@/lib/notify";
 import { z } from "zod";
 import { deleteAccount, signIn, signOut, signUp } from "@/lib/auth";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
-  reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
+  reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { startMembershipCheckout } from "@/lib/payments";
@@ -135,6 +137,13 @@ export async function photoVisibilityAction(form: FormData) {
   redirect("/me/account?photo=saved#photo-vis");
 }
 
+export async function emailPrefsAction(form: FormData) {
+  const v = await requireViewer();
+  await setEmailPrefs(v.id, form.get("on_interest") === "on");
+  revalidatePath("/me/account");
+  redirect("/me/account?email=saved#email");
+}
+
 export async function hideProfileAction() {
   const v = await requireViewer();
   await setMyStatus(v.id, "hidden");
@@ -156,6 +165,7 @@ export async function sendInterestAction(fd: FormData) {
   const note = interestNoteSchema.safeParse(fd.get("note") ?? "");
   if (!note.success) redirect(`/p/${to.data}?refused=note`);
   const r = await sendInterest(v.id, to.data, note.data ?? null);
+  if (r === "sent") after(() => notifySafely("interest", v.id, to.data));
   revalidatePath(`/p/${to.data}`);
   revalidatePath("/me");
   // Refused by the database: the daily limit, a block, or a profile that changed.
@@ -214,7 +224,9 @@ export async function answerInterestAction(fd: FormData) {
   const v = await requireViewer();
   const id = uuid.safeParse(fd.get("id"));
   if (!id.success) return;
-  await answerInterest(v.id, id.data, fd.get("answer") === "accept");
+  const accept = fd.get("answer") === "accept";
+  const from = await answerInterest(v.id, id.data, accept);
+  if (accept && from) after(() => notifySafely("match", from, v.id));
   revalidatePath("/me");
 }
 

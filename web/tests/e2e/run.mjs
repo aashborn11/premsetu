@@ -69,6 +69,19 @@ async function login(p, email) {
   assert(!p.url().includes('/login'), `login failed for ${email}`);
 }
 
+// Emails go to the local outbox (MAIL_PROVIDER=outbox), one JSON object per line.
+const OUTBOX = join(process.cwd(), '.local-outbox', 'mail.jsonl');
+const mails = async () => (existsSync(OUTBOX) ? (await readFile(OUTBOX, 'utf8')).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+async function mailTo(addr, subject, since) {
+  for (let i = 0; i < 20; i++) {
+    const m = (await mails()).slice(since).find((x) => x.to === addr && x.subject.includes(subject));
+    if (m) return m;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`no email to ${addr} about "${subject}"`);
+}
+let mailMark = 0;
+
 const stamp = Date.now();
 const NEW_EMAIL = `kavya.${stamp}@example.test`;
 const NEW_PW = 'Kavya1234';
@@ -273,6 +286,7 @@ await check('pay with the test gateway → member', async () => {
 
 // ── Interest → match → phone numbers ──────────────────────────────────────
 await check('member sees full profile and sends interest', async () => {
+  mailMark = (await mails()).length;
   await go(kavya, `/p/${ROHAN}`);
   let t = await text(kavya);
   assert(t.includes('Gujarati'), 'full profile not shown');
@@ -287,6 +301,12 @@ await check('member sees full profile and sends interest', async () => {
   assert(t.includes('Interest sent') && t.includes('Our families both love old Hindi songs.'), 'not sent with the note');
 });
 const rohan = await fresh();
+await check('the receiver gets an email: first name, age, city; no number, no note', async () => {
+  const m = await mailTo('rohan@premsetu.test', 'Kavya sent you interest', mailMark);
+  assert(m.text.includes('Kavya, 26, Jaipur sent you interest.'), m.text.split('\n')[0]);
+  assert(!m.text.includes('Sharma') && !m.text.includes('91234') && !m.text.includes('Hindi songs'), 'email leaks surname, number or note');
+  mailMark = (await mails()).length;
+});
 await check('the receiver accepts → both see each other\'s number', async () => {
   await login(rohan, 'rohan@premsetu.test');
   await go(rohan, '/me');
@@ -305,6 +325,8 @@ await check('the receiver accepts → both see each other\'s number', async () =
   await go(kavya, `/p/${ROHAN}`);
   assert((await text(kavya)).includes('+91 98765 00001'), 'Kavya cannot see Rohan\'s number');
   await kavya.screenshot({ path: 'shots/06-match.png', fullPage: true });
+  const m = await mailTo(NEW_EMAIL, 'You have a match', mailMark);
+  assert(m.text.includes('Rohan, 32, Pune and you both said yes.') && !m.text.includes('98765'), 'match email wrong or leaks the number');
 });
 await check('a member who is not matched still cannot see the number', async () => {
   const aditi = await fresh();

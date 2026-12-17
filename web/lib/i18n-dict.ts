@@ -507,6 +507,9 @@ const en = {
   "act.week": "Active this week",
   "act.twoWeeks": "Active in the last 2 weeks",
   "ac.activeD": "Members also see roughly when you were last here: today, this week or the last 2 weeks. Never the time.",
+  "em.title": "Emails from PremSetu",
+  "em.onInterest": "Email me when someone sends interest or accepts mine",
+  "em.onInterestD": "Sent to {email}. Only the person's first name, age and city are in the email, never their number or photo.",
 };
 
 export type Key = keyof typeof en;
@@ -1007,6 +1010,9 @@ const hi: Record<Key, string> = {
   "act.week": "इस हफ़्ते सक्रिय",
   "act.twoWeeks": "पिछले 2 हफ़्ते में सक्रिय",
   "ac.activeD": "सदस्य यह भी मोटे तौर पर देखते हैं कि आप आख़िरी बार कब आए: आज, इस हफ़्ते या पिछले 2 हफ़्ते में। समय कभी नहीं।",
+  "em.title": "PremSetu के ईमेल",
+  "em.onInterest": "जब कोई रुचि भेजे या मेरी रुचि स्वीकार करे, तो मुझे ईमेल करें",
+  "em.onInterestD": "{email} पर भेजा जाएगा। ईमेल में सिर्फ़ उस व्यक्ति का पहला नाम, उम्र और शहर होता है, कभी नंबर या फ़ोटो नहीं।",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

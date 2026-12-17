@@ -169,6 +169,17 @@ export async function setMyPhotoPath(uid: string, path: string | null) {
 }
 
 /** A privacy setting: does not send a live profile back to review (see profiles_guard). */
+export async function getEmailPrefs(uid: string): Promise<{ on_interest: boolean }> {
+  const [r] = await asUser(uid, (q) => q<{ on_interest: boolean }>(`select on_interest from public.email_prefs where id = auth.uid()`));
+  return r ?? { on_interest: true };
+}
+
+export async function setEmailPrefs(uid: string, onInterest: boolean) {
+  await asUser(uid, (q) => q(
+    `insert into public.email_prefs (id, on_interest) values (auth.uid(), $1)
+     on conflict (id) do update set on_interest = excluded.on_interest`, [onInterest]));
+}
+
 export async function setPhotoVisibility(uid: string, vis: "members" | "matches") {
   await asUser(uid, (q) => q(`update public.profiles set photo_visibility = $1 where id = auth.uid()`, [vis]));
 }
@@ -388,23 +399,26 @@ export async function photoPathFor(viewerId: string | null, id: string): Promise
 }
 
 // ── Interests ───────────────────────────────────────────────────────────────
-export async function sendInterest(uid: string, toId: string, note: string | null = null): Promise<"sent" | "not_allowed"> {
+export async function sendInterest(uid: string, toId: string, note: string | null = null): Promise<"sent" | "already" | "not_allowed"> {
   try {
-    await asUser(uid, (q) =>
-      q(`insert into public.interests (from_id, to_id, note) values (auth.uid(), $1, $2) on conflict do nothing`, [toId, note]),
+    const rows = await asUser(uid, (q) =>
+      q(`insert into public.interests (from_id, to_id, note) values (auth.uid(), $1, $2) on conflict do nothing returning to_id`, [toId, note]),
     );
-    return "sent";
+    return rows.length ? "sent" : "already";
   } catch (e) {
     if ((e as { code?: string }).code === "42501") return "not_allowed";
     throw e;
   }
 }
 
-export async function answerInterest(uid: string, interestId: string, accept: boolean) {
-  await asUser(uid, (q) =>
-    q(`update public.interests set status = $2, responded_at = now() where id = $1 and to_id = auth.uid()`,
+/** Returns who sent the interest (for the "you have a match" email), or null if nothing changed. */
+export async function answerInterest(uid: string, interestId: string, accept: boolean): Promise<string | null> {
+  const rows = await asUser(uid, (q) =>
+    q<{ from_id: string }>(`update public.interests set status = $2, responded_at = now() where id = $1 and to_id = auth.uid()
+        returning from_id`,
       [interestId, accept ? "accepted" : "declined"]),
   );
+  return rows[0]?.from_id ?? null;
 }
 
 export async function withdrawInterest(uid: string, interestId: string) {

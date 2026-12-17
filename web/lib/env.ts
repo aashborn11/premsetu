@@ -15,6 +15,10 @@ const schema = z.object({
   CASHFREE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   CASHFREE_APP_ID: z.string().optional(),
   CASHFREE_SECRET_KEY: z.string().optional(),
+  // Email: "outbox" writes to .local-outbox/mail.jsonl; "resend" sends for real.
+  MAIL_PROVIDER: z.enum(["outbox", "resend"]).default("outbox"),
+  RESEND_API_KEY: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
 });
 
 type Env = z.infer<typeof schema>;
@@ -33,6 +37,9 @@ export function env(): Env {
   }
   if (e.PAYMENT_PROVIDER === "cashfree" && (!e.CASHFREE_APP_ID || !e.CASHFREE_SECRET_KEY)) {
     throw new Error("PAYMENT_PROVIDER=cashfree needs CASHFREE_APP_ID and CASHFREE_SECRET_KEY");
+  }
+  if (e.MAIL_PROVIDER === "resend" && (!e.RESEND_API_KEY || !e.MAIL_FROM)) {
+    throw new Error("MAIL_PROVIDER=resend needs RESEND_API_KEY and MAIL_FROM (e.g. PremSetu <hello@your-domain>)");
   }
   if (process.env.NODE_ENV === "production" && e.PAYMENT_PROVIDER === "mock" && e.PREMSETU_MODE === "supabase") {
     throw new Error("The mock payment provider cannot run in production");

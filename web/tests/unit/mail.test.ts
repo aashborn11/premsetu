@@ -1,0 +1,30 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildMail, who } from "../../lib/mail-text.ts";
+
+const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
+
+test("email names the person by first name, age and city only", () => {
+  assert.equal(who(kavya), "Kavya, 26, Jaipur");
+  assert.equal(who({ firstName: "  Imran  Qureshi ", age: 31, city: null }), "Imran, 31");
+  const m = buildMail("interest", "rohan@example.test", kavya, "https://premsetu.example/");
+  assert.equal(m.to, "rohan@example.test");
+  assert.match(m.subject, /^Kavya sent you interest/);
+  assert.ok(!m.text.includes("Sharma") && !m.html.includes("Sharma"), "surname leaked");
+  assert.ok(m.text.includes("https://premsetu.example/me\n"), "no link to My PremSetu");
+  assert.ok(m.text.includes("/me/account#email"), "no way to turn emails off");
+  assert.ok(m.text.includes("ने आपको रुचि भेजी है"), "no Hindi");
+});
+
+test("match email says what changed, and both languages are there", () => {
+  const m = buildMail("match", "kavya@example.test", { firstName: "Rohan", age: 32, city: "Pune" }, "https://x.test");
+  assert.equal(m.subject, "You have a match on PremSetu");
+  assert.ok(m.text.includes("Rohan, 32, Pune and you both said yes."));
+  assert.ok(m.html.includes('lang="hi"'));
+});
+
+test("names cannot inject HTML into the email", () => {
+  const m = buildMail("interest", "a@b.test", { firstName: '<img src=x onerror="alert(1)">', age: 30, city: "<b>X</b>" }, "https://x.test");
+  assert.ok(!m.html.includes("<img src=x"), "raw HTML from a name reached the email");
+  assert.ok(!m.html.includes("<b>X</b>"));
+});

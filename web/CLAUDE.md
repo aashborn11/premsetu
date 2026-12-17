@@ -24,9 +24,9 @@ Delete `.localdb/` to start from the seed again. All seeded logins use the passw
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
-- `tests/db/`: 43 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 45 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 33 checks in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 34 checks in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -60,6 +60,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   `photo_visibility` so the setting never sends a live profile back to review.
 - Activity: `activity` table (date only, no grants); written by `touch_active()` in `getViewer`, read only as
   `active_days(pid)` (0–14, members only). Never put activity on `profiles` (the guard would send profiles to review).
+- Emails (`lib/notify.ts`): sent with `after()` so they never block or break an action; read the other person's email
+  as service role only to send. Content is public-card facts only (`lib/mail-text.ts`): never phone, note or photo.
+  `MAIL_PROVIDER=outbox` writes `.local-outbox/mail.jsonl` (e2e reads it); `resend` sends for real.
 - Shortlist rows are private; you can only save profiles whose card you can see and whose gender you seek.
 
 ## Conventions

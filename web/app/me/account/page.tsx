@@ -2,9 +2,9 @@ import { EmptyState } from "@/components/empty-state";
 import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getMyProfile, myBlocks } from "@/lib/data";
+import { getEmailPrefs, getMyProfile, myBlocks } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
-import { photoVisibilityAction, unblockAction } from "@/app/actions";
+import { emailPrefsAction, photoVisibilityAction, unblockAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
 import { getLang, getT } from "@/lib/i18n";
@@ -14,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("me.account"), robots: { index: false } };
 }
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ photo?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ photo?: string; email?: string }> }) {
   const v = await requireViewer("/me/account");
-  const [{ photo }, blocks, me] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id)]);
+  const [{ photo, email }, blocks, me, mail] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id), getEmailPrefs(v.id)]);
   const vis = me?.photo_visibility ?? "members";
   const [t, lang] = [await getT(), await getLang()];
   return (
@@ -55,6 +55,23 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               ))}
             </fieldset>
             <p className="hint">{t("pv.noReview")}</p>
+            <SubmitButton className="btn btn-secondary justify-self-start">{t("pv.save")}</SubmitButton>
+          </form>
+        </section>
+      )}
+
+      {me && (
+        <section className="card p-6 grid gap-3" aria-labelledby="email">
+          <h2 id="email" className="font-semibold text-lg">{t("em.title")}</h2>
+          {email === "saved" && <p className="notice notice-ok" role="status">{t("pv.saved")}</p>}
+          <form action={emailPrefsAction} className="grid gap-3">
+            <label className="flex gap-3 items-start cursor-pointer">
+              <input type="checkbox" name="on_interest" defaultChecked={mail.on_interest} className="mt-1 size-4 accent-[#b0164f]" />
+              <span className="grid gap-0.5">
+                <span className="font-semibold">{t("em.onInterest")}</span>
+                <span className="text-sm text-muted">{t("em.onInterestD", { email: v.email })}</span>
+              </span>
+            </label>
             <SubmitButton className="btn btn-secondary justify-self-start">{t("pv.save")}</SubmitButton>
           </form>
         </section>

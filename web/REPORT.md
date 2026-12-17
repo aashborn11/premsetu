@@ -403,3 +403,31 @@ The first gap from round 12. Under *Account and privacy* each person chooses:
   the table cannot be read or written directly; visitors cannot call either function; touching activity keeps the
   profile live). End to end **33/33** (Rohan sees “Active today” on Kavya's card; Arjun, not a member, does not).
   Unit **12/12**, typecheck, lint, build clean.
+
+---
+
+# Round 15: emails for interest and matches (17 Dec 2026)
+
+All three big sites email people when something happens; until now PremSetu only showed it on the site.
+
+- **“Kavya sent you interest on PremSetu”** when someone sends interest, and **“You have a match on PremSetu”**
+  to the sender when it is accepted. English with Hindi underneath (families often share one inbox, and we do not
+  store a language per person). One button: *Open PremSetu*.
+- **What is in the email:** only what the public card already shows: first name, age, city. **Never** the surname,
+  phone number, interest note or photo. Tested.
+- **Turn it off** under *Account and privacy → Emails from PremSetu* (on by default; every email has the link).
+  Stored in its own table with owner-only rules and column grants (migration `20261224000001_email_prefs.sql`).
+- Sent **after** the page has answered, so a slow or broken mail service can never slow down or break sending
+  interest. Pressing “Send interest” twice no longer counts as a new interest (no double email).
+- **Local mode writes emails to `.local-outbox/mail.jsonl`** instead of sending (like the test payment gateway).
+
+## Needs you
+- To send for real: a **Resend** account (free plan: 3,000 emails a month) and a **domain you own** verified there
+  (needs DNS records). Then set `MAIL_PROVIDER=resend`, `RESEND_API_KEY`, `MAIL_FROM="PremSetu <hello@your-domain>"`.
+  The app refuses to start with `resend` and no key, so it cannot silently fail.
+
+## Checks
+- Unit **15/15** (new: first name only, link to turn off, Hindi present, names cannot inject HTML).
+  Database **45/45** (new: own setting only; others' settings invisible; only `on_interest` writable).
+  End to end **34/34** (new: Rohan's email names “Kavya, 26, Jaipur” with no surname, number or note; after the
+  match Kavya's email names Rohan and has no number). Typecheck, lint, build clean.
