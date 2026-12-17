@@ -1,6 +1,8 @@
 import { demoLoginAction } from "@/app/actions";
 import { DEMO_ACCOUNTS } from "@/lib/auth";
 import type { Key } from "@/lib/i18n-dict";
+import { Avatar } from "@/components/avatar";
+import { ChevronRight } from "lucide-react";
 
 const LABEL: Record<(typeof DEMO_ACCOUNTS)[number], Key> = {
   "rohan@premsetu.test": "demo.rohan",
@@ -18,14 +20,24 @@ export function DemoAccounts({ t }: { t: (k: Key) => string }) {
         <p className="text-muted text-sm mt-1">{t("demo.hint")}</p>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
-        {DEMO_ACCOUNTS.map((email) => (
-          <li key={email}>
-            <form action={demoLoginAction} data-demo="">
-              <input type="hidden" name="email" value={email} />
-              <button type="submit" className="btn btn-secondary w-full justify-start text-left whitespace-normal">{t(LABEL[email])}</button>
-            </form>
-          </li>
-        ))}
+        {DEMO_ACCOUNTS.map((email) => {
+          const [who, role] = t(LABEL[email]).split(" · ");
+          return (
+            <li key={email}>
+              <form action={demoLoginAction} data-demo="">
+                <input type="hidden" name="email" value={email} />
+                <button type="submit" className="group w-full flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left cursor-pointer transition hover:border-rose/40 hover:bg-rose-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose">
+                  <Avatar id={email} name={who ?? email} showPhoto={false} size={42} />
+                  <span className="grid min-w-0 flex-1">
+                    <span className="font-bold text-ink">{who}</span>
+                    {role && <span className="text-sm text-muted">{role}</span>}
+                  </span>
+                  <ChevronRight size={18} aria-hidden="true" className="text-muted shrink-0 transition group-hover:translate-x-0.5 group-hover:text-rose" />
+                </button>
+              </form>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

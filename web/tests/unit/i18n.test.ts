@@ -38,7 +38,7 @@ test("every message a form can show has a Hindi version", () => {
 
 test("profile facts read naturally in Hindi", () => {
   const t = translator("hi");
-  assert.equal(heightText(t, 165), "5 फ़ुट 5 इंच (165 cm)");
+  assert.equal(heightText(t, 165), "5\u00a0फ़ुट\u00a05\u00a0इंच (165 cm)"); // no-break spaces
   assert.equal(managedText(t, "self", "female"), null);
   assert.match(managedText(t, "parent", "female")!, /माता-पिता/);
 });

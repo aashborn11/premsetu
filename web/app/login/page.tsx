@@ -25,11 +25,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h1 className="text-4xl font-semibold">{t("auth.welcome")}</h1>
         <p className="text-muted">{t("auth.loginLead")}</p>
       </div>
+      {isDemo() && <DemoAccounts t={t} />}
+      {isDemo() && (
+        <p className="flex items-center gap-3 text-muted text-sm before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t("demo.or")}</p>
+      )}
       <div className="card p-5 md:p-7">
         <LoginForm next={safe} lang={lang} />
       </div>
-      {isDemo() && <p className="text-center text-muted text-sm">{t("demo.or")}</p>}
-      {isDemo() && <DemoAccounts t={t} />}
     </AuthShell>
   );
 }

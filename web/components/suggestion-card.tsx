@@ -66,10 +66,10 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
       </div>
       <div className="grid gap-1 p-3 sm:p-4 min-w-0">
         <h3 className="font-bold text-[0.98rem] sm:text-[1.05rem] leading-tight">
-          {/* The name may shorten; the age and tick never do. All inline (not flex), so "Name, 29" stays one
+          {/* First name only, like Hinge and Bumble: full names are on the profile, and lists stay readable. The name may shorten; the age and tick never do. All inline (not flex), so "Name, 29" stays one
               phrase for screen readers and copy; the block link gives the name's max-width a real size. */}
           <Link href={`/p/${card.id}`} className="block text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] whitespace-nowrap overflow-hidden">
-            <span className="inline-block max-w-[calc(100%-4.1em)] truncate align-bottom">{card.name}</span>, {card.age}
+            <span className="inline-block max-w-[calc(100%-4.1em)] truncate align-bottom">{card.name.trim().split(/\s+/)[0] || card.name}</span>, {card.age}
             <BadgeCheck size={17} className="inline-block text-rose ml-1.5 align-[-3px]" aria-label={t("sc.checked")} role="img" />
           </Link>
         </h3>

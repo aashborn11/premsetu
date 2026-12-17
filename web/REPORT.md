@@ -864,3 +864,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 6. **Lawyer review** of Terms, Privacy, Refund, Service delivery.
 7. **v1**: the Render service is down and its MongoDB Atlas cluster is gone, so the old site no longer works; decide whether to retire it.
 8. **Merge decision**: everything is on `rebuild/next-supabase` (no PR opened). Open a PR into `main` when you are ready to switch.
+
+## Round 59: first names on cards, a friendlier demo login (continuing to noon IST)
+- Cards in every list (Browse, Suggested, Saved, Home, "How you look in lists") show **first name + age**, like Hinge and Bumble. Full names cut to "Priya N… , 29" on 4-column rows; the full name is still on the profile.
+- Heights use no-break spaces, so "5 ft 4 in" never splits across two lines on a card (English and Hindi).
+- Login (demo site): the sample accounts now come first, as rows with an avatar, the name in bold and the role underneath (they were wrapping pills), then an "or log in with your email" divider, then the form. Before, the divider sat under the email form and read backwards.
+- Checks: tsc, eslint, unit 28, build, e2e 45/45.

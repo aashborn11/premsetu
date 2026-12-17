@@ -1486,7 +1486,8 @@ export function localise(lang: Lang, msg: string): string {
 export function heightText(t: T, cm: number | null | undefined, withCm = true): string | null {
   if (!cm) return null;
   const totalIn = Math.round(cm / 2.54);
-  const ftIn = t("p.ftIn", { ft: Math.floor(totalIn / 12), in: totalIn % 12 });
+  // No-break spaces: "5 ft 4 in" never splits across lines on small cards.
+  const ftIn = t("p.ftIn", { ft: Math.floor(totalIn / 12), in: totalIn % 12 }).replace(/ /g, "\u00a0");
   return withCm ? `${ftIn} (${cm} cm)` : ftIn;
 }
 
