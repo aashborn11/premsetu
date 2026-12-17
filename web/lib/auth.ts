@@ -102,7 +102,7 @@ export async function signUp(email: string, password: string): Promise<AuthResul
     const { data, error } = await (await supabase()).auth.signUp({
       email: mail,
       password,
-      options: { emailRedirectTo: `${env().SITE_URL}/me` },
+      options: { emailRedirectTo: `${env().SITE_URL.replace(/\/$/, "")}/auth/confirm?next=/me` },
     });
     if (error || !data.user) return { ok: false, error: error?.message ?? "Could not create the account." };
     return { ok: true, userId: data.user.id, needsEmailConfirm: !data.session };
@@ -149,6 +149,91 @@ async function checkCredentials(mail: string, password: string): Promise<AuthRes
   if (!row || !(await checkPassword(password, row.encrypted_password))) return fail;
   await setLocalCookie(row.id);
   return { ok: true, userId: row.id };
+}
+
+// ── Forgotten password ──────────────────────────────────────────────────────
+// Local mode: a stateless link token "<uid>.<expiry>.<sig>". The signature covers a fingerprint of the
+// current password hash, so the link stops working once the password changes (single use) or after 1 hour.
+const RESET_TTL = 60 * 60;
+const fingerprint = (stored: string | null) => createHash("sha256").update(stored ?? "").digest("base64url");
+const resetSig = (uid: string, exp: number, stored: string | null) => sign(`reset:${uid}.${exp}.${fingerprint(stored)}`);
+
+async function storedHash(uid: string) {
+  const [row] = await asOwner((q) => q<{ encrypted_password: string | null }>("select encrypted_password from auth.users where id = $1", [uid]));
+  return row;
+}
+
+/** Returns the user id if the local reset token is genuine, unexpired and unused. */
+async function checkResetToken(token: string): Promise<string | null> {
+  const [uid, expRaw, sig] = token.split(".");
+  if (!uid || !expRaw || !sig || !/^[0-9a-f-]{36}$/.test(uid) || !/^\d+$/.test(expRaw)) return null;
+  const exp = Number(expRaw);
+  if (exp < Date.now() / 1000) return null;
+  const row = await storedHash(uid);
+  if (!row) return null;
+  const want = Buffer.from(resetSig(uid, exp, row.encrypted_password));
+  const got = Buffer.from(sig);
+  return want.length === got.length && timingSafeEqual(want, got) ? uid : null;
+}
+
+export type ResetRequest = { kind: "sent" } | { kind: "limited" } | { kind: "demo" };
+
+/**
+ * Sends a reset link if the email has an account. The answer never says whether it does.
+ * At most 5 requests per email in 15 minutes (same counter table as logins, its own key).
+ */
+export async function requestPasswordReset(email: string, sendLink: (to: string, link: string) => Promise<void>): Promise<ResetRequest> {
+  const mail = email.trim().toLowerCase();
+  if (isDemo()) return { kind: "demo" };
+  const key = createHash("sha256").update(`reset:${mail}`).digest("hex");
+  if (!(await loginAllowed(key))) return { kind: "limited" };
+  await noteLogin(key, false);
+  const site = env().SITE_URL.replace(/\/$/, "");
+  if (env().PREMSETU_MODE === "supabase") {
+    await (await supabase()).auth.resetPasswordForEmail(mail, { redirectTo: `${site}/auth/confirm?next=/reset` });
+    return { kind: "sent" };
+  }
+  const [row] = await asOwner((q) =>
+    q<{ id: string; encrypted_password: string | null }>("select id, encrypted_password from auth.users where lower(email) = $1", [mail]));
+  if (row) {
+    const exp = Math.floor(Date.now() / 1000) + RESET_TTL;
+    await sendLink(mail, `${site}/reset?token=${row.id}.${exp}.${resetSig(row.id, exp, row.encrypted_password)}`);
+  }
+  return { kind: "sent" };
+}
+
+/** Whether the reset page can show its form: a valid local token, or (Supabase) the session the email link opened. */
+export async function resetAllowed(token: string | undefined): Promise<boolean> {
+  if (env().PREMSETU_MODE === "supabase") return !!(await getUser());
+  return !!token && !!(await checkResetToken(token));
+}
+
+/** Sets the new password and signs the person in. */
+export async function resetPassword(token: string | undefined, password: string): Promise<boolean> {
+  if (env().PREMSETU_MODE === "supabase") {
+    const { error } = await (await supabase()).auth.updateUser({ password });
+    return !error;
+  }
+  const uid = token ? await checkResetToken(token) : null;
+  if (!uid) return false;
+  const hash = await hashPassword(password);
+  await asOwner((q) => q("update auth.users set encrypted_password = $2 where id = $1", [uid, hash]));
+  await setLocalCookie(uid);
+  return true;
+}
+
+/** Supabase mode: turns the code or token in an email link (confirm sign-up, reset password) into a session. */
+export async function completeEmailLink(params: URLSearchParams): Promise<boolean> {
+  if (env().PREMSETU_MODE !== "supabase") return false;
+  const sb = await supabase();
+  const code = params.get("code");
+  if (code) return !(await sb.auth.exchangeCodeForSession(code)).error;
+  const tokenHash = params.get("token_hash");
+  const type = params.get("type");
+  if (tokenHash && (type === "signup" || type === "recovery" || type === "email" || type === "email_change")) {
+    return !(await sb.auth.verifyOtp({ token_hash: tokenHash, type })).error;
+  }
+  return false;
 }
 
 export async function signOut() {

@@ -21,7 +21,10 @@ export function LoginForm({ next, lang }: { next: string; lang: Lang }) {
         {s.errors?.email && <p className="error">{s.errors.email}</p>}
       </div>
       <div className="field">
-        <label htmlFor="password">{t("login.password")}</label>
+        <div className="flex items-baseline justify-between gap-3">
+          <label htmlFor="password">{t("login.password")}</label>
+          <Link href="/forgot" className="text-sm font-semibold">{t("fp.link")}</Link>
+        </div>
         <PasswordField lang={lang} autoComplete="current-password" invalid={!!s.errors?.password} />
         {s.errors?.password && <p className="error">{s.errors.password}</p>}
       </div>

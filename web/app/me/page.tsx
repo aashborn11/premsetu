@@ -33,8 +33,8 @@ function Person({ r, children }: { r: InterestRow; children?: React.ReactNode })
   );
 }
 
-export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string }> }) {
-  const [{ paid, blocked }, v] = await Promise.all([searchParams, requireViewer()]);
+export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string }> }) {
+  const [{ paid, blocked, reset }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
   const [t, lang]: [T, string] = [await getT(), await getLang()];
@@ -125,6 +125,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <Link href="/browse" className="font-semibold">{t("me.startBrowsing")}</Link>
         </p>
       )}
+      {reset && <p className="notice notice-ok" role="status">{t("rp.done")}</p>}
       {blocked && (
         <p className="notice notice-ok" role="status">
           {t("me.blockedA")} <Link href="/me/account">{t("me.account")}</Link>.

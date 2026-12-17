@@ -74,3 +74,14 @@ export function buildUpiAlert(to: string, site: string, firstName: string, utr: 
   const lines = [`${first} says they paid ${rupeesText} by UPI.`, `UTR: ${utr}`, "Find it in the bank statement, then confirm or refuse it in Admin."];
   return { to, subject: `UPI payment to check: ${utr}`, text: [...lines, link].join("\n"), html: shell(`${lines.map((l) => para(l)).join("\n")}\n${button(link, "Open Admin")}`) };
 }
+
+/** The "choose a new password" link (local mode; Supabase sends its own). Works once, for 1 hour. */
+export function buildResetMail(to: string, link: string): Mail {
+  const en = ["Someone (we hope you) asked to reset your PremSetu password.", "Open this link within 1 hour to choose a new one. It works once.", "If it wasn't you, ignore this email: your password stays the same."];
+  const hi = ["किसी ने (उम्मीद है आपने) PremSetu का पासवर्ड बदलने को कहा है।", "नया पासवर्ड चुनने के लिए यह लिंक 1 घंटे के अंदर खोलें। यह एक ही बार चलता है।", "अगर यह आप नहीं थे, तो इस ईमेल को अनदेखा करें: आपका पासवर्ड नहीं बदलेगा।"];
+  const text = [...en, link, "", ...hi].join("\n");
+  const html = shell(`${en.map((l) => para(l)).join("\n")}
+${button(link, "Choose a new password")}
+<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
+  return { to, subject: "Reset your PremSetu password", text, html };
+}

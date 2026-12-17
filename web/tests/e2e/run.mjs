@@ -632,6 +632,47 @@ await check('demo site: notice and one-tap sample accounts (skipped off the demo
   await p.screenshot({ path: 'shots/30-demo-login.png' });
   await p.browserContext().close();
 });
+await check('forgot password: a one-time link by email, then log in with the new password', async () => {
+  const mark = (await mails()).length;
+  const p = await fresh();
+  await go(p, '/login');
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('a[href="/forgot"]')]);
+  await p.type('#email', NEW_EMAIL);
+  await clickButton(p, 'Send me a link');
+  await p.waitForFunction(() => document.body.innerText.includes('If there is an account for that email'), { timeout: 10000 });
+  // Same answer for an email with no account, and no email is written for it.
+  await go(p, '/forgot');
+  await p.type('#email', `nobody.${stamp}@example.test`);
+  await clickButton(p, 'Send me a link');
+  await p.waitForFunction(() => document.body.innerText.includes('If there is an account for that email'), { timeout: 10000 });
+  const m = await mailTo(NEW_EMAIL, 'Reset your PremSetu password', mark);
+  assert(!(await mails()).slice(mark).some((x) => x.to.startsWith('nobody.')), 'a reset email went to an unknown address');
+  const link = new URL(m.text.match(/https?:\/\/\S+\/reset\?token=\S+/)[0]);
+  await go(p, link.pathname + link.search);
+  await p.type('#password', 'weak');
+  await clickButton(p, 'Save new password');
+  await p.waitForSelector('#password[aria-invalid=true], .error', { timeout: 10000 });
+  await p.$eval('#password', (e) => { e.value = ''; });
+  await p.type('#password', 'Kavya5678');
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), clickButton(p, 'Save new password')]);
+  await until(p, () => location.pathname === '/me', { timeout: 15000 });
+  assert((await text(p)).includes('Your password is changed'), 'no confirmation after reset');
+  // The link works once.
+  await go(p, link.pathname + link.search);
+  assert((await text(p)).includes('expired or was already used'), 'reset link worked twice');
+  // Old password refused, new one works.
+  const q = await fresh();
+  await go(q, '/login');
+  await q.type('#email', NEW_EMAIL);
+  await q.type('#password', NEW_PW);
+  await submit(q);
+  assert(q.url().includes('/login'), 'old password still works');
+  await go(q, '/login');
+  await q.type('#email', NEW_EMAIL);
+  await q.type('#password', 'Kavya5678');
+  await submit(q);
+  assert(!q.url().includes('/login'), 'new password does not work');
+});
 await check('deleting the account removes the profile', async () => {
   await go(kavya, '/me/account');
   await kavya.type('#confirm', 'DELETE');

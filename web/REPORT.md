@@ -751,3 +751,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Fonts were the slow part (≈480 KB preloaded). Dropped the unused Fraunces "SOFT" axis (120 KB → 67 KB) and Mukta (Hindi) is no longer preloaded: browsers fetch it only when Devanagari text is on the page. LCP: home 5.7 s → 4.3 s, browse 4.9 s → 3.8 s (simulated slow 4G; demo database adds server time).
 - Browse: the result count is now an h2 (inside the live region), so card headings follow in order. Browse accessibility 98 → 100.
 - Checks: tsc, eslint, unit, build, e2e 41/41.
+
+## Round 38: forgotten password (a missing basic), Supabase email links
+- New "Forgot password?" link on login → `/forgot` (email) → email with a link → `/reset` (new password, live rules checklist) → logged in on My PremSetu with a confirmation. English + Hindi; email is bilingual.
+- Safe by design: the answer is the same whether or not the email has an account (and no email is sent for unknown ones); 5 requests per email per 15 minutes; local-mode links are signed, expire in 1 hour and stop working once used (the signature covers the current password hash, so no new table). Demo site explains it sends no emails.
+- Supabase mode: password reset uses Supabase's own email. Found and fixed a go-live gap: nothing turned Supabase email links (sign-up confirmation too) into a session. New `/auth/confirm` route handles both `code` and `token_hash` links. **Needs you at go-live:** add `<site>/auth/confirm` to Supabase's Redirect URLs (CLAUDE.md, Going live).
+- New e2e check (reset journey, unknown email gets nothing, link works once, old password refused, new one works): 42/42.

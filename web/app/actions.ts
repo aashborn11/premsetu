@@ -9,7 +9,9 @@ import { randomUUID } from "node:crypto";
 import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
 import { z } from "zod";
-import { deleteAccount, demoSignIn, signIn, signOut, signUp } from "@/lib/auth";
+import { deleteAccount, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
+import { sendMail } from "@/lib/mail";
+import { buildResetMail } from "@/lib/mail-text";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
@@ -20,7 +22,7 @@ import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
 import { localise } from "@/lib/i18n-dict";
-import { fieldErrors, interestNoteSchema, loginSchema, prefsSchema, profileSchema, promptsSchema, registerSchema, reportSchema } from "@/lib/validation";
+import { fieldErrors, interestNoteSchema, loginSchema, password, prefsSchema, profileSchema, promptsSchema, registerSchema, reportSchema } from "@/lib/validation";
 
 // Every action: validate with Zod, take the user id from the session (never from
 // the form), and let the database's own rules have the final say.
@@ -65,6 +67,29 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   const res = await signIn(parsed.data.email, parsed.data.password);
   if (!res.ok) return out({ errors: { form: res.error }, values: values(fd) });
   redirect(safeNext(fd.get("next"), "/me"));
+}
+
+const emailOnly = z.object({ email: z.string().trim().toLowerCase().email("Enter a valid email address.") });
+
+export async function forgotPasswordAction(_: FormState, fd: FormData): Promise<FormState> {
+  const parsed = emailOnly.safeParse({ email: fd.get("email") });
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
+  const res = await requestPasswordReset(parsed.data.email, async (to, link) => {
+    await sendMail(buildResetMail(to, link)).catch((e) => console.error("reset mail failed", e));
+  });
+  if (res.kind === "limited") return out({ errors: { email: "Too many requests for this email. Please wait 15 minutes and try again." }, values: values(fd) });
+  if (res.kind === "demo") return out({ errors: { email: "This demo site does not send emails. Use one of the sample accounts on the login page." }, values: values(fd) });
+  return out({ ok: true, message: "If there is an account for that email, we have sent a link to choose a new password. It works for 1 hour." });
+}
+
+export async function resetPasswordAction(_: FormState, fd: FormData): Promise<FormState> {
+  const parsed = z.object({ password }).safeParse({ password: fd.get("password") });
+  if (!parsed.success) return out({ errors: fieldErrors(parsed.error) });
+  const token = typeof fd.get("token") === "string" ? String(fd.get("token")) : undefined;
+  if (!(await resetPassword(token, parsed.data.password))) {
+    return out({ errors: { form: "This link has expired or was already used. Ask for a new one." } });
+  }
+  redirect("/me?reset=1");
 }
 
 /** Demo site only: sign in as a sample account with one tap. */

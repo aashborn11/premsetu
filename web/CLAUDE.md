@@ -31,7 +31,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - `tests/db/`: 60 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 41 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 42 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -81,6 +81,10 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Prompts: `profiles.prompts` jsonb, checked by `prompts_ok()` (max 3, fixed question ids = `PROMPT_IDS` in
   `lib/fields.ts`, 1–200 chars, no extra keys). On profiles, so review, RLS and the export cover them; never in `profile_cards`.
   Answers are checked with `hasContactDetails` like "about".
+- Forgotten password: `/forgot` never says whether an email has an account; 5 requests per email per 15 min
+  (`login_allowed`/`note_login`, key `reset:<email>`). Local mode: stateless link token `<uid>.<exp>.<HMAC>` whose
+  signature covers a hash of the current password hash, so it works once and for 1 hour; no table. Supabase mode:
+  Supabase's own email; its links land on `/auth/confirm` (code or token_hash → session → `next`). Demo: no emails.
 - Shortlist rows are private; you can only save profiles whose card you can see and whose gender you seek.
 
 ## Conventions
@@ -106,6 +110,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 2. Cashfree → `PAYMENT_PROVIDER=cashfree`, `CASHFREE_*` keys, webhook URL
    `<site>/api/payments/webhook/cashfree`. The app refuses the mock gateway in production.
    UPI direct: `UPI_ID`, `UPI_PAYEE`, `ADMIN_EMAIL` (works with or without Cashfree; `none` = UPI only).
+   In Supabase → Authentication → URL configuration: Site URL = the live site, and add `<site>/auth/confirm` to
+   Redirect URLs (sign-up confirmation and password reset links come back there).
 3. Vercel project `premsetu-web`: Root Directory **`web`** (the folder inside the repo), Framework Next.js,
    no Output Directory override. `web/vercel.json` pins framework, install and build commands. Lawyer review of the legal pages.
 
