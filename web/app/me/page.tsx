@@ -252,7 +252,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                       {phone ? (
                         // Matched members: reach them from here (the number is theirs to see, by RLS).
                         <div className="flex gap-2 ml-auto">
-                          <a href={`tel:${phone}`} className="btn btn-quiet px-3" aria-label={t("mt.call", { name: r.name })}><Phone size={18} aria-hidden="true" /></a>
+                          <a href={`tel:${phone}`} className="btn btn-secondary px-3" aria-label={t("mt.call", { name: r.name })}><Phone size={18} aria-hidden="true" /></a>
                           <a href={whatsappLink(phone, t("wa.hello", { name: r.name }))} target="_blank" rel="noopener noreferrer"
                             className="btn btn-secondary" aria-label={t("wa.label", { name: r.name })}>
                             <MessageCircle size={17} aria-hidden="true" />WhatsApp

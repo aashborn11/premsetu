@@ -833,3 +833,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 ## Round 54: call or WhatsApp a match straight from My PremSetu
 - Each row in Matches now has a call button and a "WhatsApp" button (same typed greeting as on the profile) instead of "See number" → profile → number. Numbers come from `visiblePhones()`, which reads `profile_contacts` as the viewer, so RLS hands back only numbers this person may see (matched members); anyone else keeps the "See number" link.
 - e2e: Rohan's Matches list has call and WhatsApp links for Kavya after the match: 45/45.
+
+## Round 55: polish on the new contact buttons
+- Matches list: the call button now has the same outline as the WhatsApp button next to it (it looked like a stray icon).
+- "It's a match!" copy now says "call or WhatsApp to introduce your families" (Hindi too), matching its two buttons. Phone screenshot checked.
+- Checks: tsc, eslint, unit 28, build, e2e 45/45.
