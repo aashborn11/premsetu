@@ -895,3 +895,4 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Browsers without View Transitions (older Safari/Firefox) simply swap pages as before; reduced-motion users get no animation.
 - e2e found that a click during the 0.3s transition is swallowed (the browser draws the transition on top). People don't click that fast, but the robot does: `clickButton` now waits for transitions to finish, and the forgot-password check waits for the new page's form instead of only the URL.
 - Checks: tsc, eslint, unit 28, build, e2e 47/47.
+- Also ran the whole e2e suite against demo mode (what the public demo runs): it caught that Round 59's new sample-account rows (name and role on two lines) no longer matched the demo check's button text. The check now finds Rohan's row by its account and checks the role text: 47/47 on demo and on local Postgres.
