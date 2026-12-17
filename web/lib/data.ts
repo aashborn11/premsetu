@@ -504,6 +504,15 @@ export async function myInterests(uid: string) {
   });
 }
 
+/** Phone numbers for these people that the viewer may see (RLS on profile_contacts: owner, admins,
+ *  and matched members); anyone else is simply missing from the map. */
+export async function visiblePhones(uid: string, ids: string[]): Promise<Map<string, string>> {
+  if (!ids.length) return new Map();
+  const rows = await asUser(uid, (q) =>
+    q<{ id: string; phone: string }>(`select id, phone from public.profile_contacts where id = any($1::uuid[])`, [ids]));
+  return new Map(rows.map((r) => [r.id, r.phone]));
+}
+
 export async function reportProfile(uid: string, reportedId: string, reason: string) {
   await asUser(uid, (q) =>
     q(`insert into public.reports (reporter_id, reported_id, reason) values (auth.uid(), $1, $2)

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, savedIds, suggestions, type InterestRow } from "@/lib/data";
+import { getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { whatsappLink } from "@/lib/fields";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { requireViewer } from "@/lib/session";
 import {
@@ -9,7 +10,7 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
-import { Bookmark, Camera, ChevronRight, MessageSquareQuote, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bookmark, Camera, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
@@ -38,6 +39,7 @@ async function Person({ r, children }: { r: InterestRow; children?: React.ReactN
 export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string }> }) {
   const [{ paid, blocked, reset }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
+  const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
   const [t, lang]: [T, string] = [await getT(), await getLang()];
   if (!p) {
@@ -243,11 +245,25 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </EmptyState>
             ) : (
               <ul className="divide-y divide-line">
-                {ints.matches.map((r) => (
-                  <Person key={r.id} r={r}>
-                    <Link href={`/p/${r.other_id}`} className="btn btn-secondary">{t("me.seeNumber")}</Link>
-                  </Person>
-                ))}
+                {ints.matches.map((r) => {
+                  const phone = phones.get(r.other_id);
+                  return (
+                    <Person key={r.id} r={r}>
+                      {phone ? (
+                        // Matched members: reach them from here (the number is theirs to see, by RLS).
+                        <div className="flex gap-2 ml-auto">
+                          <a href={`tel:${phone}`} className="btn btn-quiet px-3" aria-label={t("mt.call", { name: r.name })}><Phone size={18} aria-hidden="true" /></a>
+                          <a href={whatsappLink(phone, t("wa.hello", { name: r.name }))} target="_blank" rel="noopener noreferrer"
+                            className="btn btn-secondary" aria-label={t("wa.label", { name: r.name })}>
+                            <MessageCircle size={17} aria-hidden="true" />WhatsApp
+                          </a>
+                        </div>
+                      ) : (
+                        <Link href={`/p/${r.other_id}`} className="btn btn-secondary">{t("me.seeNumber")}</Link>
+                      )}
+                    </Person>
+                  );
+                })}
               </ul>
             )}
           </section>

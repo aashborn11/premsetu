@@ -377,6 +377,8 @@ await check('the receiver accepts → both see each other\'s number', async () =
   await go(rohan, '/me');
   const inList = await rohan.$eval(`section[aria-labelledby=matches-h] img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(inList, 'the Matches list shows initials instead of the match\'s photo');
+  assert(await rohan.$('section[aria-labelledby=matches-h] a[href^="https://wa.me/919123456780?text="]') && await rohan.$('section[aria-labelledby=matches-h] a[href="tel:+919123456780"]'),
+    'no call / WhatsApp on the Matches list');
   await go(rohan, `/p/${newId}`);
   // Tapping a photo opens the full-screen viewer; arrows move; Escape closes.
   await rohan.click('section[aria-labelledby=more-photos] a[data-lightbox]');

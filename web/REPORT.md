@@ -829,3 +829,7 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 ## Round 53: real photos in your Matches and Interest lists
 - My PremSetu's Matches / Interest received / Interest sent lists always showed initials, even for people whose photo you may see. They now show the photo whenever the database's photo rule allows it (`photo_visible`, the same rule as cards and the shortlist): members see members' photos, "matches only" photos appear once you match, non-members still see initials. Photos still load only through `/api/photo`.
 - e2e: after the match, Rohan's Matches list shows Kavya's ("matches only") photo: 45/45.
+
+## Round 54: call or WhatsApp a match straight from My PremSetu
+- Each row in Matches now has a call button and a "WhatsApp" button (same typed greeting as on the profile) instead of "See number" → profile → number. Numbers come from `visiblePhones()`, which reads `profile_contacts` as the viewer, so RLS hands back only numbers this person may see (matched members); anyone else keeps the "See number" link.
+- e2e: Rohan's Matches list has call and WhatsApp links for Kavya after the match: 45/45.
