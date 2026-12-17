@@ -15,8 +15,8 @@ export function PasswordForm({ lang }: { lang: Lang }) {
     <form key={s.ok ? key : undefined} action={action} className="grid gap-4">
       <div className="field">
         <label htmlFor="current">{t("cp.current")}</label>
-        <input id="current" name="current" type="password" className="input" autoComplete="current-password" required
-          aria-invalid={!!s.errors?.current || undefined} aria-describedby={s.errors?.current ? "current-err" : undefined} />
+        <PasswordField lang={lang} id="current" name="current" autoComplete="current-password"
+          invalid={!!s.errors?.current} describedBy={s.errors?.current ? "current-err" : undefined} />
         {s.errors?.current && <p id="current-err" className="error">{s.errors.current}</p>}
       </div>
       <div className="field">

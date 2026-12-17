@@ -23,7 +23,8 @@ function Person({ r, children }: { r: InterestRow; children?: React.ReactNode })
   return (
     <li className="flex flex-wrap items-center gap-3 py-3.5">
       <Avatar id={r.other_id} name={r.name} showPhoto={false} size={52} />
-      <div className="grid min-w-0 flex-1">
+      {/* At least ~10rem for the name: on narrow phones the status and buttons wrap below instead of squeezing it. */}
+      <div className="grid min-w-0 flex-1 basis-40">
         <Link href={`/p/${r.other_id}`} className="font-bold text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
         {r.city && <span className="text-sm text-muted">{r.city}</span>}
         {r.note && <blockquote className="quote mt-1">{r.note}</blockquote>}
@@ -85,7 +86,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               <ul className="divide-y divide-line">
                 {ints.received.map((r) => (
                   <Person key={r.id} r={r}>
-                    <form action={answerInterestAction} className="flex gap-2">
+                    <form action={answerInterestAction} className="flex gap-2 w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
                       <input type="hidden" name="id" value={r.id} />
                       <SubmitButton name="answer" value="accept">{t("common.accept")}</SubmitButton>
                       <SubmitButton name="answer" value="decline" className="btn btn-secondary">{t("common.decline")}</SubmitButton>
@@ -266,9 +267,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {ints.sent.map((r) => (
                   <Person key={r.id} r={r}>
                     {r.status === "pending" ? (
-                      <form action={withdrawInterestAction}>
+                      <form action={withdrawInterestAction} className="flex items-center gap-2 ml-auto">
                         <input type="hidden" name="id" value={r.id} />
-                        <span className="badge badge-warn mr-2">{t("me.waiting")}</span>
+                        <span className="badge badge-warn">{t("me.waiting")}</span>
                         <SubmitButton className="btn btn-quiet" pending="…">{t("me.withdraw")}</SubmitButton>
                       </form>
                     ) : (

@@ -5,8 +5,11 @@ import { Check, Eye, EyeOff } from "lucide-react";
 import { translator, type Lang } from "@/lib/i18n-dict";
 
 /** Password input with a show/hide button and (sign-up) a live checklist of the rules. */
-export function PasswordField({ lang, autoComplete, rules = false, invalid, describedBy }: {
+export function PasswordField({ lang, autoComplete, rules = false, invalid, describedBy, id = "password", name = "password" }: {
   lang: Lang;
+  /** Defaults to "password"; set both for a second password box on the same form. */
+  id?: string;
+  name?: string;
   autoComplete: "current-password" | "new-password";
   rules?: boolean;
   invalid?: boolean;
@@ -25,8 +28,8 @@ export function PasswordField({ lang, autoComplete, rules = false, invalid, desc
     <>
       <div className="relative">
         <input
-          id="password"
-          name="password"
+          id={id}
+          name={name}
           type={show ? "text" : "password"}
           className="input pr-12"
           autoComplete={autoComplete}

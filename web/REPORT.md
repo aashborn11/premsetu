@@ -803,3 +803,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Account and privacy (≈3,900px tall on a phone, 7 sections): the same sticky jump bar as the profile editor (Who sees what · Photo · Emails · Blocked · Password · Your data · Delete account). English + Hindi.
 - Bug: links to a section of another page (Membership → "See your matches" → `/me#matches-h`, the tips on My PremSetu → editor sections, profile preview → photo setting) opened the page at the top, because the section streams in after Next.js tries to scroll. A small `HashScroll` helper in the layout waits for the section and scrolls to it. Section offsets (`scroll-mt-*`) retuned to the new page scroll padding, so jumps stop just under the header (and jump bar) everywhere.
 - e2e: the UPI member check taps "See your matches" and asserts the Matches heading is in view: 44/44.
+
+## Round 48: interest rows on small phones, show/hide on every password box
+- My PremSetu, "Interest you received/sent": on a 360px phone the name column was squeezed by the buttons ("Sneha," / "31" on two lines). The name now keeps at least ~10rem; Accept/Decline drop below as two full-width buttons, and "Waiting · Withdraw" sits on its own line at the right.
+- Change password: "Current password" now has the same show/hide eye as "New password" (one `PasswordField` component, with id/name props).
+- Checks: tsc, eslint, build, e2e 44/44.
