@@ -17,6 +17,7 @@ import { PhotoStrip } from "@/components/photo-strip";
 import { Lightbox } from "@/components/lightbox";
 import { ActiveBadge } from "@/components/active-badge";
 import { Portrait } from "@/components/portrait";
+import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { NoteComposer } from "@/components/note-composer";
 import { SuggestionCard } from "@/components/suggestion-card";
@@ -144,7 +145,22 @@ export default async function ProfilePage({ params, searchParams }: {
               <Heart key={`${l}${tp}`} size={sz as number} fill="currentColor" aria-hidden="true"
                 className={`absolute ${l} ${tp} text-white/25 motion-safe:animate-float`} style={{ animationDelay: d as string }} />
             ))}
-            <p className="badge badge-glass justify-self-start text-rose-ink"><HeartHandshake size={14} aria-hidden="true" />PremSetu</p>
+            {/* One short confetti burst (skipped with reduced motion). */}
+            <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-16 motion-reduce:hidden">
+              {Array.from({ length: 16 }, (_, i) => {
+                const a = (i / 16) * Math.PI * 2;
+                const d = 110 + (i % 4) * 28;
+                return <span key={i} className="confetti" style={{ "--x": `${Math.round(Math.cos(a) * d)}px`, "--y": `${Math.round(Math.sin(a) * d * 0.7)}px`,
+                  "--r": `${(i * 47) % 360}deg`, background: ["#fff", "#ffd27a", "#ffb3c9", "#ff9a6b"][i % 4], animationDelay: `${(i % 3) * 40}ms` } as React.CSSProperties} />;
+              })}
+            </span>
+            {mine && (
+              <div className="flex items-center" aria-hidden="true">
+                <span className="rounded-full ring-4 ring-white/85 -rotate-6 shadow-lg"><Avatar id={mine.id} name={mine.full_name} showPhoto={!!mine.photo_path} size={76} alt="" /></span>
+                <span className="relative z-10 -mx-3 grid place-items-center size-11 rounded-full bg-white text-rose shadow-lg heart-pop"><Heart size={22} fill="currentColor" /></span>
+                <span className="rounded-full ring-4 ring-white/85 rotate-6 shadow-lg"><Avatar id={p.id} name={p.full_name} showPhoto={showPhoto} size={76} alt="" /></span>
+              </div>
+            )}
             <h2 id="matched-h" className="text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
             <p className="text-lg text-white/90 max-w-xl">{t("mt.body", { name: first! })}</p>
             {phone && (
@@ -349,7 +365,7 @@ export default async function ProfilePage({ params, searchParams }: {
                   </p>
                   </>
                 ) : (
-                  <p className="text-muted">{t("p.phoneLater")}</p>
+                  <p className="text-muted">{viewer?.isMember ? t("p.phoneNone") : t("p.phoneLater")}</p>
                 )}
               </>
             ) : interest === "sent" ? (

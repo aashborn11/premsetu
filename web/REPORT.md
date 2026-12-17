@@ -902,3 +902,9 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - "Interest you received" is redesigned like Hinge's Likes: a big rounded photo/portrait, "Name, age", "city · 5 hours ago", their note as a speech bubble, then two equal big buttons (♥ Accept / Decline) and "See Harleen's profile". It was a small avatar squeezed beside the note. English + Hindi time words ("5 hours ago", "कल").
 - Found while testing: at 360px the "Answer the interest waiting for you" button in an empty state was 58px too wide. Empty-state buttons now wrap their label.
 - e2e: the demo check asserts Rohan has an interest to accept. 47/47 on local Postgres and on demo mode.
+
+## Round 65: "It's a match!" feels like one
+- The match moment now opens with both people side by side (your photo/portrait, a white heart that pops, theirs), like the classic dating-app match screen, plus one short confetti burst in the brand colours (skipped with reduced motion). Then Call / WhatsApp / safety line as before.
+- Demo data: the sample senders have phone numbers, so accepting in the demo shows the Call and WhatsApp buttons (before, Rohan saw "shows here when you are a member" although he is one).
+- If a matched member has no phone on file (shouldn't happen for real accounts, which need one to sign up), members now read "There is no phone number on their profile yet…" instead of being told to become a member.
+- Checks: tsc, eslint, unit 28, build, e2e 47/47 on local Postgres and on demo mode.

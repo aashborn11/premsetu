@@ -750,6 +750,7 @@ const en = {
   "ago.days": "{n} days ago",
   "rc.note": "{name} wrote:",
   "rc.see": "See {name}'s profile",
+  "p.phoneNone": "There is no phone number on their profile yet. We will show it here as soon as they add one.",
 };
 
 export type Key = keyof typeof en;
@@ -1493,6 +1494,7 @@ const hi: Record<Key, string> = {
   "ago.days": "{n} दिन पहले",
   "rc.note": "{name} ने लिखा:",
   "rc.see": "{name} की प्रोफ़ाइल देखें",
+  "p.phoneNone": "इनकी प्रोफ़ाइल पर अभी फ़ोन नंबर नहीं है। जैसे ही वे जोड़ेंगे, यहाँ दिख जाएगा।",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

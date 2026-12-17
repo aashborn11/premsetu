@@ -6,6 +6,13 @@ update public.profiles set is_member = true, member_since = now() - interval '9 
   where id in ('00000000-0000-4000-8000-000000002004', '00000000-0000-4000-8000-000000001005', '00000000-0000-4000-8000-000000002005');
 -- (Not Priya or Karan: the e2e suite pays for membership as them, so they must start as non-members.)
 
+-- Phone numbers for the senders (every real account has one from sign-up), so accepting shows Call / WhatsApp.
+insert into public.profile_contacts (id, phone) values
+  ('00000000-0000-4000-8000-000000002004', '+919876500014'),
+  ('00000000-0000-4000-8000-000000001005', '+919876500005'),
+  ('00000000-0000-4000-8000-000000002005', '+919876500015')
+on conflict (id) do nothing;
+
 insert into public.interests (from_id, to_id, status, note, created_at) values
   -- Harleen → Rohan
   ('00000000-0000-4000-8000-000000002004', '00000000-0000-4000-8000-000000001001', 'pending',
