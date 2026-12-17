@@ -692,19 +692,32 @@ await check('phone-width pages do not scroll sideways', async () => {
   await kavya.screenshot({ path: 'shots/07-mobile-home.png', fullPage: true });
 });
 // Demo site only (start:demo / Vercel): a notice on every page and one-tap sample logins.
+let demoSite = false; // the demo sends no emails, so the email-link checks below test that answer instead
 await check('demo site: notice and one-tap sample accounts (skipped off the demo)', async () => {
   const p = await fresh();
   await go(p, '/');
   if (!(await p.$('.demo-banner'))) { await p.browserContext().close(); return; }
+  demoSite = true;
   assert((await text(p)).includes('not real people'), 'demo notice text missing');
   await go(p, '/login');
   await clickButton(p, 'Rohan · member, matched with Aditi');
   await until(p, () => location.pathname === '/me', { timeout: 10000 });
   assert((await text(p)).includes('Rohan'), 'not signed in as Rohan');
+  await p.waitForNetworkIdle({ idleTime: 300, timeout: 10000 }).catch(() => {});
   await p.screenshot({ path: 'shots/30-demo-login.png' });
   await p.browserContext().close();
 });
 await check('forgot password: a one-time link by email, then log in with the new password', async () => {
+  if (demoSite) {
+    // No emails on the demo: the form says so and points to the sample accounts.
+    const d = await fresh();
+    await go(d, '/forgot');
+    await d.type('#email', NEW_EMAIL);
+    await clickButton(d, 'Send me a link');
+    await d.waitForFunction(() => document.body.innerText.includes('does not send emails'), { timeout: 10000 });
+    await d.browserContext().close();
+    return;
+  }
   const mark = (await mails()).length;
   const p = await fresh();
   await go(p, '/login');
@@ -746,17 +759,21 @@ await check('forgot password: a one-time link by email, then log in with the new
   assert(!q.url().includes('/login'), 'new password does not work');
 });
 await check('change password: other browsers are signed out, this one stays in', async () => {
-  // kavya's original browser was signed in before the reset above: that session must be gone.
-  await go(kavya, '/me');
-  assert(kavya.url().includes('/login'), 'an old session survived the password reset');
-  await go(kavya, '/login');
-  await kavya.type('#email', NEW_EMAIL);
-  await kavya.type('#password', 'Kavya5678');
-  await submit(kavya);
+  // On the demo there was no reset (no emails), so the password is still the sign-up one.
+  const cur = demoSite ? NEW_PW : 'Kavya5678';
+  if (!demoSite) {
+    // kavya's original browser was signed in before the reset above: that session must be gone.
+    await go(kavya, '/me');
+    assert(kavya.url().includes('/login'), 'an old session survived the password reset');
+    await go(kavya, '/login');
+    await kavya.type('#email', NEW_EMAIL);
+    await kavya.type('#password', cur);
+    await submit(kavya);
+  }
   const other = await fresh();
   await go(other, '/login');
   await other.type('#email', NEW_EMAIL);
-  await other.type('#password', 'Kavya5678');
+  await other.type('#password', cur);
   await submit(other);
   await go(kavya, '/me/account');
   await kavya.type('#current', 'Wrong1234');
@@ -765,7 +782,7 @@ await check('change password: other browsers are signed out, this one stays in',
   await kavya.waitForSelector('#current-err', { timeout: 10000 });
   await kavya.$eval('#current', (e) => { e.value = ''; });
   await kavya.$eval('#password', (e) => { e.value = ''; });
-  await kavya.type('#current', 'Kavya5678');
+  await kavya.type('#current', cur);
   await kavya.type('#password', 'Kavya9012');
   await clickButton(kavya, 'Change password');
   await kavya.waitForFunction(() => document.body.innerText.includes('Password changed.'), { timeout: 10000 });

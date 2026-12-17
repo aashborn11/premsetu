@@ -821,3 +821,7 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 ## Round 51: "Recently active first" for members
 - Browse → More filters → Order: members can now pick "Recently active first" (Hindi too), like dating apps that surface people who will actually reply. Ordered by the existing `active_days()` (members only, day precision, nothing older than 14 days), so it shows no more than the "Active today / this week" badges already do. Visitors and non-members are not offered it, and a hand-typed `?sort=active` falls back to the normal order for them.
 - New e2e check (members' list is in activity order; visitors have no such option): 45/45.
+
+## Round 52: the browser tests pass on the demo database too
+- The public demo (Vercel, `start:demo`) had not been run through the e2e suite this session. Doing so found two checks that assumed emails are sent; the demo deliberately sends none. On the demo they now check the demo answer instead ("This demo site does not send emails…") and change the sign-up password. The demo-login screenshot also waits for the page to finish loading (an old copy showed it unstyled, mid-load).
+- e2e: 45/45 against `start:local` and 45/45 against `start:demo`.
