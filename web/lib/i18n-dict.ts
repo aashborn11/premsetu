@@ -708,6 +708,8 @@ const en = {
   "yl.members": "Members see",
   "yl.others": "Everyone else sees",
   "yl.privacy": "Choose who sees your photo",
+  "browse.filtersBtn": "Filters",
+  "browse.filtersOn": "{n} filters on",
 };
 
 export type Key = keyof typeof en;
@@ -1409,6 +1411,8 @@ const hi: Record<Key, string> = {
   "yl.members": "सदस्यों को",
   "yl.others": "बाकी सबको",
   "yl.privacy": "चुनें कि आपकी फ़ोटो कौन देखे",
+  "browse.filtersBtn": "फ़िल्टर",
+  "browse.filtersOn": "{n} फ़िल्टर लगे हैं",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

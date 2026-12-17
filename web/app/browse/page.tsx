@@ -6,6 +6,7 @@ import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
 import { EmptyState } from "@/components/empty-state";
+import { FilterToggle } from "@/components/filter-toggle";
 import { FileSearch, SearchX, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getT } from "@/lib/i18n";
@@ -73,6 +74,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (viewer?.isMember && f.diet) chips.push({ label: optLabel(t, f.diet) ?? f.diet, href: without("diet") });
   if (viewer?.isMember && f.tongue) chips.push({ label: f.tongue, href: without("tongue") });
   if (f.photo) chips.push({ label: t("browse.withPhoto"), href: without("photo") });
+  // One line for the phone filter bar: the main three always, then any extra filter that is on.
+  const summary = [
+    `${f.minAge}–${f.maxAge}`,
+    f.religion ? relLabel(t, f.religion) ?? f.religion : t("browse.any"),
+    f.state || t("browse.anywhere"),
+    ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), f.tongue] : []),
+    f.photo ? t("browse.withPhoto") : null,
+  ].filter(Boolean).join(" · ");
   const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort === "age");
   const title = viewer?.seeking === "female" ? t("browse.title.female") : viewer?.seeking === "male" ? t("browse.title.male") : t("browse.title.profiles");
 
@@ -92,7 +101,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         )}
       </div>
 
-      <form method="get" className="card p-4 sm:p-5 grid gap-4" aria-label={t("browse.filter")}>
+      <form method="get" className="card p-3 sm:p-5 grid gap-4" aria-label={t("browse.filter")}>
+       <FilterToggle label={t("browse.filtersBtn")} count={chips.length} countLabel={t("browse.filtersOn", { n: chips.length })}
+         summary={summary}>
        <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end">
         <div className="field">
           <label htmlFor="minAge">{t("browse.ageFrom")}</label>
@@ -165,6 +176,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             </label>
           </div>
         </details>
+       </FilterToggle>
       </form>
 
       {(chips.length > 0 || (total > 0 && cards.length > 0)) && (

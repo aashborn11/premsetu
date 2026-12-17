@@ -65,11 +65,13 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
         )}
       </div>
       <div className="grid gap-1 p-3 sm:p-4 min-w-0">
-        <h3 className="font-bold text-[0.98rem] sm:text-[1.05rem] leading-tight flex items-center gap-1.5">
-          <Link href={`/p/${card.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] truncate">
-            {card.name}, {card.age}
+        <h3 className="font-bold text-[0.98rem] sm:text-[1.05rem] leading-tight">
+          {/* The name may shorten; the age and tick never do. All inline (not flex), so "Name, 29" stays one
+              phrase for screen readers and copy; the block link gives the name's max-width a real size. */}
+          <Link href={`/p/${card.id}`} className="block text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] whitespace-nowrap overflow-hidden">
+            <span className="inline-block max-w-[calc(100%-4.1em)] truncate align-bottom">{card.name}</span>, {card.age}
+            <BadgeCheck size={17} className="inline-block text-rose ml-1.5 align-[-3px]" aria-label={t("sc.checked")} role="img" />
           </Link>
-          <BadgeCheck size={17} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" />
         </h3>
         {place && (
           <p className="text-sm text-muted flex items-center gap-1 min-w-0">

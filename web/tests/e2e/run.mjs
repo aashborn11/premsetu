@@ -629,6 +629,13 @@ await check('nothing scrolls sideways on a small phone (360px)', async () => {
     return bad;
   };
   const bad = [...await wide(null)];
+  // Phones: browse filters fold into one bar that opens on tap.
+  await go(p, '/browse?religion=Hindu');
+  assert(!(await p.$eval('#filters-panel', (e) => e.offsetHeight)), 'filters not folded on a phone');
+  const bar = await p.$('button[aria-controls="filters-panel"]');
+  assert((await bar.evaluate((e) => e.innerText)).includes('Hindu'), 'filter bar does not say what is set');
+  await bar.click();
+  await p.waitForFunction(() => document.querySelector('#filters-panel').offsetHeight > 0, { timeout: 5000 });
   await login(p, 'arjun@premsetu.test');
   bad.push(...await wide('arjun'));
   assert(!bad.length, `pages wider than the phone: ${bad.join(', ')}`);

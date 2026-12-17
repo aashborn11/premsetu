@@ -777,3 +777,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Cause: CSS grids without a column template size to their widest content. Fix at the root: every `.grid` now defaults to one shrinkable column (base layer; any `grid-cols-*` still wins). Plus: long button labels may wrap (`btn-wrap`), the contact facts list wraps long emails, the UPI step wraps long UPI IDs.
 - Re-checked: no page wider than the screen at 320 or 360px, signed out, member and non-member, both languages; desktop and phone screenshots unchanged otherwise.
 - New e2e check (8 public + 6 signed-in pages at 360px): 44/44.
+
+## Round 43: phone browse puts people first
+- Browse on phones: the four filter boxes and buttons used to fill the whole first screen. They now fold into one "Filters" bar showing what is set ("18–60 · Hindu · Anywhere") and how many filters are on; tap to open the same form. Tablets and desktop are unchanged. Results start on the first screen, like Airbnb or any dating app.
+- Cards: long names used to cut off the age ("Harleen Kaur, …"). Now the name shortens and the age and tick always show. Kept inline so screen readers still hear "Harleen Kaur, 32" as one phrase (flex would have split it).
+- e2e: the 360px check also opens the phone filter bar: 44/44.
