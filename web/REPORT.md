@@ -688,3 +688,10 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - On phones the sticky "Save profile" bar sits above the bottom tab bar instead of under it; full-width save button on phones.
 - Section legends use the small rose eyebrow style; larger profile photo.
 - Checks: tsc, eslint, unit 19/19, db 57/57, build, e2e 40/40.
+
+## Round 27: preferences, account, safety, 404
+- Preferences: religion, marital status and state checkboxes are now tappable pill chips (✓ when picked), like modern dating apps' filter pickers. They are still real checkboxes, so keyboard and screen readers work as before.
+- Account: the email setting is a toggle switch (`.switch`, `role="switch"`) in a soft panel.
+- Safety: tips in a 2-column grid with gradient number tiles; "If something feels wrong" is a dark plum band with the emergency numbers.
+- 404: brand-gradient compass badge on a soft glow.
+- Checks: tsc, eslint, unit 19/19, build, e2e 40/40.

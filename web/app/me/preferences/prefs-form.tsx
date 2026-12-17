@@ -41,10 +41,10 @@ export function PrefsForm({ d, isMember, lang }: { d: PrefsDefaults; isMember: b
       <fieldset className="grid gap-3">
         <legend className="text-lg font-semibold mb-1">{t("pr.religion")}</legend>
         <p className="hint">{t("pr.anyRel")}</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div className="flex flex-wrap gap-2">
           {RELIGIONS.map((r) => (
-            <label key={r} className="flex gap-2 items-center">
-              <input type="checkbox" name="religions" value={r} defaultChecked={d.religions.includes(r)} className="size-4" />
+            <label key={r} className="chip chip-check">
+              <input type="checkbox" name="religions" value={r} defaultChecked={d.religions.includes(r)} />
               {t(`rel.${r}` as Key)}
             </label>
           ))}
@@ -54,10 +54,10 @@ export function PrefsForm({ d, isMember, lang }: { d: PrefsDefaults; isMember: b
       <fieldset className="grid gap-3">
         <legend className="text-lg font-semibold mb-1">{t("pr.marital")}</legend>
         <p className="hint">{t("pr.anyMar")}{!isMember && t("pr.onceMember")}</p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-wrap gap-2">
           {MARITAL.map((m) => (
-            <label key={m.value} className="flex gap-2 items-center">
-              <input type="checkbox" name="marital" value={m.value} defaultChecked={d.marital.includes(m.value)} className="size-4" />
+            <label key={m.value} className="chip chip-check">
+              <input type="checkbox" name="marital" value={m.value} defaultChecked={d.marital.includes(m.value)} />
               {t(`opt.${m.value}` as Key)}
             </label>
           ))}
@@ -70,10 +70,10 @@ export function PrefsForm({ d, isMember, lang }: { d: PrefsDefaults; isMember: b
           <summary className="cursor-pointer text-sm font-semibold text-rose-ink w-fit">
             {d.states.length ? (d.states.length === 1 ? t("pr.state1") : t("pr.stateN", { n: d.states.length })) : t("pr.anywhere")}
           </summary>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-3">
+          <div className="flex flex-wrap gap-2 mt-3">
             {STATES.map((st) => (
-              <label key={st} className="flex gap-2 items-center">
-                <input type="checkbox" name="states" value={st} defaultChecked={d.states.includes(st)} className="size-4" />
+              <label key={st} className="chip chip-check chip-sm">
+                <input type="checkbox" name="states" value={st} defaultChecked={d.states.includes(st)} />
                 {st}
               </label>
             ))}

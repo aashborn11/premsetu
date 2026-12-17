@@ -14,28 +14,28 @@ const TIPS = [
 
 export default function SafetyPage() {
   return (
-    <div className="container-narrow max-w-3xl py-12 grid gap-8">
+    <div className="container-narrow max-w-5xl py-12 grid gap-8">
       <div className="grid gap-2">
         <h1 className="text-3xl md:text-4xl font-semibold">Staying safe</h1>
         <p className="text-lg text-muted">
           Our team checks every profile before it goes live, but no check is perfect. These habits protect you.
         </p>
       </div>
-      <ol className="grid gap-3">
+      <ol className="grid gap-4 md:grid-cols-2">
         {TIPS.map(([t, b], i) => (
-          <li key={t} className="card p-5 grid grid-cols-[auto_1fr] gap-4">
-            <span className="grid place-items-center size-8 rounded-full bg-rose-soft text-rose-ink font-bold" aria-hidden="true">{i + 1}</span>
+          <li key={t} className="card card-hover p-5 grid grid-cols-[auto_1fr] gap-4 content-start">
+            <span className="grid place-items-center size-10 rounded-2xl bg-brand-deep text-white font-bold" aria-hidden="true">{i + 1}</span>
             <div className="grid gap-1">
-              <h2 className="font-semibold">{t}</h2>
+              <h2 className="font-semibold text-lg">{t}</h2>
               <p className="text-muted">{b}</p>
             </div>
           </li>
         ))}
       </ol>
-      <section className="card p-6 grid gap-2" aria-labelledby="report">
-        <h2 id="report" className="font-semibold text-lg">If something feels wrong</h2>
+      <section className="rounded-[20px] bg-plum text-white p-6 md:p-8 grid gap-2 [&_a]:text-white [&_a]:font-bold" aria-labelledby="report">
+        <h2 id="report" className="font-semibold text-2xl text-white">If something feels wrong</h2>
         <p>Use “Report this profile” on their page, or <Link href="/contact">contact us</Link>. We read every report and act within a day.</p>
-        <p className="text-muted">In an emergency call <a href="tel:112">112</a>. For online fraud call the cyber crime helpline <a href="tel:1930">1930</a> or visit cybercrime.gov.in.</p>
+        <p className="text-white/80">In an emergency call <a href="tel:112">112</a>. For online fraud call the cyber crime helpline <a href="tel:1930">1930</a> or visit cybercrime.gov.in.</p>
       </section>
     </div>
   );

@@ -65,12 +65,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <h2 id="email" className="font-semibold text-lg">{t("em.title")}</h2>
           {email === "saved" && <p className="notice notice-ok" role="status">{t("pv.saved")}</p>}
           <form action={emailPrefsAction} className="grid gap-3">
-            <label className="flex gap-3 items-start cursor-pointer">
-              <input type="checkbox" name="on_interest" defaultChecked={mail.on_interest} className="mt-1 size-4 accent-[#b0164f]" />
-              <span className="grid gap-0.5">
+            <label className="flex gap-4 items-start justify-between cursor-pointer rounded-2xl bg-page p-4">
+              <span className="grid gap-0.5 order-first">
                 <span className="font-semibold">{t("em.onInterest")}</span>
                 <span className="text-sm text-muted">{t("em.onInterestD", { email: v.email })}</span>
               </span>
+              <input type="checkbox" role="switch" name="on_interest" defaultChecked={mail.on_interest} className="switch mt-0.5" />
             </label>
             <SubmitButton className="btn btn-secondary justify-self-start">{t("pv.save")}</SubmitButton>
           </form>
