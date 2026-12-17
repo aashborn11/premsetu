@@ -701,3 +701,8 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Under `lang="hi-IN"`: no negative letter-spacing on headings (it broke the headline's top line) and a little more line height.
 - Checked home and My PremSetu in Hindi on phone and desktop.
 - Checks: tsc, eslint, unit, build, e2e 40/40.
+
+## Round 29: "What you have in common"
+- New panel on full profiles (members, and your own facts vs theirs): same city (or state), mother tongue, religion, diet, family type, shown as chips under the main card. Pure helper `lib/common.ts` with 3 unit tests (blank never counts; same city name in another state doesn't count).
+- Only compares facts the viewer can already see on that page plus their own profile; no new query of anyone else's data.
+- Checks: tsc, eslint, unit 22/22, build, e2e 40/40.

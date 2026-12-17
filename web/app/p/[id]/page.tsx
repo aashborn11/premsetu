@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Briefcase, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
+import { BadgeCheck, Blend, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
-import { viewProfile, extraPhotos } from "@/lib/data";
+import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
+import { inCommon } from "@/lib/common";
 import { phoneLabel } from "@/lib/fields";
 import { getT } from "@/lib/i18n";
 import { heightText, incomeText, managedText, optLabel, relLabel } from "@/lib/i18n-dict";
@@ -116,6 +117,14 @@ export default async function ProfilePage({ params, searchParams }: {
     [UsersRound, optLabel(t, p.family_type)],
   ];
   const showPhoto = !!p.photo_path && p.photo_ok;
+  const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
+  const shared = mine ? inCommon(mine, p) : [];
+  const sharedIcon = { place: MapPin, tongue: Languages, religion: Sparkles, diet: UtensilsCrossed, family: HomeIcon } as const;
+  const sharedText = (c: (typeof shared)[number]) =>
+    c.kind === "place" ? t("cm.place", { x: c.value })
+    : c.kind === "tongue" ? t("cm.tongue", { x: c.value })
+    : c.kind === "religion" ? relLabel(t, c.value) ?? c.value
+    : optLabel(t, c.value) ?? c.value;
 
   return (
     <div className="container-page py-8 md:py-10 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_21rem] items-start">
@@ -185,6 +194,24 @@ export default async function ProfilePage({ params, searchParams }: {
             )}
           </div>
         </div>
+        {shared.length > 0 && (
+          <section className="relative overflow-hidden rounded-[20px] bg-blush border border-rose/20 p-5 grid gap-3" aria-labelledby="common">
+            <h2 id="common" className="font-sans font-bold text-lg tracking-normal flex items-center gap-2">
+              <span className="grid place-items-center size-9 shrink-0 rounded-[14px] bg-brand text-white"><Blend size={17} aria-hidden="true" /></span>
+              {t("cm.title")}
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {shared.map((c) => {
+                const Icon = sharedIcon[c.kind];
+                return (
+                  <li key={c.kind} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold shadow-card">
+                    <Icon size={15} className="text-rose" aria-hidden="true" />{sharedText(c)}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
         <section className="grid gap-4" aria-labelledby="details">
           <h2 id="details" className="text-2xl font-semibold">{t("p.details")}</h2>
           <div className="grid gap-4 md:grid-cols-3">

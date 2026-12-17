@@ -636,6 +636,9 @@ const en = {
   "ed.tip1": "Just you, face clearly visible",
   "ed.tip2": "Daylight, no sunglasses or heavy filters",
   "ed.tip3": "Recent: taken in the last year",
+  "cm.title": "What you have in common",
+  "cm.place": "Both from {x}",
+  "cm.tongue": "Both speak {x}",
 };
 
 export type Key = keyof typeof en;
@@ -1265,6 +1268,9 @@ const hi: Record<Key, string> = {
   "ed.tip1": "सिर्फ़ आप, चेहरा साफ़ दिखे",
   "ed.tip2": "दिन की रोशनी, बिना चश्मे या भारी फ़िल्टर के",
   "ed.tip3": "हाल की: पिछले एक साल में ली गई",
+  "cm.title": "आप दोनों में क्या मिलता है",
+  "cm.place": "दोनों {x} से",
+  "cm.tongue": "दोनों की भाषा {x}",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
