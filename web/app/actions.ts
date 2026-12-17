@@ -9,7 +9,8 @@ import { z } from "zod";
 import { deleteAccount, signIn, signOut, signUp } from "@/lib/auth";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
-  reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
+  reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
+  addExtraPhoto, removeExtraPhoto, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { startMembershipCheckout } from "@/lib/payments";
@@ -73,6 +74,7 @@ export async function deleteAccountAction(_: FormState, fd: FormData): Promise<F
   if (fd.get("confirm") !== "DELETE") return out({ errors: { confirm: "Type DELETE in capitals to confirm." } });
   const p = await getMyProfile(v.id);
   if (p?.photo_path) await deletePhoto(p.photo_path, v.id).catch(() => {});
+  for (const path of await myExtraPaths(v.id)) await deletePhoto(path, v.id).catch(() => {});
   await deleteAccount(v.id);
   redirect("/?deleted=1");
 }
@@ -108,6 +110,33 @@ export async function uploadPhotoAction(_: FormState, fd: FormData): Promise<For
   revalidatePath("/me");
   revalidatePath("/me/edit");
   return out({ ok: true, message: "Photo saved." });
+}
+
+export async function uploadExtraPhotoAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/edit");
+  const file = fd.get("extra");
+  if (!(file instanceof File) || file.size === 0) return out({ errors: { extra: "Choose a photo first." } });
+  if ((await extraPhotos(v.id, v.id)).length >= MAX_EXTRA_PHOTOS) {
+    return out({ errors: { extra: "You already have 4 more photos. Remove one first." } });
+  }
+  const saved = await savePhoto(v.id, Buffer.from(await file.arrayBuffer()), "extra");
+  if (typeof saved !== "string") return out({ errors: { extra: saved.error } });
+  if (!(await addExtraPhoto(v.id, saved))) {
+    await deletePhoto(saved, v.id).catch(() => {});
+    return out({ errors: { extra: "You already have 4 more photos. Remove one first." } });
+  }
+  revalidatePath("/me");
+  revalidatePath("/me/edit");
+  return out({ ok: true, message: v.status === "approved" ? "Photo added. Our team checks it before others see it." : "Photo saved." });
+}
+
+export async function removeExtraPhotoAction(fd: FormData) {
+  const v = await requireViewer("/me/edit");
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success) return;
+  const path = await removeExtraPhoto(v.id, id.data);
+  if (path) await deletePhoto(path, v.id).catch(() => {});
+  revalidatePath("/me/edit");
 }
 
 export async function removePhotoAction() {

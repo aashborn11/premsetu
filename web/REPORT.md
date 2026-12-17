@@ -431,3 +431,28 @@ All three big sites email people when something happens; until now PremSetu only
   Database **45/45** (new: own setting only; others' settings invisible; only `on_interest` writable).
   End to end **34/34** (new: Rohan's email names “Kavya, 26, Jaipur” with no surname, number or note; after the
   match Kavya's email names Rohan and has no number). Typecheck, lint, build clean.
+
+---
+
+# Round 16: more photos (17 Dec 2026)
+
+The last gap from the round 12 comparison that could be built without an outside account. All three big sites
+allow several photos; PremSetu allowed one.
+
+- **Up to 4 more photos** under *Edit profile → More photos* (shows `1/4` and so on; remove any of them).
+  The main photo stays the one on cards; the others show on the full profile under *More photos*.
+- **Same “who sees my photo” rule:** members, or only matches if the person chose that. Non-members and
+  signed-out visitors never get them. The photo address (`/api/photo/<id>?p=<photo>`) asks the database
+  as the viewer first, exactly like the main photo.
+- **The team checks every new photo:** adding one to a live profile sends it back to review (done in the
+  database, so it cannot be skipped). The review queue shows the extra photos as thumbnails.
+- Stored in a new table `profile_photos` (migration `20261225000001_more_photos.sql`): own folder only
+  (DB check), at most 4 (DB trigger), no editing, only the owner can remove. Deleting an account removes the
+  files too.
+
+## Checks
+- Database **51/51** (new: own folder only; not for someone else; at most 4; live profile → review; members
+  yes, non-members and visitors no; “only my matches” covers them; no edits, only the owner removes).
+- End to end **35/35** (new: Kavya adds a second photo; Rohan, a member but not matched, gets 404 for it
+  while she has “only my matches” on; after they match he sees it on her profile).
+  Unit **15/15**, typecheck, lint, build clean.

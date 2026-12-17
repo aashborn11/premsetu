@@ -6,11 +6,14 @@ import { readPhoto } from "@/lib/photos";
 
 // The only way to see a photo. The database (as the viewer) decides whether
 // they may see this profile; only then is the file sent or a 60-second link made.
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) return new NextResponse(null, { status: 404 });
+  // ?p=<photo id> for one of the extra photos; none for the main photo.
+  const p = new URL(req.url).searchParams.get("p");
+  if (p !== null && !z.string().uuid().safeParse(p).success) return new NextResponse(null, { status: 404 });
   const user = await getUser();
-  const path = await photoPathFor(user?.id ?? null, id);
+  const path = await photoPathFor(user?.id ?? null, id, p ?? undefined);
   // A profile's photo always lives in its own folder; anything else is refused.
   if (!path || !path.startsWith(`${id}/`)) return new NextResponse(null, { status: 404 });
   const photo = await readPhoto(path);

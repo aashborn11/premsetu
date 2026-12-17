@@ -510,6 +510,17 @@ const en = {
   "em.title": "Emails from PremSetu",
   "em.onInterest": "Email me when someone sends interest or accepts mine",
   "em.onInterestD": "Sent to {email}. Only the person's first name, age and city are in the email, never their number or photo.",
+  "ed.more": "More photos",
+  "ed.moreHint": "Up to 4 more: with family, full length, at an event. They follow your main photo setting, and our team checks each one before others see it.",
+  "ed.addMore": "Choose a photo (JPG, PNG or WebP)",
+  "ed.moreFull": "You have 4 more photos. Remove one to add another.",
+  "ed.removeThis": "Remove photo {n}",
+  "p.morePhotos": "More photos",
+  "p.photoN": "Photo {n} of {name}",
+  "msg.photoAdded": "Photo added. Our team checks it before others see it.",
+  "err.tooManyPhotos": "You already have 4 more photos. Remove one first.",
+  "common.remove": "Remove",
+  "ed.uploadMore": "Add photo",
 };
 
 export type Key = keyof typeof en;
@@ -1013,6 +1024,17 @@ const hi: Record<Key, string> = {
   "em.title": "PremSetu के ईमेल",
   "em.onInterest": "जब कोई रुचि भेजे या मेरी रुचि स्वीकार करे, तो मुझे ईमेल करें",
   "em.onInterestD": "{email} पर भेजा जाएगा। ईमेल में सिर्फ़ उस व्यक्ति का पहला नाम, उम्र और शहर होता है, कभी नंबर या फ़ोटो नहीं।",
+  "ed.more": "और फ़ोटो",
+  "ed.moreHint": "4 तक और: परिवार के साथ, पूरी लंबाई की, किसी समारोह की। ये आपकी मुख्य फ़ोटो की सेटिंग मानती हैं, और दूसरों को दिखने से पहले हमारी टीम हर फ़ोटो जाँचती है।",
+  "ed.addMore": "फ़ोटो चुनें (JPG, PNG या WebP)",
+  "ed.moreFull": "आपकी 4 और फ़ोटो हैं। नई जोड़ने के लिए एक हटाएँ।",
+  "ed.removeThis": "फ़ोटो {n} हटाएँ",
+  "p.morePhotos": "और फ़ोटो",
+  "p.photoN": "{name} की फ़ोटो {n}",
+  "msg.photoAdded": "फ़ोटो जुड़ गई। दूसरों को दिखने से पहले हमारी टीम इसे जाँचेगी।",
+  "err.tooManyPhotos": "आपकी पहले से 4 और फ़ोटो हैं। पहले एक हटाएँ।",
+  "common.remove": "हटाएँ",
+  "ed.uploadMore": "फ़ोटो जोड़ें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

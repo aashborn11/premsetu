@@ -184,6 +184,38 @@ export async function setPhotoVisibility(uid: string, vis: "members" | "matches"
   await asUser(uid, (q) => q(`update public.profiles set photo_visibility = $1 where id = auth.uid()`, [vis]));
 }
 
+// ── More photos (up to 4) ────────────────────────────────────────────────────
+export const MAX_EXTRA_PHOTOS = 4;
+
+/** Ids of a profile's extra photos that this viewer may see (RLS decides), oldest first. */
+export async function extraPhotos(viewerId: string, profileId: string): Promise<string[]> {
+  const rows = await asUser(viewerId, (q) => q<{ id: string }>(
+    `select id from public.profile_photos where profile_id = $1 order by created_at, id`, [profileId]));
+  return rows.map((r) => r.id);
+}
+
+export async function addExtraPhoto(uid: string, path: string): Promise<boolean> {
+  try {
+    await asUser(uid, (q) => q(`insert into public.profile_photos (path) values ($1)`, [path]));
+    return true;
+  } catch (e) {
+    if ((e as { code?: string }).code === "23514") return false; // over the limit
+    throw e;
+  }
+}
+
+/** Deletes one of my extra photos; returns its file path so the file can go too. */
+export async function removeExtraPhoto(uid: string, photoId: string): Promise<string | null> {
+  const rows = await asUser(uid, (q) => q<{ path: string }>(
+    `delete from public.profile_photos where id = $1 and profile_id = auth.uid() returning path`, [photoId]));
+  return rows[0]?.path ?? null;
+}
+
+export async function myExtraPaths(uid: string): Promise<string[]> {
+  const rows = await asUser(uid, (q) => q<{ path: string }>(`select path from public.profile_photos where profile_id = auth.uid()`));
+  return rows.map((r) => r.path);
+}
+
 export async function setMyStatus(uid: string, status: "pending_review" | "hidden") {
   await asUser(uid, (q) => q(`update public.profiles set status = $1 where id = auth.uid()`, [status]));
 }
@@ -390,9 +422,14 @@ export async function pendingReceivedCount(uid: string): Promise<number> {
 }
 
 /** Can this viewer see this person's photo? Same rule as the full profile. */
-export async function photoPathFor(viewerId: string | null, id: string): Promise<string | null> {
+export async function photoPathFor(viewerId: string | null, id: string, photoId?: string): Promise<string | null> {
   if (!viewerId) return null;
   return asUser(viewerId, async (q) => {
+    if (photoId) {
+      // RLS on profile_photos applies the same rule as the main photo (profile readable + photo_visible).
+      const [x] = await q<{ path: string }>(`select path from public.profile_photos where id = $1 and profile_id = $2`, [photoId, id]);
+      return x?.path ?? null;
+    }
     const [p] = await q<{ photo_path: string | null }>(`select photo_path from public.profiles where id = $1 and public.photo_visible(id)`, [id]);
     return p?.photo_path ?? null;
   });

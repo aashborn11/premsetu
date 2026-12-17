@@ -28,11 +28,11 @@ async function storage() {
 }
 
 /** Stores the photo under the user's own folder. uid always comes from the session. */
-export async function savePhoto(uid: string, buf: Buffer): Promise<string | { error: string }> {
+export async function savePhoto(uid: string, buf: Buffer, kind_: "main" | "extra" = "main"): Promise<string | { error: string }> {
   if (buf.length > MAX_PHOTO_BYTES) return { error: "That photo is over 5 MB. Choose a smaller one." };
   const kind = sniffImage(buf);
   if (!kind) return { error: "Use a JPG, PNG or WebP photo." };
-  const path = `${uid}/main-${Date.now()}.${kind.ext}`;
+  const path = `${uid}/${kind_}-${Date.now()}.${kind.ext}`;
   if (env().PREMSETU_MODE === "supabase") {
     const { error } = await (await storage()).upload(path, buf, { contentType: kind.type, upsert: false });
     if (error) return { error: "The photo could not be saved. Please try again." };
@@ -55,7 +55,7 @@ export async function deletePhoto(path: string, ownerId: string) {
 
 /** Returns either a short-lived URL to redirect to, or the bytes to send. */
 export async function readPhoto(path: string): Promise<{ url: string } | { bytes: Buffer; type: string } | null> {
-  if (!/^[0-9a-f-]{36}\/main-\d+\.(jpg|png|webp)$/.test(path)) return null;
+  if (!/^[0-9a-f-]{36}\/(main|extra)-\d+\.(jpg|png|webp)$/.test(path)) return null;
   if (env().PREMSETU_MODE === "supabase") {
     const { data } = await (await storage()).createSignedUrl(path, 60);
     return data ? { url: data.signedUrl } : null;

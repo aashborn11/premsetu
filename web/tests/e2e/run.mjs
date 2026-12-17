@@ -180,6 +180,17 @@ await check('profile and photo save', async () => {
   await kavya.waitForFunction(() => document.querySelector('img[src*="/api/photo/"]'), { timeout: 10000 });
   await kavya.screenshot({ path: 'shots/03-edit.png', fullPage: true });
 });
+let extraSrc = '';
+await check('a second photo can be added (up to 4 more)', async () => {
+  const input = await kavya.$('#extra');
+  await input.uploadFile(photoFile);
+  await clickButton(kavya, 'Add photo');
+  await kavya.waitForSelector('section[aria-labelledby=more-h] ul img[src*="?p="]', { timeout: 10000 });
+  extraSrc = await kavya.$eval('section[aria-labelledby=more-h] ul img', (e) => e.getAttribute('src'));
+  const ok = await kavya.$eval(`img[src="${extraSrc}"]`, (e) => e.complete && e.naturalWidth > 0);
+  assert(ok, 'the owner sees a broken extra photo');
+  assert((await text(kavya)).includes('(1/4)'), 'no count of extra photos');
+});
 await check('profile goes to review', async () => {
   await go(kavya, '/me');
   await clickButton(kavya, 'Send for review').catch(async (e) => {
@@ -270,6 +281,8 @@ await check('"only my matches": the photo disappears for other members, the prof
   assert(card.includes('Active today'), `a member does not see that Kavya was active today: ${card}`);
   const direct = await r.goto(`${BASE}/api/photo/${newId}`);
   assert(direct.status() === 404, `photo served to an unmatched member (${direct.status()})`);
+  const extra = await r.goto(BASE + extraSrc);
+  assert(extra.status() === 404, `extra photo served to an unmatched member (${extra.status()})`);
   await r.browserContext().close();
 });
 
@@ -322,6 +335,8 @@ await check('the receiver accepts → both see each other\'s number', async () =
   assert((await text(rohan)).includes('+91 91234 56780'), 'Rohan cannot see Kavya\'s number');
   const img = await rohan.$eval(`img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(img, 'after the match Rohan still cannot see Kavya\'s photo (only-matches setting)');
+  const more = await rohan.$eval(`section[aria-labelledby=more-photos] img[src="${extraSrc}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
+  assert(more, 'after the match Rohan cannot see Kavya\'s second photo');
   await go(kavya, `/p/${ROHAN}`);
   assert((await text(kavya)).includes('+91 98765 00001'), 'Kavya cannot see Rohan\'s number');
   await kavya.screenshot({ path: 'shots/06-match.png', fullPage: true });

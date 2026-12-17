@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMyProfile, missingFields } from "@/lib/data";
+import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields } from "@/lib/data";
+import { removeExtraPhotoAction } from "@/app/actions";
+import { SubmitButton } from "@/components/submit-button";
+import { ExtraPhotoForm } from "./extra-photo-form";
 import { requireViewer } from "@/lib/session";
 import { Avatar } from "@/components/avatar";
 import { PhotoForm } from "./photo-form";
@@ -20,6 +23,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
   const p = await getMyProfile(v.id);
   if (!p) redirect("/me");
   const missing = missingFields(p);
+  const extras = await extraPhotos(v.id, v.id);
   const [t, lang] = [await getT(), await getLang()];
   const str = (x: unknown) => (x == null ? "" : String(x));
   const defaults = {
@@ -50,6 +54,33 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
           <PhotoForm hasPhoto={!!p.photo_path} lang={lang} />
         </div>
       </section>
+
+      {p.photo_path && (
+        <section className="card p-5 md:p-7 grid gap-4" aria-labelledby="more-h">
+          <div className="grid gap-1">
+            <h2 id="more-h" className="text-lg font-semibold">{t("ed.more")} <span className="text-muted font-normal">({extras.length}/{MAX_EXTRA_PHOTOS})</span></h2>
+            <p className="hint">{t("ed.moreHint")}</p>
+          </div>
+          {extras.length > 0 && (
+            <ul className="flex flex-wrap gap-3">
+              {extras.map((pid, i) => (
+                <li key={pid} className="grid gap-1 justify-items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image */}
+                  <img src={`/api/photo/${p.id}?p=${pid}`} alt={t("p.photoN", { n: i + 2, name: p.full_name })} width={96} height={96}
+                    className="rounded-[10px] object-cover bg-sunken" style={{ width: 96, height: 96 }} />
+                  <form action={removeExtraPhotoAction}>
+                    <input type="hidden" name="id" value={pid} />
+                    <SubmitButton className="btn btn-quiet text-sm" pending="…">
+                      <span aria-hidden="true">{t("common.remove")}</span><span className="sr-only">{t("ed.removeThis", { n: i + 2 })}</span>
+                    </SubmitButton>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+          <ExtraPhotoForm lang={lang} full={extras.length >= MAX_EXTRA_PHOTOS} />
+        </section>
+      )}
 
       <section className="card p-5 md:p-7" aria-label={t("ed.details")}>
         <ProfileForm d={defaults} lang={lang} />

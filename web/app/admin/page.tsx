@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { adminOverview, adminQueue, adminSearch } from "@/lib/data";
+import { adminOverview, adminQueue, adminSearch, extraPhotos } from "@/lib/data";
+import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
 import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees } from "@/lib/fields";
 import { requireAdmin } from "@/lib/session";
@@ -20,6 +21,7 @@ const STATUS: Record<string, [string, string]> = {
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
   const [queue, o, mfa, hits] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q)]);
+  const extras = new Map(await Promise.all(queue.map(async (p) => [p.id, await extraPhotos(v.id, p.id)] as const)));
 
   return (
     <div className="container-page py-10 grid gap-8">
@@ -90,6 +92,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {[p.city, p.state, p.religion, p.community, p.mother_tongue, label(MARITAL, p.marital_status), heightLabel(p.height_cm), p.education, p.profession, label(DIETS, p.diet)].filter(Boolean).join(" · ")}
               </p>
               {p.about && <p className="whitespace-pre-line">{p.about}</p>}
+              <PhotoStrip profileId={p.id} ids={extras.get(p.id) ?? []} size={72} label={(n) => `Photo ${n} of ${p.full_name}`} />
               <p className="text-xs text-muted">Updated {when(p.updated_at)}</p>
             </div>
             <form action={adminStatusAction} className="grid gap-2 content-start">

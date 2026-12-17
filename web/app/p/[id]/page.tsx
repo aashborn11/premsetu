@@ -3,13 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lock, Phone } from "lucide-react";
 import { z } from "zod";
-import { viewProfile } from "@/lib/data";
+import { viewProfile, extraPhotos } from "@/lib/data";
 import { phoneLabel } from "@/lib/fields";
 import { getT } from "@/lib/i18n";
 import { heightText, incomeText, managedText, optLabel, relLabel } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
+import { PhotoStrip } from "@/components/photo-strip";
 import { ActiveBadge } from "@/components/active-badge";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
@@ -69,6 +70,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const { profile: p, phone, interest, interestId, note, saved } = view;
   const first = p.full_name.split(" ")[0];
   const own = viewer?.id === p.id;
+  const extras = viewer && p.photo_path && p.photo_ok ? await extraPhotos(viewer.id, p.id) : [];
   const facts: [string, string | null][] = [
     [t("p.age"), `${p.age}`],
     [t("p.lives"), [p.city, p.state].filter(Boolean).join(", ") || null],
@@ -110,6 +112,12 @@ export default async function ProfilePage({ params, searchParams }: {
             {!own && <ActiveBadge days={p.active_days} t={t} />}
           </div>
         </div>
+        {extras.length > 0 && (
+          <section className="card p-6 grid gap-3" aria-labelledby="more-photos">
+            <h2 id="more-photos" className="font-semibold text-lg">{t("p.morePhotos")}</h2>
+            <PhotoStrip profileId={p.id} ids={extras} size={120} label={(n) => t("p.photoN", { n, name: p.full_name })} />
+          </section>
+        )}
         {p.about && (
           <section className="card p-6 grid gap-2" aria-labelledby="about">
             <h2 id="about" className="font-semibold text-lg">{t("p.about")}</h2>

@@ -24,9 +24,9 @@ Delete `.localdb/` to start from the seed again. All seeded logins use the passw
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
-- `tests/db/`: 45 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 51 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 34 checks in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 35 checks in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -58,6 +58,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Photo rule: `photo_visible(pid)` (all members, or only matches if `photo_visibility = 'matches'`). Every photo
   path goes through it: `photoPathFor`, `photo_shown` in card queries, `photo_ok` on profiles. `profiles_guard` ignores
   `photo_visibility` so the setting never sends a live profile back to review.
+- More photos: `profile_photos` (max 4, own folder, insert path / delete only). Read policy = owner, admin, or
+  `photo_visible` + profile readable. Adding one to a live profile sends it to review (definer trigger).
+  `photoPathFor(viewer, id, photoId)` serves them; delete their files with the account.
 - Activity: `activity` table (date only, no grants); written by `touch_active()` in `getViewer`, read only as
   `active_days(pid)` (0–14, members only). Never put activity on `profiles` (the guard would send profiles to review).
 - Emails (`lib/notify.ts`): sent with `after()` so they never block or break an action; read the other person's email
