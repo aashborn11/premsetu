@@ -306,3 +306,52 @@ next step, with a quiet icon (new `components/empty-state.tsx`). In English and 
 ## Noticed, not changed
 - The small round avatar elsewhere still says “Photo of …” in English for screen readers in Hindi mode. Small; next
   time `Avatar` is touched.
+
+---
+
+# Round 12: PremSetu next to real matrimony sites (17 Dec 2026)
+
+Compared with Shaadi.com, BharatMatrimony and Jeevansathi, from their app-store listings, help pages and press
+(December 2026). Their prices change often and come from coupon and review sites, so treat them as rough.
+
+| | Shaadi.com | BharatMatrimony | Jeevansathi | **PremSetu v2** |
+|---|---|---|---|---|
+| Price | Paid plans by months | Classic → Platinum, about ₹4,900–6,900 for 3–6 months (coupon sites) | Paid plans, plus paid "contact views" | **₹499 once, never expires** |
+| Sign-up, search, send interest | Free | Free search and interest; messages and video calls paid | Free, with daily match alerts | Free sign-up and browse; **interest needs membership** |
+| Phone numbers | "Verified phone numbers" for paying members | Paid | Paid ("view phone numbers and e-mail IDs") | **Only after both say yes**, members only |
+| Checking profiles | Government-ID check on some profiles; photo check (human + AI, per press) | "Prime": 100% ID-checked | Shield badge; says 75% ID-checked; checks can take 24 h | **Every profile and every edit read by a person** before it shows; no ID check |
+| Photo privacy | Setting: photo only to people you contacted or accepted | Settings | Settings | Members only; **no per-person setting yet** |
+| Photos per profile | Up to 20 | Several | Several | **1** |
+| Chat / video call | Yes | Yes (paid) | Paid messages | No (on purpose) |
+| Horoscope | Yes | Yes (paid) | Yes | No (on purpose) |
+| Match alerts by email | Yes | Yes | Daily | **No** |
+| Hindi | Separate regional sites | Many community/language sites | Hindi | **Whole interface in Hindi**, one switch |
+| Fake-profile complaints in app reviews | Some | Some | Many | (not live yet) |
+
+## Where PremSetu is already ahead
+- **Price**: one payment of ₹499 against thousands of rupees every few months. This is the headline for marketing.
+- **Phone number privacy**: the big sites sell phone numbers; PremSetu shows them only after both people say yes.
+  Fewer unwanted calls, which matters most to women and their families.
+- **Every profile read by a person**, and changes go back to review. The big sites check IDs but still get fake-profile
+  complaints in their reviews.
+- One honest interface in plain English and Hindi, for every community, instead of dozens of community sites.
+
+## Gaps, and what to do about them
+| Gap | Decision |
+|---|---|
+| Photo only to people I accept (Shaadi has it) | **Build next (round 13)**: a setting “who sees my photo: all members / only my matches”. Enforced in the database. |
+| Several photos | Build later (up to 5). Needs a small photos table and the same folder rule. |
+| Match alerts by email | Needs an email service (e.g. Resend) and a sending domain: **needs you**. Code can be ready before. |
+| Government-ID check | Not now: storing Aadhaar/PAN copies is heavy under the DPDP Act and needs a lawyer. Our person-reads-every-profile check is the trust story for launch. |
+| Chat, video calls, horoscope | Left out on purpose (spam, moderation, cost). Revisit after launch if members ask. |
+| “Recently active” | Cheap and useful: shows who is still looking. Candidate for a later round. |
+
+Sources: [Shaadi photo FAQ](https://response.shaadi.com/customer-relations/faq/photo) ·
+[Shaadi photo limits](https://support.shaadi.com/support/solutions/articles/48000755499-i-want-to-add-photos) ·
+[Shaadi app listing](https://apps.apple.com/in/app/shaadi-com/id480093204) ·
+[Shaadi anti-scam (Tribune)](https://www.tribuneindia.com/news/impact-feature/how-shaadi-com-is-making-online-matrimony-safer-with-proactive-anti-scam-efforts-576166) ·
+[BharatMatrimony Prime](https://www.globaldatinginsights.com/news/bharatmatrimony-launches-prime-membership-for-premium-users/) ·
+[BharatMatrimony review](https://www.datingscout.com/bharatmatrimony/review) ·
+[BharatMatrimony prices (coupon site)](https://www.grabon.in/matrimony-coupons/) ·
+[Jeevansathi app listing](https://apps.apple.com/in/app/jeevansathi/id969994186) ·
+[Jeevansathi review](https://www.datingscout.com/jeevansathi/review)
