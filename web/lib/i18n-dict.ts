@@ -521,6 +521,9 @@ const en = {
   "err.tooManyPhotos": "You already have 4 more photos. Remove one first.",
   "common.remove": "Remove",
   "ed.uploadMore": "Add photo",
+  "md.title": "Your data",
+  "md.body": "Download everything PremSetu keeps about you: your profile, phone number, photos list, preferences, interests, shortlist, blocks and payments. One file, readable in any text editor.",
+  "md.button": "Download my data",
 };
 
 export type Key = keyof typeof en;
@@ -1035,6 +1038,9 @@ const hi: Record<Key, string> = {
   "err.tooManyPhotos": "आपकी पहले से 4 और फ़ोटो हैं। पहले एक हटाएँ।",
   "common.remove": "हटाएँ",
   "ed.uploadMore": "फ़ोटो जोड़ें",
+  "md.title": "आपका डेटा",
+  "md.body": "प्रेमसेतु आपके बारे में जो कुछ रखता है, सब डाउनलोड करें: आपकी प्रोफ़ाइल, फ़ोन नंबर, फ़ोटो की सूची, पसंद, रुचियाँ, सेव की गई प्रोफ़ाइलें, ब्लॉक और भुगतान। एक फ़ाइल, जिसे किसी भी टेक्स्ट एडिटर में पढ़ सकते हैं।",
+  "md.button": "मेरा डेटा डाउनलोड करें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

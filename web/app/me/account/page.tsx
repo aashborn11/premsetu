@@ -1,5 +1,5 @@
 import { EmptyState } from "@/components/empty-state";
-import { ShieldCheck } from "lucide-react";
+import { Download, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getEmailPrefs, getMyProfile, myBlocks } from "@/lib/data";
@@ -94,6 +94,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="card p-6 grid gap-3" aria-labelledby="mydata">
+        <h2 id="mydata" className="font-semibold text-lg">{t("md.title")}</h2>
+        <p className="text-muted">{t("md.body")}</p>
+        {/* A plain link: the browser saves the file. Not a <Link>, which would try to render it as a page. */}
+        <a href="/api/my-data" download className="btn btn-secondary justify-self-start">
+          <Download size={16} aria-hidden="true" />{t("md.button")}
+        </a>
       </section>
 
       <section className="card p-6 grid gap-3 border-bad/30" aria-labelledby="del">

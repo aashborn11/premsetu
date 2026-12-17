@@ -587,3 +587,44 @@ export async function adminSearch(uid: string, term: string): Promise<AdminHit[]
     ),
   );
 }
+
+// ── Your data (DPDP Act: right to access) ─────────────────────────────────
+/**
+ * Everything PremSetu keeps about this person, as one JSON object. Every query runs as the
+ * person (RLS applies), so it can only hold what they may already see. Other people appear
+ * by id and, where their card is still visible, first name only; notes other people wrote are left out.
+ */
+export async function myDataExport(uid: string, email: string): Promise<Record<string, unknown>> {
+  return asUser(uid, async (q) => {
+    const one = async (sql: string) => (await q<{ j: unknown }>(sql))[0]?.j ?? null;
+    const many = async (sql: string) => (await q<{ j: unknown }>(sql)).map((r) => r.j);
+    const first = `(select c.first_name from public.profile_cards c where c.id = %s)`;
+    return {
+      exported_at: new Date().toISOString(),
+      account: { id: uid, email },
+      profile: await one(`select to_jsonb(p) as j from public.profiles p where p.id = auth.uid()`),
+      phone: await one(`select to_jsonb(c) as j from public.profile_contacts c where c.id = auth.uid()`),
+      photos: {
+        main: await one(`select to_jsonb(photo_path) as j from public.profiles where id = auth.uid()`),
+        more: await many(`select jsonb_build_object('path', path, 'added', created_at) as j from public.profile_photos
+          where profile_id = auth.uid() order by created_at`),
+      },
+      partner_preferences: await one(`select to_jsonb(x) - 'id' as j from public.partner_prefs x where x.id = auth.uid()`),
+      email_settings: await one(`select to_jsonb(x) - 'id' as j from public.email_prefs x where x.id = auth.uid()`),
+      days_since_last_active: await one(`select to_jsonb(public.active_days(auth.uid())) as j`),
+      interests_sent: await many(`select jsonb_build_object('to', i.to_id, 'first_name', ${first.replace("%s", "i.to_id")},
+          'status', i.status, 'your_note', i.note, 'sent', i.created_at, 'answered', i.responded_at) as j
+        from public.interests i where i.from_id = auth.uid() order by i.created_at`),
+      interests_received: await many(`select jsonb_build_object('from', i.from_id, 'first_name', ${first.replace("%s", "i.from_id")},
+          'status', i.status, 'received', i.created_at, 'answered', i.responded_at) as j
+        from public.interests i where i.to_id = auth.uid() order by i.created_at`),
+      shortlist: await many(`select jsonb_build_object('profile', s.profile_id, 'first_name', ${first.replace("%s", "s.profile_id")},
+          'saved', s.created_at) as j from public.shortlist s where s.user_id = auth.uid() order by s.created_at`),
+      blocked: await many(`select jsonb_build_object('profile', b.blocked_id, 'blocked', b.created_at) as j
+        from public.blocks b where b.blocker_id = auth.uid() order by b.created_at`),
+      payments: await many(`select jsonb_build_object('order', provider_order_id, 'provider', provider, 'amount_rupees', amount_paise / 100.0,
+          'status', status, 'created', created_at, 'paid', paid_at) as j from public.payments where user_id = auth.uid() order by created_at`),
+      not_included: "Reports you filed are kept by our team for safety and are not in this file. Ask us for them at the contact page.",
+    };
+  });
+}

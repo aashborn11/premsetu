@@ -351,6 +351,24 @@ await check('a member who is not matched still cannot see the number', async () 
   await go(aditi, '/p/00000000-0000-4000-8000-000000001002');
   assert(!(await text(aditi)).includes('+91'), 'unmatched phone leaked');
 });
+await check('"Download my data": your own data, nobody else\'s notes; not for visitors', async () => {
+  await go(kavya, '/me/account');
+  assert(await kavya.$('a[href="/api/my-data"][download]'), 'no download link on the account page');
+  const get = (pg) => pg.evaluate(async () => { const r = await fetch('/api/my-data'); return { s: r.status, d: r.headers.get('content-disposition'), j: r.ok ? await r.json() : null }; });
+  const k = await get(kavya);
+  assert(k.s === 200 && /attachment; filename="premsetu-my-data-/.test(k.d ?? ''), `status ${k.s}, ${k.d}`);
+  assert(k.j.account.email === NEW_EMAIL && k.j.profile.full_name === 'Kavya Sharma', 'not her account or profile');
+  assert(k.j.phone?.phone?.includes('9123456780'), 'no phone number');
+  assert(k.j.photos.more.length === 1, `photos.more = ${k.j.photos.more.length}`);
+  const sent = k.j.interests_sent.find((i) => i.to === ROHAN);
+  assert(sent?.your_note?.includes('Hindi songs') && sent.status === 'accepted' && sent.first_name === 'Rohan', JSON.stringify(sent));
+  const r = await get(rohan);
+  const got = r.j.interests_received.find((i) => i.from === newId);
+  assert(got && !('note' in got) && !JSON.stringify(r.j).includes('Hindi songs'), 'Rohan\'s file holds the note Kavya wrote');
+  assert(!JSON.stringify(r.j).includes(NEW_EMAIL) && !JSON.stringify(r.j).includes('9123456780'), 'Rohan\'s file holds Kavya\'s email or number');
+  const a = await anon.goto(`${BASE}/api/my-data`);
+  assert(a.status() === 401, `visitor got ${a.status()}`);
+});
 
 // ── Round 4: Hindi ────────────────────────────────────────────────────────
 await check('हिंदी switch: whole page in Hindi, same place, and back', async () => {

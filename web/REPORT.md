@@ -339,12 +339,12 @@ Compared with Shaadi.com, BharatMatrimony and Jeevansathi, from their app-store 
 ## Gaps, and what to do about them
 | Gap | Decision |
 |---|---|
-| Photo only to people I accept (Shaadi has it) | **Build next (round 13)**: a setting “who sees my photo: all members / only my matches”. Enforced in the database. |
-| Several photos | Build later (up to 5). Needs a small photos table and the same folder rule. |
-| Match alerts by email | Needs an email service (e.g. Resend) and a sending domain: **needs you**. Code can be ready before. |
+| Photo only to people I accept (Shaadi has it) | **Built in round 13**: a setting “who sees my photo: all members / only my matches”. Enforced in the database. |
+| Several photos | Build later (up to 5). Needs a small photos table and the same folder rule. **Built in round 16 (main + 4).** |
+| Match alerts by email | Needs an email service (e.g. Resend) and a sending domain: **needs you**. Code can be ready before. **Code built in round 15; still needs you.** |
 | Government-ID check | Not now: storing Aadhaar/PAN copies is heavy under the DPDP Act and needs a lawyer. Our person-reads-every-profile check is the trust story for launch. |
 | Chat, video calls, horoscope | Left out on purpose (spam, moderation, cost). Revisit after launch if members ask. |
-| “Recently active” | Cheap and useful: shows who is still looking. Candidate for a later round. |
+| “Recently active” | Cheap and useful: shows who is still looking. Candidate for a later round. **Built in round 14.** |
 
 Sources: [Shaadi photo FAQ](https://response.shaadi.com/customer-relations/faq/photo) ·
 [Shaadi photo limits](https://support.shaadi.com/support/solutions/articles/48000755499-i-want-to-add-photos) ·
@@ -456,3 +456,32 @@ allow several photos; PremSetu allowed one.
 - End to end **35/35** (new: Kavya adds a second photo; Rohan, a member but not matched, gets 404 for it
   while she has “only my matches” on; after they match he sees it on her profile).
   Unit **15/15**, typecheck, lint, build clean.
+
+---
+
+# Round 17: “Download my data”, and a fix to the photo limit (17 Dec 2026)
+
+## Download my data
+The privacy policy promises a **right to access** (DPDP Act 2023), but there was no way to use it except
+writing to us. Now *Account and privacy → Your data → Download my data* gives one JSON file with everything
+we keep about you: account email, profile, phone number, photo list, partner preferences, email setting,
+how recently you were active, interests sent (with your own notes) and received, shortlist, blocks and payments.
+
+- Runs **as the person**, so the database rules decide what is in it: it can only contain what they may already see.
+- Other people appear by id and first name only (and only if their card is still visible to you). Notes that
+  *other* people wrote to you are **not** included: they are the other person's words. Your own notes are.
+- Reports you filed are not in the file (the team keeps them for safety); the file says so.
+- Not cached anywhere (`no-store`); signed-out visitors get 401.
+
+## Fix: two uploads at once could get past the 4-photo limit
+Found while checking round 16: two uploads in the same moment each counted 4 and both got in (5 photos).
+The check now locks the profile first, so the second upload waits and is refused
+(migration `20261226000001_photo_limit_lock.sql`). The new test fails on the round 16 code and passes now.
+
+## Also
+- The round 12 gaps table now says which gaps were built (rounds 13, 14, 16) and which still need you (email).
+
+## Checks
+- Database **52/52** (new: two connections upload at the same moment, the 5th is refused).
+- End to end **36/36** (new: Kavya's file has her email, phone, extra photo and her note to Rohan; Rohan's file
+  has her interest but not her note, email or number; a visitor gets 401). Unit **15/15**, typecheck, lint, build clean.
