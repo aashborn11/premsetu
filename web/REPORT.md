@@ -1126,3 +1126,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Everything placed above the tab bar follows the same `lg` breakpoint: the floating "Send interest", the editor's sticky Save bar, toasts.
 - Round 95's menu dot is gone again: the "For you" tab badge already shows waiting interests wherever the menu is used.
 - web/CLAUDE.md updated (the tab bar shows below `lg`). e2e 48/48.
+
+## Round 97
+- Sweep after Rounds 85–96: no overflow at 320px; dark axe clean on every page (visitor, member, admin). Walked through sign-up as a new user on a phone: the welcome editor and checklist read well.
+- Header for the team account (an admin with no profile): no "Membership" link (it can't buy one) and no "My PremSetu" pill (it led to a "no profile" notice). It shows Browse · Admin · Log out, and the phone menu matches.

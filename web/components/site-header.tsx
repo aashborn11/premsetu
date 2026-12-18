@@ -20,13 +20,15 @@ export async function SiteHeader() {
       <Link href="/browse" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.browse")}</Link>
       {/* Same as the phone tab bar's "Saved": desktop has no tab bar. */}
       {v?.hasProfile && <Link href="/me/saved" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("tab.saved")}</Link>}
-      {!v?.isMember && <Link href="/membership" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.membership")}</Link>}
+      {!v?.isMember && !(v?.isAdmin && !v.hasProfile) && <Link href="/membership" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.membership")}</Link>}
       {v?.isAdmin && <Link href="/admin" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.admin")}</Link>}
     </>
   );
+  // The team account has no profile: no "My PremSetu" (it would only say so); Admin is in the links.
+  const teamOnly = !!v?.isAdmin && !v.hasProfile;
   const account = v ? (
     <>
-      <Link href="/me" className="btn btn-secondary pl-1.5">
+      {!teamOnly && <Link href="/me" className="btn btn-secondary pl-1.5">
         <span aria-hidden="true" className="grid place-items-center size-8 rounded-full bg-brand text-white text-sm font-bold">
           {(v.firstName ?? v.email).charAt(0).toUpperCase()}
         </span>
@@ -36,7 +38,7 @@ export async function SiteHeader() {
             {waiting}<span className="sr-only"> {waiting === 1 ? t("nav.waiting1") : t("nav.waitingN")}</span>
           </span>
         )}
-      </Link>
+      </Link>}
       <form action={logoutAction}>
         <button className="btn btn-quiet" type="submit">{t("nav.logout")}</button>
       </form>
