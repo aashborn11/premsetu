@@ -1147,3 +1147,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - No new migrations since Round 58. The "Needs you" list above (after the 17 Dec final checks) still holds, plus:
   9. **Vercel body limit**: Vercel functions accept at most 4.5 MB per request. Phone photos are cropped to under 1 MB in the browser, so normal uploads are fine; only the no-JavaScript upload path can hit the limit.
   10. **Link previews (Round 99)** are drawn by `next/og` at request time. It uses its bundled font; if a preview ever shows blank boxes for Hindi or emoji, that is the font fetch being blocked, not a data leak.
+
+## Round 100: the phone tab bar marks the right section
+- On phones, Account and privacy and Your preferences lit up "For you" (they live under `/me`). Like Instagram's profile tab, which covers its settings, **Profile** now owns Edit profile, Account and Preferences (`also` paths on a tab; the longest match still wins, so Saved stays Saved).
+- e2e: the 360px check now also asserts the marked tab on /me/account, /me/saved and /me: 48/48.

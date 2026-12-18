@@ -22,7 +22,7 @@ export async function BottomNav() {
         { href: "/me", label: t("tab.forYou"), icon: "home" },
         { href: "/browse", label: t("tab.browse"), icon: "search" },
         { href: "/me/saved", label: t("tab.saved"), icon: "heart" },
-        { href: "/me/edit", label: t("tab.profile"), icon: "user" },
+        { href: "/me/edit", label: t("tab.profile"), icon: "user", also: ["/me/account", "/me/preferences"] },
       ]}
     />
   );

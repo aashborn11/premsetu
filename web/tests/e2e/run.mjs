@@ -755,6 +755,12 @@ await check('nothing scrolls sideways on a small phone (360px)', async () => {
   await p.waitForFunction(() => document.querySelector('#filters-panel').offsetHeight > 0, { timeout: 5000 });
   await login(p, 'arjun@premsetu.test');
   bad.push(...await wide('arjun'));
+  // The phone tab bar marks the right section: Account belongs to Profile, Saved to Saved.
+  for (const [path, tab] of [['/me/account', '/me/edit'], ['/me/saved', '/me/saved'], ['/me', '/me']]) {
+    await go(p, path);
+    const cur = await p.$eval('nav[data-tabbar] a[aria-current=page]', (a) => a.getAttribute('href')).catch(() => null);
+    assert(cur === tab, `tab bar on ${path} marks ${cur}, not ${tab}`);
+  }
   // Tablet width: the signed-in header (links + account) must fit too.
   await p.setViewport({ width: 768, height: 900 });
   for (const path of ['/browse', '/me']) {

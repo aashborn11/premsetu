@@ -5,14 +5,16 @@ import { usePathname } from "next/navigation";
 import { Heart, Home, Search, ShieldCheck, UserRound } from "lucide-react";
 
 const ICONS = { home: Home, search: Search, heart: Heart, user: UserRound, shield: ShieldCheck } as const;
-type Tab = { href: string; label: string; icon: keyof typeof ICONS };
+type Tab = { href: string; label: string; icon: keyof typeof ICONS; also?: string[] };
 
 export function BottomTabs({ tabs, label, waiting, waitingText }: { tabs: Tab[]; label: string; waiting: number; waitingText: string }) {
   const path = usePathname();
   // The longest matching href wins, so /me/saved lights "Saved", not "For you".
+  // `also` lets a tab own other pages too (Profile owns Account and Preferences).
+  const hits = (h: string) => path === h || path.startsWith(h + "/");
   const active = tabs
-    .filter((t) => path === t.href || path.startsWith(t.href + "/"))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+    .flatMap((t) => [t.href, ...(t.also ?? [])].filter(hits).map((h) => ({ tab: t.href, len: h.length })))
+    .sort((a, b) => b.len - a.len)[0]?.tab;
   return (
     <>
       <div className="h-20 lg:hidden" aria-hidden="true" />
