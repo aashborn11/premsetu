@@ -9,6 +9,8 @@ import { MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
+// One-tap age ranges; the two dropdowns stay for anything else.
+const PRESETS: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 
 export type PrefsDefaults = { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[] };
 
@@ -29,9 +31,22 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
       if (f) startCount(async () => setCount(await prefsCountAction(new FormData(f))));
     }, 350);
   };
+  const [range, setRange] = useState<[number, number]>([d.ageMin, d.ageMax]);
+  const readRange = () => {
+    const f = form.current;
+    if (f) setRange([Number((f.elements.namedItem("ageMin") as HTMLSelectElement).value), Number((f.elements.namedItem("ageMax") as HTMLSelectElement).value)]);
+  };
+  const preset = ([a, b]: [number, number]) => {
+    const f = form.current;
+    if (!f) return;
+    (f.elements.namedItem("ageMin") as HTMLSelectElement).value = String(a);
+    (f.elements.namedItem("ageMax") as HTMLSelectElement).value = String(b);
+    setRange([a, b]);
+    recount();
+  };
   const fitText = count === null ? t("err.ages") : count === 0 ? t("pr.fit0") : count === 1 ? t("pr.fit1") : t("pr.fitN", { n: count });
   return (
-    <form key={key} ref={form} action={action} onChange={recount} className="grid gap-8">
+    <form key={key} ref={form} action={action} onChange={() => { readRange(); recount(); }} className="grid gap-8">
       {s.message && <p className="notice notice-ok" role="status">{s.message}</p>}
 
       <fieldset className="grid gap-3">
@@ -49,6 +64,14 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
               {AGES.map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
           </div>
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("pr.quickAge")}>
+          {PRESETS.map(([a, b]) => (
+            <button key={a} type="button" onClick={() => preset([a, b])} aria-pressed={range[0] === a && range[1] === b}
+              className="chip chip-sm aria-pressed:bg-rose-soft aria-pressed:border-rose aria-pressed:text-rose-ink">
+              {a}–{b}
+            </button>
+          ))}
         </div>
         {s.errors?.ageMax && <p className="error">{s.errors.ageMax}</p>}
       </fieldset>

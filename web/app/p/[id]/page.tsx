@@ -266,40 +266,42 @@ export default async function ProfilePage({ params, searchParams }: {
             )}
           </div>
         </div>
-        {shared.length > 0 && (
-          <section className="relative overflow-hidden rounded-[20px] bg-blush border border-rose/20 p-5 grid gap-3" aria-labelledby="common">
-            <h2 id="common" className="text-[1.4rem] font-semibold">
-              {t("cm.title")}
-            </h2>
-            <ul className="flex flex-wrap gap-2">
-              {shared.map((c) => {
-                const Icon = sharedIcon[c.kind];
-                return (
-                  <li key={c.kind} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold shadow-card">
-                    <Icon size={15} className="text-rose" aria-hidden="true" />{sharedText(c)}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-        {fit.length > 0 && (
-          <section className="card p-5 grid gap-3" aria-labelledby="fit">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="fit" className="font-semibold text-lg flex items-center gap-2">
-                <SlidersHorizontal size={17} className="text-rose shrink-0" aria-hidden="true" />{t("pf.title")}
-              </h2>
-              <span className="text-sm font-semibold text-muted shrink-0">{t("pf.count", { n: fit.filter((f) => f.ok).length, total: fit.length })}</span>
-            </div>
-            <ul className="flex flex-wrap gap-2">
-              {fit.map((f) => (
-                <li key={f.kind} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${f.ok ? "bg-rose-soft text-rose-ink" : "bg-sunken text-muted"}`}>
-                  {f.ok ? <Check size={15} strokeWidth={2.5} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
-                  {fitText(f.kind)}<span className="sr-only"> ({f.ok ? t("pf.yes") : t("pf.no")})</span>
-                </li>
-              ))}
-            </ul>
-            <Link href="/me/preferences" className="text-sm justify-self-start">{t("pf.edit")}</Link>
+        {(shared.length > 0 || fit.length > 0) && (
+          <section className="relative overflow-hidden rounded-[20px] bg-blush border border-rose/20 p-5 grid gap-4" aria-labelledby={shared.length ? "common" : "fit"}>
+            {shared.length > 0 && (
+              <div className="grid gap-3">
+                <h2 id="common" className="text-[1.4rem] font-semibold">{t("cm.title")}</h2>
+                <ul className="flex flex-wrap gap-2">
+                  {shared.map((c) => {
+                    const Icon = sharedIcon[c.kind];
+                    return (
+                      <li key={c.kind} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold shadow-card">
+                        <Icon size={15} className="text-rose" aria-hidden="true" />{sharedText(c)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+            {fit.length > 0 && (
+              <div className={`grid gap-2.5 ${shared.length ? "border-t border-rose/15 pt-4" : ""}`}>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="fit" className="font-semibold flex items-center gap-2">
+                    <SlidersHorizontal size={16} className="text-rose shrink-0" aria-hidden="true" />{t("pf.title")}
+                  </h2>
+                  {fit.length > 1 && <span className="text-sm font-semibold text-muted shrink-0">{t("pf.count", { n: fit.filter((f) => f.ok).length, total: fit.length })}</span>}
+                </div>
+                <ul className="flex flex-wrap items-center gap-2">
+                  {fit.map((f) => (
+                    <li key={f.kind} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${f.ok ? "bg-surface text-rose-ink shadow-card" : "border border-dashed border-line-strong text-muted"}`}>
+                      {f.ok ? <Check size={15} strokeWidth={2.5} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
+                      {fitText(f.kind)}<span className="sr-only"> ({f.ok ? t("pf.yes") : t("pf.no")})</span>
+                    </li>
+                  ))}
+                  <li><Link href="/me/preferences" className="text-sm px-1">{t("pf.edit")}</Link></li>
+                </ul>
+              </div>
+            )}
           </section>
         )}
         {(p.prompts ?? []).length > 0 && (

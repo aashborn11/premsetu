@@ -1441,3 +1441,8 @@ less text and more taps, real-looking sample photos.
 - A member viewing a full profile now sees a small card: age, and any religion, marital status or state they narrowed down in their preferences, each with a tick or a cross, plus "3 of 4 fit" and a link to change preferences. Nothing shows if they never set preferences.
 - Pure function `prefFit` in lib/common.ts with a unit test (33 tests pass).
 - Profile editor: the basics section now folds shut too once it is filled in, so a finished profile reads as five short rows.
+
+## Round 130: one card for "in common" and "fits your preferences"; quick age ranges
+
+- Profile page: the preferences check from Round 129 now sits inside the "What you have in common" card as a second row, so it is one card, not two. The "n of m fit" count only shows when there is more than one thing to check. Chips that fit are solid; ones outside your settings are dashed with a cross.
+- /me/preferences: five one-tap age ranges (21–25, 25–30, 28–33, 30–35, 35–45) under the two age dropdowns. Tapping one sets both, marks itself as picked and updates the live "people who fit" count.

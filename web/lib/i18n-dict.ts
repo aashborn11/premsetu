@@ -930,7 +930,8 @@ const en = {
   "pf.age": "Age {n}",
   "pf.yes": "fits",
   "pf.no": "outside what you set",
-  "pf.edit": "Change what you are looking for",
+  "pf.edit": "Change",
+  "pr.quickAge": "Quick age ranges",
 };
 
 export type Key = keyof typeof en;
@@ -1854,7 +1855,8 @@ const hi: Record<Key, string> = {
   "pf.age": "उम्र {n}",
   "pf.yes": "पसंद में",
   "pf.no": "आपकी पसंद से बाहर",
-  "pf.edit": "अपनी पसंद बदलें",
+  "pf.edit": "बदलें",
+  "pr.quickAge": "झटपट उम्र चुनें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
