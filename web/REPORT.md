@@ -1520,3 +1520,6 @@ less text and more taps, real-looking sample photos.
 ## Round 146: "Recently viewed" on My PremSetu (new feature)
 - Opening someone's profile now remembers it on your own device (first name, age, city only; one list per account, last 8).
 - My PremSetu shows them as a row of tappable pills under "Suggested for you", with a Clear button. Nothing is stored on the server. English and Hindi.
+
+## Round 147: Next profile
+- Full profiles now end with a "Next profile" card (initials, first name, age, city) that opens the next person in Browse order, so members can keep going without going back to the list. Shown only to members, only on profiles of the people they're looking for. English and Hindi.

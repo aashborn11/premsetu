@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
-import { viewProfile, extraPhotos, getMyProfile, getPrefs } from "@/lib/data";
+import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { phoneLabel, placeText, whatsappLink } from "@/lib/fields";
 import { getT } from "@/lib/i18n";
@@ -16,7 +16,7 @@ import { ShareButton } from "@/components/share-button";
 import { PhotoStrip } from "@/components/photo-strip";
 import { Lightbox } from "@/components/lightbox";
 import { ActiveBadge } from "@/components/active-badge";
-import { Portrait } from "@/components/portrait";
+import { Portrait, initialsOf, toneVars } from "@/components/portrait";
 import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
@@ -145,6 +145,14 @@ export default async function ProfilePage({ params, searchParams }: {
   // How this person sits against the viewer's own "who I'm looking for" settings, if they set any.
   const prefs = mine ? await getPrefs(viewer!.id) : null;
   const fit = prefs ? prefFit(prefs, p) : [];
+  // "Next" walks the same list Browse shows (newest first), so members can keep going without going back.
+  let next: Card | null = null;
+  if (viewer?.isMember && !own && viewer.seeking === p.gender) {
+    const { cards } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1, sort: "new" });
+    const i = cards.findIndex((c) => c.id === p.id);
+    const n = cards[(i + 1) % cards.length];
+    if (n && n.id !== p.id) next = n;
+  }
   const fitText = (k: (typeof fit)[number]["kind"]) =>
     k === "age" ? t("pf.age", { n: p.age }) : k === "religion" ? relLabel(t, p.religion) ?? "" : k === "marital" ? optLabel(t, p.marital_status) ?? "" : p.state ?? "";
   const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;
@@ -345,6 +353,16 @@ export default async function ProfilePage({ params, searchParams }: {
             })}
           </div>
         </section>
+        {next && (
+          <Link href={`/p/${next.id}`} className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
+            <span className="portrait pt-ink grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium" style={toneVars(next.id)} aria-hidden="true">{initialsOf(next.name)}</span>
+            <span className="grid min-w-0 flex-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}</span>
+              <span className="truncate font-semibold">{next.name.split(" ")[0]}, {next.age}{next.city ? ` · ${next.city}` : ""}</span>
+            </span>
+            <ArrowRight size={20} className="shrink-0 text-rose-ink transition-transform group-hover/next:translate-x-0.5" aria-hidden="true" />
+          </Link>
+        )}
       </article>
 
       {/* Phones: the next step stays in reach while reading (the full form is lower down). */}
