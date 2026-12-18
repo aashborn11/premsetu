@@ -83,3 +83,17 @@ export function HiddenBar({ viewer, ids, listId, lang }: { viewer: string; ids: 
     </div>
   );
 }
+
+/** Leaves people you set aside out of another list too (e.g. "Suggested for you"): marks li[data-pid] as gone. */
+export function GoneSweep({ viewer, listId }: { viewer: string; listId: string }) {
+  const raw = useHidden(viewer);
+  useEffect(() => {
+    const el = document.getElementById(listId);
+    if (!el) return;
+    for (const li of Array.from(el.querySelectorAll<HTMLElement>(":scope > li[data-pid]"))) {
+      if (raw.includes(`"${li.dataset.pid}"`)) li.dataset.gone = "";
+      else delete li.dataset.gone;
+    }
+  }, [raw, listId]);
+  return null;
+}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
 import { SuggestionCard } from "@/components/suggestion-card";
+import { GoneSweep } from "@/components/hide-person";
 import { requireViewer } from "@/lib/session";
 import {
   answerInterestAction, hideProfileAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
@@ -394,7 +395,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {t("empty.suggestBody")}
               </EmptyState>
             ) : (
-              <ul className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
+              <ul id="suggest-list" className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
                 {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} />)}
                 {suggested.length < 4 && (
                   <li className="snap-start">
@@ -407,6 +408,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 )}
               </ul>
             )}
+            {v.seeking && suggested.length > 0 && <GoneSweep viewer={v.id} listId="suggest-list" />}
           </section>
           )}
 

@@ -1553,3 +1553,7 @@ less text and more taps, real-looking sample photos.
 - Above the list: "2 people set aside · Show · Bring all back". Shown cards are faded with a "Bring back" button.
 - Toasts can now carry an action button (used for Undo).
 - One-at-a-time view counts only the people still on screen.
+
+## Round 155: people set aside stay out of "Suggested for you"
+- 154b (small fix): the one-at-a-time counter now recounts after "Not now".
+- Anyone you put aside with "Not now" on Browse is now also left out of "Suggested for you" on My PremSetu, on the same device. "Bring back" on Browse brings them back in both places.

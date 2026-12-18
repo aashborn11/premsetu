@@ -41,7 +41,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
   const active = days == null ? null : days === 0 ? t("act.today") : days <= 7 ? t("act.week") : t("act.twoWeeks");
 
   return (
-    <li className="card card-hover group relative overflow-hidden grid content-start">
+    <li data-pid={card.id} className="card card-hover group relative overflow-hidden grid content-start">
       {/* Same name as the photo on the profile page: the photo grows into place when the profile opens. */}
       <ViewTransition name={morph ? `ph-${card.id}` : undefined} share="morph" default="none">
       {/* Non-members can't see any photo, so a full 4:5 frame per card would be a wall of placeholders: shorter there. */}

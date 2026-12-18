@@ -457,3 +457,4 @@ html[data-text="lg"] { font-size: 112.5%; }
 /* "Not now" on Browse: set-aside people leave the list (device only) unless "Show" is on. */
 #browse-list:not([data-showgone="1"]) > li[data-gone] { display: none; }
 #browse-list > li[data-gone] { opacity: 0.55; }
+#suggest-list > li[data-gone] { display: none; }
