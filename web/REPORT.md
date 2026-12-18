@@ -1475,3 +1475,7 @@ less text and more taps, real-looking sample photos.
 ## Round 136: How it works fills the desktop width
 
 - On wide screens the five steps sit on the left and "Three ways to register" sits beside them on the right (it stays in view while you scroll), so the page no longer leaves half the screen empty. Phones are unchanged.
+
+## Round 137: Info page titles line up
+
+- On How it works and Why PremSetu the page title now starts at the same left edge as the sections under it on desktop, instead of floating in the middle.

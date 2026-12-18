@@ -12,7 +12,7 @@ export default async function HowItWorksPage() {
   return (
     <>
       <div className="bg-glow">
-        <div className="container-page pt-12 md:pt-16 grid gap-3 max-w-3xl">
+        <div className="container-page pt-12 md:pt-16 grid gap-3 [&>*]:max-w-3xl">
           <p className="eyebrow">{t("nav.how")}</p>
           <h1 className="text-4xl md:text-5xl font-semibold">{t("st.howTitle")}</h1>
           <p className="text-lg text-muted">{t("st.stepsLead")}</p>

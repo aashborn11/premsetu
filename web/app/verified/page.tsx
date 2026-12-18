@@ -12,7 +12,7 @@ export default async function VerifiedPage() {
   return (
     <>
       <div className="bg-glow">
-        <div className="container-page pt-12 md:pt-16 grid gap-3 max-w-3xl">
+        <div className="container-page pt-12 md:pt-16 grid gap-3 [&>*]:max-w-3xl">
           <p className="eyebrow">{t("nav.why")}</p>
           <h1 className="text-4xl md:text-5xl font-semibold">{t("st.whyTitle")}</h1>
           <p className="text-lg text-muted">{t("st.whyLead")}</p>
