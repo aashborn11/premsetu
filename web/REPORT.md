@@ -1237,3 +1237,13 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - The hero text no longer fades in from transparent (it is the largest paint).
 - Local mobile Lighthouse: performance 86 → 93, first paint 2.3 s → 0.9 s. (Lighthouse's simulated LCP stays ~3 s; the
   real trace shows the largest paint at the same moment as the first, 216 ms.) e2e 48/48.
+
+## Round 106: home page sections that looked like a template
+- Removed the "facts strip" (₹499 · 1 day · All · 0 in gradient text): it repeated the hero's three ticks and the price section.
+- How it works: no more three cards with icon tiles and ghost numbers. Now a big Fraunces numeral (01, 02, 03, in the logo's
+  saffron ink, large text only) over a thin rule and the words, like a printed card. Phones: numeral beside the text.
+- Privacy section: icons sit in thin outlined circles instead of gradient tiles.
+- Price card: a plain 2px rose border instead of a gradient frame with a glow.
+- Closing call to action: the rose-to-orange gradient banner with concentric circles is now a sandstone panel (same as the
+  hero sill) with two more illustrated people in arched windows (desktop), dark text and the normal rose button.
+- e2e 48/48, unit 32/32.

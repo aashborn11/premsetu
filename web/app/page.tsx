@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 // Illustrations in public/art (drawn by scripts/demo-portraits.mjs; fictional people).
 const HERO_ART = ["sana", "aditi", "karan"] as const;
+const CLOSE_ART = ["joseph", "sneha"] as const;
 
 const QS_AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 
@@ -30,7 +31,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     { icon: ImageIcon, title: t("home.pv2t"), body: t("home.pv2b") },
     { icon: ShieldBan, title: t("home.pv3t"), body: t("home.pv3b") },
   ];
-  const STATS = ([1, 2, 3, 4] as const).map((n) => ({ big: t(`home.stat${n}`), small: t(`home.stat${n}b`) }));
   const FAQ = ([1, 2, 3, 4, 5, 6] as const).map((n) => ({ q: t(`home.q${n}`), a: t(`home.a${n}`) }));
   const { cards, total } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1 });
   const saved = viewer?.seeking ? await savedIds(viewer.id) : null;
@@ -130,18 +130,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </section>
       )}
 
-      {/* Facts strip */}
-      <section className="border-y border-line bg-surface">
-        <dl className="container-page grid grid-cols-2 lg:grid-cols-4 gap-6 py-8">
-          {STATS.map((s) => (
-            <div key={s.small} className="grid gap-0.5">
-              <dt className="order-2 text-sm text-muted">{s.small}</dt>
-              <dd className="order-1 font-display text-3xl sm:text-4xl font-semibold text-brand w-fit">{s.big}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
       {/* People */}
       {cards.length > 0 && (
         <section className="container-page py-16 md:py-20 grid gap-8" aria-labelledby="recent">
@@ -165,16 +153,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <section className="bg-surface border-y border-line" aria-labelledby="how">
         <div className="container-page py-16 md:py-20 grid gap-10">
           <h2 id="how" className="text-3xl sm:text-4xl font-semibold">{t("home.how")}</h2>
-          {/* Phones: a connected stepper (icon, line, text). Tablet and up: three cards. */}
-          <ol className="grid md:gap-5 md:grid-cols-3">
+          {/* Numbered steps, magazine style: a big numeral, a rule, the words. */}
+          <ol className="grid gap-8 md:gap-10 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="relative grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 gap-y-1 content-start pb-8 last:pb-0
-                not-last:before:absolute not-last:before:left-6 not-last:before:top-[3.75rem] not-last:before:bottom-2 not-last:before:w-0.5 not-last:before:-translate-x-1/2 not-last:before:rounded-full not-last:before:bg-rose-soft
-                md:grid-cols-1 md:gap-3 md:rounded-[20px] md:bg-page md:border md:border-line md:p-6 md:last:pb-6 md:before:hidden">
-                <span className="hidden md:block absolute top-5 right-6 font-display text-5xl font-semibold text-line-strong/70" aria-hidden="true">{i + 1}</span>
-                <span className="icon-tile size-12 rounded-2xl row-span-2 md:row-span-1"><s.icon size={22} aria-hidden="true" /></span>
-                <h3 className="font-bold text-lg self-center md:self-auto"><span className="md:hidden text-rose-ink">{i + 1}. </span>{s.title}</h3>
-                <p className="text-muted">{s.body}</p>
+              <li key={s.title} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 md:grid-cols-1 md:gap-y-3 content-start">
+                <span className="font-display text-5xl md:text-6xl font-semibold leading-none text-saffron-ink" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <div className="grid gap-1.5 md:border-t md:border-line-strong md:pt-4">
+                  <h3 className="font-bold text-lg">{s.title}</h3>
+                  <p className="text-muted">{s.body}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -192,7 +179,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <ul className="grid gap-4">
             {PRIVACY.map((p) => (
               <li key={p.title} className="flex gap-4 rounded-[20px] bg-white/[0.06] border border-white/10 p-5">
-                <span className="grid place-items-center size-11 shrink-0 rounded-2xl bg-brand text-white" aria-hidden="true"><p.icon size={20} /></span>
+                <span className="grid place-items-center size-11 shrink-0 rounded-full border border-white/20 text-[#ffb3c9]" aria-hidden="true"><p.icon size={20} /></span>
                 <div className="grid gap-1">
                   <h3 className="font-bold">{p.title}</h3>
                   <p className="text-white/75">{p.body}</p>
@@ -213,8 +200,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <p><span className="font-bold">{t("home.free")}:</span> <span className="text-muted">{t("home.freeB")}</span></p>
           </div>
         </div>
-        <div className="rounded-[24px] p-[2px] bg-brand shadow-[var(--shadow-glow)]">
-          <div className="rounded-[22px] bg-surface p-7 sm:p-8 grid gap-5">
+        <div className="rounded-[24px] border-2 border-rose bg-surface shadow-[var(--shadow-lift)]">
+          <div className="rounded-[22px] p-7 sm:p-8 grid gap-5">
             <p className="flex items-baseline gap-2">
               <span className="font-display text-6xl font-semibold">₹499</span>
               <span className="text-muted font-semibold">{t("home.once")}</span>
@@ -251,13 +238,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       {/* Closing call to action */}
       {!viewer && (
         <section className="container-page pb-16 md:pb-20">
-          <div className="relative overflow-hidden rounded-[28px] bg-brand-deep text-white px-6 py-12 sm:px-12 sm:py-16 grid gap-5 justify-items-start">
-            <svg aria-hidden="true" viewBox="0 0 200 200" className="absolute -right-16 -top-16 w-[26rem] opacity-15" fill="none" stroke="#fff" strokeWidth="1.2">
-              {[20, 40, 60, 80, 98].map((r) => <circle key={r} cx="100" cy="100" r={r} />)}
-            </svg>
-            <h2 className="relative text-3xl sm:text-5xl font-semibold max-w-2xl">{t("home.ctaTitle")}</h2>
-            <p className="relative text-white/90 text-lg max-w-xl">{t("home.ctaBody")}</p>
-            <Link href="/register" className="relative btn btn-on-dark btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+          <div className="overflow-hidden rounded-[28px] bg-[#ead9c4] dark:bg-[#33261e] grid md:grid-cols-[1.3fr_1fr] items-end gap-6 px-6 pt-10 sm:px-12 sm:pt-14">
+            <div className="grid gap-5 justify-items-start pb-10 sm:pb-14">
+              <h2 className="text-3xl sm:text-5xl font-semibold max-w-2xl text-[#3b2417] dark:text-[#f3e3d0]">{t("home.ctaTitle")}</h2>
+              <p className="text-lg max-w-xl text-[#5a3a22] dark:text-[#e2cdb5]">{t("home.ctaBody")}</p>
+              <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+            </div>
+            <div aria-hidden="true" className="hidden md:grid grid-cols-2 gap-4 items-end self-end">
+              {CLOSE_ART.map((a, i) => (
+                <div key={a} className={`relative overflow-hidden rounded-t-full border-[5px] border-b-0 border-[#f6ece0] dark:border-[#4a382c] ${i === 0 ? "aspect-[3/4.2]" : "aspect-[3/5]"}`}>
+                  <Image src={`/art/${a}.webp`} alt="" fill sizes="12rem" className="object-cover" />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
