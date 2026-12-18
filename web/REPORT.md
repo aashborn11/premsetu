@@ -1732,3 +1732,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 204: "More like this person"
 - Profile pages (after Next profile) get a one-tap "More like {name}" link: same religion, age three years either side, same state when at least two others match. Hidden when nobody else matches, so it never opens an empty list.
+
+## Round 205: details line up on wide screens
+- On a profile page, the three detail folds sit side by side from tablet width up. There they now all open at once, so the columns line up and nothing hides behind a tap. Phones keep the first fold open and the rest on tap.

@@ -29,6 +29,7 @@ import { SuggestionCard } from "@/components/suggestion-card";
 import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
 import { RecordView } from "@/components/recently-viewed";
+import { OpenOnWide } from "@/components/open-on-wide";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [{ id }, t] = await Promise.all([params, getT()]);
@@ -403,8 +404,9 @@ export default async function ProfilePage({ params, searchParams }: {
         )}
         <section className="grid gap-4" aria-labelledby="details">
           <h2 id="details" className="text-2xl font-semibold">{t("p.details")}</h2>
-          <div className="grid gap-3 md:grid-cols-3 items-start">
-            {/* The glance chips above already say most of this: each group opens on tap, the basics open first. */}
+          <OpenOnWide className="grid gap-3 md:grid-cols-3 items-start">
+            {/* The glance chips above already say most of this: on phones each group opens on tap, the basics
+                first; side by side on wider screens, all three open. */}
             {groups.map((g, i) => {
               const rows = g.rows.filter(([, v]) => v);
               if (!rows.length) return null;
@@ -425,7 +427,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 </details>
               );
             })}
-          </div>
+          </OpenOnWide>
         </section>
         {next && <NextCard next={next} t={t} />}
         {next && <MoreLike like={await moreLike(viewer, p)} name={first ?? p.full_name} t={t} />}
