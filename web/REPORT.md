@@ -1141,3 +1141,9 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Built only from public-card facts (`viewProfile(null, id)`): never the photo, surname, phone or anything members-only.
 - Hidden, in-review, unknown or invalid profiles get a generic PremSetu card, so a link never reveals more than the page.
 - Page title and Open Graph text follow the same rule ("Aditi, 27 · PremSetu").
+
+## Final checks (18 Dec, ~10:45 IST, after Round 99)
+- tsc, eslint, unit 29/29, `next build`, RLS tests 60/60 (`npm run test:db`), e2e 48/48 against the local Postgres build and 48/48 against demo mode.
+- No new migrations since Round 58. The "Needs you" list above (after the 17 Dec final checks) still holds, plus:
+  9. **Vercel body limit**: Vercel functions accept at most 4.5 MB per request. Phone photos are cropped to under 1 MB in the browser, so normal uploads are fine; only the no-JavaScript upload path can hit the limit.
+  10. **Link previews (Round 99)** are drawn by `next/og` at request time. It uses its bundled font; if a preview ever shows blank boxes for Hindi or emoji, that is the font fetch being blocked, not a data leak.
