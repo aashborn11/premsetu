@@ -579,6 +579,11 @@ await check('member filters narrow the results', async () => {
   await go(kavya, '/browse?diet=veg&photo=');
   const veg = Number((await text(kavya)).match(/(\d+) (people|person)/)?.[1] ?? 0);
   assert(all > 0 && veg > 0 && veg < all, `all=${all} veg=${veg}`);
+  // The Show button counts live while filters change, before submitting.
+  await go(kavya, '/browse');
+  assert(Number(await kavya.$eval('button[data-count]', (b) => b.dataset.count)) === all, 'Show button count differs from results');
+  await kavya.select('select[name=diet]', 'veg');
+  await kavya.waitForFunction((n) => document.querySelector('button[data-count]')?.dataset.count === String(n), { timeout: 10000 }, veg);
 });
 await check('no results: offers one filter to take away, with how many it would show', async () => {
   await go(kavya, '/browse?tongue=Klingon&minAge=18&maxAge=60');

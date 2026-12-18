@@ -7,6 +7,7 @@ import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
 import { EmptyState } from "@/components/empty-state";
 import { FilterToggle } from "@/components/filter-toggle";
+import { LiveShowButton } from "@/components/live-show-button";
 import { FileSearch, Plus, SearchX, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getT } from "@/lib/i18n";
@@ -150,7 +151,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           </select>
         </div>
         <div className="flex gap-2 col-span-2 lg:col-span-1">
-          <button className="btn btn-primary flex-1 lg:flex-none" type="submit">{t("browse.show")}</button>
+          <LiveShowButton className="btn btn-primary btn-wrap flex-1 lg:flex-none" initial={total} labels={{ n: t("browse.showN"), one: t("browse.show1"), none: t("browse.show0") }} />
           <Link href="/browse" className="btn btn-quiet">{t("browse.clear")}</Link>
         </div>
        </div>

@@ -176,7 +176,6 @@ const en = {
   "browse.any": "Any",
   "browse.state": "State",
   "browse.anywhere": "Anywhere",
-  "browse.show": "Show",
   "browse.clear": "Clear",
   "browse.more": "More filters",
   "browse.marital": "Marital status",
@@ -788,6 +787,9 @@ const en = {
   "pr.fit1": "1 person fits this right now",
   "pr.fit0": "No one fits this yet. Try a wider age range or fewer choices.",
   "pr.fitCheck": "Counting…",
+  "browse.showN": "Show {n} people",
+  "browse.show1": "Show 1 person",
+  "browse.show0": "No one fits yet",
 };
 
 export type Key = keyof typeof en;
@@ -957,7 +959,6 @@ const hi: Record<Key, string> = {
   "browse.any": "कोई भी",
   "browse.state": "राज्य",
   "browse.anywhere": "कहीं भी",
-  "browse.show": "दिखाएँ",
   "browse.clear": "साफ़ करें",
   "browse.more": "और फ़िल्टर",
   "browse.marital": "वैवाहिक स्थिति",
@@ -1569,6 +1570,9 @@ const hi: Record<Key, string> = {
   "pr.fit1": "अभी 1 व्यक्ति इससे मेल खाता है",
   "pr.fit0": "अभी कोई मेल नहीं खाता। उम्र की सीमा बढ़ाएँ या कम चीज़ें चुनें।",
   "pr.fitCheck": "गिन रहे हैं…",
+  "browse.showN": "{n} लोग दिखाएँ",
+  "browse.show1": "1 व्यक्ति दिखाएँ",
+  "browse.show0": "अभी कोई मेल नहीं",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

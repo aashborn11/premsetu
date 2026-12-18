@@ -14,7 +14,7 @@ import { sendMail } from "@/lib/mail";
 import { buildResetMail } from "@/lib/mail-text";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
-  reportProfile, savePrefs, countForPrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
+  reportProfile, savePrefs, countForPrefs, browse, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
@@ -22,7 +22,7 @@ import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
 import { localise } from "@/lib/i18n-dict";
-import { fieldErrors, interestNoteSchema, loginSchema, password, prefsSchema, profileSchema, promptsSchema, registerSchema, reportSchema } from "@/lib/validation";
+import { browseSchema, fieldErrors, interestNoteSchema, loginSchema, password, prefsSchema, profileSchema, promptsSchema, registerSchema, reportSchema } from "@/lib/validation";
 
 // Every action: validate with Zod, take the user id from the session (never from
 // the form), and let the database's own rules have the final say.
@@ -291,6 +291,13 @@ export async function prefsCountAction(fd: FormData): Promise<number | null> {
   if (!parsed.success) return null;
   const d = parsed.data;
   return countForPrefs(v, { age_min: d.ageMin, age_max: d.ageMax, religions: d.religions, states: d.states, marital: d.marital });
+}
+
+/** Live result count for the browse filters (signed in or not; RLS bounds it). Read-only. */
+export async function browseCountAction(fd: FormData): Promise<number> {
+  const f = browseSchema.parse(Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string" && v !== "")));
+  if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
+  return (await browse(await currentViewer(), { ...f, page: 1 })).total;
 }
 
 // ── Shortlist and blocks ────────────────────────────────────────────────────

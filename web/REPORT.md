@@ -1073,3 +1073,8 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - With 0 matches it turns red and suggests a wider age range. If the From age is above the To age, it shows that message before the person tries to save.
 - The count runs as the signed-in person (`countForPrefs`, RLS-bounded, read-only server action `prefsCountAction`, same rules as the suggestions). Members count approved full profiles; non-members count only the public cards they can already see, so it reveals nothing new.
 - e2e: the preferences check now asserts all three states: the age message, no one, and some people.
+
+## Round 86: "Show 5 people" on Browse
+- The Browse filter button now says how many people the current choices would show ("Show 5 people", "Show 1 person", "No one fits yet") and updates while filters change, before the person presses it, like Airbnb's filter sheet. Same idea as Round 85's preferences count.
+- `components/live-show-button.tsx` + `browseCountAction` reuse `browse()` exactly, as the visitor (signed out → public cards only; non-members → no member-only filters), so it can't count anything the results page wouldn't show. Without JavaScript it's a plain submit button that shows the current total.
+- e2e: "member filters narrow the results" also checks that the button matches the results, then follows a diet change live.
