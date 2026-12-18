@@ -38,9 +38,12 @@ export function BottomTabs({ tabs, label, waiting, waitingText, photo }: { tabs:
                   <span className={`grid place-items-center h-8 w-14 rounded-full transition-colors ${on ? "bg-rose-soft" : ""}`}>
                     {tab.icon === "user" && photo ? (
                       // Your own photo stands for the Profile tab, as in most phone apps.
-                      // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
-                      <img src={photo} alt="" aria-hidden="true" width={24} height={24}
-                        className={`size-6 rounded-full object-cover bg-sunken ${on ? "ring-2 ring-rose ring-offset-1 ring-offset-rose-soft" : ""}`} />
+                      // The usual icon sits underneath, so the tab never shows an empty ring while the photo loads.
+                      <span className={`relative grid place-items-center size-6 rounded-full bg-sunken ${on ? "ring-2 ring-rose ring-offset-1 ring-offset-rose-soft" : ""}`}>
+                        <Icon size={15} strokeWidth={2.2} aria-hidden="true" />
+                        {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser */}
+                        <img src={photo} alt="" aria-hidden="true" width={24} height={24} className="absolute inset-0 size-6 rounded-full object-cover" />
+                      </span>
                     ) : (
                       <Icon size={21} strokeWidth={on ? 2.4 : 1.9} aria-hidden="true" fill={on && tab.icon === "heart" ? "currentColor" : "none"} />
                     )}
