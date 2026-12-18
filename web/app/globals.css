@@ -450,3 +450,6 @@ html:lang(hi) {
 #browse-list[data-view="one"]:focus-visible { outline: 2px solid var(--color-rose); outline-offset: 4px; }
 #browse-list[data-view="one"]::-webkit-scrollbar { display: none; }
 #browse-list[data-view="one"] > li { flex: 0 0 min(100%, 26rem); scroll-snap-align: center; }
+
+/* Larger text (header A+ button / account page): every size is in rem, so this scales the whole site. */
+html[data-text="lg"] { font-size: 112.5%; }

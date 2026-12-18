@@ -57,10 +57,13 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   // Light unless the person chose Dark (or Auto, which follows the system). Set on the server: no flash.
-  const theme = themeAttr(themeFromCookie((await cookies()).get("theme")?.value));
+  const jar = await cookies();
+  const theme = themeAttr(themeFromCookie(jar.get("theme")?.value));
+  // Larger text, if the person chose it (header A+ button or account page).
+  const text = jar.get("ts")?.value === "lg" ? "lg" : undefined;
   return (
     <html lang={lang === "hi" ? "hi-IN" : "en-IN"} className={`${display.variable} ${sans.variable} ${deva.variable}`}
-      data-theme={theme} suppressHydrationWarning>
+      data-theme={theme} data-text={text} suppressHydrationWarning>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-primary">
           {translator(lang)("skip")}

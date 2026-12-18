@@ -13,6 +13,7 @@ import { PasswordForm } from "./password-form";
 import { getLang, getT } from "@/lib/i18n";
 import { cookies } from "next/headers";
 import { ThemePicker } from "@/components/theme-toggle";
+import { TextSizePicker } from "@/components/text-size";
 import { themeFromCookie } from "@/lib/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -77,6 +78,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <h2 id="look" className="font-semibold text-lg scroll-mt-12">{t("th.title")}</h2>
         <p className="text-sm text-muted">{t("th.body")}</p>
         <ThemePicker initial={theme} legend={t("th.title")} labels={{ auto: t("th.auto"), light: t("th.light"), dark: t("th.dark") }} />
+        <p className="text-sm font-semibold mt-1">{t("ts.label")}</p>
+        <TextSizePicker initial={(await cookies()).get("ts")?.value === "lg"} legend={t("ts.label")} normal={t("ts.normal")} large={t("ts.large")} />
       </section>
 
 

@@ -1542,3 +1542,8 @@ less text and more taps, real-looking sample photos.
 - "2 / 5" counter between the arrows; the arrows dim at the first and last person.
 - Arrow keys move one card when the row has focus.
 - On wide screens one card sits in the middle with the next ones peeking, so the view really is one at a time.
+
+## Round 153: larger text for families
+- New A+ button in the header (a "Larger text" row in the phone menu) makes the whole site about 12% bigger, for parents reading along.
+- Account page, Appearance: Normal / Large text size chips.
+- Remembered for a year in a cookie the layout reads, so pages load at the chosen size with no jump.

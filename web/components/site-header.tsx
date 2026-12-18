@@ -4,6 +4,8 @@ import { Menu } from "lucide-react";
 import { Logo } from "./logo";
 import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
+import { TextSizeToggle } from "./text-size";
+import { cookies } from "next/headers";
 import { currentViewer } from "@/lib/session";
 import { pendingReceivedCount } from "@/lib/data";
 import { getLang } from "@/lib/i18n";
@@ -12,7 +14,8 @@ import { logoutAction } from "@/app/actions";
 
 // Server-rendered header. The compact menu (phones and tablets, below 1024px) is a plain <details>, so it works without JavaScript.
 export async function SiteHeader() {
-  const [v, lang] = await Promise.all([currentViewer(), getLang()]);
+  const [v, lang, jar] = await Promise.all([currentViewer(), getLang(), cookies()]);
+  const bigText = jar.get("ts")?.value === "lg";
   const t = translator(lang);
   const waiting = v?.hasProfile ? await pendingReceivedCount(v.id) : 0;
   const links = (
@@ -55,7 +58,12 @@ export async function SiteHeader() {
       <LangSwitch lang={lang} />
     </Suspense>
   );
-  const themer = <ThemeToggle darkLabel={t("theme.toDark")} lightLabel={t("theme.toLight")} />;
+  const themer = (
+    <>
+      <TextSizeToggle initial={bigText} label={t("ts.bigger")} />
+      <ThemeToggle darkLabel={t("theme.toDark")} lightLabel={t("theme.toLight")} />
+    </>
+  );
 
   return (
     <header data-signed-in={v ? "1" : "0"} style={{ viewTransitionName: "site-header" }} className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
@@ -76,6 +84,7 @@ export async function SiteHeader() {
             <div className="absolute right-0 mt-2 w-72 card p-3 grid gap-2 shadow-[var(--shadow-lift)] animate-rise [&_a]:no-underline">
               <nav aria-label="Main" className="grid gap-1 font-medium [&>a]:px-2 [&>a]:py-2 [&>a]:text-ink">{links}</nav>
               <div className="grid gap-2 border-t border-line pt-3 [&_.btn]:w-full [&_form]:w-full">
+                <TextSizeToggle initial={bigText} label={t("ts.bigger")} wide />
                 <ThemeToggle darkLabel={t("theme.toDark")} lightLabel={t("theme.toLight")} wide={{ dark: t("theme.dark"), light: t("theme.light") }} />
                 {account}
               </div>
