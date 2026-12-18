@@ -1,9 +1,10 @@
 import { EmptyState } from "@/components/empty-state";
-import { Download, ShieldCheck } from "lucide-react";
+import { Download, EyeOff, Globe, HeartHandshake, ShieldCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getEmailPrefs, getMyProfile, myBlocks } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
+import { AutoSave } from "@/components/auto-save";
 import { emailPrefsAction, photoVisibilityAction, unblockAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
@@ -41,11 +42,18 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       <section className="card p-6 grid gap-3" aria-labelledby="who">
         <h2 id="who" className="font-semibold text-lg scroll-mt-12">{t("ac.who")}</h2>
-        <dl className="facts">
-          <dt>{t("ac.anyone")}</dt><dd>{t("ac.anyoneD")}</dd>
-          <dt>{t("ac.members")}</dt><dd>{vis === "matches" ? t("ac.membersDMatches") : t("ac.membersD")} {t("ac.activeD")}</dd>
-          <dt>{t("ac.matches")}</dt><dd>{t("ac.matchesD")}</dd>
-          <dt>{t("ac.never")}</dt><dd>{t("ac.neverD")}</dd>
+        <dl className="grid gap-4">
+          {([
+            [Globe, t("ac.anyone"), t("ac.anyoneD")],
+            [Users, t("ac.members"), `${vis === "matches" ? t("ac.membersDMatches") : t("ac.membersD")} ${t("ac.activeD")}`],
+            [HeartHandshake, t("ac.matches"), t("ac.matchesD")],
+            [EyeOff, t("ac.never"), t("ac.neverD")],
+          ] as const).map(([Icon, term, desc]) => (
+            <div key={term} className="grid gap-0.5">
+              <dt className="flex items-center gap-3 font-semibold"><span className="icon-tile size-9 rounded-xl shrink-0"><Icon size={17} aria-hidden="true" /></span>{term}</dt>
+              <dd className="text-sm text-muted pl-12">{desc}</dd>
+            </div>
+          ))}
         </dl>
         <p className="text-muted text-sm">{t("ac.signedA", { email: v.email })} <Link href="/me">{t("me.title")}</Link>.</p>
       </section>
@@ -68,7 +76,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               ))}
             </fieldset>
             <p className="hint">{t("pv.noReview")}</p>
-            <SubmitButton className="btn btn-secondary justify-self-start">{t("pv.save")}</SubmitButton>
+            <AutoSave label={t("pv.save")} saving={t("common.saving")} />
           </form>
         </section>
       )}
@@ -85,7 +93,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               </span>
               <input type="checkbox" role="switch" name="on_interest" defaultChecked={mail.on_interest} className="switch mt-0.5" />
             </label>
-            <SubmitButton className="btn btn-secondary justify-self-start">{t("pv.save")}</SubmitButton>
+            <AutoSave label={t("pv.save")} saving={t("common.saving")} />
           </form>
         </section>
       )}

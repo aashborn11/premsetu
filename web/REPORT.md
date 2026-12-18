@@ -993,3 +993,12 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
   and the empty boxes come back as soon as there is any activity or the profile goes live.
 - Hindi for every new line. The e2e check for a just-submitted profile now asserts the checklist
   (step 1 ticked, review explained, no empty boxes). Local and demo e2e 47/47.
+
+## Round 75: settings that save themselves
+- Account and privacy: "Who sees my photo" and the email switch now save the moment you change them,
+  as phone settings do: a short "Saving…" and then the green "Saved" notice. No separate Save button.
+  Without JavaScript the Save buttons are still there (`components/auto-save.tsx`).
+- "Who sees what" is now a stacked list with an icon per group (Anyone, Members, Your matches, Never
+  shown) instead of a squeezed two-column table on phones.
+- e2e: the "only my matches" check now asserts there is no Save button and that choosing the option
+  alone saves it. 47/47 (axe in light and dark included).

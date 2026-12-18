@@ -320,9 +320,12 @@ await check('suggestion cards: members see the photo, others only that one exist
 });
 await check('"only my matches": the photo disappears for other members, the profile stays live', async () => {
   await go(kavya, '/me/account');
+  // Settings save as soon as they change (no Save button with JavaScript).
+  await transitionsDone(kavya);
+  assert(!(await kavya.$('section[aria-labelledby=photo-vis] form button')), 'a Save button is still shown');
   await kavya.click('input[name=visibility][value=matches]');
-  await clickButton(kavya, 'Save');
-  assert((await text(kavya)).includes('Saved. This applies straight away.'), 'no saved message');
+  await kavya.waitForFunction(() => document.body.innerText.includes('Saved. This applies straight away.'), { timeout: 10000 });
+  await settle(kavya);
   await go(kavya, '/me');
   assert((await text(kavya)).includes('Live'), 'the setting sent the profile back to review');
   const r = await fresh();
