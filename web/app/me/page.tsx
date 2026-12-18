@@ -10,7 +10,7 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
-import { Bookmark, Camera, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bookmark, Camera, Eye, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
@@ -184,8 +184,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 </div>
               </div>
               <div className="flex gap-2 w-full sm:w-auto [&>a]:flex-1 sm:[&>a]:flex-none">
-                <Link href="/me/edit" className="btn btn-secondary">{t("me.edit")}</Link>
-                <Link href={`/p/${p.id}`} className="btn btn-quiet">{t("me.view")}</Link>
+                <Link href="/me/edit" className="btn btn-secondary"><Pencil size={16} aria-hidden="true" />{t("me.edit")}</Link>
+                <Link href={`/p/${p.id}`} className="btn btn-secondary"><Eye size={17} aria-hidden="true" />{t("me.view")}</Link>
               </div>
             </div>
             <p className="text-muted">{status.body}</p>
@@ -282,7 +282,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                     <Person key={r.id} r={r}>
                       {phone ? (
                         // Matched members: reach them from here (the number is theirs to see, by RLS).
-                        <div className="flex gap-2 ml-auto">
+                        <div className="flex gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto [&>a:last-child]:flex-1 sm:[&>a:last-child]:flex-none">
                           <a href={`tel:${phone}`} className="btn btn-secondary px-3" aria-label={t("mt.call", { name: r.name })}><Phone size={18} aria-hidden="true" /></a>
                           <a href={whatsappLink(phone, t("wa.hello", { name: r.name }))} target="_blank" rel="noopener noreferrer"
                             className="btn btn-secondary" aria-label={t("wa.label", { name: r.name })}>

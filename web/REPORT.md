@@ -923,3 +923,10 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
   (en + hi) instead of repeating the long ID inside the sentence.
 - e2e: the "only my matches" check waits for the card text after the page transition (it flaked once
   by reading the card mid-transition). Local e2e 47/47, demo e2e 47/47, unit 28/28, build OK.
+
+## Round 68: tidier "My PremSetu" actions
+- Your profile card: "Edit" and "View" are now two matching buttons with icons (View used to be a bare
+  link that sat lower than Edit).
+- Matches: on phones, Call and WhatsApp sit in one row under the name, lined up with it, with WhatsApp
+  filling the row, instead of floating right on a half-empty line. Desktop is unchanged.
+- Local e2e 47/47, unit 28/28, build OK, no overflow at 320px.
