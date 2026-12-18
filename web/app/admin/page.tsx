@@ -36,13 +36,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <p className="text-muted">Every action on this page is written to the audit log with your name.</p>
       </div>
 
-      <dl className="grid gap-3 grid-cols-2 md:grid-cols-6">
-        {[["To review", o.counts.pending], ["UPI to check", o.counts.upi], ["Live profiles", o.counts.approved], ["All profiles", o.counts.profiles], ["Members", o.counts.members], ["Open reports", o.counts.reports]].map(([k, n]) => (
-          <div key={k} className="card p-4">
-            <dt className="text-sm text-muted">{k}</dt>
-            <dd className="text-2xl font-bold">{n}</dd>
-          </div>
-        ))}
+      {/* Counts; the ones that need doing jump to their list and light up when not zero. */}
+      <dl className="grid gap-2 sm:gap-3 grid-cols-3 md:grid-cols-6">
+        {([["To review", o.counts.pending, "#queue"], ["UPI to check", o.counts.upi, "#upi"], ["Open reports", o.counts.reports, "#reports"],
+          ["Live profiles", o.counts.approved, null], ["All profiles", o.counts.profiles, null], ["Members", o.counts.members, null]] as const).map(([k, n, href]) => {
+          const hot = !!href && Number(n) > 0;
+          return (
+            <div key={k} className={`card relative p-3 sm:p-4 grid content-start gap-0.5 ${hot ? "!border-rose bg-rose-soft" : ""} ${href ? "card-hover" : ""}`}>
+              <dt className="text-xs sm:text-sm text-muted leading-snug order-last">{k}</dt>
+              <dd className={`font-display text-2xl sm:text-3xl font-semibold ${hot ? "text-rose" : ""}`}>
+                {href ? <a href={href} className="no-underline text-inherit after:absolute after:inset-0" aria-label={`${k}: ${n}`}>{n}</a> : n}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
 
       <section id="upi" className="grid gap-3 scroll-mt-2" aria-labelledby="upi-title">
@@ -110,7 +117,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </section>
 
       <section className="grid gap-4" aria-labelledby="queue">
-        <h2 id="queue" className="text-xl font-semibold">Review queue</h2>
+        <h2 id="queue" className="text-xl font-semibold scroll-mt-2">Review queue</h2>
         {queue.length === 0 && <p className="text-muted">Nothing waiting. Oldest profiles show first.</p>}
         {queue.map((p) => (
           <article key={p.id} className="card p-5 grid gap-4 md:grid-cols-[auto_1fr_16rem]">
@@ -146,7 +153,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </section>
 
       <section className="grid gap-3" aria-labelledby="reports">
-        <h2 id="reports" className="text-xl font-semibold">Open reports</h2>
+        <h2 id="reports" className="text-xl font-semibold scroll-mt-2">Open reports</h2>
         {o.reports.length === 0 ? <p className="text-muted">No open reports.</p> : (
           <ul className="card divide-y divide-line">
             {o.reports.map((r) => (

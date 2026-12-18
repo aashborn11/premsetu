@@ -782,6 +782,7 @@ const en = {
   "ep.body": "Nothing you did caused this. Please try again in a moment.",
   "ep.retry": "Try again",
   "ep.ref": "Reference: {id}",
+  "tab.admin": "Admin",
 };
 
 export type Key = keyof typeof en;
@@ -1557,6 +1558,7 @@ const hi: Record<Key, string> = {
   "ep.body": "इसमें आपकी कोई गलती नहीं है। कृपया थोड़ी देर में फिर कोशिश करें।",
   "ep.retry": "फिर कोशिश करें",
   "ep.ref": "संदर्भ: {id}",
+  "tab.admin": "एडमिन",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

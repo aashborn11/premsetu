@@ -1045,3 +1045,10 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Seen: the Hindi 404 at 390px (status 404 kept). Not seen rendered: the two error pages, because
   nothing in the app can be made to throw on purpose; they are checked by type check, lint and build.
 - Local e2e 47/47.
+
+## Round 81: Admin on a phone
+- The six counts are a compact 3-column row on phones (was two columns, a whole screen). "To review",
+  "UPI to check" and "Open reports" light up when not zero and jump to their list when tapped.
+- Team accounts (admin, no profile of their own) get a 2-tab bar, **Admin** and Browse, instead of
+  member tabs (For you / Saved / Profile) that led to "no profile" pages.
+- Local e2e 47/47 (admin checks and axe included).

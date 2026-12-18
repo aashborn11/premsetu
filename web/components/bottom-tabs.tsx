@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Home, Search, UserRound } from "lucide-react";
+import { Heart, Home, Search, ShieldCheck, UserRound } from "lucide-react";
 
-const ICONS = { home: Home, search: Search, heart: Heart, user: UserRound } as const;
+const ICONS = { home: Home, search: Search, heart: Heart, user: UserRound, shield: ShieldCheck } as const;
 type Tab = { href: string; label: string; icon: keyof typeof ICONS };
 
 export function BottomTabs({ tabs, label, waiting, waitingText }: { tabs: Tab[]; label: string; waiting: number; waitingText: string }) {
@@ -22,7 +22,7 @@ export function BottomTabs({ tabs, label, waiting, waitingText }: { tabs: Tab[];
         style={{ viewTransitionName: "tab-bar" }}
         className="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="grid grid-cols-4">
+        <ul className={`grid ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-2"}`}>
           {tabs.map((tab) => {
             const Icon = ICONS[tab.icon];
             const on = tab.href === active;
