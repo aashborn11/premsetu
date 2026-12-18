@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Check, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
 import { inCommon } from "@/lib/common";
@@ -293,19 +293,26 @@ export default async function ProfilePage({ params, searchParams }: {
         )}
         <section className="grid gap-4" aria-labelledby="details">
           <h2 id="details" className="text-2xl font-semibold">{t("p.details")}</h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            {groups.map((g) => {
+          <div className="grid gap-3 md:grid-cols-3 items-start">
+            {/* The glance chips above already say most of this: each group opens on tap, the basics open first. */}
+            {groups.map((g, i) => {
               const rows = g.rows.filter(([, v]) => v);
               if (!rows.length) return null;
               return (
-                <div key={g.title} className="card p-5 grid gap-3 content-start">
-                  <h3 className="font-bold">{g.title}</h3>
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-1 md:gap-y-2.5">
+                <details key={g.title} open={i === 0} className="card group content-start">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
+                    <h3 className="font-bold">{g.title}</h3>
+                    <span className="flex items-center gap-2 text-sm text-muted">
+                      <span className="group-open:hidden">{rows.length}</span>
+                      <ChevronDown size={18} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </span>
+                  </summary>
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-5 pb-5 md:grid-cols-1 md:gap-y-2.5">
                     {rows.map(([k, v]) => (
                       <div key={k} className="grid gap-0.5 content-start"><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
                     ))}
                   </dl>
-                </div>
+                </details>
               );
             })}
           </div>

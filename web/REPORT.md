@@ -1383,3 +1383,8 @@ less text and more taps, real-looking sample photos.
   chip where it was allowed). Long lists (religion, state) stay dropdowns. A profile with no marital status yet
   starts on "Never married", as the dropdown did.
 - Membership: the two paragraphs about payment and refunds fold away under "How payment and refunds work".
+
+## Round 122: profile page, less to read
+- /p/[id]: the three "Details" boxes open on tap (the basics open first, the others show how many facts they hold).
+  The glance chips at the top already say most of it.
+- Note to send with interest: the hint under it is one short line.
