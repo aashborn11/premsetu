@@ -65,7 +65,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
         <header className="flex items-center gap-5 border-b border-line pb-5">
           <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={104} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
           <div className="grid gap-1 min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-rose-ink">{t("bio.title")}</p>
+            <p className="text-sm font-bold text-rose-ink">{t("bio.title")}</p>
             <h2 id="bio-name" className="text-3xl font-semibold leading-tight">{p.full_name}</h2>
             <p className="text-muted">{[`${p.age}`, placeText(p.city, p.state)].filter(Boolean).join(" · ")}</p>
             {showPhone && <p className="font-semibold flex items-center gap-1.5"><Phone size={15} aria-hidden="true" />{phoneLabel(p.phone)}</p>}
@@ -73,7 +73,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
         </header>
         {p.about && (
           <section className="grid gap-1.5" aria-labelledby="bio-about">
-            <h3 id="bio-about" className="text-sm font-bold uppercase tracking-wider text-muted">{t("p.about")}</h3>
+            <h3 id="bio-about" className="text-sm font-bold text-muted">{t("p.about")}</h3>
             <p className="whitespace-pre-line">{p.about}</p>
           </section>
         )}
@@ -81,7 +81,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
           const rows = g.rows.filter((r): r is [string, string] => !!r[1]);
           return rows.length === 0 ? null : (
             <section key={g.title} className="grid gap-2 break-inside-avoid">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-muted">{g.title}</h3>
+              <h3 className="text-sm font-bold text-muted">{g.title}</h3>
               <dl className="grid sm:grid-cols-2 print:grid-cols-2 gap-x-6 gap-y-2">
                 {rows.map(([k, val]) => (
                   <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-2 border-b border-line/60 pb-1.5">

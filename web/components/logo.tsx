@@ -32,7 +32,7 @@ export function Logo({ size = 46, onDark = false, compact = false }: { size?: nu
   return (
     <span className="inline-flex items-center gap-2">
       <PremSetuMark size={onDark ? Math.round(size * 0.8) : size} disc={onDark} className={onDark ? "" : "ps-mark-auto"} />
-      <span className="grid leading-none">
+      <span className="grid leading-none" lang="en">
         <span className={`font-display font-semibold tracking-tight text-[1.45rem] ${onDark ? "text-white" : "text-brand-ink"}`}>Prem Setu</span>
         {!compact && (
           <span className={`mt-1 flex items-center gap-1.5 text-[0.56rem] font-bold tracking-[0.32em] ${onDark ? "text-white/75" : "text-brand-ink/80"}`}>

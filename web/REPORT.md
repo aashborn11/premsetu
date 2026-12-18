@@ -1720,3 +1720,4 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 201: biodata page
 - New /me/biodata: your own profile as a one-page biodata, the way families pass them around. One button prints it or saves it as a PDF (only the sheet prints, black on white). Your phone number shows only if you switch it on.
 - Dashboard: a "Biodata" button beside Edit and View.
+- Round 201b: Hindi text no longer gets letter-spacing (it broke the joined top line of Devanagari, for example on small headings); the logo keeps its own.

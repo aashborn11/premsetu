@@ -476,3 +476,7 @@ html[data-text="lg"] { font-size: 112.5%; }
   .bio-sheet .text-rose-ink { color: #6b2fa3 !important; }
   .bio-sheet .border-line, .bio-sheet .border-line\/60 { border-color: #ddd !important; }
 }
+
+/* Letter-spacing breaks the joined top line of Devanagari, so Hindi text keeps normal spacing.
+   (The logo lettering is marked lang="en" and keeps its own.) */
+:lang(hi) [class*="tracking-"] { letter-spacing: normal; }
