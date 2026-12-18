@@ -147,11 +147,6 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             ))}
           </nav>
         )}
-        {!viewer && (
-          <p className="text-muted">
-            {t("browse.anonA")} <Link href="/register">{t("browse.anonB")}</Link> {t("browse.anonC")}
-          </p>
-        )}
         {viewer && !viewer.isMember && (
           <p className="notice notice-info">
             {t("browse.memberA")} <Link href="/membership" className="font-semibold">{t("browse.memberB")}</Link>

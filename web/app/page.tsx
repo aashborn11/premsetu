@@ -118,7 +118,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </div>
             <fieldset className="grid gap-1.5 min-w-0">
               <legend className="text-sm font-bold mb-1.5">{t("browse.religion")}</legend>
-              <div className="chip-row">
+              <div className="flex flex-wrap gap-2">
                 <label className="chip chip-sm"><input type="radio" name="religion" value="" defaultChecked />{t("browse.any")}</label>
                 {QS_RELIGIONS.map((r) => (
                   <label key={r} className="chip chip-sm"><input type="radio" name="religion" value={r} />{relLabel(t, r) ?? r}</label>
