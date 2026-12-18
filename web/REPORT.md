@@ -1653,3 +1653,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 182: a way forward on the shortlist for non-members
 - Non-members could only look at their shortlist. One quiet line under the list now says members send interest and see photos from here, with a "Become a member" button (not a button on every card).
+
+## Round 183: more to consider under a short shortlist
+- With fewer than four people saved, the shortlist now shows up to four suggestions under the list ("More to consider"), skipping anyone already saved, so the page doesn't stop at one or two cards.

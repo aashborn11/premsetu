@@ -55,9 +55,11 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   const lang = await getLang();
   // Empty shortlist: offer a few suggested people to start with instead of a dead end.
   let ideas: Awaited<ReturnType<typeof suggestions>> = [];
-  if (cards.length === 0 && v.seeking) {
+  // A short list gets a few more to consider underneath, so the page never ends in a dead end.
+  if (cards.length < 4 && v.seeking) {
     const prefs = await getPrefs(v.id);
-    if (prefs) ideas = (await suggestions(v, prefs)).slice(0, 4);
+    const savedIds = new Set(cards.map((c) => c.id));
+    if (prefs) ideas = (await suggestions(v, prefs)).filter((c) => !savedIds.has(c.id)).slice(0, 4);
   }
 
   // Side by side: ?c=<id>&c=<id>… (people on my own shortlist only, at most three).
@@ -185,6 +187,14 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
           <p className="flex items-center gap-2 text-sm font-semibold"><Send size={16} className="text-rose shrink-0" aria-hidden="true" />{t("sl.nudge")}</p>
           <Link href="/membership" className="btn btn-primary btn-sm">{t("me.become")}</Link>
         </div>
+      )}
+      {cards.length > 0 && ideas.length > 0 && (
+        <section className="grid gap-4 pt-2" aria-labelledby="more-h">
+          <h2 id="more-h" className="text-xl font-semibold">{t("sl.more")}</h2>
+          <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {ideas.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} saved={false} />)}
+          </ul>
+        </section>
       )}
     </div>
   );
