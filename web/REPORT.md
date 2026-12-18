@@ -978,3 +978,18 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - The pay / "Pay by UPI" / "Create your profile first" buttons may wrap (`btn-wrap`), so longer Hindi
   labels and 320px phones never clip.
 - Local e2e 47/47.
+
+## Round 74: a "next steps" checklist for new members
+- A brand-new account used to open on a wall of empty states: 0 / 0 / 0 tiles, then empty Matches,
+  Interest received and Interest sent boxes. Now, while the profile is not live yet and nothing has been
+  sent or received, My PremSetu shows one **"Your next steps"** checklist instead (like the onboarding
+  lists in Hinge or LinkedIn):
+  1. Finish your profile and send it for review ("3 of 9 details added", with the button)
+  2. Tell us who you are looking for
+  3. We check your profile (explains the wait once it is sent)
+  4. Meet people (what membership adds)
+  Done steps get a green tick and are struck through; the current step is highlighted.
+- The profile card no longer repeats the progress bar and "Complete your profile" button in that state,
+  and the empty boxes come back as soon as there is any activity or the profile goes live.
+- Hindi for every new line. The e2e check for a just-submitted profile now asserts the checklist
+  (step 1 ticked, review explained, no empty boxes). Local and demo e2e 47/47.

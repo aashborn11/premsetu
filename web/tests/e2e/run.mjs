@@ -251,11 +251,14 @@ await check('profile goes to review', async () => {
   assert(t.includes('Being checked'), 'status not pending');
   newId = await kavya.$eval('a[href^="/p/"]', (a) => a.getAttribute('href').slice(3));
 });
-await check('empty boxes on My PremSetu say why and what to do next', async () => {
+await check('a new profile gets one "next steps" checklist instead of empty boxes', async () => {
   const t = await text(kavya);
-  assert(t.includes('No interest received yet') && t.includes('waiting for our team'), 'received box does not explain the review');
-  assert(t.includes('You have not sent interest yet'), 'no sent empty state');
-  assert(await kavya.$('a[href="/membership"]'), 'no way to become a member from the empty sent box');
+  assert(t.includes('Your next steps'), 'no next-steps checklist');
+  assert(t.includes('waiting for our team'), 'the checklist does not explain the review');
+  assert(!t.includes('You have not sent interest yet') && !(await kavya.$('#sent-h')), 'empty interest boxes still shown');
+  const done = await kavya.$$eval('section[aria-labelledby=next-h] li', (ls) => ls.map((l) => l.innerText.includes('Done')));
+  assert(done[0] === true, `the sent profile is not ticked off: ${done}`);
+  assert(await kavya.$('a[href="/membership"]'), 'no way to become a member');
 });
 await check('a pending profile is not visible to others yet', async () => {
   const r = await anon.goto(`${BASE}/p/${newId}`);

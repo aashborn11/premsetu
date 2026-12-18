@@ -762,6 +762,18 @@ const en = {
   "crop.drag": "Drag to adjust",
   "crop.zoom": "Zoom",
   "crop.another": "Tap to choose a different photo",
+  "nx.count": "{n} of {total} done",
+  "nx.done": "Done",
+  "nx.profile": "Finish your profile and send it for review",
+  "nx.profileDone": "Sent. Thank you.",
+  "nx.profileLeft": "{n} of {total} details added.",
+  "nx.prefs": "Tell us who you are looking for",
+  "nx.prefsDone": "Saved. We suggest people on this page.",
+  "nx.check": "We check your profile",
+  "nx.checkLater": "A person reads every profile, usually within a day.",
+  "nx.meet": "Meet people",
+  "nx.meetMember": "Browse and send interest. When someone accepts, you both see each other's number.",
+  "nx.title": "Your next steps",
 };
 
 export type Key = keyof typeof en;
@@ -1517,6 +1529,18 @@ const hi: Record<Key, string> = {
   "crop.drag": "खींचकर ठीक करें",
   "crop.zoom": "ज़ूम",
   "crop.another": "दूसरी फ़ोटो चुनने के लिए टैप करें",
+  "nx.count": "{total} में से {n} पूरे",
+  "nx.done": "पूरा",
+  "nx.profile": "प्रोफ़ाइल पूरी करें और जाँच के लिए भेजें",
+  "nx.profileDone": "भेज दी गई। धन्यवाद।",
+  "nx.profileLeft": "{total} में से {n} जानकारियाँ भरी गईं।",
+  "nx.prefs": "बताएँ कि आप किसे ढूँढ रहे हैं",
+  "nx.prefsDone": "सेव हो गया। हम इसी पेज पर लोग सुझाते हैं।",
+  "nx.check": "हम आपकी प्रोफ़ाइल जाँचते हैं",
+  "nx.checkLater": "हर प्रोफ़ाइल एक व्यक्ति पढ़ता है, आम तौर पर एक दिन के अंदर।",
+  "nx.meet": "लोगों से मिलें",
+  "nx.meetMember": "प्रोफ़ाइल देखें और रुचि भेजें। सामने वाला हाँ कहे तो दोनों एक-दूसरे का नंबर देख पाएँगे।",
+  "nx.title": "आपके अगले कदम",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

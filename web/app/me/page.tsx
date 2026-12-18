@@ -10,7 +10,7 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
-import { Bookmark, Camera, Eye, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bookmark, Camera, Check, Eye, ListChecks, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
@@ -132,6 +132,63 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
   );
 
+  // New here (profile not live yet, nothing sent or received): one checklist instead of a wall of empty boxes.
+  const fresh = (p.status === "draft" || p.status === "pending_review")
+    && ints.matches.length === 0 && ints.received.length === 0 && ints.sent.length === 0;
+  type Step = { title: string; body: string; done: boolean; action?: React.ReactNode };
+  const steps: Step[] = [
+    {
+      title: t("nx.profile"),
+      done: p.status !== "draft",
+      body: p.status !== "draft" ? t("nx.profileDone") : missing.length ? t("nx.profileLeft", { n: TOTAL_FIELDS - missing.length, total: TOTAL_FIELDS }) : t("me.st.readyBody"),
+      action: p.status === "draft" ? (missing.length
+        ? <Link href="/me/edit" className="btn btn-primary btn-wrap">{t("me.completeCta")}</Link>
+        : <form action={submitForReviewAction}><SubmitButton pending={t("common.sending")}>{t("me.send")}</SubmitButton></form>) : undefined,
+    },
+    {
+      title: t("nx.prefs"),
+      done: !!prefs,
+      body: prefs ? t("nx.prefsDone") : t("me.prefsIntro"),
+      action: prefs ? undefined : <Link href="/me/preferences" className="btn btn-secondary btn-sm btn-wrap">{t("me.prefsCta")}</Link>,
+    },
+    {
+      title: t("nx.check"),
+      done: false,
+      body: p.status === "pending_review" ? t("empty.receivedPending") : t("nx.checkLater"),
+    },
+    {
+      title: t("nx.meet"),
+      done: false,
+      body: v.isMember ? t("nx.meetMember") : t("empty.sentNonMember"),
+    },
+  ];
+  const current = steps.findIndex((x) => !x.done);
+  const nextSteps = (
+          <section className="card p-6 grid gap-5" aria-labelledby="next-h">
+            <div className="grid gap-1">
+              <h2 id="next-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5"><span className="icon-tile size-9 rounded-xl"><ListChecks size={17} aria-hidden="true" /></span>{t("nx.title")}</h2>
+              <p className="text-sm text-muted">{t("nx.count", { n: steps.filter((x) => x.done).length, total: steps.length })}</p>
+            </div>
+            <ol className="grid">
+              {steps.map((x, i) => (
+                <li key={x.title} className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 pb-6 last:pb-0
+                  not-last:before:absolute not-last:before:left-4 not-last:before:top-9 not-last:before:bottom-1.5 not-last:before:w-0.5 not-last:before:-translate-x-1/2 not-last:before:rounded-full not-last:before:bg-line">
+                  {x.done ? (
+                    <span className="grid place-items-center size-8 rounded-full bg-ok text-white"><Check size={17} strokeWidth={3} aria-hidden="true" /><span className="sr-only">{t("nx.done")}</span></span>
+                  ) : (
+                    <span className={`grid place-items-center size-8 rounded-full text-sm font-bold ${i === current ? "bg-rose text-white ring-4 ring-rose-soft" : "bg-sunken text-muted"}`} aria-hidden="true">{i + 1}</span>
+                  )}
+                  <div className="grid gap-1 content-start pt-1">
+                    <h3 className={`font-bold ${x.done ? "text-muted line-through decoration-line-strong" : ""}`}>{x.title}</h3>
+                    <p className="text-sm text-muted">{x.body}</p>
+                    {x.action && !x.done && <div className="pt-2">{x.action}</div>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+  );
+
   return (
     <div className="container-page py-8 md:py-10 grid gap-6 md:gap-8">
       <div className="grid gap-5">
@@ -139,7 +196,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
           <p className="text-muted text-lg">{t("me.today")}</p>
         </div>
-        <ul className="grid grid-cols-3 gap-3 max-w-2xl">
+        {!fresh && <ul className="grid grid-cols-3 gap-3 max-w-2xl">
           {[
             { n: ints.matches.length, label: t("me.statMatches"), href: "#matches-h", hot: false },
             { n: ints.received.length, label: t("me.statWaiting"), href: "#received-h", hot: ints.received.length > 0 },
@@ -152,7 +209,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </a>
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
       {paid && p.is_member && (
         <p className="notice notice-ok" role="status">
@@ -205,7 +262,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 </ul>
               </div>
             )}
-            {p.status === "draft" && (
+            {p.status === "draft" && !fresh && (
               <div className="grid gap-1">
                 <div className="flex justify-between text-sm"><span>{t("me.complete")}</span><span className="font-semibold">{percent}%</span></div>
                 <div className="h-2 rounded-full bg-sunken overflow-hidden" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={t("me.complete")}>
@@ -214,10 +271,10 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              {p.status === "draft" && missing.length === 0 && (
+              {p.status === "draft" && missing.length === 0 && !fresh && (
                 <form action={submitForReviewAction}><SubmitButton pending={t("common.sending")}>{t("me.send")}</SubmitButton></form>
               )}
-              {p.status === "draft" && missing.length > 0 && (
+              {p.status === "draft" && missing.length > 0 && !fresh && (
                 <Link href="/me/edit" className="btn btn-primary">{t("me.completeCta")}</Link>
               )}
               {(p.status === "approved" || p.status === "pending_review") && (
@@ -229,9 +286,11 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             </div>
           </section>
 
+          {fresh && nextSteps}
           {ints.received.length > 0 && receivedSection}
 
-          <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
+          {(!fresh || !!prefs) && (
+<section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="suggested-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-2"><span className="icon-tile size-9 rounded-xl"><Sparkles size={17} aria-hidden="true" /></span>{t("me.suggested")}</h2>
               <Link href="/me/preferences" className="text-sm">{prefs ? t("me.changePrefs") : t("me.setPrefs")}</Link>
@@ -264,8 +323,10 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </ul>
             )}
           </section>
+          )}
 
-          <section className="card p-6 grid gap-1" aria-labelledby="matches-h">
+          {!fresh && (
+<section className="card p-6 grid gap-1" aria-labelledby="matches-h">
             <h2 id="matches-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-2"><span className="icon-tile size-9 rounded-xl"><HeartHandshake size={17} aria-hidden="true" /></span>{t("me.matches")}</h2>
             {ints.matches.length === 0 ? (
               <EmptyState icon={HeartHandshake} title={t("empty.matchesTitle")}
@@ -304,10 +365,12 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </p>
             )}
           </section>
+          )}
 
-          {ints.received.length === 0 && receivedSection}
+          {!fresh && ints.received.length === 0 && receivedSection}
 
-          <section className="card p-6 grid gap-1" aria-labelledby="sent-h">
+          {!fresh && (
+<section className="card p-6 grid gap-1" aria-labelledby="sent-h">
             <h2 id="sent-h" className="font-sans tracking-normal font-bold text-lg flex items-center gap-2.5 scroll-mt-2"><span className="icon-tile size-9 rounded-xl"><Send size={17} aria-hidden="true" /></span>{t("me.sent")}</h2>
             {ints.sent.length === 0 ? (
               <EmptyState icon={Send} title={t("empty.sentTitle")}
@@ -334,6 +397,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </ul>
             )}
           </section>
+          )}
         </div>
 
         <aside className="grid gap-4">
