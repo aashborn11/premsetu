@@ -9,6 +9,7 @@ import { notifyMemberSafely, notifySafely, notifyUpiClaimSafely } from "@/lib/no
 import { randomUUID } from "node:crypto";
 import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
+import { WIDEN_KINDS, widen, type WidenKind } from "@/lib/widen";
 import { z } from "zod";
 import { changePassword, deleteAccount, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
@@ -287,15 +288,14 @@ export async function quickPrefsAction(fd: FormData) {
   redirect("/me#suggested-h");
 }
 
-/** One tap from the dashboard: widen the saved age range by 3 years each side, keeping every other choice. */
-export async function widenPrefsAction() {
+/** One tap from the dashboard: loosen one saved choice (age by 3 years each side, or any religion, place or marital status). */
+export async function widenPrefsAction(fd: FormData) {
   const v = await requireViewer("/me");
   const p = await getPrefs(v.id);
-  if (!p) redirect("/me/preferences");
-  const parsed = prefsSchema.safeParse({
-    ageMin: Math.max(18, p.age_min - 3), ageMax: Math.min(80, p.age_max + 3),
-    religions: p.religions ?? [], states: p.states ?? [], marital: p.marital ?? [],
-  });
+  const kind = String(fd.get("kind") ?? "");
+  if (!p || !(WIDEN_KINDS as readonly string[]).includes(kind)) redirect("/me/preferences");
+  const w = widen(p, kind as WidenKind);
+  const parsed = prefsSchema.safeParse({ ageMin: w.age_min, ageMax: w.age_max, religions: w.religions, states: w.states, marital: w.marital });
   if (!parsed.success) redirect("/me/preferences");
   await savePrefs(v.id, parsed.data);
   revalidatePath("/me");

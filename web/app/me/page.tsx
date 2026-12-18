@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { countForPrefs, getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { GoneSweep } from "@/components/hide-person";
@@ -18,6 +18,7 @@ import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
+import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
 
 // One-tap age ranges for a first preference (the same as the quick ranges on the preferences page).
 const QUICK_AGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
@@ -102,6 +103,16 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
+  // Few suggestions: find the one loosened choice that adds the most people, and offer it as one tap.
+  let loosen: { kind: (typeof WIDEN_KINDS)[number]; more: number; a: number; b: number } | null = null;
+  if (prefs && suggested.length < 3) {
+    const kinds = WIDEN_KINDS.filter((k) => canWiden(prefs, k));
+    const [base, ...counts] = await Promise.all([countForPrefs(v, prefs), ...kinds.map((k) => countForPrefs(v, widen(prefs, k)))]);
+    for (const [i, kind] of kinds.entries()) {
+      const more = counts[i]! - base!;
+      if (more > 0 && (!loosen || more > loosen.more)) { const w = widen(prefs, kind); loosen = { kind, more, a: w.age_min, b: w.age_max }; }
+    }
+  }
   // Nothing sent yet: offer the people already on the shortlist, one tap each.
   const toAsk = v.isMember && ints.sent.length === 0
     ? (await myShortlist(v.id)).filter((c) => !c.rel).slice(0, 3) : [];
@@ -434,13 +445,14 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             ) : (
               <ul id="suggest-list" className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
                 {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} />)}
-                {suggested.length < 3 && (prefs.age_min > 18 || prefs.age_max < 80) && (
+                {loosen && (
                   <li className="snap-start">
                     <form action={widenPrefsAction} className="h-full">
+                      <input type="hidden" name="kind" value={loosen.kind} />
                       <button type="submit" className="h-full w-full min-h-56 rounded-[20px] border-2 border-dashed border-rose/40 bg-rose-soft/40 p-5 grid content-center justify-items-center gap-3 text-center text-ink cursor-pointer transition hover:border-rose">
                         <span className="grid place-items-center size-12 rounded-full border border-line-strong bg-surface text-rose" aria-hidden="true"><SlidersHorizontal size={20} /></span>
-                        <span className="font-bold">{t("me.widen", { a: Math.max(18, prefs.age_min - 3), b: Math.min(80, prefs.age_max + 3) })}</span>
-                        <span className="text-sm text-muted">{t("me.widenB")}</span>
+                        <span className="font-bold">{loosen.kind === "age" ? t("me.widen", { a: loosen.a, b: loosen.b }) : t(loosen.kind === "religion" ? "me.widen_religion" : loosen.kind === "state" ? "me.widen_state" : "me.widen_marital")}</span>
+                        <span className="text-sm text-muted">{t("me.widenB", { n: loosen.more })}</span>
                       </button>
                     </form>
                   </li>
