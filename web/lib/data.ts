@@ -473,6 +473,9 @@ export async function myShortlist(uid: string): Promise<Card[]> {
   return asUser(uid, (q) => q<Card>(
     `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
             c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown,
+            -- Members' own access rules let them read the full row: the same height, education and
+            -- activity their other lists show. For anyone else the join finds nothing and these stay empty.
+            p.education, p.height_cm, case when p.id is not null then public.active_days(p.id) end as active_days,
             (select case when i.status = 'accepted' then 'matched'
                       when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
                       when i.status = 'pending' then 'received' end
@@ -480,6 +483,7 @@ export async function myShortlist(uid: string): Promise<Card[]> {
                 where (i.from_id = auth.uid() and i.to_id = c.id) or (i.to_id = auth.uid() and i.from_id = c.id)
                 order by i.created_at desc limit 1) as rel
        from public.shortlist s join public.profile_cards c on c.id = s.profile_id
+       left join public.profiles p on p.id = c.id
       where s.user_id = auth.uid() order by s.created_at desc`));
 }
 

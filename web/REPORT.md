@@ -1656,3 +1656,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 183: more to consider under a short shortlist
 - With fewer than four people saved, the shortlist now shows up to four suggestions under the list ("More to consider"), skipping anyone already saved, so the page doesn't stop at one or two cards.
+
+## Round 184: shortlist cards show the same facts as other lists
+- For members, shortlist cards now carry height, education and "active this week", like browse and suggestions. They used to show only religion and job. Non-members see no more than before (the access rules decide).
