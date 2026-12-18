@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
+import { BadgeCheck, Check, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
 import { inCommon } from "@/lib/common";
@@ -85,7 +85,7 @@ export default async function ProfilePage({ params, searchParams }: {
               <p className="text-sm font-bold">{t("p.lockedList")}</p>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {LOCKED.map((x) => (
-                  <li key={x} className="flex gap-2 items-center text-sm"><Sparkles size={15} className="text-rose shrink-0" aria-hidden="true" />{x}</li>
+                  <li key={x} className="flex gap-2 items-center text-sm"><Check size={15} strokeWidth={2.5} className="text-rose shrink-0" aria-hidden="true" />{x}</li>
                 ))}
               </ul>
             </div>
@@ -141,7 +141,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const showPhoto = !!p.photo_path && p.photo_ok;
   const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
   const shared = mine ? inCommon(mine, p) : [];
-  const sharedIcon = { place: MapPin, tongue: Languages, religion: Sparkles, diet: UtensilsCrossed, family: HomeIcon } as const;
+  const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;
   const sharedText = (c: (typeof shared)[number]) =>
     c.kind === "place" ? t("cm.place", { x: c.value })
     : c.kind === "tongue" ? t("cm.tongue", { x: c.value })

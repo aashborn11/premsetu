@@ -71,7 +71,6 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
         <ul className="flex flex-wrap gap-1.5" aria-label={t("cm.title")}>
           {shared.map((c) => (
             <li key={c.kind} className="inline-flex items-center gap-1.5 rounded-full bg-rose-soft text-rose-ink px-2.5 py-1 text-xs font-semibold">
-              <Sparkles size={12} aria-hidden="true" />
               {c.kind === "place" ? t("cm.place", { x: c.value }) : relLabel(t, c.value) ?? c.value}
             </li>
           ))}

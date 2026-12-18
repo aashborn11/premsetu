@@ -1271,3 +1271,9 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - "Your story could start this week." → **"Make the profile tonight. Show your parents tomorrow."** (Hindi: "आज रात
   प्रोफ़ाइल बनाइए, कल मम्मी-पापा को दिखाइए।"). Specific to how families actually use a matrimony site.
 - Checked the home page in Hindi at 390px: Mukta loads there, the hero, sill and closing panel read well. e2e 48/48, unit 32/32.
+
+## Round 110: sparkles out
+- Looked at a profile as a visitor (390px) and as a non-member (1440px): layout fine; the "What members see" list used ✨
+  sparkle icons as bullets, the stock "AI feature" mark. Now plain rose checks. Also removed sparkles from the "in common"
+  chips on For you and from the note composer's "Ideas" label; the religion fact in "What you have in common" uses a flower.
+- e2e 48/48.

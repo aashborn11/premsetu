@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Sparkles } from "lucide-react";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
 
 /**
@@ -28,7 +27,7 @@ export function NoteComposer({ label, hint, placeholder, startersLabel, starters
       <label htmlFor="note">{label}</label>
       {starters.length > 0 && (
         <div className="grid gap-1.5">
-          <p className="text-xs font-bold text-muted flex items-center gap-1"><Sparkles size={13} className="text-rose" aria-hidden="true" />{startersLabel}</p>
+          <p className="text-xs font-bold text-muted">{startersLabel}</p>
           <ul className="flex flex-wrap gap-1.5">
             {starters.map((s) => (
               <li key={s}>
