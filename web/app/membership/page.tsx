@@ -89,7 +89,8 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
       {status === "pending" && <p className="notice notice-warn" role="status">{t("mem.pending")}</p>}
 
       <div className="grid gap-6 md:grid-cols-2 items-stretch max-w-4xl w-full mx-auto">
-        <section className="card p-7 grid gap-5 content-start" aria-labelledby="free">
+        {/* People with a profile are already on Free: on phones skip straight to the member card and payment. */}
+        <section className={`card p-7 gap-5 content-start ${v?.hasProfile ? "hidden md:grid" : "grid"}`} aria-labelledby="free">
           <div className="grid gap-1">
             <h2 id="free" className="text-2xl font-semibold">{t("mem.free")}</h2>
             <p className="font-display text-4xl font-semibold">₹0</p>

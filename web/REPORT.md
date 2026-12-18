@@ -1305,3 +1305,8 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   community."), on a plain page background. The art is embedded from `public/art/og/*.png` (next/og can't read WebP).
 - Profile link previews keep the person's initials (never a photo, by design since Round 99), now on their muted tone.
 - Looked at the profile editor on a phone: fine.
+
+## Round 115: membership page gets to the point on phones
+- Signed in with a profile, the "Free ₹0" card is hidden below `md`: those people already have the free plan,
+  and on a 390px phone it pushed the member card and UPI payment a full screen down. Desktop keeps the side-by-side
+  comparison; signed-out visitors still see both.
