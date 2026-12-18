@@ -119,9 +119,9 @@ export function StepsSection({ t, title }: { t: T; title: string }) {
     href: STEP_LINKS[i]!,
   }));
   return (
-    <section className="container-page py-12 md:py-16 grid gap-6" aria-labelledby="steps">
+    <section className="grid gap-6 content-start" aria-labelledby="steps">
       <h2 id="steps" className="text-3xl sm:text-4xl font-semibold">{title}</h2>
-      <ol className="grid gap-3 max-w-3xl">
+      <ol className="grid gap-3">
         {steps.map((s, i) => (
           <li key={s.title} id={`step-${i + 1}`} className="scroll-mt-24">
             <details open={i === 0} className="group card px-4 py-4 sm:px-5 open:shadow-[var(--shadow-card)]">
@@ -153,9 +153,9 @@ export function RegisterWays({ t }: { t: T }) {
     { icon: Tent, title: t("st.reg3t"), body: t("st.reg3b") },
   ];
   return (
-    <section className="container-page pb-16 md:pb-20 grid gap-5" aria-labelledby="ways">
+    <section className="grid gap-5 content-start lg:sticky lg:top-24" aria-labelledby="ways">
       <h2 id="ways" className="text-2xl sm:text-3xl font-semibold">{t("st.regTitle")}</h2>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
         {ways.map((w) => (
           <li key={w.title} className="card p-4 flex gap-3 items-start">
             <span className="icon-tile" aria-hidden="true"><w.icon size={20} /></span>

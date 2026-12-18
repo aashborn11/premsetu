@@ -18,8 +18,10 @@ export default async function HowItWorksPage() {
           <p className="text-lg text-muted">{t("st.stepsLead")}</p>
         </div>
       </div>
-      <StepsSection t={t} title={t("st.five")} />
-      <RegisterWays t={t} />
+      <div className="container-page py-12 md:py-16 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-14 items-start">
+        <StepsSection t={t} title={t("st.five")} />
+        <RegisterWays t={t} />
+      </div>
       <MeetSection t={t} art={["rohan", "aditi"]} />
       <FinalCta t={t} />
     </>
