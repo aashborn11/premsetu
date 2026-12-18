@@ -1020,3 +1020,9 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   with an icon at the bottom of the profile card.
 - Seen and fine: stat tiles, quick filters, card grid at all three widths.
 - Local e2e 47/47.
+
+## Round 78: review of the profile page, shortlist, home and login on desktop
+- Rendered at 1280–1440 px: profile page (sticky interest panel, prompts, "in common"), shortlist,
+  home hero and login all hold up; nothing structural to change.
+- Copy: the empty shortlist told people to press "Save to shortlist", but most saving happens with the
+  heart on a card. It now names both (en + hi).
