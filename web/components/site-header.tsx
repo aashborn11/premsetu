@@ -69,10 +69,10 @@ export async function SiteHeader() {
   return (
     <header data-signed-in={v ? "1" : "0"} style={{ viewTransitionName: "site-header" }} className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
       <div className="container-page flex h-[4.25rem] items-center gap-4">
-        <Link href="/" aria-label="PremSetu home" className="no-underline text-ink shrink-0">
+        <Link href="/" aria-label={t("a11y.home")} className="no-underline text-ink shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
+        <nav aria-label={t("a11y.main")} className="hidden lg:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
           {links}
         </nav>
         <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{account}</div>
@@ -84,7 +84,7 @@ export async function SiteHeader() {
               <Menu size={20} aria-hidden="true" />
             </summary>
             <div className="absolute right-0 mt-2 w-72 card p-3 grid gap-2 shadow-[var(--shadow-lift)] animate-rise [&_a]:no-underline">
-              <nav aria-label="Main" className="grid gap-1 font-medium [&>a]:px-2 [&>a]:py-2 [&>a]:text-ink">{links}</nav>
+              <nav aria-label={t("a11y.main")} className="grid gap-1 font-medium [&>a]:px-2 [&>a]:py-2 [&>a]:text-ink">{links}</nav>
               <div className="grid gap-2 border-t border-line pt-3 [&_.btn]:w-full [&_form]:w-full">
                 <TextSizeToggle initial={bigText} label={t("ts.bigger")} wide />
                 <ThemeToggle darkLabel={t("theme.toDark")} lightLabel={t("theme.toLight")} wide={{ dark: t("theme.dark"), light: t("theme.light") }} />

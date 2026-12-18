@@ -304,7 +304,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       )}
 
       {pages > 1 && (
-        <nav aria-label="Pages" className="flex items-center justify-center gap-3">
+        <nav aria-label={t("a11y.pages")} className="flex items-center justify-center gap-3">
           {f.page > 1 && <Link href={link(f.page - 1)} className="btn btn-secondary">{t("browse.prev")}</Link>}
           <span className="text-muted">{t("browse.page", { n: f.page, total: pages })}</span>
           {f.page < pages && <Link href={link(f.page + 1)} className="btn btn-secondary">{t("browse.next")}</Link>}

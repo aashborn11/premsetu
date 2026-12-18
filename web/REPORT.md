@@ -1581,3 +1581,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 162: desktop dashboard uses its right column
 - On a wide screen, "Your profile" now sits in the right-hand column beside the people tabs, above the Account box, so the right side is no longer mostly empty and suggestions move up. Phones are unchanged (one column, same order).
+
+## Round 163: Hindi screen-reader labels
+- The logo link, the main menu and the page numbers on Browse now have their screen-reader labels in Hindi too (they were English only).
