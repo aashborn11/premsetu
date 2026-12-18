@@ -21,6 +21,7 @@ import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { NoteComposer } from "@/components/note-composer";
+import { StickyAct } from "@/components/sticky-act";
 import { SuggestionCard } from "@/components/suggestion-card";
 import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
@@ -307,12 +308,12 @@ export default async function ProfilePage({ params, searchParams }: {
         <div className="lg:hidden h-10 order-last" aria-hidden="true" />
       )}
       {!own && viewer?.isMember && (interest === "none" || interest === "received") && (
-        <div className="lg:hidden fixed inset-x-0 bottom-[4.6rem] z-20 px-4 pointer-events-none" data-sticky-act>
+        <StickyAct targetId="act">
           <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full shadow-[var(--shadow-glow)]">
             <HeartHandshake size={19} aria-hidden="true" />
             {interest === "received" ? t("p.receivedT", { name: first! }) : t("p.sendInterest")}
           </a>
-        </div>
+        </StickyAct>
       )}
 
       {own && (() => {
@@ -398,7 +399,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 <p className="text-muted">{t("p.like", { name: first! })}</p>
                 <form action={sendInterestAction} className="grid gap-3">
                   <input type="hidden" name="to" value={p.id} />
-                  <NoteComposer label={t("p.noteLabel")} hint={t("p.noteHint")} placeholder={t("p.notePh")} startersLabel={t("ns.title")}
+                  <NoteComposer label={t("p.noteLabel")} hint={t("p.noteHint")} placeholder={t("p.notePh")} startersLabel={t("ns.title")} contactWarning={t("err.contact")}
                     starters={[
                       t("ns.hello", { name: first! }),
                       ...(p.prompts ?? []).slice(0, 1).map((x) => t("ns.prompt", { q: t(`pq.${x.q}` as Key).replace(/…$/, "") })),

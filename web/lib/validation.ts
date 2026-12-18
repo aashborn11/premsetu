@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasContactDetails } from "./contact-check";
 import { ageOn, MIN_AGE, PROMPT_IDS, RELIGIONS, STATES, type Prompt, type PromptId } from "./fields";
 
 // Every form is checked here on the server before anything touches the database.
@@ -119,15 +120,8 @@ export const promptsSchema = z
     return out;
   });
 
-/** Spots a phone number, email or @handle hidden in free text. */
-export function hasContactDetails(text: string): boolean {
-  const digits = text.replace(/[\s\-().+]/g, "");
-  if (/\d{10,}/.test(digits)) return true;
-  if (/[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(text)) return true;
-  if (/(^|\s)@[a-z0-9_.]{3,}/i.test(text)) return true;
-  if (/\b(whats\s?app|insta(gram)?|telegram|snapchat)\b/i.test(text)) return true;
-  return false;
-}
+/** Spots a phone number, email or @handle hidden in free text (lives in contact-check.ts so the browser can use it too). */
+export { hasContactDetails };
 
 export const browseSchema = z.object({
   minAge: z.coerce.number().int().min(18).max(80).catch(18),

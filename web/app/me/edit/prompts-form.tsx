@@ -6,6 +6,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { MAX_PROMPTS, PROMPT_IDS, type Prompt } from "@/lib/fields";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+import { ContactWarning } from "@/components/contact-warning";
+import { hasContactDetails } from "@/lib/contact-check";
 
 export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }) {
   const t = translator(lang);
@@ -16,6 +18,7 @@ export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }
   // Chosen questions (to grey out a question already used in another slot) and answer lengths (live counter).
   const [qs, setQs] = useState(() => Array.from({ length: MAX_PROMPTS }, (_, i) => val(`q${i}`, prompts[i]?.q ?? "")));
   const [lens, setLens] = useState(() => Array.from({ length: MAX_PROMPTS }, (_, i) => val(`a${i}`, prompts[i]?.a ?? "").length));
+  const [bad, setBad] = useState(() => Array.from({ length: MAX_PROMPTS }, (_, i) => hasContactDetails(val(`a${i}`, prompts[i]?.a ?? ""))));
   const setAt = <T,>(arr: T[], i: number, v: T) => arr.map((x, j) => (j === i ? v : x));
   return (
     <form key={formKey} action={action} className="grid gap-4" noValidate>
@@ -38,11 +41,12 @@ export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }
             <label htmlFor={`a${i}`} className="sr-only">{t("pq.answer")}</label>
             <textarea id={`a${i}`} name={`a${i}`} rows={2} maxLength={200} defaultValue={a} className="input"
               placeholder={t("pq.answerPh")}
-              onInput={(e) => { const n = e.currentTarget.value.length; setLens((o) => setAt(o, i, n)); }}
+              onInput={(e) => { const v = e.currentTarget.value; setLens((o) => setAt(o, i, v.length)); setBad((o) => setAt(o, i, hasContactDetails(v))); }}
               aria-invalid={!!err(`a${i}`) || undefined} aria-describedby={`a${i}-count${err(`a${i}`) ? ` a${i}-err` : ""}`} />
             <p id={`a${i}-count`} className={`text-xs justify-self-end tabular-nums ${(lens[i] ?? 0) >= 180 ? "text-rose-ink font-semibold" : "text-muted"}`}>
               {lens[i] ?? 0}/200
             </p>
+            <ContactWarning show={!!bad[i] && !err(`a${i}`)} id={`a${i}-live`} text={t("err.contact")} />
             {err(`a${i}`) && <p id={`a${i}-err`} className="error">{err(`a${i}`)}</p>}
           </fieldset>
         );

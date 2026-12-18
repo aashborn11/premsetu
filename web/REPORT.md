@@ -1082,3 +1082,8 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 87
 - Reviewed the profile page as a member, the signed-out home page on desktop, and the editor on a phone. All are in good shape.
 - Prompts editor: each answer shows a live "90/200" counter, which turns rose near the limit (the same pattern as the interest note). A question already used in one slot is greyed out in the others, so the "same question twice" error can't happen from the UI any more (the server check stays).
+
+## Round 88: warn before sending contact details; one Send button at a time
+- "About you", prompt answers and the interest note now warn while typing when the text looks like it holds a phone number, email or social handle. It's the same rule the server uses, now in `lib/contact-check.ts` (no zod there, so it's light in the browser; `lib/validation.ts` re-exports it). The server check is unchanged and still the one that counts.
+- Profile page on phones: the floating "Send interest" bar fades away once the real interest form is on screen (`components/sticky-act.tsx`, IntersectionObserver, `inert` while hidden). Before this, two "Send interest" buttons stacked on top of each other.
+- e2e: the note check waits for the live warning before checking the server refusal.

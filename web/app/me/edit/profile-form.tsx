@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+import { ContactWarning, useContactCheck } from "@/components/contact-warning";
 
 export type ProfileDefaults = Record<string, string>;
 
@@ -15,6 +16,7 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
   const religions = RELIGIONS.map((r) => ({ value: r, label: t(`rel.${r}` as Key) }));
   const [s, action] = useActionState<FormState, FormData>(saveProfileAction, {});
   const formKey = useFormKey(s);
+  const [aboutBad, checkAbout] = useContactCheck(s.values?.about ?? d.about ?? "");
   const v = { ...d, ...(s.values ?? {}) };
   const err = (k: string) => s.errors?.[k];
   const inv = (k: string) => (err(k) ? { "aria-invalid": true as const, "aria-describedby": `${k}-err` } : {});
@@ -80,8 +82,9 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
         <legend className="eyebrow mb-3">{t("ed.aboutYou")}</legend>
         <label htmlFor="about" className="sr-only">{t("ed.aboutYou")}</label>
         <textarea id="about" name="about" className="input" maxLength={1200} defaultValue={v.about ?? ""} {...inv("about")}
-          placeholder={t("ed.aboutPh")} />
+          placeholder={t("ed.aboutPh")} onInput={(e) => checkAbout(e.currentTarget.value)} />
         <p className="hint">{t("ed.aboutHint")}</p>
+        <ContactWarning show={aboutBad && !err("about")} id="about-live" text={t("err.contact")} />
         <E k="about" />
       </fieldset>
 
