@@ -19,11 +19,13 @@ export async function SiteFooter() {
         <div className={`${compact ? "hidden md:grid" : "grid"} gap-3 content-start`}>
           <Logo size={28} onDark />
           <p className="max-w-sm">{t("footer.about")}</p>
-          <p className="font-display text-xl text-white" lang="hi">रिश्ता नहीं, जीवन का सेतु</p>
+          <p className="font-display text-xl text-white" lang="hi">रिश्तों का प्रेम सेतु</p>
         </div>
         <nav aria-label="PremSetu" className={`${nav} [&_a]:no-underline [&_a:hover]:underline`}>
           <h2 className={head}>{t("footer.site")}</h2>
           <Link href="/browse">{t("nav.browse")}</Link>
+          <Link href="/how-it-works">{t("nav.how")}</Link>
+          <Link href="/verified">{t("nav.why")}</Link>
           <Link href="/membership">{t("nav.membership")}</Link>
           <Link href="/about">{t("footer.aboutUs")}</Link>
           <Link href="/safety">{t("footer.safety")}</Link>

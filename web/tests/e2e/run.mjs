@@ -109,13 +109,21 @@ let newId = '';
 
 // ── Signed out ────────────────────────────────────────────────────────────
 const anon = await fresh();
-await check('home page loads and shows approved profiles', async () => {
+await check('home page tells the story; Browse shows approved profiles', async () => {
   await go(anon, '/');
   const t = await text(anon);
-  assert(t.includes('Find a life partner'), 'headline missing');
-  assert(t.includes('Rohan, 32') || t.includes('Rohan,'), 'no sample cards');
-  assert(!t.includes('Aniket') && !t.includes('Meera'), 'unapproved profile shown');
+  assert(t.includes('Rishtas you can trust'), 'headline missing');
+  for (const s of ['Setu Verified', 'Shortlist', 'Families still decide over tea', 'Nothing without your consent']) assert(t.includes(s), 'home story missing: ' + s);
+  assert(!/Rohan|Aditi|₹/.test(t), 'home page shows member details or a price');
   await anon.screenshot({ path: 'shots/01-home.png', fullPage: true });
+  for (const [path, s] of [['/how-it-works', 'Three ways to register'], ['/verified', 'A live photo, matched to the ID']]) {
+    await go(anon, path);
+    assert((await text(anon)).includes(s), path + ' missing: ' + s);
+  }
+  await go(anon, '/browse');
+  const b = await text(anon);
+  assert(b.includes('Rohan,'), 'no approved cards on Browse');
+  assert(!b.includes('Aniket') && !b.includes('Meera'), 'unapproved profile shown');
 });
 await check('visitors can pick brides or grooms on Browse', async () => {
   await go(anon, '/browse?seek=female');
@@ -474,7 +482,7 @@ await check('हिंदी switch: whole page in Hindi, same place, and back',
   const t = await text(p);
   assert(t.includes('प्रोफ़ाइल देखें') && t.includes('और फ़िल्टर'), 'browse not in Hindi');
   await go(p, '/');
-  assert((await text(p)).includes('ऐसा जीवनसाथी खोजें'), 'home not in Hindi');
+  assert((await text(p)).includes('भरोसे के रिश्ते'), 'home not in Hindi');
   await go(p, '/register');
   assert((await text(p)).includes('जन्म तिथि'), 'register not in Hindi');
   await p.screenshot({ path: 'shots/09-hindi-register.png', fullPage: true });
@@ -738,7 +746,7 @@ await check('nothing scrolls sideways on a small phone (360px)', async () => {
   await p.setViewport({ width: 360, height: 780 });
   const wide = async (who) => {
     const bad = [];
-    for (const path of who ? ['/me', '/browse', '/membership', '/me/edit', '/me/account', '/me/saved'] : ['/', '/browse', '/login', '/register', '/membership', '/contact', '/safety', '/about']) {
+    for (const path of who ? ['/me', '/browse', '/membership', '/me/edit', '/me/account', '/me/saved'] : ['/', '/how-it-works', '/verified', '/browse', '/login', '/register', '/membership', '/contact', '/safety', '/about']) {
       await go(p, path);
       const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (w > 0) bad.push(`${path} +${w}px`);
@@ -773,7 +781,7 @@ await check('nothing scrolls sideways on a small phone (360px)', async () => {
 });
 await check('no serious accessibility problems on the main pages (axe)', async () => {
   const problems = [];
-  for (const [p, path] of [[anon, '/'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],
+  for (const [p, path] of [[anon, '/'], [anon, '/how-it-works'], [anon, '/verified'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],
     [kavya, '/me'], [kavya, '/me/edit'], [kavya, '/me/preferences'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [kavya, '/browse?tongue=Klingon'], [kavya, '/me/saved'], [admin, '/admin'], [anon, '/terms'], [anon, '/privacy'], [anon, '/refund'], [anon, '/delivery'], [anon, '/about'], [anon, '/contact']]) {
     await go(p, path);
     await p.evaluate(AXE);
@@ -804,7 +812,7 @@ await check('dark mode: light by default, Auto follows the system, passes axe, a
   await go(anon, '/');
   const auto = await pageColour(anon);
   assert(auto === '#151013', `Auto did not follow the dark system (page colour ${auto})`);
-  for (const path of ['/', '/browse', '/login', '/register', '/membership']) await scan(anon, path);
+  for (const path of ['/', '/how-it-works', '/verified', '/browse', '/login', '/register', '/membership']) await scan(anon, path);
   await anon.deleteCookie({ name: 'theme', url: BASE });
   await anon.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
   // Header toggle on a light system: dark at once, and still dark after a reload (cookie).

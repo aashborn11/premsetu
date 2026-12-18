@@ -1315,3 +1315,21 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - About: the three arched illustrated windows from the home page sit beside the heading (below it on phones), and
   "How it works" is a numbered list with Fraunces numerals over hairlines (same look as Safety tips) instead of bullets.
 - Profile cards: facts are joined with a no-break space before the dot, so a wrapped line no longer starts with "·".
+
+## Round 117: the site explains the whole service on its own
+Requested from another chat: make the website carry the marketing, with no names, contacts, member data or figures.
+- New shared story blocks (`components/story.tsx`, copy `st.*` in English and Hindi): the problem (relatives / big
+  websites / local bureaus), Setu Verified (ID and address proof, live photo matched to the ID, call with a parent or
+  guardian, optional home visit, and what we never do), five steps (Register, Verify, Shortlist, Meet, Rishta), meeting in
+  person with a personal adviser option, privacy and consent (with the government guidance line), referrals and stories
+  shared only with permission.
+- Home: new headline "Rishtas you can trust, close to home.", new tagline रिश्तों का प्रेम सेतु (hero sill and footer), then
+  the story in that order with a call to action after each part. Removed: sample profile cards, the profile count and the
+  price (the membership card now has no figure; the FAQ points to the membership page for the price).
+- New pages: `/how-it-works` (five steps in detail, each with its own link; three ways to register; adviser; final CTA) and
+  `/verified` "Why PremSetu" (problem, Verified, meeting in person, privacy and consent). In the header for visitors, the
+  footer and the sitemap.
+- e2e: home check now asserts the story and that the home page shows no member names or price; approved cards are checked
+  on Browse; the new pages join the overflow and axe scans (light and dark). 48/48.
+- Note: the copy promises office and village-camp registration, ID/address checks, a live photo, a parent call, home visits
+  and an adviser. The app does not collect ID documents; these are offline team processes and must really happen before launch.

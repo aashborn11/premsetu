@@ -110,6 +110,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Imagery: the demo's sample people have illustrated portraits (`scripts/demo-portraits.mjs` → `supabase/demo-photos/`,
   set by `demo-seed.sql`, served by `readPhoto` in demo mode only, through the normal photo rules). Never a real person's
   photo as a sample member. Every image's source goes in `CREDITS.md`. Avoid gradient blobs, sparkle badges and emoji.
+- The story (problem → Setu Verified → five steps → meet in person → privacy → membership): blocks in `components/story.tsx`,
+  shared by `/`, `/how-it-works` and `/verified`; copy keys `st.*`. Marketing copy carries no names, no contact details,
+  no member data and no prices or figures (the price lives on `/membership`, which needs it). The home page shows no profile cards.
 - Plain English copy, short sentences. Legal pages keep their full formal text.
 - All-community positioning: never single out a caste, religion or region.
 - Forms: `useActionState` + server action + Zod; use `useFormKey(state)` on any form with

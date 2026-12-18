@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BadgeCheck, Check, EyeOff, HeartHandshake, ImageIcon, PhoneOff, Search, ShieldBan, UserPlus } from "lucide-react";
-import { browse, savedIds } from "@/lib/data";
+import { ArrowRight, Check, Search } from "lucide-react";
 import { currentViewer } from "@/lib/session";
-import { ProfileCard } from "@/components/profile-card";
+import { FinalCta, MeetSection, PrivacySection, ProblemSection, StepsSection, VerifiedSection } from "@/components/story";
 import { getT } from "@/lib/i18n";
 import { relLabel } from "@/lib/i18n-dict";
 import { RELIGIONS } from "@/lib/fields";
@@ -13,7 +12,6 @@ export const dynamic = "force-dynamic";
 
 // Illustrations in public/art (drawn by scripts/demo-portraits.mjs; fictional people).
 const HERO_ART = ["sana", "aditi", "karan"] as const;
-const CLOSE_ART = ["joseph", "sneha"] as const;
 
 const QS_AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 
@@ -21,19 +19,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const [{ deleted }, viewer, t] = await Promise.all([searchParams, currentViewer(), getT()]);
   // Signed in with a profile: the app's home is "For you" (/me), as in any app once you're in. The pitch is for visitors.
   if (viewer?.hasProfile) redirect("/me");
-  const STEPS = [
-    { icon: UserPlus, title: t("home.step1t"), body: t("home.step1b") },
-    { icon: BadgeCheck, title: t("home.step2t"), body: t("home.step2b") },
-    { icon: HeartHandshake, title: t("home.step3t"), body: t("home.step3b") },
-  ];
-  const PRIVACY = [
-    { icon: PhoneOff, title: t("home.pv1t"), body: t("home.pv1b") },
-    { icon: ImageIcon, title: t("home.pv2t"), body: t("home.pv2b") },
-    { icon: ShieldBan, title: t("home.pv3t"), body: t("home.pv3b") },
-  ];
   const FAQ = ([1, 2, 3, 4, 5, 6] as const).map((n) => ({ q: t(`home.q${n}`), a: t(`home.a${n}`) }));
-  const { cards, total } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1 });
-  const saved = viewer?.seeking ? await savedIds(viewer.id) : null;
 
   const primary = viewer ? (
     <>
@@ -88,7 +74,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               ))}
             </div>
             <div className="relative -mt-1 rounded-xl bg-sand px-4 py-3 text-center shadow-[inset_0_2px_0_rgb(255_255_255/0.35)]">
-              <p className="font-display text-lg sm:text-xl text-sand-muted" lang="hi">रिश्ता नहीं, जीवन का सेतु</p>
+              <p className="font-display text-lg sm:text-xl text-sand-muted" lang="hi">रिश्तों का प्रेम सेतु</p>
             </div>
           </figure>
         </div>
@@ -130,92 +116,39 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </section>
       )}
 
-      {/* People */}
-      {cards.length > 0 && (
-        <section className="container-page py-16 md:py-20 grid gap-8" aria-labelledby="recent">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="grid gap-2">
-              <h2 id="recent" className="text-3xl sm:text-4xl font-semibold">{t("home.people")}</h2>
-              <p className="text-muted">
-                {t("home.peopleLead")} {total} {total === 1 ? t("home.approved1") : t("home.approvedN")}{viewer?.seeking ? t("home.youCanSee") : ""}.
-              </p>
-            </div>
-            <Link href="/browse" className="btn btn-secondary">{t("home.seeAll")}<ArrowRight size={16} aria-hidden="true" /></Link>
-          </div>
-          {/* Phones: one swipeable row (the next section stays close); wider screens: the grid. */}
-          <ul className="snap-row -mx-5 px-5 scroll-px-5 pb-1 [grid-auto-columns:11.5rem] sm:grid sm:grid-flow-row sm:mx-0 sm:px-0 sm:overflow-visible gap-3 sm:gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {cards.slice(0, 4).map((c, i) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} priority={i < 4} saved={saved ? saved.has(c.id) : undefined} />)}
-          </ul>
-        </section>
-      )}
+      <ProblemSection t={t} />
+      <VerifiedSection t={t} />
+      <StepsSection t={t} title={t("home.how")} />
+      <PrivacySection t={t} title={t("home.privacyTitle")} lead={t("home.privacyLead")} />
+      <MeetSection t={t} />
 
-      {/* How it works */}
-      <section className="bg-surface border-y border-line" aria-labelledby="how">
-        <div className="container-page py-16 md:py-20 grid gap-10">
-          <h2 id="how" className="text-3xl sm:text-4xl font-semibold">{t("home.how")}</h2>
-          {/* Numbered steps, magazine style: a big numeral, a rule, the words. */}
-          <ol className="grid gap-8 md:gap-10 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 md:grid-cols-1 md:gap-y-3 content-start">
-                <span className="font-display text-5xl md:text-6xl font-semibold leading-none text-saffron-ink" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <div className="grid gap-1.5 md:border-t md:border-line-strong md:pt-4">
-                  <h3 className="font-bold text-lg">{s.title}</h3>
-                  <p className="text-muted">{s.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* Privacy */}
-      <section className="bg-plum text-white" aria-labelledby="privacy">
-        <div className="container-page py-16 md:py-20 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div className="grid gap-4 content-start">
-            <p className="eyebrow !text-[#ffb3c9]">{t("home.privacyEyebrow")}</p>
-            <h2 id="privacy" className="text-3xl sm:text-4xl font-semibold">{t("home.privacyTitle")}</h2>
-            <p className="text-white/80 text-lg">{t("home.privacyLead")}</p>
-          </div>
-          <ul className="grid gap-4">
-            {PRIVACY.map((p) => (
-              <li key={p.title} className="flex gap-4 rounded-[20px] bg-white/[0.06] border border-white/10 p-5">
-                <span className="grid place-items-center size-11 shrink-0 rounded-full border border-white/20 text-[#ffb3c9]" aria-hidden="true"><p.icon size={20} /></span>
-                <div className="grid gap-1">
-                  <h3 className="font-bold">{p.title}</h3>
-                  <p className="text-white/75">{p.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Price */}
-      <section className="container-page py-16 md:py-20 grid gap-10 lg:grid-cols-2 lg:items-center" aria-labelledby="price">
+      {/* Membership, without figures: the price lives on /membership. */}
+      <section className="container-page pb-16 md:pb-20 grid gap-10 lg:grid-cols-2 lg:items-center" aria-labelledby="price">
         <div className="grid gap-4 content-start">
-          <h2 id="price" className="text-3xl sm:text-4xl font-semibold">{t("home.priceTitle")}</h2>
-          <p className="text-muted text-lg">{t("home.priceBody")}</p>
-          <div className="flex items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 justify-self-start">
-            <EyeOff size={18} className="text-muted" aria-hidden="true" />
-            <p><span className="font-bold">{t("home.free")}:</span> <span className="text-muted">{t("home.freeB")}</span></p>
-          </div>
+          <h2 id="price" className="text-3xl sm:text-4xl font-semibold">{t("st.memTitle")}</h2>
+          <p className="text-muted text-lg">{t("st.memBody")}</p>
         </div>
-        <div className="rounded-[24px] border-2 border-rose bg-surface shadow-[var(--shadow-lift)]">
-          <div className="rounded-[22px] p-7 sm:p-8 grid gap-5">
-            <p className="flex items-baseline gap-2">
-              <span className="font-display text-6xl font-semibold">₹499</span>
-              <span className="text-muted font-semibold">{t("home.once")}</span>
-            </p>
-            <ul className="grid gap-3">
-              {[t("home.m1"), t("home.m2"), t("home.m3"), t("home.m4")].map((x) => (
-                <li key={x} className="flex gap-3 items-center font-medium">
-                  <span className="grid place-items-center size-6 rounded-full bg-rose-soft text-rose" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
-                  {x}
-                </li>
-              ))}
-            </ul>
-            <Link href="/membership" className="btn btn-primary btn-lg w-full">{t("home.priceCta")}</Link>
+        <div className="rounded-[24px] border-2 border-rose bg-surface shadow-[var(--shadow-lift)] p-7 sm:p-8 grid gap-5">
+          <ul className="grid gap-3">
+            {[t("home.m1"), t("home.m2"), t("home.m3"), t("home.m4")].map((x) => (
+              <li key={x} className="flex gap-3 items-center font-medium">
+                <span className="grid place-items-center size-6 rounded-full bg-rose-soft text-rose" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
+                {x}
+              </li>
+            ))}
+          </ul>
+          <Link href="/membership" className="btn btn-primary btn-lg w-full">{t("home.priceCta")}</Link>
+        </div>
+      </section>
+
+      {/* Referrals and stories (shared only with permission). */}
+      <section className="container-page pb-16 md:pb-20" aria-labelledby="story">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center border-y border-line py-8">
+          <div className="grid gap-2 max-w-2xl">
+            <h2 id="story" className="text-2xl sm:text-3xl font-semibold">{t("st.storyT")}</h2>
+            <p className="text-muted">{t("st.storyB")}</p>
           </div>
+          <Link href="/contact" className="btn btn-secondary justify-self-start">{t("st.storyCta")}<ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
       </section>
 
@@ -236,24 +169,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       </section>
 
       {/* Closing call to action */}
-      {!viewer && (
-        <section className="container-page pb-16 md:pb-20">
-          <div className="overflow-hidden rounded-[28px] bg-sand grid md:grid-cols-[1.3fr_1fr] items-end gap-6 px-6 pt-10 sm:px-12 sm:pt-14">
-            <div className="grid gap-5 justify-items-start pb-10 sm:pb-14">
-              <h2 className="text-3xl sm:text-5xl font-semibold max-w-2xl text-sand-ink">{t("home.ctaTitle")}</h2>
-              <p className="text-lg max-w-xl text-sand-muted">{t("home.ctaBody")}</p>
-              <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
-            </div>
-            <div aria-hidden="true" className="hidden md:grid grid-cols-2 gap-4 items-end self-end">
-              {CLOSE_ART.map((a, i) => (
-                <div key={a} className={`relative overflow-hidden rounded-t-full border-[5px] border-b-0 border-sand-edge ${i === 0 ? "aspect-[3/4.2]" : "aspect-[3/5]"}`}>
-                  <Image src={`/art/${a}.webp`} alt="" fill sizes="12rem" className="object-cover" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {!viewer && <FinalCta t={t} title={t("home.ctaTitle")} body={t("home.ctaBody")} />}
     </>
   );
 }
