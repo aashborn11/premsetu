@@ -1087,3 +1087,8 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - "About you", prompt answers and the interest note now warn while typing when the text looks like it holds a phone number, email or social handle. It's the same rule the server uses, now in `lib/contact-check.ts` (no zod there, so it's light in the browser; `lib/validation.ts` re-exports it). The server check is unchanged and still the one that counts.
 - Profile page on phones: the floating "Send interest" bar fades away once the real interest form is on screen (`components/sticky-act.tsx`, IntersectionObserver, `inert` while hidden). Before this, two "Send interest" buttons stacked on top of each other.
 - e2e: the note check waits for the live warning before checking the server refusal.
+
+## Round 89
+- Checks: the new strings fit at 320px in Hindi with no overflow. axe (dark and light) is clean in every new state: preferences at 0, the contact warnings, Browse "No one fits yet". The match moment after accepting is already strong, so it's unchanged.
+- Account settings: the auto-save "Saving…" status no longer holds an empty row at the bottom of the Photo and Emails cards (it's for screen readers only now; the page still shows "Saved" after the save).
+- Looked at, not changed: the shared i18n chunk (English and Hindi together) is about 28 KB gzipped on every page and cached after the first visit. Splitting it per language would save about 14 KB, which isn't worth the risk now.

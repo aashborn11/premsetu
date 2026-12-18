@@ -31,5 +31,6 @@ export function AutoSave({ label, saving }: { label: string; saving: string }) {
 
 function Saving({ text }: { text: string }) {
   const { pending } = useFormStatus();
-  return <span role="status" className="text-sm text-muted min-h-5">{pending ? text : ""}</span>;
+  // Announced to screen readers only: no empty row kept under the setting; the page shows "Saved" when done.
+  return <span role="status" className="sr-only">{pending ? text : ""}</span>;
 }
