@@ -168,7 +168,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
 
       <div className="field">
         <label htmlFor="password">{t("reg.password")}</label>
-        <p className="hint" id="pw-hint">{t("reg.passwordHint")}</p>
+        <p className="sr-only" id="pw-hint">{t("reg.passwordHint")}</p>
         <PasswordField lang={lang} autoComplete="new-password" rules invalid={!!s.errors?.password} describedBy={s.errors?.password ? "password-err" : "pw-hint"} />
         <Err s={s} k="password" />
       </div>

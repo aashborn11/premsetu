@@ -1509,3 +1509,7 @@ less text and more taps, real-looking sample photos.
 - "Report this profile" and "Block …" have icons and chevrons like the other folds, instead of bare triangles.
 - Photo links use a plain number as their version tag, not a long date string.
 - e2e script opens the note fold before typing (not run here: no Chrome).
+
+## Round 144: shorter sign-up and edit hints
+- Sign-up: shorter lead, family hint and legal-age hint (English and Hindi). The password rule line is now read by screen readers only, since the live checklist under the box already shows the rules. Consent text is unchanged.
+- Edit profile: shorter photo, about, community, "live" and to-do hints in both languages.
