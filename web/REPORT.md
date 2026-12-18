@@ -1427,3 +1427,11 @@ less text and more taps, real-looking sample photos.
   (shows the count), Password, Download my data, Delete account (red icon). The jump bar is gone because the page fits.
 - Old links still land: `#photo-vis` and `#email` are open sections, and `#who`, `#blocked`, `#pw`, `#mydata`, `#del` sit on the rows.
 - English and Hindi.
+
+## Round 128: profile editor folds into sections
+
+- /me/edit: the five parts of the details form (basics, religion and family, where you live, education and work, about you) are now tap-to-open rows. Each closed row shows what is filled in (for example "Hindu · Hindi · Joint family · Vegetarian"), or "Not filled in yet" in amber.
+- Basics starts open. Any other section opens by itself when a save error is in it or a required field in it is empty, so new members still see what is left and finished profiles see a short list.
+- The to-do chips at the top still jump to their field: a click opens the section around it first.
+- Closed sections still send their fields, so saving works the same.
+- Fix: /me/account still showed an old open copy of the blocked list above the new folds; removed.

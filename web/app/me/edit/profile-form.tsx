@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
@@ -20,6 +21,26 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
   const v = { ...d, ...(s.values ?? {}) };
   const err = (k: string) => s.errors?.[k];
   const inv = (k: string) => (err(k) ? { "aria-invalid": true as const, "aria-describedby": `${k}-err` } : {});
+  // Sections fold shut once filled in. One opens when it has an error or a required field is empty.
+  const NEEDED = ["religion", "motherTongue", "city", "state", "education", "profession", "heightCm", "about"];
+  const openIf = (keys: string[]) => keys.some((k) => err(k) || (NEEDED.includes(k) && !(v[k] ?? "").trim()));
+  const pick = (list: readonly { value: string; label: string }[], k: string) => list.find((o) => o.value === v[k])?.label ?? "";
+  const sum = (...parts: string[]) => parts.map((x) => x.trim()).filter(Boolean).join(" · ");
+  // The to-do chips at the top link to fields by id: open the section around the target first.
+  useEffect(() => {
+    const openFor = (hash: string) => {
+      const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+      const d = el?.closest("details");
+      if (d && !d.open) d.open = true;
+    };
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href^='#']");
+      if (a) openFor(a.getAttribute("href") ?? "");
+    };
+    openFor(location.hash);
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
   const E = ({ k }: { k: string }) => (err(k) ? <p id={`${k}-err`} className="error">{err(k)}</p> : null);
 
   const text = (k: string, lab: string, opts: { hint?: string; ph?: string; type?: string; mode?: "numeric" | "tel" } = {}) => (
@@ -62,51 +83,73 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
       {s.message && <p className={`notice ${s.ok ? "notice-ok" : "notice-bad"}`} role="status">{s.message}</p>}
       {s.errors && !s.ok && <p className="notice notice-bad" role="alert">{t("ed.check")}</p>}
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="eyebrow mb-3">{t("ed.basics")}</legend>
+      <div className="grid gap-3">
+      <Section title={t("ed.basics")} summary={sum(v.fullName ?? "", pick(opts(MARITAL, "opt."), "maritalStatus"))} empty={t("ed.notSet")} open
+        cols>
         {text("fullName", t("ed.fullName"))}
         {text("phone", t("ed.phone"), { type: "tel", mode: "tel", hint: t("ed.phoneHint") })}
         {chips("maritalStatus", t("p.marital"), opts(MARITAL, "opt."), null)}
         {text("heightCm", t("ed.heightCm"), { mode: "numeric", ph: "165", hint: t("ed.heightHint") })}
         {chips("managedBy", t("ed.createdBy"), opts(MANAGED_BY, "mb."), null)}
-      </fieldset>
+      </Section>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="eyebrow mb-3">{t("ed.relFam")}</legend>
+      <Section title={t("ed.relFam")} empty={t("ed.notSet")} cols
+        summary={sum(pick(religions, "religion"), v.motherTongue ?? "", pick(opts(FAMILY, "opt."), "familyType"), pick(opts(DIETS, "opt."), "diet"))}
+        open={openIf(["religion", "community", "motherTongue", "familyType", "diet", "manglik"])}>
         {select("religion", t("p.religion"), religions)}
         {text("community", t("ed.community"), { hint: t("ed.communityHint") })}
         {text("motherTongue", t("p.tongue"), { ph: "Hindi" })}
         {chips("familyType", t("p.family"), opts(FAMILY, "opt."))}
         {chips("diet", t("p.diet"), opts(DIETS, "opt."))}
         {chips("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
-      </fieldset>
+      </Section>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="eyebrow mb-3">{t("ed.where")}</legend>
+      <Section title={t("ed.where")} empty={t("ed.notSet")} cols summary={sum(v.city ?? "", v.state ?? "")} open={openIf(["city", "state"])}>
         {text("city", t("ed.city"), { ph: "Meerut" })}
         {select("state", t("browse.state"), STATES, t("ed.chooseState"))}
-      </fieldset>
+      </Section>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="eyebrow mb-3">{t("ed.eduWork")}</legend>
+      <Section title={t("ed.eduWork")} empty={t("ed.notSet")} cols summary={sum(v.education ?? "", v.profession ?? "")}
+        open={openIf(["education", "profession", "annualIncomeLakh"])}>
         {text("education", t("ed.edu"), { ph: t("ed.eduPh") })}
         {text("profession", t("p.work"), { ph: t("ed.workPh") })}
         {text("annualIncomeLakh", t("ed.income"), { mode: "numeric", ph: "8", hint: t("ed.incomeHint") })}
-      </fieldset>
+      </Section>
 
-      <fieldset className="grid gap-2">
-        <legend className="eyebrow mb-3">{t("ed.aboutYou")}</legend>
+      <Section title={t("ed.aboutYou")} empty={t("ed.notSet")} summary={v.about ?? ""} open={openIf(["about"])}>
         <label htmlFor="about" className="sr-only">{t("ed.aboutYou")}</label>
         <textarea id="about" name="about" className="input" maxLength={1200} defaultValue={v.about ?? ""} {...inv("about")}
           placeholder={t("ed.aboutPh")} onInput={(e) => checkAbout(e.currentTarget.value)} />
         <p className="hint">{t("ed.aboutHint")}</p>
         <ContactWarning show={aboutBad && !err("about")} id="about-live" text={t("err.contact")} />
         <E k="about" />
-      </fieldset>
+      </Section>
+      </div>
 
       <div className="sticky bottom-[4.6rem] lg:bottom-0 z-10 -mx-5 md:-mx-7 px-5 md:px-7 py-4 bg-surface/95 backdrop-blur border-t border-line rounded-b-[20px]">
         <SubmitButton className="btn btn-primary w-full sm:w-auto" pending={t("common.saving")}>{t("ed.save")}</SubmitButton>
       </div>
     </form>
+  );
+}
+
+/** One part of the form. Closed, it still submits its fields; the summary shows what is filled in. */
+function Section({ title, summary, empty, open = false, cols = false, children }: {
+  title: string; summary: string; empty: string; open?: boolean; cols?: boolean; children: ReactNode;
+}) {
+  return (
+    <details open={open} className="group rounded-[14px] border border-line bg-surface">
+      <summary className="flex items-center gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <span className="grid min-w-0 flex-1">
+          <span className="font-semibold">{title}</span>
+          <span className={`text-sm truncate ${summary ? "text-muted" : "text-warn"}`}>{summary || empty}</span>
+        </span>
+        <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <fieldset className={`grid gap-4 px-4 pb-5 pt-1 ${cols ? "sm:grid-cols-2" : ""}`}>
+        <legend className="sr-only">{title}</legend>
+        {children}
+      </fieldset>
+    </details>
   );
 }

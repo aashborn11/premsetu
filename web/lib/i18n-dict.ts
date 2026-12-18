@@ -924,6 +924,7 @@ const en = {
   "cp.hint": "Change it any time",
   "md.hint": "Everything we keep, in one file",
   "ac.deleteHint": "This can't be undone",
+  "ed.notSet": "Not filled in yet",
 };
 
 export type Key = keyof typeof en;
@@ -1841,6 +1842,7 @@ const hi: Record<Key, string> = {
   "cp.hint": "कभी भी बदलें",
   "md.hint": "हमारे पास जो कुछ है, एक फ़ाइल में",
   "ac.deleteHint": "यह वापस नहीं हो सकता",
+  "ed.notSet": "अभी नहीं भरा",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

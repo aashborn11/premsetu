@@ -73,25 +73,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </section>
       )}
 
-      <section className="card p-6 grid gap-3" aria-labelledby="blocked">
-        <h2 id="blocked" className="font-semibold text-lg scroll-mt-12">{t("ac.blocked")}</h2>
-        {blocks.length === 0 ? (
-          <EmptyState compact icon={ShieldCheck} title={t("empty.blockedTitle")}>{t("empty.blockedBody")}</EmptyState>
-        ) : (
-          <ul className="divide-y divide-line">
-            {blocks.map((b) => (
-              <li key={b.id} className="flex items-center justify-between gap-3 py-2">
-                <span>{b.name} <span className="text-sm text-muted">· {t("ac.since", { date: new Date(b.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" }) })}</span></span>
-                <form action={unblockAction}>
-                  <input type="hidden" name="id" value={b.id} />
-                  <SubmitButton className="btn btn-quiet" pending="…">{t("ac.unblock")}</SubmitButton>
-                </form>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
       <section className="card p-6 grid gap-3" aria-labelledby="look">
         <h2 id="look" className="font-semibold text-lg scroll-mt-12">{t("th.title")}</h2>
         <p className="text-sm text-muted">{t("th.body")}</p>
