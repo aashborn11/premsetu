@@ -957,3 +957,16 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - On phones the row scrolls sideways inside the page (no page overflow at 320px); from tablet up it wraps.
 - e2e: the activity-sort check now also covers the quick filters (member sees "Active lately", tapping
   "With photo" turns it into a removable chip, visitors don't get the member-only one). 47/47.
+
+## Round 72: crop your photo, and big phone photos now upload
+- **Bug fixed:** Next.js server actions accept only 1 MB by default and nothing raised it, so a normal
+  3–6 MB phone photo would most likely have failed to upload. Two fixes:
+  - The photo picker now opens a **4:5 crop frame** (the shape cards use): drag to position, zoom slider,
+    arrow keys to nudge, a rule-of-thirds guide. The crop is drawn in the browser and replaces the chosen
+    file with a 960×1200 JPEG, about 0.4 MB even from a 9.8 MB / 4000×3000 test photo. It also drops
+    EXIF data, so a phone's GPS location never reaches our storage.
+  - `next.config.ts` raises the server-action limit to 6 MB for people without JavaScript (the server
+    still refuses photos over 5 MB with a clear message).
+- Same picker for the main photo and "More photos". Hint text updated (en + hi).
+- Tested with a real 9.8 MB JPEG on a 390px phone: crop, zoom, drag, upload, "Photo saved".
+  e2e: the photo check now also asserts the crop frame shows and the file becomes a JPEG. 47/47.

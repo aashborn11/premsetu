@@ -102,6 +102,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Page transitions: `app/template.tsx` wraps each page in React `<ViewTransition>` (CSS at the end of `globals.css`); a
   card photo and the profile photo share the name `ph-<id>` (never render the same person's card twice on one page with
   `morph` on). Clicks during the ~0.3s transition are swallowed, so e2e `clickButton` waits for it (`transitionsDone`).
+- Photo uploads: `PhotoPicker` crops to 4:5 in the browser and swaps the file for a 960×1200 JPEG (no EXIF, well under 1 MB).
+  Server actions accept 6 MB (`next.config.ts`) so the no-JavaScript path still works; `savePhoto` keeps its 5 MB check.
 - People without a visible photo get `<Portrait>` (gradient + initials, same colours per id); every person
   in a list uses the one photo-first card (`SuggestionCard`, wrapped by `ProfileCard`).
 - Phones, signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`).

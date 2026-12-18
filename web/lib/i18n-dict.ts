@@ -357,7 +357,7 @@ const en = {
   "ed.details": "Profile details",
   "ed.newPhoto": "Choose a new photo",
   "ed.addPhoto": "Add a photo",
-  "ed.photoHint": "A clear, recent photo of your face. JPG, PNG or WebP, up to 5 MB. Only members see it.",
+  "ed.photoHint": "A clear, recent photo of your face (JPG, PNG or WebP). You can move and zoom it before you upload. Only members see it.",
   "ed.uploading": "Uploading…",
   "ed.upload": "Upload photo",
   "ed.removePhoto": "Remove photo",
@@ -758,6 +758,10 @@ const en = {
   "browse.qState": "In {s}",
   "browse.qActive": "Active lately",
   "browse.quick": "Quick filters",
+  "crop.area": "Photo position: drag it, or use the arrow keys",
+  "crop.drag": "Drag to adjust",
+  "crop.zoom": "Zoom",
+  "crop.another": "Tap to choose a different photo",
 };
 
 export type Key = keyof typeof en;
@@ -1108,7 +1112,7 @@ const hi: Record<Key, string> = {
   "ed.details": "प्रोफ़ाइल की जानकारी",
   "ed.newPhoto": "नई फ़ोटो चुनें",
   "ed.addPhoto": "फ़ोटो जोड़ें",
-  "ed.photoHint": "चेहरे की साफ़, हाल की फ़ोटो। JPG, PNG या WebP, 5 MB तक। सिर्फ़ सदस्य देखते हैं।",
+  "ed.photoHint": "चेहरे की साफ़, हाल की फ़ोटो (JPG, PNG या WebP)। अपलोड से पहले आप इसे खिसका और ज़ूम कर सकते हैं। सिर्फ़ सदस्य देखते हैं।",
   "ed.uploading": "अपलोड हो रहा है…",
   "ed.upload": "फ़ोटो अपलोड करें",
   "ed.removePhoto": "फ़ोटो हटाएँ",
@@ -1509,6 +1513,10 @@ const hi: Record<Key, string> = {
   "browse.qState": "{s} में",
   "browse.qActive": "हाल में सक्रिय",
   "browse.quick": "झटपट फ़िल्टर",
+  "crop.area": "फ़ोटो की जगह: खींचें, या ऐरो बटन इस्तेमाल करें",
+  "crop.drag": "खींचकर ठीक करें",
+  "crop.zoom": "ज़ूम",
+  "crop.another": "दूसरी फ़ोटो चुनने के लिए टैप करें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

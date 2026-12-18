@@ -26,6 +26,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Photos are cropped and shrunk in the browser (well under 1 MB); this covers uploads without JavaScript.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   serverExternalPackages: ["pg", "@electric-sql/pglite"],
   // Demo mode builds its database from these files at start-up.
   outputFileTracingIncludes: { "/**": ["./supabase/**/*.sql", "./node_modules/@electric-sql/pglite/dist/**/*"] },

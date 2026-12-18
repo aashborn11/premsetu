@@ -198,13 +198,16 @@ await check('"About" with a phone number in it is refused', async () => {
   await clickButton(kavya, 'Save profile');
   await kavya.waitForSelector('#about-err', { timeout: 10000 });
 });
-await check('profile and photo save', async () => {
+await check('profile and photo save (the photo is cropped to 4:5 in the browser)', async () => {
   await kavya.$eval('#about', (e) => { e.value = ''; });
   await kavya.type('#about', 'I teach chemistry at a school in Jaipur. My family is small and close. I enjoy cooking and old Hindi songs.');
   await clickButton(kavya, 'Save profile');
   await kavya.waitForFunction(() => document.body.innerText.includes('saved') || document.body.innerText.includes('Saved'), { timeout: 10000 });
   const input = await kavya.$('#photo');
   await input.uploadFile(photoFile);
+  // The picker shows a 4:5 crop frame and swaps the file for a cropped JPEG (any size phone photo fits the upload limit).
+  await kavya.waitForSelector('[role=group][aria-label^="Photo position"]', { timeout: 5000 });
+  await kavya.waitForFunction(() => document.querySelector('#photo').files[0]?.type === 'image/jpeg', { timeout: 5000 });
   await clickButton(kavya, 'Upload photo');
   await kavya.waitForFunction(() => document.querySelector('img[src*="/api/photo/"]'), { timeout: 10000 });
   await kavya.screenshot({ path: 'shots/03-edit.png', fullPage: true });
