@@ -1119,3 +1119,4 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 95: tablet pass
 - Looked at /me, /browse and a profile at 768px: the layouts hold.
 - Profile page on tablets: the floating "Send interest" no longer hovers about 75px up, where a tab bar would be (tablets have none). It sits 24px from the bottom, centred, at most 28rem wide.
+- The menu button shows a rose dot (and says so in its label) when an interest is waiting for an answer. Tablets have no tab bar and now use the menu (Round 94), so without it the "1 waiting" badge was hidden until the menu was opened.

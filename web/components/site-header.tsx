@@ -67,8 +67,11 @@ export async function SiteHeader() {
         <div className="ml-auto flex items-center gap-1 lg:hidden">
           {switcher}
           <details className="relative group">
-            <summary className="btn btn-secondary list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
+            <summary className="relative btn btn-secondary list-none [&::-webkit-details-marker]:hidden"
+              aria-label={waiting > 0 ? `${t("nav.menu")}, ${waiting} ${waiting === 1 ? t("nav.waiting1") : t("nav.waitingN")}` : t("nav.menu")}>
               <Menu size={20} aria-hidden="true" />
+              {/* Something is waiting for an answer: a dot here too (tablets have no tab bar to show it). */}
+              {waiting > 0 && <span aria-hidden="true" className="absolute top-1 right-1 size-2.5 rounded-full bg-rose ring-2 ring-surface" />}
             </summary>
             <div className="absolute right-0 mt-2 w-72 card p-3 grid gap-2 shadow-[var(--shadow-lift)] animate-rise [&_a]:no-underline">
               <nav aria-label="Main" className="grid gap-1 font-medium [&>a]:px-2 [&>a]:py-2 [&>a]:text-ink">{links}</nav>
