@@ -846,6 +846,10 @@ await check('demo site: notice and one-tap sample accounts (skipped off the demo
   assert(await p.$('section[aria-labelledby=received-h] button[value=accept]'), 'one tap on Decline already sent the answer');
   await p.waitForNetworkIdle({ idleTime: 300, timeout: 10000 }).catch(() => {});
   await p.screenshot({ path: 'shots/30-demo-login.png' });
+  // Browse marks people Rohan already has an interest with.
+  await go(p, '/browse');
+  const cardText = async (name) => (await p.$$eval('main li.card', (ls, n) => ls.map((l) => l.innerText).find((x) => x.includes(n)) ?? '', name));
+  assert((await cardText('Aditi')).includes('Matched') && (await cardText('Harleen')).includes('Waiting for you'), 'Browse cards do not show the interest state');
   await p.browserContext().close();
 });
 await check('forgot password: a one-time link by email, then log in with the new password', async () => {

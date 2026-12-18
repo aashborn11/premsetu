@@ -1130,3 +1130,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 97
 - Sweep after Rounds 85–96: no overflow at 320px; dark axe clean on every page (visitor, member, admin). Walked through sign-up as a new user on a phone: the welcome editor and checklist read well.
 - Header for the team account (an admin with no profile): no "Membership" link (it can't buy one) and no "My PremSetu" pill (it led to a "no profile" notice). It shows Browse · Admin · Log out, and the phone menu matches.
+
+## Round 98: cards say where you stand
+- Browse and the shortlist mark people you already have an interest with: "Interest sent", "Waiting for you" (they sent you one) or "Matched" (green), right under the facts. You no longer need to open a profile to remember. The state comes from your own interests under RLS (a subquery on `interests`); visitors get `null` without touching that table.
+- e2e (demo): Rohan's Browse shows Aditi as Matched and Harleen as Waiting for you. Local 48/48, demo 48/48.

@@ -797,6 +797,9 @@ const en = {
   "home.qs.title": "Start looking",
   "home.qs.for": "Looking for",
   "home.qs.go": "Search",
+  "sc.relSent": "Interest sent",
+  "sc.relReceived": "Waiting for you",
+  "sc.relMatched": "Matched",
 };
 
 export type Key = keyof typeof en;
@@ -1587,6 +1590,9 @@ const hi: Record<Key, string> = {
   "home.qs.title": "ढूँढना शुरू करें",
   "home.qs.for": "किसकी तलाश है",
   "home.qs.go": "खोजें",
+  "sc.relSent": "रुचि भेजी",
+  "sc.relReceived": "आपका इंतज़ार",
+  "sc.relMatched": "मैच हुआ",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

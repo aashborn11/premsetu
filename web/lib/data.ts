@@ -77,6 +77,8 @@ export type Card = {
   active_days?: number | null;
   /** Their first prompt answer: member lists only (read from profiles under RLS, never from profile_cards). */
   quote?: Prompt | null;
+  /** The viewer's own interest with this person, if any (Browse and the shortlist). */
+  rel?: "sent" | "received" | "matched" | null;
 };
 
 const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth,
@@ -284,10 +286,22 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
               public.active_days(p.id) as active_days, p.prompts -> 0 as quote,
+              (select case when i.status = 'accepted' then 'matched'
+                      when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
+                      when i.status = 'pending' then 'received' end
+                 from public.interests i
+                where (i.from_id = auth.uid() and i.to_id = p.id) or (i.to_id = auth.uid() and i.from_id = p.id)
+                order by i.created_at desc limit 1) as rel,
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
         order by ${order} ${lim}`
     : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches,
+              ${viewer ? `(select case when i.status = 'accepted' then 'matched'
+                      when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
+                      when i.status = 'pending' then 'received' end
+                 from public.interests i
+                where (i.from_id = auth.uid() and i.to_id = c.id) or (i.to_id = auth.uid() and i.from_id = c.id)
+                order by i.created_at desc limit 1) as rel` : "null::text as rel"},
               count(*) over ()::int as total
          from public.profile_cards c where ${where.join(" and ")}
         order by ${order} ${lim}`;
@@ -427,7 +441,13 @@ export async function savedIds(uid: string): Promise<Set<string>> {
 export async function myShortlist(uid: string): Promise<Card[]> {
   return asUser(uid, (q) => q<Card>(
     `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
-            c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown
+            c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown,
+            (select case when i.status = 'accepted' then 'matched'
+                      when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
+                      when i.status = 'pending' then 'received' end
+                 from public.interests i
+                where (i.from_id = auth.uid() and i.to_id = c.id) or (i.to_id = auth.uid() and i.from_id = c.id)
+                order by i.created_at desc limit 1) as rel
        from public.shortlist s join public.profile_cards c on c.id = s.profile_id
       where s.user_id = auth.uid() order by s.created_at desc`));
 }
