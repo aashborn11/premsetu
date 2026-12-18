@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-async function Person({ r, children }: { r: InterestRow; children?: React.ReactNode }) {
+async function Person({ r, children, when }: { r: InterestRow; children?: React.ReactNode; when?: boolean }) {
   const t = await getT();
   return (
     <li className="flex flex-wrap items-center gap-3 py-3.5">
@@ -29,7 +29,7 @@ async function Person({ r, children }: { r: InterestRow; children?: React.ReactN
       {/* At least ~10rem for the name: on narrow phones the status and buttons wrap below instead of squeezing it. */}
       <div className="grid min-w-0 flex-1 basis-40">
         <Link href={`/p/${r.other_id}`} className="font-bold text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
-        {r.city && <span className="text-sm text-muted">{r.city}</span>}
+        {(r.city || when) && <span className="text-sm text-muted">{[r.city, when ? ago(t, r.created_at) : null].filter(Boolean).join(" · ")}</span>}
         {r.note && <blockquote className="quote mt-1">{r.note}</blockquote>}
       </div>
       {children}
@@ -384,9 +384,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             ) : (
               <ul className="divide-y divide-line">
                 {ints.sent.map((r) => (
-                  <Person key={r.id} r={r}>
+                  <Person key={r.id} r={r} when>
                     {r.status === "pending" ? (
-                      <form action={withdrawInterestAction} className="flex items-center gap-2 ml-auto">
+                      <form action={withdrawInterestAction} className="flex items-center gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto">
                         <input type="hidden" name="id" value={r.id} />
                         <span className="badge badge-warn">{t("me.waiting")}</span>
                         <SubmitButton className="btn btn-quiet" pending="…">{t("me.withdraw")}</SubmitButton>

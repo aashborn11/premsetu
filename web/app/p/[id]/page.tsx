@@ -374,6 +374,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 <p className="badge badge-warn justify-self-start">{t("p.sentBadge")}</p>
                 <p className="text-muted">{t("p.sentBody", { name: first! })}</p>
                 {note && <blockquote className="quote"><span className="sr-only">{t("p.yourNote")}: </span>{note}</blockquote>}
+                <Link href="/browse" className="btn btn-secondary">{t("p.moreRound")}</Link>
                 <form action={withdrawInterestAction}>
                   <input type="hidden" name="id" value={interestId ?? ""} />
                   <SubmitButton className="btn btn-quiet" pending={t("p.withdrawing")}>{t("p.withdraw")}</SubmitButton>

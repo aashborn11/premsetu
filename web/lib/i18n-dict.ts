@@ -783,6 +783,7 @@ const en = {
   "ep.retry": "Try again",
   "ep.ref": "Reference: {id}",
   "tab.admin": "Admin",
+  "p.moreRound": "See more people",
 };
 
 export type Key = keyof typeof en;
@@ -1559,6 +1560,7 @@ const hi: Record<Key, string> = {
   "ep.retry": "फिर कोशिश करें",
   "ep.ref": "संदर्भ: {id}",
   "tab.admin": "एडमिन",
+  "p.moreRound": "और लोग देखें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

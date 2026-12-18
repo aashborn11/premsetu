@@ -1052,3 +1052,10 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Team accounts (admin, no profile of their own) get a 2-tab bar, **Admin** and Browse, instead of
   member tabs (For you / Saved / Profile) that led to "no profile" pages.
 - Local e2e 47/47 (admin checks and axe included).
+
+## Round 82: after sending interest
+- The "Interest sent" panel on a profile now offers **See more people** (to Browse), so sending interest
+  is no longer a dead end.
+- Interest you sent (My PremSetu) shows how long ago each was sent ("Chennai · 2 days ago"), and the
+  Waiting · Withdraw row lines up under the name on phones like the match row.
+- Local e2e 47/47.
