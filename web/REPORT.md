@@ -1277,3 +1277,15 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   sparkle icons as bullets, the stock "AI feature" mark. Now plain rose checks. Also removed sparkles from the "in common"
   chips on For you and from the note composer's "Ideas" label; the religion fact in "What you have in common" uses a flower.
 - e2e 48/48.
+
+## Round 111: live check after Rounds 104–110
+- Live Lighthouse (mobile, simulated 4G): home 87 → **94** (LCP 3.6 → 2.1 s), Browse 89 → 91, login 93; desktop home 100.
+  Accessibility, best practices and SEO 100 everywhere. What's left is ~250 ms of React hydration; not worth chasing now.
+
+## Round 112: less of a placeholder wall for visitors
+- Home "People on PremSetu": one row of four people instead of two rows of eight identical locked cards ("See everyone"
+  is right there).
+- Browse for visitors and non-members, from tablet width up: the locked photo frame is 6:5 instead of 4:5, so a screen
+  shows more people and fewer empty frames. Members (who see photos) keep 4:5; phones keep 4:5 (the lock label needs the room).
+- The placeholder's arch is anchored at the top, so it keeps its shape in any frame.
+- e2e 48/48.

@@ -11,7 +11,7 @@ import { HeartButton } from "./heart-button";
 // A person, photo first (the way people look at matrimony profiles, and at every modern
 // people app). The photo only loads when the database says this viewer may see it (members;
 // or only matches, if the person chose that), through /api/photo, which asks the database
-// again. Otherwise the card shows a gradient with initials and says who can see the photo,
+// again. Otherwise the card shows a quiet placeholder with initials and says who can see the photo,
 // and never links to it. Every card on the site is an approved profile, hence the check.
 export async function SuggestionCard({ card, isMember, extra = false, priority = false, saved, morph = true }: {
   card: Card;
@@ -41,7 +41,8 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
     <li className="card card-hover group relative overflow-hidden grid content-start">
       {/* Same name as the photo on the profile page: the photo grows into place when the profile opens. */}
       <ViewTransition name={morph ? `ph-${card.id}` : undefined} share="morph" default="none">
-      <div className="relative aspect-[4/5] bg-sunken overflow-hidden">
+      {/* Non-members can't see any photo, so a full 4:5 frame per card would be a wall of placeholders: shorter there. */}
+      <div className={`relative ${isMember ? "aspect-[4/5]" : "aspect-[4/5] md:aspect-[6/5]"} bg-sunken overflow-hidden`}>
         {isMember && card.photo_shown ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
           <img

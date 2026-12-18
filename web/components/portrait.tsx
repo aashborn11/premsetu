@@ -38,7 +38,7 @@ export function Portrait({ id, name, className = "", textSize = "text-5xl", chil
   const [bg, arch, ink] = palette(id);
   return (
     <div className={`overflow-hidden grid place-items-center select-none ${className || "relative"}`} style={{ background: bg }}>
-      <svg aria-hidden="true" viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full">
+      <svg aria-hidden="true" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 size-full">
         <path d="M70 520 V230 C70 140 130 82 200 82 C270 82 330 140 330 230 V520 Z" fill={arch} />
         <path d="M88 520 V234 C88 152 140 100 200 100 C260 100 312 152 312 234 V520" fill="none" stroke={ink} strokeOpacity="0.18" strokeWidth="2" />
       </svg>
