@@ -1683,3 +1683,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 191: call a match from any card
 - Cards for people you have matched with now carry a "Call or WhatsApp" button that opens their profile at the number.
+
+## Round 192: "Spot the red flag" on Safety
+- Five short situations, one at a time. Tap Okay or Red flag, see why in one line, get a score. Hindi and English.

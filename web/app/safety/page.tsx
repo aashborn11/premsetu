@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronDown, Flag, Phone } from "lucide-react";
 import { getT } from "@/lib/i18n";
 import type { Key } from "@/lib/i18n-dict";
+import { RedFlagQuiz } from "@/components/red-flag-quiz";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -10,6 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const TIPS = [1, 2, 3, 4, 5, 6] as const;
+// Situation number and whether it is a red flag.
+const QUIZ = [[1, true], [2, false], [3, true], [4, false], [5, true]] as const;
 
 export default async function SafetyPage() {
   const t = await getT();
@@ -35,6 +38,11 @@ export default async function SafetyPage() {
           </li>
         ))}
       </ol>
+      <RedFlagQuiz
+        items={QUIZ.map(([n, flag]) => ({ text: t(`sfq.q${n}` as Key), flag, why: t(`sfq.w${n}` as Key) }))}
+        copy={{ title: t("sfq.title"), ok: t("sfq.ok"), flag: t("sfq.flag"), right: t("sfq.right"), wrong: t("sfq.wrong"),
+          next: t("sfq.next"), again: t("sfq.again"), score: t("sfq.score"), of: t("sfq.of") }}
+      />
       <section className="rounded-[20px] bg-plum text-white p-6 md:p-8 grid gap-4" aria-labelledby="report">
         <div className="grid gap-1">
           <h2 id="report" className="font-semibold text-2xl text-white">{t("sf.reportTitle")}</h2>
