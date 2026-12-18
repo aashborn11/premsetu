@@ -26,9 +26,20 @@ import { SuggestionCard } from "@/components/suggestion-card";
 import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getT();
-  return { title: t("p.title"), robots: { index: false } };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const [{ id }, t] = await Promise.all([params, getT()]);
+  // Link previews (WhatsApp, etc.): public-card facts only, read as a signed-out visitor; the picture is opengraph-image.tsx.
+  const view = z.string().uuid().safeParse(id).success ? await viewProfile(null, id) : null;
+  const c = view?.kind === "card" ? view.card : null;
+  if (!c) return { title: t("p.title"), robots: { index: false } };
+  const first = c.name.trim().split(/\s+/)[0] || c.name;
+  const head = `${first}, ${c.age}`;
+  const line = [placeText(c.city, c.state), c.profession].filter(Boolean).join(" · ");
+  return {
+    title: head,
+    robots: { index: false },
+    openGraph: { title: `${head} · PremSetu`, description: line || undefined },
+  };
 }
 export const dynamic = "force-dynamic";
 

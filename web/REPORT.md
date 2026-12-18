@@ -1134,3 +1134,10 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 98: cards say where you stand
 - Browse and the shortlist mark people you already have an interest with: "Interest sent", "Waiting for you" (they sent you one) or "Matched" (green), right under the facts. You no longer need to open a profile to remember. The state comes from your own interests under RLS (a subquery on `interests`); visitors get `null` without touching that table.
 - e2e (demo): Rohan's Browse shows Aditi as Matched and Harleen as Waiting for you. Local 48/48, demo 48/48.
+
+## Round 99: profile link previews
+- A shared profile link (`/p/<id>`) now shows a proper preview in WhatsApp and other chat apps: a card with the person's
+  initials on their colour, "Name, age", place, religion · work and a "Checked by the PremSetu team" pill.
+- Built only from public-card facts (`viewProfile(null, id)`): never the photo, surname, phone or anything members-only.
+- Hidden, in-review, unknown or invalid profiles get a generic PremSetu card, so a link never reveals more than the page.
+- Page title and Open Graph text follow the same rule ("Aditi, 27 · PremSetu").
