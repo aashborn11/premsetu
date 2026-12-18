@@ -1,6 +1,8 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
-import { BadgeCheck, CameraOff, HeartHandshake, Inbox, Lock, MapPin, Send } from "lucide-react";
+import { BadgeCheck, CameraOff, Heart, HeartHandshake, Inbox, Lock, MapPin, Send } from "lucide-react";
+import { answerInterestAction } from "@/app/actions";
+import { SubmitButton } from "./submit-button";
 import type { Card } from "@/lib/data";
 import { getT } from "@/lib/i18n";
 import { heightText, relLabel, type Key } from "@/lib/i18n-dict";
@@ -97,7 +99,18 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
           </p>
         )}
         {facts && <p className="text-sm text-ink/80 line-clamp-2">{facts}</p>}
-        {card.rel && (
+        {card.rel === "received" && card.rcv_id ? (
+          // They already said yes to you: answer right here. Accepting opens their profile with the number;
+          // saying no takes a moment longer on the profile, on purpose.
+          <form action={answerInterestAction} className="relative z-10 mt-1 grid gap-1.5">
+            <p className="flex items-center gap-1.5 text-[0.8rem] font-bold text-rose-ink"><Inbox size={14} aria-hidden="true" />{t("sc.relReceived")}</p>
+            <input type="hidden" name="id" value={card.rcv_id} />
+            <SubmitButton name="answer" value="accept" className="btn btn-primary btn-sm w-full" pending={t("common.sending")}
+              label={t("sc.acceptFrom", { name: card.name.trim().split(/\s+/)[0] || card.name })}>
+              <Heart size={15} aria-hidden="true" />{t("common.accept")}
+            </SubmitButton>
+          </form>
+        ) : card.rel && (
           <p className={`mt-0.5 flex items-center gap-1.5 text-[0.8rem] font-bold ${card.rel === "matched" ? "text-ok" : "text-rose-ink"}`}>
             {card.rel === "matched" ? <HeartHandshake size={14} aria-hidden="true" /> : card.rel === "sent" ? <Send size={13} aria-hidden="true" /> : <Inbox size={14} aria-hidden="true" />}
             {card.rel === "matched" ? t("sc.relMatched") : card.rel === "sent" ? t("sc.relSent") : t("sc.relReceived")}

@@ -1659,3 +1659,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 184: shortlist cards show the same facts as other lists
 - For members, shortlist cards now carry height, education and "active this week", like browse and suggestions. They used to show only religion and job. Non-members see no more than before (the access rules decide).
+
+## Round 185: say yes right from the card
+- When someone has already sent you interest, their card on Browse and on your shortlist now has a "Say yes" button under "Waiting for you". One tap accepts and opens their profile with the number. Saying no stays on the profile, one step further, on purpose.

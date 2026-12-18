@@ -82,6 +82,8 @@ export type Card = {
   quote?: Prompt | null;
   /** The viewer's own interest with this person, if any (Browse and the shortlist). */
   rel?: "sent" | "received" | "matched" | null;
+  /** Their pending interest to the viewer, so a card can answer it in one tap (Browse and the shortlist). */
+  rcv_id?: string | null;
 };
 
 const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth,
@@ -296,6 +298,8 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
                  from public.interests i
                 where (i.from_id = auth.uid() and i.to_id = p.id) or (i.to_id = auth.uid() and i.from_id = p.id)
                 order by i.created_at desc limit 1) as rel,
+              (select i.id from public.interests i where i.from_id = p.id and i.to_id = auth.uid() and i.status = 'pending'
+                order by i.created_at desc limit 1) as rcv_id,
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
         order by ${order} ${lim}`
@@ -305,7 +309,9 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
                       when i.status = 'pending' then 'received' end
                  from public.interests i
                 where (i.from_id = auth.uid() and i.to_id = c.id) or (i.to_id = auth.uid() and i.from_id = c.id)
-                order by i.created_at desc limit 1) as rel` : "null::text as rel"},
+                order by i.created_at desc limit 1) as rel,
+              (select i.id from public.interests i where i.from_id = c.id and i.to_id = auth.uid() and i.status = 'pending'
+                order by i.created_at desc limit 1) as rcv_id` : "null::text as rel, null::uuid as rcv_id"},
               count(*) over ()::int as total
          from public.profile_cards c where ${where.join(" and ")}
         order by ${order} ${lim}`;
@@ -481,7 +487,9 @@ export async function myShortlist(uid: string): Promise<Card[]> {
                       when i.status = 'pending' then 'received' end
                  from public.interests i
                 where (i.from_id = auth.uid() and i.to_id = c.id) or (i.to_id = auth.uid() and i.from_id = c.id)
-                order by i.created_at desc limit 1) as rel
+                order by i.created_at desc limit 1) as rel,
+            (select i.id from public.interests i where i.from_id = c.id and i.to_id = auth.uid() and i.status = 'pending'
+              order by i.created_at desc limit 1) as rcv_id
        from public.shortlist s join public.profile_cards c on c.id = s.profile_id
        left join public.profiles p on p.id = c.id
       where s.user_id = auth.uid() order by s.created_at desc`));
