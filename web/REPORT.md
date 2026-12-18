@@ -1572,3 +1572,6 @@ less text and more taps, real-looking sample photos.
 ## Round 159: Edit profile save bar only when something changed
 - On Edit profile, the "Save profile" bar no longer sits over the page all the time. It stays at the end of the form as a quiet button until you change something; then it follows you down the page in purple with "You have changes that are not saved yet".
 - Leaving the page with unsaved changes now asks first (the browser's own "leave page?" prompt).
+
+## Round 160: choose the first WhatsApp message
+- After a match, the WhatsApp button on the profile (and the "It's a match" banner) has three chips under it: Hello, Families, A call. The chat opens with that line typed in; the person still presses send in WhatsApp. English and Hindi.

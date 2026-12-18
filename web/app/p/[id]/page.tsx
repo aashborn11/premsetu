@@ -3,12 +3,13 @@ import Link from "next/link";
 import { SwipeNext } from "@/components/swipe-next";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
-import { phoneLabel, placeText, whatsappLink } from "@/lib/fields";
+import { phoneLabel, placeText } from "@/lib/fields";
 import { getLang, getT } from "@/lib/i18n";
+import { WaOpener } from "@/components/wa-opener";
 import { PrivateNote } from "@/components/private-note";
 import { heightText, incomeText, managedText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
@@ -193,12 +194,9 @@ export default async function ProfilePage({ params, searchParams }: {
             <h2 id="matched-h" className="text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
             <p className="text-lg text-white/90 max-w-xl">{t("mt.body", { name: first! })}</p>
             {phone && (
-              <div className="grid gap-2 sm:flex sm:flex-wrap">
+              <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-start">
                 <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark btn-wrap"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
-                <a href={whatsappLink(phone, t("wa.hello", { name: first! }))} target="_blank" rel="noopener noreferrer"
-                  className="btn btn-lg border-white/50 text-white hover:bg-white/10" aria-label={t("wa.label", { name: first! })}>
-                  <MessageCircle size={18} aria-hidden="true" />WhatsApp
-                </a>
+                <WaOpener phone={phone} name={first!} lang={await getLang()} dark linkClass="btn btn-lg border-white/50 text-white hover:bg-white/10" />
               </div>
             )}
             <p className="text-sm text-white/85 flex gap-1.5 items-start">
@@ -425,10 +423,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 {phone ? (
                   <>
                   <a href={`tel:${phone}`} className="btn btn-primary btn-lg"><Phone size={18} aria-hidden="true" /> {phoneLabel(phone)}</a>
-                  <a href={whatsappLink(phone, t("wa.hello", { name: first! }))} target="_blank" rel="noopener noreferrer"
-                    className="btn btn-secondary btn-lg" aria-label={t("wa.label", { name: first! })}>
-                    <MessageCircle size={18} aria-hidden="true" />WhatsApp
-                  </a>
+                  <WaOpener phone={phone} name={first!} lang={await getLang()} linkClass="btn btn-secondary btn-lg" />
                   <p className="text-sm text-muted flex gap-1.5 items-start">
                     <ShieldCheck size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
                     <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
