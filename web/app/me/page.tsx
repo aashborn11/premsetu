@@ -6,7 +6,7 @@ import { SuggestionCard } from "@/components/suggestion-card";
 import { GoneSweep } from "@/components/hide-person";
 import { requireViewer } from "@/lib/session";
 import {
-  answerInterestAction, hideProfileAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
+  answerInterestAction, hideProfileAction, quickPrefsAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
 } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -18,6 +18,9 @@ import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
+
+// One-tap age ranges for a first preference (the same as the quick ranges on the preferences page).
+const QUICK_AGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -379,14 +382,22 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="suggested-h" className="text-[1.4rem] font-semibold flex items-center gap-2.5 scroll-mt-2">{t("me.suggested")}</h2>
-              <Link href="/me/preferences" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors" aria-label={prefs ? t("me.changePrefs") : undefined}>
-                <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" />{prefs ? t("browse.qPrefs") : t("me.setPrefs")}
-              </Link>
+              {prefs && <Link href="/me/preferences" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors" aria-label={t("me.changePrefs")}>
+                <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" />{t("browse.qPrefs")}
+              </Link>}
             </div>
             {!prefs ? (
+              // One tap on an age range saves it and fills this list; the full form is one link away.
               <EmptyState icon={SlidersHorizontal} title={t("empty.prefsTitle")}
-                actions={<Link href="/me/preferences" className="btn btn-secondary btn-wrap">{t("me.prefsCta")}</Link>}>
-                {t("me.prefsIntro")}
+                actions={<>
+                  <form action={quickPrefsAction} className="flex flex-wrap gap-2" aria-label={t("me.prefsQuick")}>
+                    {QUICK_AGES.map(([a, b]) => (
+                      <button key={a} type="submit" name="range" value={`${a}-${b}`} className="chip hover:border-rose hover:text-rose-ink" aria-label={t("me.ageRange", { a, b })}>{a}–{b}</button>
+                    ))}
+                  </form>
+                  <Link href="/me/preferences" className="btn btn-quiet btn-sm">{t("me.prefsMore")}</Link>
+                </>}>
+                {t("me.prefsQuick")}
               </EmptyState>
             ) : suggested.length === 0 ? (
               <EmptyState icon={Sparkles} title={t("empty.suggestTitle")}

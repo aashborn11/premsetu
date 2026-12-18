@@ -275,6 +275,17 @@ export async function savePrefsAction(_: FormState, fd: FormData): Promise<FormS
   return out({ ok: true, message: "Saved. Suggestions on My PremSetu now follow these preferences." });
 }
 
+/** One-tap start from an empty "Suggested for you": saves just an age range (everything else stays open). */
+export async function quickPrefsAction(fd: FormData) {
+  const v = await requireViewer("/me");
+  const [a, b] = String(fd.get("range") ?? "").split("-");
+  const parsed = prefsSchema.safeParse({ ageMin: a, ageMax: b, religions: [], states: [], marital: [] });
+  if (!parsed.success) redirect("/me/preferences");
+  await savePrefs(v.id, parsed.data);
+  revalidatePath("/me");
+  redirect("/me#suggested-h");
+}
+
 /** Live count for the preferences form; null when the answers are not valid yet. Read-only. */
 export async function prefsCountAction(fd: FormData): Promise<number | null> {
   const v = await requireViewer("/me/preferences");

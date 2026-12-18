@@ -1602,3 +1602,7 @@ less text and more taps, real-looking sample photos.
 ## Round 168: → key opens the next profile
 - On a computer, pressing → on a profile opens the next one (the phone already had swipe). It stays quiet while typing, inside the photo viewer, or with a modifier key held.
 - The "Next profile" card says "or press →" on computers and "or swipe left" on phones, in English and Hindi.
+
+## Round 169: one tap to start suggestions
+- On My PremSetu, an empty "Suggested for you" now asks "What age are you looking for?" with five age chips (21–25 … 35–45). One tap saves that range and fills the suggestions; "More choices" opens the full preferences page.
+- The duplicate "Set preferences" button above the empty box is gone (it shows only once preferences exist, as "My preferences"). English and Hindi.
