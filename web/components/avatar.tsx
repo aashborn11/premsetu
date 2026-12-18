@@ -31,8 +31,9 @@ export function Avatar({
         width={size}
         height={size}
         loading="lazy"
-        className="object-cover bg-sunken shrink-0"
-        style={{ width: size, height: size, borderRadius: radius }}
+        // The person's own tone (light or dark) while the photo loads, not a grey square.
+        className="portrait object-cover shrink-0"
+        style={{ ...toneVars(id), width: size, height: size, borderRadius: radius }}
       />
     );
   }

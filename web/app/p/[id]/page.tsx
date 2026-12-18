@@ -258,6 +258,8 @@ export default async function ProfilePage({ params, searchParams }: {
             <ViewTransition name={`ph-${p.id}`} share="morph" default="none">
             <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-sunken">
               {showPhoto ? (
+                <>
+                <Portrait id={p.id} name={p.full_name} className="absolute inset-0" textSize="text-7xl" />
                 <a href={`/api/photo/${p.id}?v=${new Date(p.updated_at).getTime()}`} target="_blank" rel="noopener" data-lightbox className="absolute inset-0 cursor-zoom-in">
                   {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser */}
                   <img
@@ -266,6 +268,7 @@ export default async function ProfilePage({ params, searchParams }: {
                     className="absolute inset-0 size-full object-cover"
                   />
                 </a>
+                </>
               ) : (
                 <Portrait id={p.id} name={p.full_name} className="absolute inset-0" textSize="text-7xl" />
               )}

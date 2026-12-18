@@ -49,13 +49,17 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
       {/* Non-members can't see any photo, so a full 4:5 frame per card would be a wall of placeholders: square on phones, wider on desktop. */}
       <div className={`relative ${isMember ? "aspect-[4/5]" : "aspect-square md:aspect-[6/5]"} bg-sunken overflow-hidden`}>
         {isMember && card.photo_shown ? (
-          // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
+          <>
+          {/* The initials tone sits under the photo, so a slow photo shows a calm placeholder, not a grey box. */}
+          <Portrait id={card.id} name={card.name} className="absolute inset-0" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser */}
           <img
             src={`/api/photo/${card.id}`}
             alt={t("sc.photoOf", { name: card.name })}
             loading={priority ? "eager" : "lazy"}
             className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
+          </>
         ) : (
           <Portrait id={card.id} name={card.name} className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.03]" />
         )}

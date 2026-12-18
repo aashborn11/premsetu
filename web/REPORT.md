@@ -1662,3 +1662,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 185: say yes right from the card
 - When someone has already sent you interest, their card on Browse and on your shortlist now has a "Say yes" button under "Waiting for you". One tap accepts and opens their profile with the number. Saying no stays on the profile, one step further, on purpose.
+
+## Round 186: no grey boxes while photos load
+- Photos come through an access check and can take a few seconds the first time. Cards, the profile photo and small avatars now show the person's own initials tone underneath while the photo loads, so a slow photo shows a calm placeholder instead of an empty grey box (light and dark mode).
