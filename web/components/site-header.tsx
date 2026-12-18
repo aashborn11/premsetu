@@ -1,3 +1,4 @@
+import { MenuCloser } from "./menu-closer";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
@@ -77,7 +78,8 @@ export async function SiteHeader() {
         <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{account}</div>
         <div className="ml-auto flex items-center gap-1 lg:hidden">
           {switcher}
-          <details className="relative group">
+          <MenuCloser />
+          <details data-menu className="relative group">
             <summary className="btn btn-secondary list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
               <Menu size={20} aria-hidden="true" />
             </summary>

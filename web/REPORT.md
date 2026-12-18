@@ -1575,3 +1575,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 160: choose the first WhatsApp message
 - After a match, the WhatsApp button on the profile (and the "It's a match" banner) has three chips under it: Hello, Families, A call. The chat opens with that line typed in; the person still presses send in WhatsApp. English and Hindi.
+
+## Round 161: phone menu closes like people expect
+- Found live: the phone menu stayed open after tapping a link in it, and Escape or a tap outside did nothing. It now closes after moving to another page, on a tap outside, and on Escape (focus goes back to the menu button). It still opens without JavaScript.
