@@ -1673,3 +1673,7 @@ Round photos (your own on the dashboard and edit page, matches, interests, short
 ## Round 188: photos in "recently viewed"
 
 The recently viewed chips on the dashboard show the person's photo when you may see it, and their initials otherwise.
+
+## Round 189: send interest from the empty "sent" tab
+
+When a member has sent no interest yet, the "sent" tab lists up to three people from their shortlist, each with a one-tap "Send interest" button.

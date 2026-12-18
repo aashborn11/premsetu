@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { GoneSweep } from "@/components/hide-person";
 import { requireViewer } from "@/lib/session";
 import {
-  answerInterestAction, hideProfileAction, quickPrefsAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
+  answerInterestAction, hideProfileAction, sendInterestAction, quickPrefsAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
 } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -102,6 +102,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
+  // Nothing sent yet: offer the people already on the shortlist, one tap each.
+  const toAsk = v.isMember && ints.sent.length === 0
+    ? (await myShortlist(v.id)).filter((c) => !c.rel).slice(0, 3) : [];
   const [t, lang]: [T, string] = [await getT(), await getLang()];
   if (!p) {
     return (
@@ -256,14 +259,35 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const sentSection = (
 <section className="card p-4 sm:p-6 grid gap-1 relative" aria-labelledby="sent-h">
             <h2 id="sent-h" className="sr-only top-0 scroll-mt-40">{t("me.sent")}</h2>
-            {ints.sent.length === 0 ? (
+            {ints.sent.length === 0 ? (<>
               <EmptyState icon={Send} title={t("empty.sentTitle")}
                 actions={v.isMember
                   ? <Link href="/browse" className="btn btn-secondary">{t("common.browse")}</Link>
                   : <Link href="/membership" className="btn btn-secondary">{t("me.become")}</Link>}>
                 {v.isMember ? t("empty.sentMember") : t("empty.sentNonMember")}
               </EmptyState>
-            ) : (
+              {toAsk.length > 0 && (
+                <div className="grid gap-2 border-t border-line pt-3 mt-2">
+                  <p className="text-sm font-semibold">{t("me.fromShortlist")}</p>
+                  <ul className="grid gap-2">
+                    {toAsk.map((c) => (
+                      <li key={c.id} className="flex items-center gap-3">
+                        <Link href={`/p/${c.id}`} className="flex items-center gap-3 min-w-0 flex-1 no-underline text-ink">
+                          <Avatar id={c.id} name={c.name} showPhoto={!!c.photo_shown} size={40} alt="" />
+                          <span className="min-w-0 truncate"><span className="font-semibold">{c.name}, {c.age}</span>{c.city && <span className="text-muted"> · {c.city}</span>}</span>
+                        </Link>
+                        <form action={sendInterestAction}>
+                          <input type="hidden" name="to" value={c.id} />
+                          <SubmitButton className="btn btn-primary btn-sm" pending={t("common.sending")} label={t("me.askName", { name: c.name })}>
+                            <Send size={14} aria-hidden="true" />{t("p.sendInterest")}
+                          </SubmitButton>
+                        </form>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>) : (
               <ul className="divide-y divide-line">
                 {ints.sent.map((r) => (
                   <Person key={r.id} r={r} when>
