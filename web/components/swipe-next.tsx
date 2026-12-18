@@ -9,6 +9,19 @@ import { useRouter } from "next/navigation";
 // little so the gesture feels answered.
 export function SwipeNext({ href, targetId }: { href: string; targetId: string }) {
   const router = useRouter();
+  // Keyboards: the → key opens the next profile too, unless the reader is typing, a photo viewer is
+  // open, or a modifier is held (browser shortcuts).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowRight" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || t.closest("input, textarea, select, dialog, [role=slider]"))) return;
+      if (document.querySelector("dialog[open]")) return;
+      router.push(href);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [href, router]);
   useEffect(() => {
     const el = document.getElementById(targetId);
     if (!el || !window.matchMedia("(pointer: coarse)").matches) return;

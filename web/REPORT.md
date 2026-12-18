@@ -1598,3 +1598,7 @@ less text and more taps, real-looking sample photos.
 
 ## Round 167: Browse "Clear" only when there is something to clear
 - The "Clear" link beside "Show N people" now only shows once a filter is set. Before, it sat there doing nothing on the default view.
+
+## Round 168: → key opens the next profile
+- On a computer, pressing → on a profile opens the next one (the phone already had swipe). It stays quiet while typing, inside the photo viewer, or with a modifier key held.
+- The "Next profile" card says "or press →" on computers and "or swipe left" on phones, in English and Hindi.

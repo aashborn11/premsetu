@@ -354,10 +354,10 @@ export default async function ProfilePage({ params, searchParams }: {
           </div>
         </section>
         {next && (
-          <Link href={`/p/${next.id}`} className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
+          <Link href={`/p/${next.id}`} aria-keyshortcuts="ArrowRight" className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
             <span className="portrait pt-ink grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium" style={toneVars(next.id)} aria-hidden="true">{initialsOf(next.name)}</span>
             <span className="grid min-w-0 flex-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}<span className="hidden pointer-coarse:inline normal-case tracking-normal font-medium"> · {t("p.swipe")}</span></span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}<span className="hidden pointer-coarse:inline normal-case tracking-normal font-medium"> · {t("p.swipe")}</span><span className="hidden pointer-fine:inline normal-case tracking-normal font-medium"> · {t("p.key")}</span></span>
               <span className="truncate font-semibold">{next.name.split(" ")[0]}, {next.age}{next.city ? ` · ${next.city}` : ""}</span>
             </span>
             <ArrowRight size={20} className="shrink-0 text-rose-ink transition-transform group-hover/next:translate-x-0.5" aria-hidden="true" />
