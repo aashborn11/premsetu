@@ -1,0 +1,122 @@
+/* eslint-disable @next/next/no-img-element -- next/og draws plain <img>, not next/image */
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { NextResponse } from "next/server";
+import { ImageResponse } from "next/og";
+import { getUser } from "@/lib/auth";
+import { getMyProfile } from "@/lib/data";
+import { readPhoto } from "@/lib/photos";
+import { phoneLabel, placeText } from "@/lib/fields";
+import { translator, type Key } from "@/lib/i18n-dict";
+import { brandArt } from "@/app/brand-mark";
+import { BUSINESS } from "@/lib/business";
+import { initialsOf, tone } from "@/components/portrait";
+import { bioGroups } from "../groups";
+
+export const dynamic = "force-dynamic";
+
+const W = 1080;
+const font = (f: string) => readFile(join(process.cwd(), "public", "fonts", f));
+// Latin text, plus Devanagari only so the rupee sign has a glyph. The picture is in English: the image
+// renderer can't join Devanagari letters correctly, and a broken Hindi biodata is worse than an English one.
+const LATIN = /^[\u0000-\u024f\u2000-\u206f\u20b9\u2122\s]*$/;
+
+/** Your own biodata as one picture (portrait, sized for WhatsApp). Signed-in only, and only your own profile.
+    Your phone number is on it only with ?phone=1, the same switch as on the page. */
+export async function GET(req: Request) {
+  const user = await getUser();
+  if (!user) return new NextResponse(null, { status: 401 });
+  const p = await getMyProfile(user.id);
+  if (!p) return new NextResponse(null, { status: 404 });
+  const t = translator("en");
+  const withPhone = new URL(req.url).searchParams.get("phone") === "1" && !!p.phone;
+
+  const [l4, l7, d4, d7, { emblem }] = await Promise.all([
+    font("noto-sans-latin-400-normal.woff"), font("noto-sans-latin-700-normal.woff"),
+    font("noto-sans-devanagari-devanagari-400-normal.woff"), font("noto-sans-devanagari-devanagari-700-normal.woff"), brandArt(),
+  ]);
+
+  // The photo goes on only as JPEG or PNG (the renderer reads no WebP); otherwise the initials tile, as on the site.
+  let photo: string | null = null;
+  if (p.photo_path && /\.(jpg|png)$/.test(p.photo_path)) {
+    const ph = await readPhoto(p.photo_path).catch(() => null);
+    if (ph && "bytes" in ph) photo = `data:${ph.type};base64,${ph.bytes.toString("base64")}`;
+    else if (ph && "url" in ph) photo = ph.url;
+  }
+
+  const latin = (s: string | null | undefined) => (s && LATIN.test(s) ? s : null);
+  const groups = bioGroups(t, p).map((g) => ({ ...g, rows: g.rows.filter(([, v]) => LATIN.test(v)) })).filter((g) => g.rows.length);
+  const about = latin(p.about);
+  const aboutText = about && about.length > 220 ? `${about.slice(0, 217).trimEnd()}…` : about;
+  const prompt = (p.prompts ?? []).find((x) => latin(x.a));
+  const [bg, fg] = tone(p.id);
+  const place = placeText(p.city, p.state);
+  const ink = "#1c1524", muted = "#5a5162", rose = "#6b2fa0", line = "#e7dff0";
+
+  const H = 1350;
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fbf8f7",
+        color: ink, fontFamily: "Noto Sans", padding: "56px 64px", fontSize: 28 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <img src={emblem} width={56} height={48} alt="" style={{ width: 56, height: 48 }} />
+            <div style={{ display: "flex", fontSize: 32, fontWeight: 700, color: "#482868" }}>Prem Setu</div>
+          </div>
+          <div style={{ display: "flex", fontSize: 26, fontWeight: 700, color: rose, letterSpacing: 4 }}>BIODATA</div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 40, marginTop: 40, paddingBottom: 36, borderBottom: `2px solid ${line}` }}>
+          {photo
+            ? <img src={photo} width={220} height={260} alt="" style={{ width: 220, height: 260, borderRadius: 28, objectFit: "cover" }} />
+            : <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 220, height: 260, borderRadius: 28,
+                background: bg, color: fg, fontSize: 96, fontWeight: 700 }}>{initialsOf(p.full_name)}</div>}
+          <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0 }}>
+            <div style={{ display: "flex", fontSize: 64, fontWeight: 700, lineHeight: 1.1 }}>{latin(p.full_name) ?? initialsOf(p.full_name)}</div>
+            <div style={{ display: "flex", fontSize: 32, color: muted, marginTop: 12 }}>{[`${p.age}`, latin(place)].filter(Boolean).join(" · ")}</div>
+            {withPhone && <div style={{ display: "flex", fontSize: 32, fontWeight: 700, marginTop: 12 }}>{phoneLabel(p.phone)}</div>}
+          </div>
+        </div>
+
+        {aboutText && <div style={{ display: "flex", fontSize: 28, lineHeight: 1.45, marginTop: 30 }}>{aboutText}</div>}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 26, marginTop: 30 }}>
+          {groups.map((g) => (
+            <div key={g.title} style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: rose, marginBottom: 8 }}>{g.title}</div>
+              <div style={{ display: "flex", flexWrap: "wrap", columnGap: 40 }}>
+                {g.rows.map(([k, v]) => (
+                  <div key={k} style={{ display: "flex", width: 456, padding: "9px 0", borderBottom: `1px solid ${line}` }}>
+                    <div style={{ display: "flex", width: 170, flexShrink: 0, color: muted, fontSize: 25 }}>{k}</div>
+                    <div style={{ display: "flex", flexGrow: 1, fontWeight: 700, fontSize: 25 }}>{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {prompt && (
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 30, padding: "20px 26px", borderRadius: 22, background: "#f3ecfa" }}>
+            <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: rose }}>{t(`pq.${prompt.q}` as Key)}</div>
+            <div style={{ display: "flex", fontSize: 26, marginTop: 6, lineHeight: 1.4 }}>
+              {prompt.a.length > 160 ? `${prompt.a.slice(0, 157).trimEnd()}…` : prompt.a}
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: "flex", marginTop: "auto", paddingTop: 24, fontSize: 22, color: muted }}>{`Shared from PremSetu · ${BUSINESS.site}`}</div>
+      </div>
+    ),
+    {
+      width: W, height: H,
+      fonts: [
+        { name: "Noto Sans", data: l4, weight: 400, style: "normal" },
+        { name: "Noto Sans", data: l7, weight: 700, style: "normal" },
+        { name: "Noto Sans", data: d4, weight: 400, style: "normal" },
+        { name: "Noto Sans", data: d7, weight: 700, style: "normal" },
+      ],
+      headers: { "cache-control": "private, no-store", "x-robots-tag": "noindex" },
+    },
+  );
+}

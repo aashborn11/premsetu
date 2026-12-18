@@ -1,0 +1,30 @@
+import { heightText, incomeText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
+import { placeText } from "@/lib/fields";
+import type { Profile } from "@/lib/data";
+
+/** The biodata's fact groups, shared by the page and the image so both say the same thing. Empty rows are dropped. */
+export function bioGroups(t: T, p: Profile): { title: string; rows: [string, string][] }[] {
+  const groups: { title: string; rows: [string, string | null][] }[] = [
+    { title: t("p.secBasics"), rows: [
+      [t("p.age"), `${p.age}`],
+      [t("p.lives"), placeText(p.city, p.state) || null],
+      [t("p.marital"), optLabel(t, p.marital_status)],
+      [t("p.height"), heightText(t, p.height_cm)],
+      [t("p.tongue"), p.mother_tongue],
+    ] },
+    { title: t("p.secWork"), rows: [
+      [t("p.education"), p.education],
+      [t("p.work"), p.profession],
+      [t("p.income"), incomeText(t, p.annual_income_lakh)],
+    ] },
+    { title: t("p.secFamily"), rows: [
+      [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
+      [t("p.family"), optLabel(t, p.family_type)],
+      [t("p.diet"), optLabel(t, p.diet)],
+      [t("p.manglik"), optLabel(t, p.manglik)],
+    ] },
+  ];
+  return groups
+    .map((g) => ({ title: g.title, rows: g.rows.filter((r): r is [string, string] => !!r[1]) }))
+    .filter((g) => g.rows.length > 0);
+}

@@ -1721,3 +1721,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - New /me/biodata: your own profile as a one-page biodata, the way families pass them around. One button prints it or saves it as a PDF (only the sheet prints, black on white). Your phone number shows only if you switch it on.
 - Dashboard: a "Biodata" button beside Edit and View.
 - Round 201b: Hindi text no longer gets letter-spacing (it broke the joined top line of Devanagari, for example on small headings); the logo keeps its own.
+
+## Round 202: biodata as a picture for WhatsApp
+- /me/biodata: a new "Send as a picture" button makes a portrait PNG of the biodata (sized for WhatsApp) and opens the phone's share sheet; on a computer it downloads. Phone number only when switched on. Print stays as the second button.
+- The picture is in English, because the image renderer cannot join Devanagari letters correctly. Fonts: Noto Sans (SIL Open Font License, copy in public/fonts).

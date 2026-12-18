@@ -5,10 +5,12 @@ import { Phone } from "lucide-react";
 import { getMyProfile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { getT } from "@/lib/i18n";
-import { heightText, incomeText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
+import type { Key } from "@/lib/i18n-dict";
 import { phoneLabel, placeText } from "@/lib/fields";
 import { Avatar } from "@/components/avatar";
 import { PrintButton } from "./print-button";
+import { ShareImageButton } from "./share-image";
+import { bioGroups } from "./groups";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -23,26 +25,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
   if (!p) redirect("/me");
   const t = await getT();
   const showPhone = withPhone === "1" && !!p.phone;
-  const groups: { title: string; rows: [string, string | null][] }[] = [
-    { title: t("p.secBasics"), rows: [
-      [t("p.age"), `${p.age}`],
-      [t("p.lives"), placeText(p.city, p.state) || null],
-      [t("p.marital"), optLabel(t, p.marital_status)],
-      [t("p.height"), heightText(t, p.height_cm)],
-      [t("p.tongue"), p.mother_tongue],
-    ] },
-    { title: t("p.secWork"), rows: [
-      [t("p.education"), p.education],
-      [t("p.work"), p.profession],
-      [t("p.income"), incomeText(t, p.annual_income_lakh)],
-    ] },
-    { title: t("p.secFamily"), rows: [
-      [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
-      [t("p.family"), optLabel(t, p.family_type)],
-      [t("p.diet"), optLabel(t, p.diet)],
-      [t("p.manglik"), optLabel(t, p.manglik)],
-    ] },
-  ];
+  const groups = bioGroups(t, p);
 
   return (
     <div className="container-narrow max-w-3xl py-10 grid gap-5">
@@ -52,6 +35,8 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
         <p className="text-muted">{t("bio.lead")}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <ShareImageButton href={`/me/biodata/image${showPhone ? "?phone=1" : ""}`} file={`biodata-${(p.full_name.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "") || "premsetu"}.png`}
+          label={t("bio.image")} busy={t("bio.imageBusy")} />
         <PrintButton label={t("bio.print")} />
         {p.phone && (
           <Link href={showPhone ? "/me/biodata" : "/me/biodata?phone=1"} replace scroll={false} aria-pressed={showPhone}
@@ -77,11 +62,9 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
             <p className="whitespace-pre-line">{p.about}</p>
           </section>
         )}
-        {groups.map((g) => {
-          const rows = g.rows.filter((r): r is [string, string] => !!r[1]);
-          return rows.length === 0 ? null : (
-            <section key={g.title} className="grid gap-2 break-inside-avoid">
-              <h3 className="text-sm font-bold text-muted">{g.title}</h3>
+        {groups.map(({ title, rows }) => (
+            <section key={title} className="grid gap-2 break-inside-avoid">
+              <h3 className="text-sm font-bold text-muted">{title}</h3>
               <dl className="grid sm:grid-cols-2 print:grid-cols-2 gap-x-6 gap-y-2">
                 {rows.map(([k, val]) => (
                   <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-2 border-b border-line/60 pb-1.5">
@@ -90,8 +73,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
                 ))}
               </dl>
             </section>
-          );
-        })}
+        ))}
         {(p.prompts ?? []).length > 0 && (
           <section className="grid gap-3 break-inside-avoid">
             {(p.prompts ?? []).map((x) => (
