@@ -44,8 +44,8 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
     <li data-pid={card.id} className="card card-hover group relative overflow-hidden grid content-start">
       {/* Same name as the photo on the profile page: the photo grows into place when the profile opens. */}
       <ViewTransition name={morph ? `ph-${card.id}` : undefined} share="morph" default="none">
-      {/* Non-members can't see any photo, so a full 4:5 frame per card would be a wall of placeholders: shorter there. */}
-      <div className={`relative ${isMember ? "aspect-[4/5]" : "aspect-[4/5] md:aspect-[6/5]"} bg-sunken overflow-hidden`}>
+      {/* Non-members can't see any photo, so a full 4:5 frame per card would be a wall of placeholders: square on phones, wider on desktop. */}
+      <div className={`relative ${isMember ? "aspect-[4/5]" : "aspect-square md:aspect-[6/5]"} bg-sunken overflow-hidden`}>
         {isMember && card.photo_shown ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
           <img

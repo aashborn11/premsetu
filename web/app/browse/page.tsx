@@ -299,7 +299,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         <ul id="browse-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((c) => (
             <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined}
-              after={viewer?.seeking ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} lang={lang} /> : undefined} />
+              after={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} lang={lang} /> : undefined} />
           ))}
         </ul>
       )}

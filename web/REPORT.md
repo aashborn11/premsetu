@@ -1610,3 +1610,7 @@ less text and more taps, real-looking sample photos.
 ## Round 170: "Next profile" for everyone
 - Visitors and signed-in people who aren't members yet now get the "Next profile" card (with swipe on phones and → on computers) at the end of the short profile, instead of a dead end. It walks the same list they can browse.
 - The next-profile card is one shared piece now, so both views look the same.
+
+## Round 171: shorter locked cards on phones, no "Not now" after an interest
+- Non-members see square cards on phones (was 4:5), so Browse shows more people per screen and less empty placeholder.
+- Browse hides "Not now" on a person you already sent an interest to, got one from, or matched with.
