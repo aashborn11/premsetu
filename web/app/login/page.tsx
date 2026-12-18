@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentViewer } from "@/lib/session";
 import { LoginForm } from "./login-form";
@@ -15,11 +16,23 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("login.title") };
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; switch?: string }> }) {
+  const { next, switch: sw } = await searchParams;
   const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/me";
+  const v = await currentViewer();
+  // Demo only: the banner's "Try a sample account" also works when signed in, so people can switch person in one tap.
+  if (v && isDemo() && sw === "1") {
+    const t = await getT();
+    return (
+      <AuthShell t={t}>
+        <h1 className="text-4xl font-semibold">{t("demo.switchTitle")}</h1>
+        <DemoAccounts t={t} />
+        <Link href="/me" className="btn btn-quiet justify-self-center">{v.firstName ? t("demo.stay", { name: v.firstName }) : t("demo.stayPlain")}</Link>
+      </AuthShell>
+    );
+  }
   // Signed-in people never see the login form: straight on to where they were going (My PremSetu by default).
-  if (await currentViewer()) redirect(safe);
+  if (v) redirect(safe);
   const lost = isDemo() && (await hasStaleSession());
   const lang = await getLang();
   const t = translator(lang);

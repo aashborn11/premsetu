@@ -1618,3 +1618,6 @@ less text and more taps, real-looking sample photos.
 ## Round 172: Membership shows one card and one button
 - When the checkout button is there, "Or pay by UPI yourself" (QR, UPI ID, UTR form) is now a fold, closed until tapped. The phone page is about half as long.
 - With no checkout set up, or a UPI payment waiting or refused, the UPI steps stay open as before.
+
+## Round 173: switch sample account in one tap
+- The demo banner's "Try a sample account" used to bounce signed-in people back to My PremSetu. Now it opens "Switch sample account": the four sample people, one tap each, plus "Stay as {name}".
