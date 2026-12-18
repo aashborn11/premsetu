@@ -1452,3 +1452,8 @@ less text and more taps, real-looking sample photos.
 - Prompts: each answered question folds to one row with the question and the start of the answer. Empty slots, and any with an error, stay open.
 - Photo: with a photo already up, the large picker now waits behind a "Change photo" button beside "Remove photo". Members without a photo still see the picker straight away.
 - Checked live in light mode, English, phone size: the editor is now photo, five summary rows and three prompt rows.
+
+## Round 132: More photos as a tile row
+
+- "More photos" on Edit profile now shows the photos you have plus one dashed "Add photo" tile. Tapping the tile opens the picker; it stays closed otherwise.
+- The hint under the heading is one short line in English and Hindi.

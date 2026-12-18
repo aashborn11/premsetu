@@ -99,6 +99,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
             <h2 id="more-h" className="scroll-mt-12 text-lg font-semibold">{t("ed.more")} <span className="text-muted font-normal">({extras.length}/{MAX_EXTRA_PHOTOS})</span></h2>
             <p className="hint">{t("ed.moreHint")}</p>
           </div>
+          <div className="flex flex-wrap items-start gap-3">
           {extras.length > 0 && (
             <ul className="flex flex-wrap gap-3">
               {extras.map((pid, i) => (
@@ -117,6 +118,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
             </ul>
           )}
           <ExtraPhotoForm lang={lang} full={extras.length >= MAX_EXTRA_PHOTOS} />
+          </div>
         </section>
       )}
 
