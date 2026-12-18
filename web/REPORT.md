@@ -1523,3 +1523,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 147: Next profile
 - Full profiles now end with a "Next profile" card (initials, first name, age, city) that opens the next person in Browse order, so members can keep going without going back to the list. Shown only to members, only on profiles of the people they're looking for. English and Hindi.
+
+## Round 148: Account page, shorter
+- Account and privacy: the photo options, the email switch and the appearance line now say one short thing each ("Shown on your profile and in lists.", "Others see your initials until you both say yes.", "Email me about interests", "To you@… First name, age and city only.", "Auto follows your device."). Hindi matched.
