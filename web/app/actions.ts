@@ -1,5 +1,6 @@
 "use server";
 
+import { rememberDemoSaved } from "@/lib/demo-shortlist";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -298,7 +299,8 @@ export async function toggleSavedAction(fd: FormData) {
   const v = await requireViewer();
   const id = uuid.safeParse(fd.get("id"));
   if (!id.success) return;
-  await setSaved(v.id, id.data, fd.get("save") === "1");
+  const save = fd.get("save") === "1";
+  if (await setSaved(v.id, id.data, save)) await rememberDemoSaved(v.id, id.data, save);
   revalidatePath(`/p/${id.data}`);
   revalidatePath("/browse");
   revalidatePath("/");

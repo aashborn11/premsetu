@@ -1,4 +1,5 @@
 import "server-only";
+import { demoSavedCopy } from "./demo-shortlist";
 import { asService, asUser, type Q } from "./db";
 import type { Prompt } from "./fields";
 
@@ -385,6 +386,7 @@ export type ProfileView =
   | { kind: "card"; card: Card; saved: boolean };
 
 export async function viewProfile(viewer: Viewer | null, id: string): Promise<ProfileView | null> {
+  if (viewer) await restoreDemoShortlist(viewer.id);
   return asUser(viewer?.id ?? null, async (q) => {
     if (viewer) {
       const [p] = await q<Profile>(`select ${PROFILE_COLS} from public.profiles p where p.id = $1`, [id]);
@@ -420,6 +422,23 @@ async function isSaved(q: Q, id: string) {
 }
 
 // ── Shortlist and blocks ────────────────────────────────────────────────────
+/** Demo only: put back the shortlist kept in the visitor's cookie (see lib/demo-shortlist.ts). */
+async function restoreDemoShortlist(uid: string): Promise<void> {
+  const ids = await demoSavedCopy(uid);
+  if (ids === null) return;
+  await asUser(uid, async (q) => {
+    await q(`delete from public.shortlist where user_id = auth.uid() and not (profile_id = any($1::uuid[]))`, [ids]);
+    // One insert, limited to people this person may save (same rule as the RLS policy), so a stale id is skipped.
+    await q(
+      `insert into public.shortlist (user_id, profile_id)
+       select auth.uid(), c.id from public.profile_cards c, public.profiles me
+        where c.id = any($1::uuid[]) and me.id = auth.uid() and c.gender = me.seeking
+       on conflict do nothing`,
+      [ids],
+    );
+  });
+}
+
 export async function setSaved(uid: string, id: string, save: boolean): Promise<boolean> {
   try {
     await asUser(uid, (q) => save
@@ -434,11 +453,13 @@ export async function setSaved(uid: string, id: string, save: boolean): Promise<
 
 /** The ids on this person's shortlist (their own rows only, by RLS), to draw the heart on cards. */
 export async function savedIds(uid: string): Promise<Set<string>> {
+  await restoreDemoShortlist(uid);
   const rows = await asUser(uid, (q) => q<{ profile_id: string }>(`select profile_id from public.shortlist where user_id = auth.uid()`));
   return new Set(rows.map((r) => r.profile_id));
 }
 
 export async function myShortlist(uid: string): Promise<Card[]> {
+  await restoreDemoShortlist(uid);
   return asUser(uid, (q) => q<Card>(
     `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
             c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown,

@@ -1411,3 +1411,12 @@ less text and more taps, real-looking sample photos.
 - Values that match your own profile are tinted, with a small legend; non-members see the public facts plus one line saying members see more.
 - Only people on your own shortlist can be compared (checked in the database query under RLS), at most three.
 - English and Hindi.
+
+## Round 126: shortlist survives on the live demo
+- Found on the live site: saving Priya and Sneha from /me showed "Saved", but /me/saved then said the shortlist was empty.
+  The Vercel demo keeps its database in each server instance's memory, so the next request can land on an instance that never saw the save.
+- Fix (demo only, `lib/demo-shortlist.ts`): each save or unsave also keeps the visitor's shortlist in a cookie (tied to that account),
+  and before the shortlist, hearts or a profile are read, the copy is put back with one insert limited to the same rule as the RLS policy.
+  A real database (`DATABASE_URL` or Supabase mode) never reads or writes this cookie.
+- Checked the restore query on the demo database: allowed people come back, a profile the account may not save is skipped.
+- Other demo writes (interests, profile edits) still live per instance; the demo banner already says changes get wiped.
