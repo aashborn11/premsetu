@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { savePromptsAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -21,8 +21,17 @@ export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }
   const [lens, setLens] = useState(() => Array.from({ length: MAX_PROMPTS }, (_, i) => val(`a${i}`, prompts[i]?.a ?? "").length));
   const [bad, setBad] = useState(() => Array.from({ length: MAX_PROMPTS }, (_, i) => hasContactDetails(val(`a${i}`, prompts[i]?.a ?? ""))));
   const setAt = <T,>(arr: T[], i: number, v: T) => arr.map((x, j) => (j === i ? v : x));
+  // Like the profile form: the save button stays quiet until something changes, and leaving with
+  // unsaved answers asks first.
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   return (
-    <form key={formKey} action={action} className="grid gap-4" noValidate>
+    <form key={formKey} action={action} className="grid gap-4" noValidate onChange={() => setDirty(true)} onInput={() => setDirty(true)} onSubmit={() => setDirty(false)}>
       {Array.from({ length: MAX_PROMPTS }, (_, i) => {
         const q = val(`q${i}`, prompts[i]?.q ?? "");
         const a = val(`a${i}`, prompts[i]?.a ?? "");
@@ -63,8 +72,9 @@ export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }
         );
       })}
       <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton className="btn btn-primary" pending={t("common.saving")}>{t("pq.save")}</SubmitButton>
-        {s.ok && <p className="text-ok text-sm font-semibold" role="status">{s.message}</p>}
+        <SubmitButton className={`btn ${dirty ? "btn-primary" : "btn-secondary"}`} pending={t("common.saving")}>{t("pq.save")}</SubmitButton>
+        {dirty ? <span className="text-sm text-muted" role="status">{t("ed.unsaved")}</span>
+          : s.ok && <p className="text-ok text-sm font-semibold" role="status">{s.message}</p>}
       </div>
     </form>
   );
