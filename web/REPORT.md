@@ -1689,3 +1689,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 193: Contact topic chips
 - "What is it about?" chips (Payment, My profile, Report someone, Something else) open the email with the subject and the few lines we need already filled in. Owner details unchanged.
+
+## Round 194: tap a question for your prompts
+- Profile prompts: questions are tap chips instead of a dropdown, and a question used in another slot is left out.
+- Only the first empty prompt starts open, so the edit page shows one thing to fill instead of two blank forms.
+- A Remove button clears a slot (question and answer).
