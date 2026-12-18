@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, Check, ChevronDown, ReceiptText, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, ReceiptText, ShieldCheck, X } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { env } from "@/lib/env";
 import { rupees } from "@/lib/fields";
@@ -176,7 +176,24 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
           {t("mem.aboutTitle")}
           <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
-        <div className="grid gap-2 px-5 pb-4 text-muted">
+        <div className="grid gap-4 px-5 pb-4 text-muted">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {([["mem.refYes", ["mem.refYes1", "mem.refYes2", "mem.refYes3", "mem.refYes4"], true], ["mem.refNo", ["mem.refNo1", "mem.refNo2", "mem.refNo3"], false]] as const).map(([head, items, yes]) => (
+              <div key={head} className="grid gap-2 content-start">
+                <p className="font-semibold text-ink">{t(head)}</p>
+                <ul className="grid gap-1.5">
+                  {items.map((k) => (
+                    <li key={k} className="flex gap-2 items-start">
+                      <span className={`grid place-items-center size-5 shrink-0 rounded-full mt-px ${yes ? "bg-ok text-white" : "bg-sunken text-muted"}`} aria-hidden="true">
+                        {yes ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}
+                      </span>
+                      <span className="text-ink">{t(k)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
           <p>{t("mem.about1")}</p>
           <p>{t("mem.about2a")} <Link href="/refund">{t("mem.about2b")}</Link> {t("mem.about2c")}</p>
         </div>
