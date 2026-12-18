@@ -452,6 +452,18 @@ export async function myShortlist(uid: string): Promise<Card[]> {
       where s.user_id = auth.uid() order by s.created_at desc`));
 }
 
+/** Full profiles of up to three people on my own shortlist, for the side-by-side view.
+ *  Read under my own access rules, so a non-member gets nothing back and sees the cards instead. */
+export async function compareProfiles(uid: string, ids: string[]): Promise<Profile[]> {
+  if (ids.length === 0) return [];
+  return asUser(uid, (q) => q<Profile>(
+    `select ${PROFILE_COLS} from public.profiles p
+      where p.id = any($1::uuid[])
+        and p.id in (select profile_id from public.shortlist where user_id = auth.uid())`,
+    [ids.slice(0, 3)],
+  ));
+}
+
 export async function blockProfile(uid: string, id: string) {
   await asUser(uid, async (q) => {
     await q(`insert into public.blocks (blocker_id, blocked_id) values (auth.uid(), $1) on conflict do nothing`, [id]);

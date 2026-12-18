@@ -909,6 +909,16 @@ const en = {
   "ct.grievance": "Grievance officer",
   "ct.grievanceSub": "Complaints about content or your personal data",
   "ct.worried": "Worried about someone you met here?",
+
+  // Shortlist: compare
+  "cmp.title": "Compare side by side",
+  "cmp.pick": "Pick two or three people.",
+  "cmp.go": "Compare",
+  "cmp.close": "Close",
+  "cmp.same": "Same as you",
+  "cmp.lock": "Members also see education, height, family and more here.",
+  "cmp.need2": "Pick at least two people.",
+  "cmp.max": "Only the first three are shown.",
 };
 
 export type Key = keyof typeof en;
@@ -1811,6 +1821,16 @@ const hi: Record<Key, string> = {
   "ct.grievance": "शिकायत अधिकारी",
   "ct.grievanceSub": "सामग्री या आपके निजी डेटा से जुड़ी शिकायतें",
   "ct.worried": "यहाँ मिले किसी व्यक्ति को लेकर चिंता है?",
+
+  // Shortlist: compare
+  "cmp.title": "साथ-साथ तुलना करें",
+  "cmp.pick": "दो या तीन लोग चुनें।",
+  "cmp.go": "तुलना करें",
+  "cmp.close": "बंद करें",
+  "cmp.same": "आपके जैसा",
+  "cmp.lock": "सदस्य यहाँ पढ़ाई, लंबाई, परिवार और भी बहुत कुछ देखते हैं।",
+  "cmp.need2": "कम से कम दो लोग चुनें।",
+  "cmp.max": "सिर्फ़ पहले तीन दिखाए गए हैं।",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

@@ -1404,3 +1404,10 @@ less text and more taps, real-looking sample photos.
   person, picked by CSS, so there is no flash and the share preview keeps the light ones.
 - Profile page for visitors: the locked picture is shorter on phones (16:10 instead of 4:5), so the name and
   "what members see" come up without scrolling.
+
+## Round 125: compare shortlisted people side by side
+- `/me/saved` now has a "Compare side by side" box when two or more people are saved: tap chips to pick two or three names, press Compare.
+- The compare view shows one column per person (photo or initials, name links to the profile) and short rows: age, place, religion, work, and for members also education, height, mother tongue, diet, family and marital status.
+- Values that match your own profile are tinted, with a small legend; non-members see the public facts plus one line saying members see more.
+- Only people on your own shortlist can be compared (checked in the database query under RLS), at most three.
+- English and Hindi.
