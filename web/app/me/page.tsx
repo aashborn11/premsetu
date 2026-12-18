@@ -340,7 +340,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               { id: "sent-h", label: t("me.statSent"), n: ints.sent.length, panel: sentSection },
             ]} />
           )}
-          <section className="card p-6 grid gap-4 lg:col-start-2! lg:p-5" aria-labelledby="profile-h">
+          <section className="card p-6 grid gap-4 lg:col-start-2! lg:row-span-2 lg:p-5" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
               <span className="rounded-full p-[3px] shrink-0" style={{ background: `conic-gradient(var(--color-rose) ${percent * 3.6}deg, var(--color-line) 0)` }}>
                 <span className="block rounded-full ring-[3px] ring-surface">

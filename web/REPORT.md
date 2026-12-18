@@ -1700,3 +1700,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 196: a clear "Not now" in one-at-a-time browsing
 - In the one-at-a-time view, "Not now" is a full-width button under each person, so each card ends in a clear choice: heart to save, or Not now to skip. The grid keeps the small link.
+
+## Round 197: no gap on the desktop dashboard, ideas on an empty shortlist
+- /me on desktop: "Your profile" now spans two rows, so the interest list and suggestions sit together with no empty gap.
+- /me/saved: with no preferences set yet, an empty shortlist still shows four of the newest profiles to heart.
