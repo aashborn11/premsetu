@@ -1,7 +1,7 @@
 // A person's photo, or their initials when there is none or the viewer may not
 // see it. Photos always come through /api/photo/<id>, which checks access.
 
-import { initialsOf, tone } from "./portrait";
+import { initialsOf, toneVars } from "./portrait";
 
 export function Avatar({
   id,
@@ -36,12 +36,11 @@ export function Avatar({
       />
     );
   }
-  const [a, b] = tone(id);
   return (
     <span
       aria-hidden="true"
-      className="grid place-items-center font-display font-semibold shrink-0 select-none"
-      style={{ width: size, height: size, borderRadius: radius, background: a, color: b, fontSize: size * 0.36 }}
+      className="portrait pt-ink grid place-items-center font-display font-semibold shrink-0 select-none"
+      style={{ ...toneVars(id), width: size, height: size, borderRadius: radius, fontSize: size * 0.36 }}
     >
       {initialsOf(name)}
     </span>

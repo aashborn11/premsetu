@@ -1397,3 +1397,10 @@ less text and more taps, real-looking sample photos.
   Contact us, 112 and 1930.
 - Contact: email and phone cards are whole tap targets. The grievance-officer legal text sits behind one tap and
   stays in English, since it quotes the law.
+
+## Round 124: placeholder pictures sit quietly in dark mode
+- The arch-and-initials placeholders (profile cards, profile page, avatars) used light paper tones even in dark mode,
+  so a big pale box glowed on the dark page. They now switch to deep tints with light initials. Same six tones per
+  person, picked by CSS, so there is no flash and the share preview keeps the light ones.
+- Profile page for visitors: the locked picture is shorter on phones (16:10 instead of 4:5), so the name and
+  "what members see" come up without scrolling.

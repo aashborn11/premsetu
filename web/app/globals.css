@@ -421,3 +421,15 @@ html:lang(hi) {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
+
+/* Placeholder portraits (components/portrait): light tones by default, deep tones in dark
+   mode. The component passes both sets as --l-* and --d-*; these rules pick one.
+   Two dark copies, like the tokens above: keep them identical. */
+.portrait { --pt-bg: var(--l-bg); --pt-arch: var(--l-arch); --pt-ink: var(--l-ink); background: var(--pt-bg); }
+.portrait .pt-arch { fill: var(--pt-arch); }
+.portrait .pt-line { stroke: var(--pt-ink); }
+.portrait .pt-ink, .portrait.pt-ink { color: var(--pt-ink); }
+:root[data-theme="dark"] .portrait { --pt-bg: var(--d-bg); --pt-arch: var(--d-arch); --pt-ink: var(--d-ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .portrait { --pt-bg: var(--d-bg); --pt-arch: var(--d-arch); --pt-ink: var(--d-ink); }
+}

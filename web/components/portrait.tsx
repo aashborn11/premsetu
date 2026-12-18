@@ -13,15 +13,39 @@ const PALETTE = [
   ["#e6d9e2", "#f1e8ee", "#6c4a62"],
 ] as const;
 
+/** The same six tones for dark mode: a deep tint with light initials, so a placeholder
+ *  doesn't glow on a dark page. Picked by the .portrait rules in globals.css. */
+const PALETTE_DARK = [
+  ["#2a221c", "#342a22", "#e0c6ae"],
+  ["#2b1f22", "#36272b", "#e8b9c2"],
+  ["#21251c", "#2a2f23", "#c5d1ad"],
+  ["#2a2418", "#352d1e", "#e3cb92"],
+  ["#1c2326", "#252d31", "#b6cad4"],
+  ["#271f27", "#312731", "#dcbcd2"],
+] as const;
+
 /** [background, ink] for a person: used by avatars and the share preview too. */
 export function tone(id: string): readonly [string, string] {
   const p = palette(id);
   return [p[0], p[2]];
 }
 
+function slot(id: string) {
+  return [...id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length;
+}
+
 function palette(id: string) {
-  const n = [...id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length;
-  return PALETTE[n]!;
+  return PALETTE[slot(id)]!;
+}
+
+/** Both tone sets as CSS variables, for an element with the .portrait class. */
+export function toneVars(id: string): React.CSSProperties {
+  const [bg, arch, ink] = palette(id);
+  const [dbg, darch, dink] = PALETTE_DARK[slot(id)]!;
+  return {
+    "--l-bg": bg, "--l-arch": arch, "--l-ink": ink,
+    "--d-bg": dbg, "--d-arch": darch, "--d-ink": dink,
+  } as React.CSSProperties;
 }
 
 export function initialsOf(name: string) {
@@ -35,14 +59,14 @@ export function Portrait({ id, name, className = "", textSize = "text-5xl", chil
   textSize?: string;
   children?: React.ReactNode;
 }) {
-  const [bg, arch, ink] = palette(id);
+  const vars = toneVars(id);
   return (
-    <div className={`overflow-hidden grid place-items-center select-none ${className || "relative"}`} style={{ background: bg }}>
+    <div className={`portrait overflow-hidden grid place-items-center select-none ${className || "relative"}`} style={vars}>
       <svg aria-hidden="true" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 size-full">
-        <path d="M70 520 V230 C70 140 130 82 200 82 C270 82 330 140 330 230 V520 Z" fill={arch} />
-        <path d="M88 520 V234 C88 152 140 100 200 100 C260 100 312 152 312 234 V520" fill="none" stroke={ink} strokeOpacity="0.18" strokeWidth="2" />
+        <path d="M70 520 V230 C70 140 130 82 200 82 C270 82 330 140 330 230 V520 Z" className="pt-arch" />
+        <path d="M88 520 V234 C88 152 140 100 200 100 C260 100 312 152 312 234 V520" fill="none" className="pt-line" strokeOpacity="0.18" strokeWidth="2" />
       </svg>
-      <span aria-hidden="true" className={`relative font-display font-medium tracking-wide ${textSize}`} style={{ color: ink }}>
+      <span aria-hidden="true" className={`pt-ink relative font-display font-medium tracking-wide ${textSize}`}>
         {initialsOf(name)}
       </span>
       {children}
