@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { Users } from "lucide-react";
+import { ChevronDown, Users } from "lucide-react";
 import { prefsCountAction, savePrefsAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
@@ -32,10 +32,29 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
     }, 350);
   };
   const [range, setRange] = useState<[number, number]>([d.ageMin, d.ageMax]);
+  // How many chips are ticked per group, so the "Any" chip can show as chosen when none are.
+  const [picked, setPicked] = useState({ religions: d.religions.length, marital: d.marital.length, states: d.states.length });
   const readRange = () => {
     const f = form.current;
-    if (f) setRange([Number((f.elements.namedItem("ageMin") as HTMLSelectElement).value), Number((f.elements.namedItem("ageMax") as HTMLSelectElement).value)]);
+    if (!f) return;
+    setRange([Number((f.elements.namedItem("ageMin") as HTMLSelectElement).value), Number((f.elements.namedItem("ageMax") as HTMLSelectElement).value)]);
+    const n = (name: string) => f.querySelectorAll(`input[name="${name}"]:checked`).length;
+    setPicked({ religions: n("religions"), marital: n("marital"), states: n("states") });
   };
+  // "Any" clears the group: no pick means any religion / any marital status.
+  const clearGroup = (name: "religions" | "marital") => {
+    const f = form.current;
+    if (!f) return;
+    f.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((i) => { i.checked = false; });
+    setPicked((p) => ({ ...p, [name]: 0 }));
+    recount();
+  };
+  const anyChip = (name: "religions" | "marital") => (
+    <button type="button" onClick={() => clearGroup(name)} aria-pressed={picked[name] === 0}
+      className="chip chip-check aria-pressed:bg-rose-soft aria-pressed:border-rose aria-pressed:text-rose-ink">
+      {t("browse.any")}
+    </button>
+  );
   const preset = ([a, b]: [number, number]) => {
     const f = form.current;
     if (!f) return;
@@ -78,8 +97,8 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
 
       <fieldset className="grid gap-3">
         <legend className="text-lg font-semibold mb-1">{t("pr.religion")}</legend>
-        <p className="hint">{t("pr.anyRel")}</p>
         <div className="flex flex-wrap gap-2">
+          {anyChip("religions")}
           {RELIGIONS.map((r) => (
             <label key={r} className="chip chip-check">
               <input type="checkbox" name="religions" value={r} defaultChecked={d.religions.includes(r)} />
@@ -91,8 +110,9 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
 
       <fieldset className="grid gap-3">
         <legend className="text-lg font-semibold mb-1">{t("pr.marital")}</legend>
-        <p className="hint">{t("pr.anyMar")}{!isMember && t("pr.onceMember")}</p>
+        {!isMember && <p className="hint">{t("pr.onceMember").trim()}</p>}
         <div className="flex flex-wrap gap-2">
+          {anyChip("marital")}
           {MARITAL.map((m) => (
             <label key={m.value} className="chip chip-check">
               <input type="checkbox" name="marital" value={m.value} defaultChecked={d.marital.includes(m.value)} />
@@ -104,9 +124,10 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
 
       <fieldset className="grid gap-3">
         <legend className="text-lg font-semibold mb-1">{t("pr.where")}</legend>
-        <details open={d.states.length > 0}>
-          <summary className="cursor-pointer text-sm font-semibold text-rose-ink w-fit">
-            {d.states.length ? (d.states.length === 1 ? t("pr.state1") : t("pr.stateN", { n: d.states.length })) : t("pr.anywhere")}
+        <details open={d.states.length > 0} className="group">
+          <summary className="chip w-fit cursor-pointer list-none gap-1.5 [&::-webkit-details-marker]:hidden">
+            {picked.states ? (picked.states === 1 ? t("pr.state1") : t("pr.stateN", { n: picked.states })) : t("pr.anywhere")}
+            <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="flex flex-wrap gap-2 mt-3">
             {STATES.map((st) => (

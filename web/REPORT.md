@@ -1488,3 +1488,8 @@ less text and more taps, real-looking sample photos.
 - /membership said "pay once, never renews" three times (lead, a trust chip, a card line). The chip and the card line are gone; the lead stays.
 - "Refund rules in plain words" is now a link that opens the "How payment and refunds work" fold.
 - Site-wide: a link to a folded section (or to something inside one) now opens that fold, on load and on same-page jumps.
+
+## Round 140: preferences, fewer instructions
+- Religion and marital status each start with an "Any" chip. It shows ticked when nothing is picked and clears the group when tapped, so the "Tap to pick. Pick none for any…" hints are gone.
+- "Where they live" is a chip with a chevron, and its label counts states as you tick them.
+- Lead cut to "Only you see this. We use it to suggest people." (Hindi too).
