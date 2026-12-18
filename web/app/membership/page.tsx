@@ -99,7 +99,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
           </ul>
         </section>
         {/* Phones: the paid plan (and its pay button) comes first; side by side from tablet up. */}
-        <div className="rounded-[22px] p-[2px] bg-brand shadow-[var(--shadow-glow)] order-first md:order-none">
+        <div className="rounded-[22px] border-2 border-rose shadow-[var(--shadow-lift)] order-first md:order-none">
         <section className="h-full rounded-[20px] bg-surface p-7 grid gap-5 content-start" aria-labelledby="member">
           <div className="grid gap-1">
             <h2 id="member" className="text-2xl font-semibold flex items-center gap-2">{t("mem.member")}<BadgeCheck size={22} className="text-rose" aria-hidden="true" /></h2>

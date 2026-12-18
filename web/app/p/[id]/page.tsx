@@ -78,9 +78,8 @@ export default async function ProfilePage({ params, searchParams }: {
             <div className="flex flex-wrap gap-2"><SaveButton id={c.id} saved={view.saved} />
               <ShareButton path={`/p/${c.id}`} label={t("share.btn")} text={t("share.text", { name: c.name })} copied={t("share.copied")} wa={t("share.wa")} /></div>
           )}
-          <div className="relative overflow-hidden card p-6 grid gap-4">
-            <span aria-hidden="true" className="absolute -right-10 -top-10 size-40 rounded-full bg-brand opacity-10 blur-2xl" />
-            <h2 className="font-sans font-bold text-lg flex gap-2 items-center tracking-normal"><span className="icon-tile size-9"><Lock size={17} aria-hidden="true" /></span>{t("p.fullFor")}</h2>
+          <div className="card p-6 grid gap-4">
+            <h2 className="text-[1.4rem] font-semibold flex gap-2 items-center"><Lock size={18} className="text-rose shrink-0" aria-hidden="true" />{t("p.fullFor")}</h2>
             <p className="text-muted">{t("p.fullForBody")}</p>
             <div className="grid gap-1">
               <p className="text-sm font-bold">{t("p.lockedList")}</p>

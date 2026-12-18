@@ -23,6 +23,10 @@
   --color-saffron: #e8730c;      /* decoration only, never small text */
   --color-saffron-ink: #b34f00;  /* the logo's "Setu" (large bold text only) */
   --color-plum: #2a1020;         /* dark brand surfaces */
+  --color-sand: #ead9c4;         /* sandstone panels (hero sill, closing panel) */
+  --color-sand-ink: #3b2417;
+  --color-sand-muted: #5a3a22;
+  --color-sand-edge: #f6ece0;
 
   --color-ok: #1d6b45;
   --color-ok-soft: #e6f3ec;
@@ -137,12 +141,8 @@ html:lang(hi) {
     background: linear-gradient(100deg, #b0164f 10%, #d6304f 55%, #c25a06 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .bg-glow {
-    background:
-      radial-gradient(60rem 30rem at 85% -10%, rgb(240 112 42 / 0.13), transparent 60%),
-      radial-gradient(50rem 30rem at 0% 0%, rgb(194 24 91 / 0.12), transparent 60%),
-      var(--color-page);
-  }
+  /* A soft blush wash at the top of a page that fades to the page colour: no coloured blobs. */
+  .bg-glow { background: linear-gradient(to bottom, var(--color-blush), var(--color-page) 24rem); }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -296,6 +296,10 @@ html:lang(hi) {
   --color-action: #c2185b;
   --color-action-dark: #a3134b;
   --color-plum: #0c0709;
+  --color-sand: #33261e;
+  --color-sand-ink: #f3e3d0;
+  --color-sand-muted: #e2cdb5;
+  --color-sand-edge: #4a382c;
   --color-saffron-ink: #ffb27a;
   --color-ok: #73d3a5;
   --color-ok-soft: #13301f;
@@ -315,10 +319,7 @@ html:lang(hi) {
   :root[data-theme="dark"] .notice-bad { border-color: #6e2a25; color: #ffb3ac; }
   :root[data-theme="dark"] .notice-info { border-color: #5a2840; }
   :root[data-theme="dark"] .text-brand { background-image: linear-gradient(100deg, #ff6f9c 10%, #ff8a6a 55%, #ffb066 100%); }
-  :root[data-theme="dark"] .bg-glow { background:
-      radial-gradient(60rem 30rem at 85% -10%, rgb(240 112 42 / 0.10), transparent 60%),
-      radial-gradient(50rem 30rem at 0% 0%, rgb(194 24 91 / 0.16), transparent 60%),
-      var(--color-page); }
+  
   :root[data-theme="dark"] select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c2b2b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 }
 @layer utilities {
@@ -342,6 +343,10 @@ html:lang(hi) {
   --color-action: #c2185b;
   --color-action-dark: #a3134b;
   --color-plum: #0c0709;
+  --color-sand: #33261e;
+  --color-sand-ink: #f3e3d0;
+  --color-sand-muted: #e2cdb5;
+  --color-sand-edge: #4a382c;
   --color-saffron-ink: #ffb27a;
   --color-ok: #73d3a5;
   --color-ok-soft: #13301f;
@@ -361,10 +366,6 @@ html:lang(hi) {
   :root:not([data-theme="light"]) .notice-bad { border-color: #6e2a25; color: #ffb3ac; }
   :root:not([data-theme="light"]) .notice-info { border-color: #5a2840; }
   :root:not([data-theme="light"]) .text-brand { background-image: linear-gradient(100deg, #ff6f9c 10%, #ff8a6a 55%, #ffb066 100%); }
-  :root:not([data-theme="light"]) .bg-glow { background:
-      radial-gradient(60rem 30rem at 85% -10%, rgb(240 112 42 / 0.10), transparent 60%),
-      radial-gradient(50rem 30rem at 0% 0%, rgb(194 24 91 / 0.16), transparent 60%),
-      var(--color-page); }
   :root:not([data-theme="light"]) select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c2b2b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   }
   @layer utilities {

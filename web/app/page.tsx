@@ -87,8 +87,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 </div>
               ))}
             </div>
-            <div className="relative -mt-1 rounded-xl bg-[#ead9c4] dark:bg-[#3a2b22] px-4 py-3 text-center shadow-[inset_0_2px_0_rgb(255_255_255/0.5)]">
-              <p className="font-display text-lg sm:text-xl text-[#5a3a22] dark:text-[#f0dcc4]" lang="hi">रिश्ता नहीं, जीवन का सेतु</p>
+            <div className="relative -mt-1 rounded-xl bg-sand px-4 py-3 text-center shadow-[inset_0_2px_0_rgb(255_255_255/0.35)]">
+              <p className="font-display text-lg sm:text-xl text-sand-muted" lang="hi">रिश्ता नहीं, जीवन का सेतु</p>
             </div>
           </figure>
         </div>
@@ -238,15 +238,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       {/* Closing call to action */}
       {!viewer && (
         <section className="container-page pb-16 md:pb-20">
-          <div className="overflow-hidden rounded-[28px] bg-[#ead9c4] dark:bg-[#33261e] grid md:grid-cols-[1.3fr_1fr] items-end gap-6 px-6 pt-10 sm:px-12 sm:pt-14">
+          <div className="overflow-hidden rounded-[28px] bg-sand grid md:grid-cols-[1.3fr_1fr] items-end gap-6 px-6 pt-10 sm:px-12 sm:pt-14">
             <div className="grid gap-5 justify-items-start pb-10 sm:pb-14">
-              <h2 className="text-3xl sm:text-5xl font-semibold max-w-2xl text-[#3b2417] dark:text-[#f3e3d0]">{t("home.ctaTitle")}</h2>
-              <p className="text-lg max-w-xl text-[#5a3a22] dark:text-[#e2cdb5]">{t("home.ctaBody")}</p>
+              <h2 className="text-3xl sm:text-5xl font-semibold max-w-2xl text-sand-ink">{t("home.ctaTitle")}</h2>
+              <p className="text-lg max-w-xl text-sand-muted">{t("home.ctaBody")}</p>
               <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
             </div>
             <div aria-hidden="true" className="hidden md:grid grid-cols-2 gap-4 items-end self-end">
               {CLOSE_ART.map((a, i) => (
-                <div key={a} className={`relative overflow-hidden rounded-t-full border-[5px] border-b-0 border-[#f6ece0] dark:border-[#4a382c] ${i === 0 ? "aspect-[3/4.2]" : "aspect-[3/5]"}`}>
+                <div key={a} className={`relative overflow-hidden rounded-t-full border-[5px] border-b-0 border-sand-edge ${i === 0 ? "aspect-[3/4.2]" : "aspect-[3/5]"}`}>
                   <Image src={`/art/${a}.webp`} alt="" fill sizes="12rem" className="object-cover" />
                 </div>
               ))}

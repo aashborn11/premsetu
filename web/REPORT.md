@@ -1254,3 +1254,13 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   gradient icon. Real apps don't put an icon square in front of every heading; the content carries the colour now.
 - Demo login: the one-tap sample accounts show the people's illustrated portraits instead of initial bubbles
   (`public/art/rohan|aditi|arjun.webp`); the team account keeps its initials.
+
+## Round 108: dark-mode sandstone, and the last glowing blobs gone
+- Bug from Round 104/106: the hero sill and the closing panel stayed light in dark mode (`dark:` classes don't follow this
+  site's theme cookie). They now use new tokens `--color-sand`, `-ink`, `-muted`, `-edge`, set in the light theme and in both
+  dark blocks.
+- `.bg-glow` (login, sign-up, membership, 404, error pages) is now a soft blush wash fading into the page, instead of two
+  coloured radial blobs. The blurred rose/orange circles on the login side panel and the profile "Full profile for members"
+  card are gone; that card's heading uses a plain lock icon. The membership plan card has a solid rose border (no glow frame).
+- "For you": the "See everyone" tile next to a short suggestion row is a quiet dashed tile, not a gradient card.
+- e2e 48/48.
