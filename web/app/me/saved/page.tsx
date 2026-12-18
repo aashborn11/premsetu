@@ -13,6 +13,7 @@ import { Avatar } from "@/components/avatar";
 import { Heart, Check, Columns3, Lock, Send, X } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { sendInterestAction } from "@/app/actions";
+import { ShareListButton } from "@/components/share-list-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -84,6 +85,15 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
         <Link href="/me" className="text-sm">{t("common.back")}</Link>
         <h1 className="text-3xl font-semibold">{t("me.shortlist")}</h1>
         <p className="text-muted">{t("sl.lead")}</p>
+        {cards.length > 0 && (
+          <ShareListButton className="btn btn-secondary btn-sm justify-self-start mt-1" label={t("sl.family")}
+            intro={t("sl.familyIntro")} outro={cards.length > 1 ? t("sl.familyOutro") : ""}
+            copied={t("sl.familyCopied")} wa={t("share.wa")}
+            items={cards.slice(0, 10).map((c) => ({
+              text: [`${c.name.trim().split(/\s+/)[0] || c.name}, ${c.age}`, c.city].filter(Boolean).join(" · "),
+              path: `/p/${c.id}`,
+            }))} />
+        )}
       </div>
       {cards.length === 0 ? (
         <div className="card px-6">

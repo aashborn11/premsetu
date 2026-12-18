@@ -1726,3 +1726,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - /me/biodata: a new "Send as a picture" button makes a portrait PNG of the biodata (sized for WhatsApp) and opens the phone's share sheet; on a computer it downloads. Phone number only when switched on. Print stays as the second button.
 - The picture is in English, because the image renderer cannot join Devanagari letters correctly. Fonts: Noto Sans (SIL Open Font License, copy in public/fonts); amounts say "Rs" because the font has no rupee sign.
 - Round 202b: fixed the intro overlapping the first heading on the picture; amounts say "Rs" there.
+
+## Round 203: send the shortlist to family
+- /me/saved: one button sends a numbered list (first name, age, city and the profile link for each, up to 10) to family through the phone's share sheet, ending "Reply with the numbers you like." On a computer it copies the list and offers WhatsApp Web.
