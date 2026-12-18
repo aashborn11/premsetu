@@ -1537,3 +1537,8 @@ less text and more taps, real-looking sample photos.
 
 ## Round 151: Browse one at a time
 - Browse has a small Grid / One-at-a-time switch next to the count. One at a time shows the same results as big cards you swipe through on a phone (arrows on a computer). The heart and the card work the same. The choice is remembered on the device. English and Hindi.
+
+## Round 152: one-at-a-time browse polish
+- "2 / 5" counter between the arrows; the arrows dim at the first and last person.
+- Arrow keys move one card when the row has focus.
+- On wide screens one card sits in the middle with the next ones peeking, so the view really is one at a time.

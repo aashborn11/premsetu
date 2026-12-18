@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, LayoutGrid, RectangleVertical } from "lucide-react";
 import { translator, type Lang } from "@/lib/i18n-dict";
 
@@ -16,12 +16,46 @@ const subscribe = (cb: () => void) => {
   return () => { window.removeEventListener(EVT, cb); window.removeEventListener("storage", cb); };
 };
 
+function move(el: HTMLElement, dir: 1 | -1) {
+  const li = el.querySelector(":scope > li");
+  if (li) el.scrollBy({ left: dir * (li.getBoundingClientRect().width + 16), behavior: "smooth" });
+}
+
 export function ViewToggle({ listId, lang }: { listId: string; lang: Lang }) {
   const t = translator(lang);
   const view: View = useSyncExternalStore(subscribe, () => (safeGet() === "one" ? "one" : "grid"), () => "grid");
+  const [pos, setPos] = useState({ i: 0, n: 0 });
   useEffect(() => {
     const el = document.getElementById(listId);
-    if (el) el.dataset.view = view;
+    if (!el) return;
+    el.dataset.view = view;
+    if (view !== "one") return;
+    // Which card is in the middle: drives the "2 / 5" counter and the arrow states.
+    const update = () => {
+      const items = el.querySelectorAll(":scope > li");
+      const w = (items[0]?.getBoundingClientRect().width ?? 0) + 16;
+      const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      const i = end ? items.length - 1 : w > 0 ? Math.round(el.scrollLeft / w) : 0;
+      setPos({ i: Math.max(0, Math.min(i, items.length - 1)), n: items.length });
+    };
+    // Arrow keys move one card when the row has focus.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target !== el || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+      e.preventDefault();
+      move(el, e.key === "ArrowRight" ? 1 : -1);
+    };
+    const raf = requestAnimationFrame(update);
+    el.tabIndex = 0;
+    el.addEventListener("scroll", update, { passive: true });
+    el.addEventListener("keydown", onKey);
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeAttribute("tabindex");
+      el.removeEventListener("scroll", update);
+      el.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", update);
+    };
   }, [view, listId]);
   const pick = (v: View) => {
     try { localStorage.setItem(KEY, v); } catch { /* ignore */ }
@@ -29,15 +63,15 @@ export function ViewToggle({ listId, lang }: { listId: string; lang: Lang }) {
   };
   const step = (dir: 1 | -1) => {
     const el = document.getElementById(listId);
-    const li = el?.querySelector("li");
-    if (el && li) el.scrollBy({ left: dir * (li.getBoundingClientRect().width + 16), behavior: "smooth" });
+    if (el) move(el, dir);
   };
   return (
     <div className="flex items-center gap-1.5">
       {view === "one" && (
         <>
-          <button type="button" onClick={() => step(-1)} className="btn btn-quiet btn-sm px-2" aria-label={t("vw.prev")}><ChevronLeft size={18} aria-hidden="true" /></button>
-          <button type="button" onClick={() => step(1)} className="btn btn-quiet btn-sm px-2" aria-label={t("vw.next")}><ChevronRight size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => step(-1)} disabled={pos.n > 0 && pos.i === 0} className="btn btn-quiet btn-sm px-2 disabled:opacity-35" aria-label={t("vw.prev")}><ChevronLeft size={18} aria-hidden="true" /></button>
+          {pos.n > 0 && <span className="min-w-10 text-center text-sm font-semibold text-muted tabular-nums" aria-live="polite">{pos.i + 1} / {pos.n}</span>}
+          <button type="button" onClick={() => step(1)} disabled={pos.n > 0 && pos.i === pos.n - 1} className="btn btn-quiet btn-sm px-2 disabled:opacity-35" aria-label={t("vw.next")}><ChevronRight size={18} aria-hidden="true" /></button>
         </>
       )}
       <div className="inline-flex rounded-full border border-line-strong bg-surface p-0.5" role="group" aria-label={t("vw.label")}>

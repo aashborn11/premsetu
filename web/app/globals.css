@@ -444,6 +444,9 @@ html:lang(hi) {
 #browse-list[data-view="one"] {
   display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0;
   padding-bottom: 0.5rem; scrollbar-width: none; overscroll-behavior-x: contain;
+  /* One card in the middle with the next ones peeking, on any screen width. */
+  align-items: start; padding-inline: max(0px, calc(50% - 13rem)); border-radius: 1rem;
 }
+#browse-list[data-view="one"]:focus-visible { outline: 2px solid var(--color-rose); outline-offset: 4px; }
 #browse-list[data-view="one"]::-webkit-scrollbar { display: none; }
 #browse-list[data-view="one"] > li { flex: 0 0 min(100%, 26rem); scroll-snap-align: center; }
