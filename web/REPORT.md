@@ -1584,3 +1584,7 @@ less text and more taps, real-looking sample photos.
 
 ## Round 163: Hindi screen-reader labels
 - The logo link, the main menu and the page numbers on Browse now have their screen-reader labels in Hindi too (they were English only).
+
+## Round 164: Sign-up checks the age as you pick it
+- Step 1 of sign-up now shows the age as soon as the date of birth is picked ("Age: 27"), and says at once if it is under the legal age (21 for men, 18 for women) or the date doesn't exist, instead of after step 2. "Next" stays on step 1 until it is fixed.
+- When "Myself" is chosen, the name label reads "Your full name"; for parents and others it keeps "Full name of the person getting married". Both in Hindi too.

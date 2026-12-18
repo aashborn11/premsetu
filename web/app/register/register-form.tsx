@@ -7,7 +7,7 @@ import { registerAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
 import { useFormKey } from "@/components/use-form-key";
-import { MANAGED_BY, MONTHS } from "@/lib/fields";
+import { ageOn, MANAGED_BY, MIN_AGE, MONTHS } from "@/lib/fields";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 
 const thisYear = new Date().getFullYear();
@@ -47,7 +47,31 @@ export function RegisterForm({ lang }: { lang: Lang }) {
   const next = () => {
     const bad = [...(one.current?.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[required]") ?? [])].find((e) => !e.checkValidity());
     if (bad) { setStepErr(true); bad.focus(); return; }
+    if (live.bad) { one.current?.querySelector<HTMLSelectElement>(live.bad === "err.date" ? "[name=dobDay]" : "[name=dobYear]")?.focus(); return; }
     go(2);
+  };
+
+  // Live checks on step 1, read from the form itself so a server reply (which remounts the form) can't leave them stale:
+  // the name label follows who is filling it in, and the date of birth shows the age at once, or says straight away
+  // that it is under the legal age, instead of after the person has filled in step 2.
+  const [live, setLive] = useState<{ self: boolean; age: number | null; bad: Key | null }>({ self: (v.managedBy ?? "self") === "self", age: null, bad: null });
+  const readLive = (e: React.FormEvent<HTMLFormElement>) => {
+    const f = e.currentTarget.elements;
+    const val = (n: string) => (f.namedItem(n) as HTMLInputElement | RadioNodeList | null)?.value ?? "";
+    const self = (val("managedBy") || "self") === "self";
+    const [d, m, y] = [Number(val("dobDay")), Number(val("dobMonth")), Number(val("dobYear"))];
+    let age: number | null = null;
+    let bad: Key | null = null;
+    if (d && m && y) {
+      const date = new Date(Date.UTC(y, m - 1, d));
+      if (date.getUTCDate() !== d) bad = "err.date";
+      else {
+        age = ageOn(date);
+        const g = val("gender") as "male" | "female" | "";
+        if (g && age < MIN_AGE[g]) bad = g === "male" ? "err.men" : "err.women";
+      }
+    }
+    if (self !== live.self || age !== live.age || bad !== live.bad) setLive({ self, age, bad });
   };
 
   // Most people look for the other gender: pre-pick it once, unless "Looking for" is already answered.
@@ -59,7 +83,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
   if (s.ok) return <p className="notice notice-ok" role="status">{s.message}</p>;
 
   return (
-    <form key={formKey} action={action} className="grid gap-5" noValidate>
+    <form key={formKey} action={action} className="grid gap-5" noValidate onChange={readLive}>
       <noscript><style>{"[data-step]{display:grid!important}[data-step-nav]{display:none!important}[data-step-label]{display:block!important}"}</style></noscript>
       <div ref={top} className="grid gap-2 scroll-mt-24" data-step-nav="">
         <div className="flex items-center justify-between text-sm">
@@ -113,7 +137,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
       </fieldset>
 
       <div className="field">
-        <label htmlFor="fullName">{t("reg.name")}</label>
+        <label htmlFor="fullName">{live.self ? t("reg.nameSelf") : t("reg.name")}</label>
         <input id="fullName" name="fullName" className="input" autoComplete="name" defaultValue={v.fullName} required {...inv("fullName")} />
         <Err s={s} k="fullName" />
       </div>
@@ -140,6 +164,9 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <Err s={s} k="dobDay" />
         <Err s={s} k="dobMonth" />
         <Err s={s} k="dobYear" />
+        {!s.errors?.dobDay && !s.errors?.dobYear && (live.bad
+          ? <p className="error" role="alert">{t(live.bad)}</p>
+          : live.age !== null && <p className="hint font-semibold text-ok" aria-live="polite">{t("reg.ageIs", { n: live.age })}</p>)}
       </fieldset>
 
       {stepErr && <p className="error" role="alert">{t("reg.fillStep")}</p>}
