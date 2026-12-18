@@ -10,6 +10,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { HashScroll } from "@/components/hash-scroll";
 import { Toaster } from "@/components/toaster";
 import { cookies } from "next/headers";
+import { themeAttr, themeFromCookie } from "@/lib/theme";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no request to Google from the visitor's browser.
@@ -38,20 +39,28 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#b0164f" },
-    { media: "(prefers-color-scheme: dark)", color: "#151013" },
-  ],
-};
+const LIGHT_BAR = "#b0164f";
+const DARK_BAR = "#151013";
+
+// Browser bar colour follows the site's theme: light unless the person chose Dark (or Auto on a dark phone).
+export async function generateViewport(): Promise<Viewport> {
+  const theme = themeFromCookie((await cookies()).get("theme")?.value);
+  if (theme === "auto") {
+    return { themeColor: [
+      { media: "(prefers-color-scheme: light)", color: LIGHT_BAR },
+      { media: "(prefers-color-scheme: dark)", color: DARK_BAR },
+    ] };
+  }
+  return { themeColor: theme === "dark" ? DARK_BAR : LIGHT_BAR };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
-  // Light or Dark if the person chose one; otherwise CSS follows the system setting.
-  const theme = (await cookies()).get("theme")?.value;
+  // Light unless the person chose Dark (or Auto, which follows the system). Set on the server: no flash.
+  const theme = themeAttr(themeFromCookie((await cookies()).get("theme")?.value));
   return (
     <html lang={lang === "hi" ? "hi-IN" : "en-IN"} className={`${display.variable} ${sans.variable} ${deva.variable}`}
-      data-theme={theme === "dark" || theme === "light" ? theme : undefined} suppressHydrationWarning>
+      data-theme={theme} suppressHydrationWarning>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-primary">
           {translator(lang)("skip")}

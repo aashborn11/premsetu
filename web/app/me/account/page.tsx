@@ -11,7 +11,8 @@ import { DeleteForm } from "./delete-form";
 import { PasswordForm } from "./password-form";
 import { getLang, getT } from "@/lib/i18n";
 import { cookies } from "next/headers";
-import { ThemePicker, type Theme } from "@/components/theme-toggle";
+import { ThemePicker } from "@/components/theme-toggle";
+import { themeFromCookie } from "@/lib/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -23,8 +24,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const [{ photo, email }, blocks, me, mail] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id), getEmailPrefs(v.id)]);
   const vis = me?.photo_visibility ?? "members";
   const [t, lang] = [await getT(), await getLang()];
-  const tc = (await cookies()).get("theme")?.value;
-  const theme: Theme = tc === "light" || tc === "dark" ? tc : "auto";
+  const theme = themeFromCookie((await cookies()).get("theme")?.value);
   return (
     <div className="container-narrow py-10 grid gap-6">
       <div className="grid gap-2">

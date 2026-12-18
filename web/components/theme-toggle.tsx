@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { MonitorSmartphone, Moon, Sun } from "lucide-react";
+import type { Theme } from "@/lib/theme";
 
-export type Theme = "auto" | "light" | "dark";
+export type { Theme };
 
 /** Remember the choice for a year and apply it at once (the layout reads the cookie on the next page). */
 export function applyTheme(theme: Theme) {
