@@ -31,6 +31,14 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
       if (f) startCount(async () => setCount(await prefsCountAction(new FormData(f))));
     }, 350);
   };
+  // Save stays quiet until something changes (as on the profile form); leaving with changes asks first.
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const [range, setRange] = useState<[number, number]>([d.ageMin, d.ageMax]);
   // How many chips are ticked per group, so the "Any" chip can show as chosen when none are.
   const [picked, setPicked] = useState({ religions: d.religions.length, marital: d.marital.length, states: d.states.length });
@@ -47,6 +55,7 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
     if (!f) return;
     f.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((i) => { i.checked = false; });
     setPicked((p) => ({ ...p, [name]: 0 }));
+    setDirty(true);
     recount();
   };
   const anyChip = (name: "religions" | "marital") => (
@@ -61,11 +70,12 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
     (f.elements.namedItem("ageMin") as HTMLSelectElement).value = String(a);
     (f.elements.namedItem("ageMax") as HTMLSelectElement).value = String(b);
     setRange([a, b]);
+    setDirty(true);
     recount();
   };
   const fitText = count === null ? t("err.ages") : count === 0 ? t("pr.fit0") : count === 1 ? t("pr.fit1") : t("pr.fitN", { n: count });
   return (
-    <form key={key} ref={form} action={action} onChange={() => { readRange(); recount(); }} className="grid gap-8">
+    <form key={key} ref={form} action={action} onChange={() => { readRange(); recount(); setDirty(true); }} onSubmit={() => setDirty(false)} className="grid gap-8">
       {s.message && <p className="notice notice-ok" role="status">{s.message}</p>}
 
       <fieldset className="grid gap-3">
@@ -146,7 +156,10 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
           <Users className="size-4 shrink-0" aria-hidden="true" />
           <span>{fitText}</span>{counting && <span className="sr-only">{t("pr.fitCheck")}</span>}
         </p>
-      <SubmitButton className="btn btn-primary justify-self-start" pending={t("common.saving")}>{t("pr.save")}</SubmitButton>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <SubmitButton className={`btn ${dirty ? "btn-primary" : "btn-secondary"}`} pending={t("common.saving")}>{t("pr.save")}</SubmitButton>
+        {dirty && <span className="text-sm text-muted" role="status">{t("ed.unsaved")}</span>}
+      </div>
       </div>
     </form>
   );

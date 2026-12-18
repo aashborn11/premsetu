@@ -1592,3 +1592,6 @@ less text and more taps, real-looking sample photos.
 ## Round 165: Prompts save button matches the profile form
 - "Save prompts" is now a quiet button until an answer or question changes, then turns solid with "You have changes that are not saved yet". Leaving the page with unsaved prompt answers asks first, like the profile details.
 - Note on Round 164: the label change was checked live in both languages. The live age line itself was not tried in the browser, because entering a test date of birth was stopped by a safety check; the code passes type checks, lint, unit tests and the build.
+
+## Round 166: Preferences save button matches too
+- "Save preferences" is quiet until an age, religion, marital status or state changes (including the age shortcuts and "Any"), then turns solid with the unsaved line. Leaving with unsaved preferences asks first. All three edit forms now behave the same way.
