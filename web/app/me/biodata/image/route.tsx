@@ -78,9 +78,9 @@ export async function GET(req: Request) {
           </div>
         </div>
 
-        {aboutText && <div style={{ display: "flex", width: W - 128, fontSize: 28, lineHeight: 1.45, marginTop: 30 }}>{aboutText}</div>}
+        {aboutText && <div style={{ display: "flex", flexShrink: 0, width: W - 128, fontSize: 28, lineHeight: 1.45, marginTop: 30 }}>{aboutText}</div>}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 26, marginTop: 30 }}>
+        <div style={{ display: "flex", flexShrink: 0, flexDirection: "column", gap: 26, marginTop: 30 }}>
           {groups.map((g) => (
             <div key={g.title} style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: rose, marginBottom: 8 }}>{g.title}</div>
