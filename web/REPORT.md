@@ -1388,3 +1388,12 @@ less text and more taps, real-looking sample photos.
 - /p/[id]: the three "Details" boxes open on tap (the basics open first, the others show how many facts they hold).
   The glance chips at the top already say most of it.
 - Note to send with interest: the hint under it is one short line.
+
+## Round 123: About, Safety and Contact in Hindi, shorter and tap-first
+- The three pages were English only. They now follow the language switch.
+- About: two short lines on why we started and five "what you can count on" tiles instead of a numbered essay.
+  The price figure is gone from this page (it stays on Membership). The "Who runs PremSetu" box is word for word as before.
+- Safety: six tips fold open on tap (the first, "Never send money", starts open). The report box has buttons for
+  Contact us, 112 and 1930.
+- Contact: email and phone cards are whole tap targets. The grievance-officer legal text sits behind one tap and
+  stays in English, since it quotes the law.

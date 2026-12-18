@@ -1,21 +1,32 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { BadgeCheck, Languages, LockKeyhole, ShieldCheck, UserPlus } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
+import { getT } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "About us" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("footer.aboutUs"), description: t("ab.lead") };
+}
 
 const ABOUT_ART = ["arjun", "aditi", "rohan"];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const t = await getT();
+  const promises = [
+    { icon: UserPlus, text: t("ab.p1") },
+    { icon: ShieldCheck, text: t("ab.p2") },
+    { icon: BadgeCheck, text: t("ab.p3") },
+    { icon: LockKeyhole, text: t("ab.p4") },
+    { icon: Languages, text: t("ab.p5") },
+  ];
   return (
     <div className="container-narrow max-w-3xl py-12 grid gap-8">
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="grid gap-3">
-          <h1 className="text-3xl md:text-4xl font-semibold">About PremSetu</h1>
-          <p className="text-lg text-muted">
-            A matrimonial service for families from every community in India. For marriage only: not for dating.
-          </p>
+          <h1 className="text-3xl md:text-4xl font-semibold">{t("ab.title")}</h1>
+          <p className="text-lg text-muted">{t("ab.lead")}</p>
         </div>
         {/* Illustrated sample people (see CREDITS.md), the same arched windows as the home page. */}
         <figure aria-hidden="true" className="flex items-end gap-2.5 justify-self-start sm:justify-self-end">
@@ -30,39 +41,28 @@ export default function AboutPage() {
         </figure>
       </div>
 
-      <section className="grid gap-3" aria-labelledby="why">
-        <h2 id="why" className="text-xl font-semibold">Why we started</h2>
-        <p>
-          PremSetu grew out of a family that has helped arrange marriages through people it knows for many years. We
-          built the website so families can find each other the same careful way: real people, checked by a person, with
-          phone numbers shared only when both sides say yes.
-        </p>
+      <section className="grid gap-2" aria-labelledby="why">
+        <h2 id="why" className="text-xl font-semibold">{t("ab.whyTitle")}</h2>
+        <p className="text-muted">{t("ab.why")}</p>
       </section>
 
-      <section className="grid gap-3" aria-labelledby="how">
-        <h2 id="how" className="text-xl font-semibold">How it works</h2>
-        <ol className="grid gap-4">
-          {[
-            <>Anyone can make a free profile, for themselves or, with their agreement, for a son, daughter, brother,
-              sister, relative or friend.</>,
-            <>Our team reads every profile, every change and every photo before anyone else sees it.</>,
-            <>Membership is a single payment of {BUSINESS.price}. It never expires and never renews.</>,
-            <>Members send interest. When both people say yes, each sees the other&apos;s phone number, and the families
-              take it from there.</>,
-            <>Everything works in English and Hindi.</>,
-          ].map((item, i) => (
-            <li key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 border-t border-line pt-3">
-              <span aria-hidden="true" className="font-display text-xl font-semibold text-saffron-ink leading-snug">
-                {String(i + 1).padStart(2, "0")}
+      <section className="grid gap-3" aria-labelledby="promises">
+        <h2 id="promises" className="text-xl font-semibold">{t("ab.promises")}</h2>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {promises.map(({ icon: Icon, text }) => (
+            <li key={text} className="card px-4 py-3 flex items-center gap-3 font-medium">
+              <span className="grid place-items-center size-9 shrink-0 rounded-full bg-rose-soft text-rose" aria-hidden="true">
+                <Icon size={18} />
               </span>
-              <span>{item}</span>
+              {text}
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
 
+      {/* The owner's details stay exactly as they were. */}
       <section className="card p-6 grid gap-2" aria-labelledby="who">
-        <h2 id="who" className="text-xl font-semibold">Who runs PremSetu</h2>
+        <h2 id="who" className="text-xl font-semibold">{t("ab.who")}</h2>
         <p>
           PremSetu is run by <strong>{BUSINESS.owner}</strong>, sole proprietor, trading as {BUSINESS.trade}, from{" "}
           {BUSINESS.address}.
@@ -72,10 +72,18 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <p className="text-muted">
-        <Link href="/safety">Safety tips</Link> · <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link> ·{" "}
-        <Link href="/refund">Refunds</Link> · <Link href="/delivery">Service delivery</Link> · <Link href="/contact">Contact</Link>
-      </p>
+      <nav aria-label={t("ab.more")} className="flex flex-wrap gap-2">
+        {([
+          ["/safety", t("footer.safety")],
+          ["/contact", t("footer.contact")],
+          ["/terms", t("footer.terms")],
+          ["/privacy", t("footer.privacy")],
+          ["/refund", t("footer.refund")],
+          ["/delivery", t("footer.delivery")],
+        ] as [string, string][]).map(([href, label]) => (
+          <Link key={href} href={href} className="chip chip-sm no-underline">{label}</Link>
+        ))}
+      </nav>
     </div>
   );
 }
