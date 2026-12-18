@@ -1669,3 +1669,7 @@ less text and more taps, real-looking sample photos.
 ## Round 187: initials under round photos
 
 Round photos (your own on the dashboard and edit page, matches, interests, shortlist) now sit on top of the person's initials, so a slow photo shows letters, not an empty circle.
+
+## Round 188: photos in "recently viewed"
+
+The recently viewed chips on the dashboard show the person's photo when you may see it, and their initials otherwise.

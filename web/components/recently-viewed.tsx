@@ -63,7 +63,12 @@ export function RecentlyViewed({ viewer, lang }: { viewer: string; lang: Lang })
         {list.map((p) => (
           <li key={p.id} className="shrink-0">
             <Link href={`/p/${p.id}`} className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface text-ink pl-1 pr-3.5 py-1 text-sm no-underline hover:border-rose transition-colors">
-              <span className="portrait pt-ink grid place-items-center size-8 rounded-full font-display text-sm font-medium" style={toneVars(p.id)} aria-hidden="true">{initialsOf(p.name)}</span>
+              <span className="relative grid size-8 shrink-0 overflow-hidden rounded-full" aria-hidden="true">
+                <span className="portrait pt-ink grid place-items-center size-8 rounded-full font-display text-sm font-medium" style={toneVars(p.id)}>{initialsOf(p.name)}</span>
+                {/* The photo covers the initials when this viewer may see it; otherwise it removes itself. */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image */}
+                <img src={`/api/photo/${p.id}`} alt="" width={32} height={32} loading="lazy" className="absolute inset-0 size-8 object-cover" onError={(e) => e.currentTarget.remove()} />
+              </span>
               <span><span className="font-semibold">{p.name}, {p.age}</span>{p.city && <span className="text-muted"> · {p.city}</span>}</span>
             </Link>
           </li>
