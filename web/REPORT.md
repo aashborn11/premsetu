@@ -1557,3 +1557,6 @@ less text and more taps, real-looking sample photos.
 ## Round 155: people set aside stay out of "Suggested for you"
 - 154b (small fix): the one-at-a-time counter now recounts after "Not now".
 - Anyone you put aside with "Not now" on Browse is now also left out of "Suggested for you" on My PremSetu, on the same device. "Bring back" on Browse brings them back in both places.
+
+## Round 156: "More filters" fold matches the rest of the site
+- The Browse "More filters" fold now has the same chevron and filter icon as the other folds, and a small count when any of its filters are on, so you can see at a glance that something hidden is filtering the list.

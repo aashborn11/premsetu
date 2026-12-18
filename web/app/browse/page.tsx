@@ -10,7 +10,7 @@ import { ViewToggle } from "@/components/view-toggle";
 import { EmptyState } from "@/components/empty-state";
 import { FilterToggle } from "@/components/filter-toggle";
 import { LiveShowButton } from "@/components/live-show-button";
-import { FileSearch, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
+import { ChevronDown, FileSearch, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getLang, getT } from "@/lib/i18n";
 import { optLabel, relLabel } from "@/lib/i18n-dict";
@@ -119,7 +119,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), f.tongue] : []),
     f.photo ? t("browse.withPhoto") : null,
   ].filter(Boolean).join(" · ");
-  const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort !== "new");
+  const moreN = [f.marital, f.diet, f.tongue, f.photo, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
+  const more = moreN > 0;
   const seek = viewer?.seeking ?? f.seek;
   const title = seek === "female" ? t("browse.title.female") : seek === "male" ? t("browse.title.male") : t("browse.title.profiles");
   // No profile of their own (visitors, the team): a Brides / Grooms switch, the first question on any matrimony site.
@@ -195,7 +196,11 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         </div>
        </div>
         <details open={more} className="group">
-          <summary className="cursor-pointer text-sm font-semibold text-rose-ink w-fit">{t("browse.more")}</summary>
+          <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex items-center gap-1.5 rounded-full px-2 py-1 -mx-2 text-sm font-semibold text-rose-ink hover:bg-blush w-fit">
+            <SlidersHorizontal size={15} aria-hidden="true" />{t("browse.more")}
+            {moreN > 0 && <><span aria-hidden="true" className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-rose text-white text-[0.7rem] font-bold">{moreN}</span><span className="sr-only">({moreN === 1 ? t("browse.filterOn") : t("browse.filtersOn", { n: moreN })})</span></>}
+            <ChevronDown size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+          </summary>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 items-end mt-4">
             {viewer?.isMember ? (
               <>
