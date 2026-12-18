@@ -1,6 +1,6 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
-import { BadgeCheck, Camera, HeartHandshake, Inbox, Lock, MapPin, Send } from "lucide-react";
+import { BadgeCheck, CameraOff, HeartHandshake, Inbox, Lock, MapPin, Send } from "lucide-react";
 import type { Card } from "@/lib/data";
 import { getT } from "@/lib/i18n";
 import { heightText, relLabel, type Key } from "@/lib/i18n-dict";
@@ -63,11 +63,16 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
           <HeartButton id={card.id} saved={saved} saveLabel={t("sc.save", { name: card.name })} unsaveLabel={t("sc.unsave", { name: card.name })}
             toasts={{ saved: t("toast.saved"), removed: t("toast.removed"), view: t("toast.view") }} />
         )}
-        {!(isMember && card.photo_shown) && (
+        {/* No photo: a small quiet marker (a row of initials cards each saying "No photo yet" read as noise).
+            A locked photo keeps the full pill: it tells people what membership or a match unlocks. */}
+        {!card.has_photo ? (
+          <span className="badge-glass absolute bottom-2.5 right-2.5 grid place-items-center size-7 rounded-full text-muted" title={t("sc.noPhoto")}>
+            <CameraOff size={14} aria-hidden="true" />
+            <span className="sr-only">{t("sc.noPhoto")}</span>
+          </span>
+        ) : !(isMember && card.photo_shown) && (
           <span className="badge badge-glass absolute bottom-2.5 left-2.5 right-2.5 justify-center text-muted text-xs sm:text-[0.8rem]">
-            {!card.has_photo
-              ? <><Camera size={13} aria-hidden="true" />{t("sc.noPhoto")}</>
-              : <><Lock size={13} aria-hidden="true" />{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}</>}
+            <Lock size={13} aria-hidden="true" />{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}
           </span>
         )}
       </div>

@@ -1193,3 +1193,14 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Checks: tsc, eslint, unit 29/29, build; e2e 48/48 on `start:demo`; 44/48 in the Vercel simulation (the 4 are the email-outbox
   checks, which look in the project folder while on Vercel the outbox goes to the temp folder; the demo sends no real email anyway).
   No database changes, so the RLS tests were not re-run.
+
+## QA pass (after Round 101)
+- e2e 48/48 on demo mode covers sign-up, browse, interests, accept → match → numbers, profile, Hindi, dark mode, 320/360/768px.
+- Looked at screenshots: /me, /browse, /me/saved, /me/account at 390px; /me and /browse at 1440 in dark; home, register, login
+  at 390 in Hindi; a profile and the editor at 390 in dark Hindi; home and browse at 1440. Nothing broken and no sideways scroll.
+
+## Round 102: quieter "no photo" marker on cards
+- Every card without a photo had a full-width "No photo yet" pill, and in the demo that's every card (8 on the home page). It's now a
+  small round camera-off icon in the corner (with a tooltip and screen-reader text). Locked photos keep the full pill ("Photo for
+  members" / "Photo after you match"): that one tells people what membership or a match unlocks.
+- e2e 48/48 (demo).
