@@ -22,22 +22,7 @@ export function Avatar({
   alt?: string;
 }) {
   const radius = rounded === "full" ? "9999px" : "var(--radius-card)";
-  if (showPhoto) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
-      <img
-        src={`/api/photo/${id}${version ? `?v=${new Date(version).getTime() || encodeURIComponent(version)}` : ""}`}
-        alt={alt ?? `Photo of ${name}`}
-        width={size}
-        height={size}
-        loading="lazy"
-        // The person's own tone (light or dark) while the photo loads, not a grey square.
-        className="portrait object-cover shrink-0"
-        style={{ ...toneVars(id), width: size, height: size, borderRadius: radius }}
-      />
-    );
-  }
-  return (
+  const initials = (
     <span
       aria-hidden="true"
       className="portrait pt-ink grid place-items-center font-display font-semibold shrink-0 select-none"
@@ -46,4 +31,23 @@ export function Avatar({
       {initialsOf(name)}
     </span>
   );
+  if (showPhoto) {
+    // Initials sit under the photo, so a slow photo shows a face's letters, not an empty circle.
+    return (
+      <span className="relative inline-grid shrink-0 overflow-hidden" style={{ width: size, height: size, borderRadius: radius }}>
+        {initials}
+        {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser */}
+        <img
+          src={`/api/photo/${id}${version ? `?v=${new Date(version).getTime() || encodeURIComponent(version)}` : ""}`}
+          alt={alt ?? `Photo of ${name}`}
+          width={size}
+          height={size}
+          loading="lazy"
+          className="absolute inset-0 object-cover"
+          style={{ width: size, height: size, borderRadius: radius }}
+        />
+      </span>
+    );
+  }
+  return initials;
 }

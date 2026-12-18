@@ -1665,3 +1665,7 @@ less text and more taps, real-looking sample photos.
 
 ## Round 186: no grey boxes while photos load
 - Photos come through an access check and can take a few seconds the first time. Cards, the profile photo and small avatars now show the person's own initials tone underneath while the photo loads, so a slow photo shows a calm placeholder instead of an empty grey box (light and dark mode).
+
+## Round 187: initials under round photos
+
+Round photos (your own on the dashboard and edit page, matches, interests, shortlist) now sit on top of the person's initials, so a slow photo shows letters, not an empty circle.
