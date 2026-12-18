@@ -1435,3 +1435,9 @@ less text and more taps, real-looking sample photos.
 - The to-do chips at the top still jump to their field: a click opens the section around it first.
 - Closed sections still send their fields, so saving works the same.
 - Fix: /me/account still showed an old open copy of the blocked list above the new folds; removed.
+
+## Round 129: "against what you are looking for" on profiles
+
+- A member viewing a full profile now sees a small card: age, and any religion, marital status or state they narrowed down in their preferences, each with a tick or a cross, plus "3 of 4 fit" and a link to change preferences. Nothing shows if they never set preferences.
+- Pure function `prefFit` in lib/common.ts with a unit test (33 tests pass).
+- Profile editor: the basics section now folds shut too once it is filled in, so a finished profile reads as five short rows.

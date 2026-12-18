@@ -21,8 +21,8 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
   const v = { ...d, ...(s.values ?? {}) };
   const err = (k: string) => s.errors?.[k];
   const inv = (k: string) => (err(k) ? { "aria-invalid": true as const, "aria-describedby": `${k}-err` } : {});
-  // Sections fold shut once filled in. One opens when it has an error or a required field is empty.
-  const NEEDED = ["religion", "motherTongue", "city", "state", "education", "profession", "heightCm", "about"];
+  // Every section folds shut once filled in. One opens when it has an error or a required field is empty.
+  const NEEDED = ["fullName", "religion", "motherTongue", "city", "state", "education", "profession", "heightCm", "about"];
   const openIf = (keys: string[]) => keys.some((k) => err(k) || (NEEDED.includes(k) && !(v[k] ?? "").trim()));
   const pick = (list: readonly { value: string; label: string }[], k: string) => list.find((o) => o.value === v[k])?.label ?? "";
   const sum = (...parts: string[]) => parts.map((x) => x.trim()).filter(Boolean).join(" · ");
@@ -84,8 +84,8 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
       {s.errors && !s.ok && <p className="notice notice-bad" role="alert">{t("ed.check")}</p>}
 
       <div className="grid gap-3">
-      <Section title={t("ed.basics")} summary={sum(v.fullName ?? "", pick(opts(MARITAL, "opt."), "maritalStatus"))} empty={t("ed.notSet")} open
-        cols>
+      <Section title={t("ed.basics")} summary={sum(v.fullName ?? "", pick(opts(MARITAL, "opt."), "maritalStatus"))} empty={t("ed.notSet")} cols
+        open={openIf(["fullName", "phone", "maritalStatus", "heightCm", "managedBy"])}>
         {text("fullName", t("ed.fullName"))}
         {text("phone", t("ed.phone"), { type: "tel", mode: "tel", hint: t("ed.phoneHint") })}
         {chips("maritalStatus", t("p.marital"), opts(MARITAL, "opt."), null)}

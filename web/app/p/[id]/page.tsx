@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Check, ChevronDown, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
-import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
-import { inCommon } from "@/lib/common";
+import { viewProfile, extraPhotos, getMyProfile, getPrefs } from "@/lib/data";
+import { inCommon, prefFit } from "@/lib/common";
 import { phoneLabel, placeText, whatsappLink } from "@/lib/fields";
 import { getT } from "@/lib/i18n";
 import { heightText, incomeText, managedText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
@@ -141,6 +141,11 @@ export default async function ProfilePage({ params, searchParams }: {
   const showPhoto = !!p.photo_path && p.photo_ok;
   const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
   const shared = mine ? inCommon(mine, p) : [];
+  // How this person sits against the viewer's own "who I'm looking for" settings, if they set any.
+  const prefs = mine ? await getPrefs(viewer!.id) : null;
+  const fit = prefs ? prefFit(prefs, p) : [];
+  const fitText = (k: (typeof fit)[number]["kind"]) =>
+    k === "age" ? t("pf.age", { n: p.age }) : k === "religion" ? relLabel(t, p.religion) ?? "" : k === "marital" ? optLabel(t, p.marital_status) ?? "" : p.state ?? "";
   const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;
   const sharedText = (c: (typeof shared)[number]) =>
     c.kind === "place" ? t("cm.place", { x: c.value })
@@ -276,6 +281,25 @@ export default async function ProfilePage({ params, searchParams }: {
                 );
               })}
             </ul>
+          </section>
+        )}
+        {fit.length > 0 && (
+          <section className="card p-5 grid gap-3" aria-labelledby="fit">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="fit" className="font-semibold text-lg flex items-center gap-2">
+                <SlidersHorizontal size={17} className="text-rose shrink-0" aria-hidden="true" />{t("pf.title")}
+              </h2>
+              <span className="text-sm font-semibold text-muted shrink-0">{t("pf.count", { n: fit.filter((f) => f.ok).length, total: fit.length })}</span>
+            </div>
+            <ul className="flex flex-wrap gap-2">
+              {fit.map((f) => (
+                <li key={f.kind} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${f.ok ? "bg-rose-soft text-rose-ink" : "bg-sunken text-muted"}`}>
+                  {f.ok ? <Check size={15} strokeWidth={2.5} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
+                  {fitText(f.kind)}<span className="sr-only"> ({f.ok ? t("pf.yes") : t("pf.no")})</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/me/preferences" className="text-sm justify-self-start">{t("pf.edit")}</Link>
           </section>
         )}
         {(p.prompts ?? []).length > 0 && (

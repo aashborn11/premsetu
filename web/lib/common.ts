@@ -26,3 +26,20 @@ export function inCommon(me: CommonFacts, them: CommonFacts): Common[] {
   if (same(me.family_type, them.family_type)) out.push({ kind: "family", value: them.family_type! });
   return out;
 }
+
+/**
+ * "Your preferences": how a profile sits against what the viewer said they are looking for.
+ * Only parts the viewer actually narrowed down are listed (an empty list means "any").
+ */
+export type FitPrefs = { age_min: number; age_max: number; religions: string[]; states: string[]; marital: string[] };
+export type FitFacts = { age: number; religion: string | null; state: string | null; marital_status: string };
+export type FitKind = "age" | "religion" | "marital" | "state";
+export type Fit = { kind: FitKind; ok: boolean };
+
+export function prefFit(p: FitPrefs, them: FitFacts): Fit[] {
+  const out: Fit[] = [{ kind: "age", ok: them.age >= p.age_min && them.age <= p.age_max }];
+  if (p.religions.length) out.push({ kind: "religion", ok: !!them.religion && p.religions.includes(them.religion) });
+  if (p.marital.length) out.push({ kind: "marital", ok: p.marital.includes(them.marital_status) });
+  if (p.states.length) out.push({ kind: "state", ok: !!them.state && p.states.includes(them.state) });
+  return out;
+}

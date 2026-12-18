@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inCommon, type CommonFacts } from "../../lib/common.ts";
+import { inCommon, prefFit, type CommonFacts } from "../../lib/common.ts";
 
 const base: CommonFacts = { mother_tongue: null, city: null, state: null, religion: null, diet: null, family_type: null };
 
@@ -20,4 +20,12 @@ test("blank fields never count as shared", () => {
 test("collects every shared fact in a fixed order", () => {
   const a = { mother_tongue: "Hindi", city: "Pune", state: "Maharashtra", religion: "Hindu", diet: "veg", family_type: "joint" };
   assert.deepEqual(inCommon(a, { ...a, city: "Mumbai" }).map((c) => c.kind), ["place", "tongue", "religion", "diet", "family"]);
+});
+
+test("preference fit lists age always and only the parts that were narrowed down", () => {
+  const prefs = { age_min: 25, age_max: 30, religions: [], states: ["Kerala"], marital: [] };
+  const them = { age: 31, religion: "hindu", state: "Kerala", marital_status: "never_married" };
+  assert.deepEqual(prefFit(prefs, them), [{ kind: "age", ok: false }, { kind: "state", ok: true }]);
+  assert.deepEqual(prefFit({ ...prefs, religions: ["sikh"], marital: ["never_married"] }, { ...them, age: 30, state: null }),
+    [{ kind: "age", ok: true }, { kind: "religion", ok: false }, { kind: "marital", ok: true }, { kind: "state", ok: false }]);
 });
