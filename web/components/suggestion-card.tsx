@@ -33,7 +33,8 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
     isMember ? heightText(t, card.height_cm, false) : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    // No-break space before the dot: a wrapped line never starts with "·".
+    .join("\u00a0· ");
   const days = card.active_days;
   const active = days == null ? null : days === 0 ? t("act.today") : days <= 7 ? t("act.week") : t("act.twoWeeks");
 

@@ -1310,3 +1310,8 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Signed in with a profile, the "Free ₹0" card is hidden below `md`: those people already have the free plan,
   and on a 390px phone it pushed the member card and UPI payment a full screen down. Desktop keeps the side-by-side
   comparison; signed-out visitors still see both.
+
+## Round 116: About page and card facts
+- About: the three arched illustrated windows from the home page sit beside the heading (below it on phones), and
+  "How it works" is a numbered list with Fraunces numerals over hairlines (same look as Safety tips) instead of bullets.
+- Profile cards: facts are joined with a no-break space before the dot, so a wrapped line no longer starts with "·".

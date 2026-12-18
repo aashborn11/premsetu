@@ -1,17 +1,33 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = { title: "About us" };
 
+const ABOUT_ART = ["arjun", "aditi", "rohan"];
+
 export default function AboutPage() {
   return (
     <div className="container-narrow max-w-3xl py-12 grid gap-8">
-      <div className="grid gap-3">
-        <h1 className="text-3xl md:text-4xl font-semibold">About PremSetu</h1>
-        <p className="text-lg text-muted">
-          A matrimonial service for families from every community in India. For marriage only: not for dating.
-        </p>
+      <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div className="grid gap-3">
+          <h1 className="text-3xl md:text-4xl font-semibold">About PremSetu</h1>
+          <p className="text-lg text-muted">
+            A matrimonial service for families from every community in India. For marriage only: not for dating.
+          </p>
+        </div>
+        {/* Illustrated sample people (see CREDITS.md), the same arched windows as the home page. */}
+        <figure aria-hidden="true" className="flex items-end gap-2.5 justify-self-start sm:justify-self-end">
+          {ABOUT_ART.map((name, i) => (
+            <span
+              key={name}
+              className={`relative block overflow-hidden rounded-t-full border-4 border-surface outline outline-1 outline-[#c9a24a]/45 shadow-[var(--shadow-card)] ${i === 1 ? "w-24 aspect-[3/5]" : "w-20 aspect-[3/4.3]"}`}
+            >
+              <Image src={`/art/${name}.webp`} alt="" fill sizes="6rem" className="object-cover object-top" />
+            </span>
+          ))}
+        </figure>
       </div>
 
       <section className="grid gap-3" aria-labelledby="why">
@@ -25,15 +41,24 @@ export default function AboutPage() {
 
       <section className="grid gap-3" aria-labelledby="how">
         <h2 id="how" className="text-xl font-semibold">How it works</h2>
-        <ul className="grid gap-2 list-disc pl-5">
-          <li>Anyone can make a free profile, for themselves or, with their agreement, for a son, daughter, brother,
-            sister, relative or friend.</li>
-          <li>Our team reads every profile, every change and every photo before anyone else sees it.</li>
-          <li>Membership is a single payment of {BUSINESS.price}. It never expires and never renews.</li>
-          <li>Members send interest. When both people say yes, each sees the other&apos;s phone number, and the families
-            take it from there.</li>
-          <li>Everything works in English and Hindi.</li>
-        </ul>
+        <ol className="grid gap-4">
+          {[
+            <>Anyone can make a free profile, for themselves or, with their agreement, for a son, daughter, brother,
+              sister, relative or friend.</>,
+            <>Our team reads every profile, every change and every photo before anyone else sees it.</>,
+            <>Membership is a single payment of {BUSINESS.price}. It never expires and never renews.</>,
+            <>Members send interest. When both people say yes, each sees the other&apos;s phone number, and the families
+              take it from there.</>,
+            <>Everything works in English and Hindi.</>,
+          ].map((item, i) => (
+            <li key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 border-t border-line pt-3">
+              <span aria-hidden="true" className="font-display text-xl font-semibold text-saffron-ink leading-snug">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="card p-6 grid gap-2" aria-labelledby="who">
