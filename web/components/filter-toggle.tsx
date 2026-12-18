@@ -29,7 +29,7 @@ export function FilterToggle({ label, summary, count, countLabel, children }: {
           <span className="font-bold flex items-center gap-2">
             {label}
             {count > 0 && (
-              <span className="rounded-full bg-rose text-white text-xs px-2 py-0.5" aria-label={countLabel}>{count}</span>
+              <span className="rounded-full bg-action text-white text-xs px-2 py-0.5" aria-label={countLabel}>{count}</span>
             )}
           </span>
           <span className="text-sm text-muted truncate">{summary}</span>

@@ -1564,3 +1564,7 @@ less text and more taps, real-looking sample photos.
 ## Round 157: swipe left for the next profile (phones)
 - On a phone, a swipe to the left anywhere on a profile opens the next one. The page follows the finger a little, and the "Next profile" card says "or swipe left" on touch screens only.
 - Swipes that start on the photo strip, chips, buttons or form fields, or that are mostly up and down, are ignored, so scrolling is not affected.
+
+## Round 158: small polish
+- On a profile, the box that checks the person against your preferences is now titled "Your preferences" (was "Against what you are looking for"); Hindi "आपकी पसंद".
+- Filled purple dots and badges with white text now use the button colour, so they stay readable in dark mode (home FAQ "+" when open, the More filters count, step numbers).

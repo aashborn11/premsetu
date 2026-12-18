@@ -211,7 +211,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <details key={f.q} className="group card px-5 py-4 open:shadow-[var(--shadow-lift)] transition-shadow">
               <summary className="cursor-pointer font-bold list-none flex justify-between items-center gap-4 [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span aria-hidden="true" className="grid place-items-center size-8 shrink-0 rounded-full bg-sunken text-ink group-open:rotate-45 group-open:bg-rose group-open:text-white transition">+</span>
+                <span aria-hidden="true" className="grid place-items-center size-8 shrink-0 rounded-full bg-sunken text-ink group-open:rotate-45 group-open:bg-action group-open:text-white transition">+</span>
               </summary>
               <p className="mt-3 text-muted">{f.a}</p>
             </details>

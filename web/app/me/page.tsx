@@ -195,7 +195,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                   {x.done ? (
                     <span className="grid place-items-center size-8 rounded-full bg-ok text-white"><Check size={17} strokeWidth={3} aria-hidden="true" /><span className="sr-only">{t("nx.done")}</span></span>
                   ) : (
-                    <span className={`grid place-items-center size-8 rounded-full text-sm font-bold ${i === current ? "bg-rose text-white ring-4 ring-rose-soft" : "bg-sunken text-muted"}`} aria-hidden="true">{i + 1}</span>
+                    <span className={`grid place-items-center size-8 rounded-full text-sm font-bold ${i === current ? "bg-action text-white ring-4 ring-rose-soft" : "bg-sunken text-muted"}`} aria-hidden="true">{i + 1}</span>
                   )}
                   <div className="grid gap-1 content-start pt-1">
                     <h3 className={`font-bold ${x.done ? "text-muted line-through decoration-line-strong" : ""}`}>{x.title}</h3>

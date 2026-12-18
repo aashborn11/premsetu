@@ -146,7 +146,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={qr} alt={t("mem.upiQrAlt", { price, upi: upiId! })} width={200} height={200} className="rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)] justify-self-center" />
                 <div className="grid gap-3 content-start">
-                  <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-rose text-white text-sm font-bold" aria-hidden="true">1</span><span className="min-w-0 [overflow-wrap:anywhere]">{t("mem.upiStep1", { price, upi: upiId! })}</span></p>
+                  <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">1</span><span className="min-w-0 [overflow-wrap:anywhere]">{t("mem.upiStep1", { price, upi: upiId! })}</span></p>
                   {/* Label above value: a long UPI ID gets the full width instead of breaking into pieces. */}
                   <dl className="grid gap-3 rounded-2xl bg-sunken p-4">
                     <div className="grid gap-1">
@@ -162,7 +162,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                 </div>
               </div>
               <div className="grid gap-2">
-                <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-rose text-white text-sm font-bold" aria-hidden="true">2</span><span>{t("mem.upiStep2")}</span></p>
+                <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">2</span><span>{t("mem.upiStep2")}</span></p>
                 <UpiForm lang={lang} />
               </div>
             </>

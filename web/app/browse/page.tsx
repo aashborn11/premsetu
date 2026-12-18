@@ -141,7 +141,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           <nav aria-label={t("browse.seg")} className="justify-self-start inline-flex rounded-full border border-line-strong bg-surface p-1 my-1">
             {segs.map((sg) => (
               <Link key={sg.href} href={sg.href} aria-current={sg.on ? "page" : undefined}
-                className={`rounded-full px-4 min-h-10 inline-flex items-center text-sm font-bold no-underline transition-colors ${sg.on ? "bg-rose text-white" : "text-ink hover:bg-blush"}`}>
+                className={`rounded-full px-4 min-h-10 inline-flex items-center text-sm font-bold no-underline transition-colors ${sg.on ? "bg-action text-white" : "text-ink hover:bg-blush"}`}>
                 {sg.label}
               </Link>
             ))}
@@ -198,7 +198,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         <details open={more} className="group">
           <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex items-center gap-1.5 rounded-full px-2 py-1 -mx-2 text-sm font-semibold text-rose-ink hover:bg-blush w-fit">
             <SlidersHorizontal size={15} aria-hidden="true" />{t("browse.more")}
-            {moreN > 0 && <><span aria-hidden="true" className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-rose text-white text-[0.7rem] font-bold">{moreN}</span><span className="sr-only">({moreN === 1 ? t("browse.filterOn") : t("browse.filtersOn", { n: moreN })})</span></>}
+            {moreN > 0 && <><span aria-hidden="true" className="grid place-items-center min-w-5 h-5 px-1 rounded-full bg-action text-white text-[0.7rem] font-bold">{moreN}</span><span className="sr-only">({moreN === 1 ? t("browse.filterOn") : t("browse.filtersOn", { n: moreN })})</span></>}
             <ChevronDown size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" />
           </summary>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 items-end mt-4">
