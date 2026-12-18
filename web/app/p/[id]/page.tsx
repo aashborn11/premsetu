@@ -228,7 +228,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 <span className="rounded-full ring-4 ring-white/85 rotate-6 shadow-lg"><Avatar id={p.id} name={p.full_name} showPhoto={showPhoto} size={76} alt="" /></span>
               </div>
             )}
-            <h2 id="matched-h" className="text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
+            <h2 id="matched-h" className="scroll-mt-28 text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
             <p className="text-lg text-white/90 max-w-xl">{t("mt.body", { name: first! })}</p>
             {phone && (
               <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-start">

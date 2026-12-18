@@ -1680,3 +1680,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 190: signed-in visitors on How it works and Why PremSetu
 - Members no longer see "Create free profile" there. Step 1 shows a tick and links to editing the profile; the steps open at "find"; the last box offers Browse and My PremSetu.
+
+## Round 191: call a match from any card
+- Cards for people you have matched with now carry a "Call or WhatsApp" button that opens their profile at the number.
