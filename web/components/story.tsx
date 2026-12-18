@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Camera, Check, FileLock2, Globe, House, IdCard, ImageIcon, Laptop, Landmark, PhoneCall, PhoneOff, ShieldBan, Store, Tent, UsersRound } from "lucide-react";
+import { ArrowRight, BadgeCheck, Camera, Check, FileLock2, Globe, House, IdCard, Laptop, Landmark, PhoneCall, Plus, ShieldBan, Store, Tent, UsersRound, X } from "lucide-react";
 import type { T } from "@/lib/i18n-dict";
+import { WhoSees } from "@/components/who-sees";
 
 // The PremSetu story, told in blocks shared by the home page, /how-it-works and /verified.
 // Hard rules for this copy: no names, no contact details, no member data, no prices or figures.
+// Style rule since Round 118: show the short line, put the rest behind a tap.
 
 function More({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -14,35 +16,60 @@ function More({ href, children }: { href: string; children: React.ReactNode }) {
   );
 }
 
-/** Relatives, big websites, local bureaus: what each gets right and what it misses. */
+function Mark({ ok, label }: { ok: boolean; label: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${ok ? "bg-ok-soft text-ok" : "bg-sunken text-muted"}`}>
+      {ok ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : <X size={13} strokeWidth={3} aria-hidden="true" />}
+      <span className={ok ? "" : "line-through decoration-1"}>{label}</span>
+    </span>
+  );
+}
+
+/** Relatives, big websites, local bureaus, PremSetu: trust and choice at a glance. Tap a card for the why. */
 export function ProblemSection({ t }: { t: T }) {
   const items = [
-    { icon: UsersRound, title: t("st.prob1t"), body: t("st.prob1b") },
-    { icon: Globe, title: t("st.prob2t"), body: t("st.prob2b") },
-    { icon: Store, title: t("st.prob3t"), body: t("st.prob3b") },
+    { icon: UsersRound, title: t("st.prob1t"), body: t("st.prob1b"), trust: true, choice: false },
+    { icon: Globe, title: t("st.prob2t"), body: t("st.prob2b"), trust: false, choice: true },
+    { icon: Store, title: t("st.prob3t"), body: t("st.prob3b"), trust: true, choice: false },
   ];
   return (
-    <section className="container-page py-16 md:py-20 grid gap-10" aria-labelledby="problem">
+    <section className="container-page py-16 md:py-20 grid gap-8" aria-labelledby="problem">
       <div className="grid gap-3 max-w-3xl">
         <p className="eyebrow">{t("st.probEyebrow")}</p>
         <h2 id="problem" className="text-3xl sm:text-4xl font-semibold">{t("st.probTitle")}</h2>
       </div>
-      <ul className="grid gap-6 md:grid-cols-3 md:gap-8">
+      <ul className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         {items.map((it) => (
-          <li key={it.title} className="grid gap-2 border-t-2 border-line-strong pt-4 content-start">
-            <p className="flex items-center gap-2 font-bold text-lg">
-              <it.icon size={20} className="text-muted" aria-hidden="true" />{it.title}
-            </p>
-            <p className="text-muted">{it.body}</p>
+          <li key={it.title}>
+            <details className="group h-full rounded-[20px] border border-line bg-surface p-4 sm:p-5 transition open:shadow-[var(--shadow-card)]">
+              <summary className="list-none cursor-pointer grid gap-3 [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 font-bold"><it.icon size={18} className="text-muted shrink-0" aria-hidden="true" />{it.title}</span>
+                  <Plus size={16} aria-hidden="true" className="text-muted shrink-0 group-open:rotate-45 transition" />
+                </span>
+                <span className="flex flex-wrap gap-1.5">
+                  <Mark ok={it.trust} label={t("st.trust")} />
+                  <Mark ok={it.choice} label={t("st.choice")} />
+                </span>
+              </summary>
+              <p className="mt-3 text-sm text-muted">{it.body}</p>
+            </details>
           </li>
         ))}
+        <li className="col-span-2 lg:col-span-1 rounded-[20px] border-2 border-rose bg-rose-soft/50 p-4 sm:p-5 grid gap-3 content-start">
+          <span className="flex items-center gap-2 font-bold text-rose-ink"><BadgeCheck size={18} aria-hidden="true" />PremSetu</span>
+          <span className="flex flex-wrap gap-1.5">
+            <Mark ok label={t("st.trust")} />
+            <Mark ok label={t("st.choice")} />
+          </span>
+          <p className="text-sm text-rose-ink">{t("st.probGap")}</p>
+        </li>
       </ul>
-      <p className="font-display text-2xl sm:text-3xl leading-snug max-w-3xl border-l-4 border-rose pl-5">{t("st.probGap")}</p>
     </section>
   );
 }
 
-/** Setu Verified: the four checks, shown as a certificate-like panel. */
+/** Setu Verified: the four checks inside a certificate-like panel; each opens on tap. */
 export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
   const checks = [
     { icon: IdCard, title: t("st.v1t"), body: t("st.v1b") },
@@ -52,34 +79,27 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
   ];
   return (
     <section className="bg-surface border-y border-line" aria-labelledby="verified">
-      <div className="container-page py-16 md:py-20 grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+      <div className="container-page py-16 md:py-20 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <div className="grid gap-4 content-start">
           <p className="eyebrow">{t("st.verEyebrow")}</p>
           <h2 id="verified" className="text-3xl sm:text-4xl font-semibold">{t("st.verTitle")}</h2>
-          <p className="text-lg text-muted">{t("st.verLead")}</p>
-          <p className="text-sm text-muted border-t border-line pt-4">{t("st.verNever")}</p>
+          <p className="text-muted">{t("st.verLead")}</p>
           {more && <p><More href="/verified">{t("st.verCta")}</More></p>}
         </div>
         {/* A double gold rule, like the border of a printed certificate. */}
         <div className="rounded-[22px] border border-saffron/60 p-1.5">
-          <div className="rounded-[18px] border border-saffron/40 bg-page p-6 sm:p-8 grid gap-6">
-            <p className="flex items-center gap-3">
-              <span className="grid place-items-center size-12 rounded-full border-2 border-saffron/70 text-rose" aria-hidden="true">
-                <BadgeCheck size={26} />
-              </span>
-              <span className="font-display text-2xl font-semibold">{t("st.verEyebrow")}</span>
-            </p>
-            <ul className="grid gap-5 sm:grid-cols-2">
-              {checks.map((c) => (
-                <li key={c.title} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3">
-                  <span className="grid place-items-center size-9 rounded-full bg-rose-soft text-rose" aria-hidden="true"><c.icon size={18} /></span>
-                  <div className="grid gap-1">
-                    <h3 className="font-bold">{c.title}</h3>
-                    <p className="text-muted text-sm">{c.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <div className="rounded-[18px] border border-saffron/40 bg-page p-4 sm:p-6 grid gap-3">
+            {checks.map((c, i) => (
+              <details key={c.title} open={i === 0} className="group rounded-2xl border border-line bg-surface px-4 py-3 open:border-rose/40">
+                <summary className="list-none cursor-pointer flex items-center gap-3 [&::-webkit-details-marker]:hidden">
+                  <span className="icon-tile !size-9 !rounded-full" aria-hidden="true"><c.icon size={17} /></span>
+                  <span className="flex-1 font-bold">{c.title}</span>
+                  <Plus size={18} aria-hidden="true" className="text-muted shrink-0 group-open:rotate-45 transition" />
+                </summary>
+                <p className="mt-2 pl-12 text-sm text-muted">{c.body}</p>
+              </details>
+            ))}
+            <p className="flex gap-2 items-start text-sm text-muted pt-1"><ShieldBan size={16} className="mt-0.5 shrink-0 text-rose" aria-hidden="true" />{t("st.verNever")}</p>
           </div>
         </div>
       </div>
@@ -89,8 +109,8 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
 
 const STEP_LINKS = ["/register", "/verified", "/browse", "/safety", "/register"] as const;
 
-/** The five steps. Short form for the home page; `detailed` adds a paragraph and a link per step. */
-export function StepsSection({ t, detailed = false, title }: { t: T; detailed?: boolean; title: string }) {
+/** The five steps as an accordion: the short line shows, the detail and link open on tap. */
+export function StepsSection({ t, title }: { t: T; title: string }) {
   const steps = ([1, 2, 3, 4, 5] as const).map((n, i) => ({
     title: t(`st.s${n}t`),
     body: t(`st.s${n}b`),
@@ -99,40 +119,28 @@ export function StepsSection({ t, detailed = false, title }: { t: T; detailed?: 
     href: STEP_LINKS[i]!,
   }));
   return (
-    <section className="container-page py-16 md:py-20 grid gap-10" aria-labelledby="steps">
-      <div className="grid gap-3 max-w-2xl">
-        <h2 id="steps" className="text-3xl sm:text-4xl font-semibold">{title}</h2>
-        <p className="text-lg text-muted">{t("st.stepsLead")}</p>
-      </div>
-      <ol className={detailed ? "grid gap-0" : "grid gap-6 md:grid-cols-5 md:gap-6"}>
-        {steps.map((s, i) =>
-          detailed ? (
-            <li key={s.title} id={`step-${i + 1}`} className="scroll-mt-24 grid grid-cols-[3.5rem_minmax(0,1fr)] sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-4 border-t border-line py-7">
-              <span aria-hidden="true" className="font-display text-4xl sm:text-5xl font-semibold leading-none text-saffron-ink">{String(i + 1).padStart(2, "0")}</span>
-              <div className="grid gap-2 max-w-2xl">
-                <h3 className="text-2xl font-semibold">{s.title}</h3>
-                <p className="text-lg">{s.body}</p>
+    <section className="container-page py-12 md:py-16 grid gap-6" aria-labelledby="steps">
+      <h2 id="steps" className="text-3xl sm:text-4xl font-semibold">{title}</h2>
+      <ol className="grid gap-3 max-w-3xl">
+        {steps.map((s, i) => (
+          <li key={s.title} id={`step-${i + 1}`} className="scroll-mt-24">
+            <details open={i === 0} className="group card px-4 py-4 sm:px-5 open:shadow-[var(--shadow-card)]">
+              <summary className="list-none cursor-pointer grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3 [&::-webkit-details-marker]:hidden">
+                <span aria-hidden="true" className="grid place-items-center size-11 rounded-full bg-rose-soft font-display text-xl font-semibold text-rose-ink group-open:bg-action group-open:text-white transition">{i + 1}</span>
+                <span className="grid">
+                  <span className="text-lg font-bold">{s.title}</span>
+                  <span className="text-sm text-muted">{s.body}</span>
+                </span>
+                <Plus size={18} aria-hidden="true" className="text-muted group-open:rotate-45 transition" />
+              </summary>
+              <div className="mt-3 sm:pl-14 grid gap-3 justify-items-start">
                 <p className="text-muted">{s.detail}</p>
-                <p className="pt-1"><More href={s.href}>{s.cta}</More></p>
+                <Link href={s.href} className="btn btn-secondary btn-sm">{s.cta}<ArrowRight size={15} aria-hidden="true" /></Link>
               </div>
-            </li>
-          ) : (
-            <li key={s.title} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 md:grid-cols-1 md:gap-y-3 content-start">
-              <span aria-hidden="true" className="font-display text-4xl md:text-5xl font-semibold leading-none text-saffron-ink">{String(i + 1).padStart(2, "0")}</span>
-              <div className="grid gap-1 md:border-t md:border-line-strong md:pt-3">
-                <h3 className="font-bold text-lg">{s.title}</h3>
-                <p className="text-muted">{s.body}</p>
-              </div>
-            </li>
-          ),
-        )}
+            </details>
+          </li>
+        ))}
       </ol>
-      {!detailed && (
-        <div className="flex flex-wrap gap-3">
-          <Link href="/register" className="btn btn-primary">{t("st.s1c")}<ArrowRight size={18} aria-hidden="true" /></Link>
-          <Link href="/how-it-works" className="btn btn-secondary">{t("st.stepsCta")}</Link>
-        </div>
-      )}
     </section>
   );
 }
@@ -145,14 +153,16 @@ export function RegisterWays({ t }: { t: T }) {
     { icon: Tent, title: t("st.reg3t"), body: t("st.reg3b") },
   ];
   return (
-    <section className="container-page pb-16 md:pb-20 grid gap-6" aria-labelledby="ways">
+    <section className="container-page pb-16 md:pb-20 grid gap-5" aria-labelledby="ways">
       <h2 id="ways" className="text-2xl sm:text-3xl font-semibold">{t("st.regTitle")}</h2>
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-3">
         {ways.map((w) => (
-          <li key={w.title} className="card p-5 grid gap-2 content-start">
-            <w.icon size={22} className="text-rose" aria-hidden="true" />
-            <h3 className="font-bold text-lg">{w.title}</h3>
-            <p className="text-muted">{w.body}</p>
+          <li key={w.title} className="card p-4 flex gap-3 items-start">
+            <span className="icon-tile" aria-hidden="true"><w.icon size={20} /></span>
+            <span className="grid gap-0.5">
+              <span className="font-bold">{w.title}</span>
+              <span className="text-sm text-muted">{w.body}</span>
+            </span>
           </li>
         ))}
       </ul>
@@ -160,21 +170,23 @@ export function RegisterWays({ t }: { t: T }) {
   );
 }
 
-/** Why families meet in person, plus the personal adviser option. */
+/** Why families meet in person, plus the personal adviser option (behind a tap). */
 export function MeetSection({ t, art = ["joseph", "sneha"] }: { t: T; art?: readonly [string, string] }) {
   return (
     <section className="container-page py-16 md:py-20" aria-labelledby="meet">
       <div className="overflow-hidden rounded-[28px] bg-sand grid md:grid-cols-[1.3fr_1fr] items-end gap-6 px-6 pt-10 sm:px-12 sm:pt-14">
-        <div className="grid gap-5 justify-items-start pb-10 sm:pb-14 text-sand-muted">
+        <div className="grid gap-4 justify-items-start pb-10 sm:pb-14 text-sand-muted">
           <p className="eyebrow !text-sand-muted">{t("st.meetEyebrow")}</p>
           <h2 id="meet" className="text-3xl sm:text-4xl font-semibold text-sand-ink">{t("st.meetTitle")}</h2>
           <p className="text-lg max-w-xl">{t("st.meetBody")}</p>
-          <div className="grid gap-2 rounded-[18px] bg-sand-edge/70 p-5 max-w-xl">
-            <h3 className="font-bold text-sand-ink text-lg">{t("st.advT")}</h3>
-            <p>{t("st.advB")}</p>
-            <p className="text-sand-ink"><More href="/contact">{t("st.advCta")}</More></p>
-          </div>
-          <p className="text-sm">{t("st.local")}</p>
+          <details className="group rounded-[18px] bg-sand-edge/70 px-5 py-4 max-w-xl w-full">
+            <summary className="list-none cursor-pointer flex items-center justify-between gap-3 font-bold text-sand-ink [&::-webkit-details-marker]:hidden">
+              {t("st.advT")}
+              <Plus size={18} aria-hidden="true" className="shrink-0 group-open:rotate-45 transition" />
+            </summary>
+            <p className="mt-2">{t("st.advB")}</p>
+            <p className="mt-2 text-sand-ink"><More href="/contact">{t("st.advCta")}</More></p>
+          </details>
         </div>
         <div aria-hidden="true" className="hidden md:grid grid-cols-2 gap-4 items-end self-end">
           {art.map((a, i) => (
@@ -188,35 +200,39 @@ export function MeetSection({ t, art = ["joseph", "sneha"] }: { t: T; art?: read
   );
 }
 
-/** Privacy and consent on the dark plum band. */
-export function PrivacySection({ t, title, lead }: { t: T; title: string; lead: string }) {
+/** Privacy and consent on the dark plum band: the viewer toggle plus the promises as short lines. */
+export function PrivacySection({ t, title }: { t: T; title: string }) {
   const items = [
-    { icon: FileLock2, title: t("st.pvConsentT"), body: t("st.pvConsentB") },
-    { icon: PhoneOff, title: t("home.pv1t"), body: t("home.pv1b") },
-    { icon: ImageIcon, title: t("home.pv2t"), body: t("home.pv2b") },
-    { icon: ShieldBan, title: t("home.pv3t"), body: t("home.pv3b") },
+    { icon: FileLock2, title: t("st.pvConsentT") },
+    { icon: ShieldBan, title: t("home.pv3t") },
+    { icon: Check, title: t("st.pvGov") },
   ];
   return (
     <section className="bg-plum text-white" aria-labelledby="privacy">
-      <div className="container-page py-16 md:py-20 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+      <div className="container-page py-16 md:py-20 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <div className="grid gap-4 content-start">
           <p className="eyebrow !text-[#f0c27a]">{t("home.privacyEyebrow")}</p>
           <h2 id="privacy" className="text-3xl sm:text-4xl font-semibold">{title}</h2>
-          <p className="text-white/80 text-lg">{lead}</p>
-          <p className="flex gap-2 items-start text-white/80 border-t border-white/15 pt-4">
-            <Check size={18} className="mt-1 shrink-0 text-[#f0c27a]" aria-hidden="true" />{t("st.pvGov")}
-          </p>
+          <p className="text-white/80 text-lg">{t("home.ws.lead")}</p>
+          <ul className="grid gap-2">
+            {items.map((p) => (
+              <li key={p.title} className="flex gap-2.5 items-start text-white/85">
+                <p.icon size={18} className="mt-0.5 shrink-0 text-[#f0c27a]" aria-hidden="true" />{p.title}
+              </li>
+            ))}
+          </ul>
           <p className="[&_a]:text-white"><More href="/privacy">{t("st.pvMore")}</More></p>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {items.map((p) => (
-            <li key={p.title} className="grid gap-2 content-start rounded-[20px] bg-white/[0.06] border border-white/10 p-5">
-              <span className="grid place-items-center size-10 rounded-full border border-white/20 text-[#f0c27a]" aria-hidden="true"><p.icon size={19} /></span>
-              <h3 className="font-bold">{p.title}</h3>
-              <p className="text-white/75">{p.body}</p>
-            </li>
-          ))}
-        </ul>
+        <WhoSees
+          l={{
+            title,
+            roles: [t("home.ws.visitor"), t("home.ws.member"), t("home.ws.match")],
+            rows: [t("home.ws.r1"), t("home.ws.r2"), t("home.ws.r3"), t("home.ws.r4")],
+            shown: t("home.ws.shown"),
+            hidden: t("home.ws.hidden"),
+            photoNote: t("home.ws.photoNote"),
+          }}
+        />
       </div>
     </section>
   );
@@ -226,14 +242,14 @@ export function PrivacySection({ t, title, lead }: { t: T; title: string; lead: 
 export function FinalCta({ t, title, body }: { t: T; title?: string; body?: string }) {
   return (
     <section className="container-page pb-16 md:pb-20">
-      <div className="rounded-[28px] border-2 border-rose bg-surface shadow-[var(--shadow-lift)] p-8 sm:p-12 grid gap-5 justify-items-start">
+      <div className="rounded-[28px] bg-brand-deep text-white p-8 sm:p-12 grid gap-4 justify-items-start">
+        <p className="font-display text-xl text-[#f0c27a]" lang="hi">रिश्तों का प्रेम सेतु</p>
         <h2 className="text-3xl sm:text-4xl font-semibold">{title ?? t("st.finalTitle")}</h2>
-        <p className="text-lg text-muted max-w-2xl">{body ?? t("st.finalBody")}</p>
+        {body !== "" && <p className="text-lg text-white/80 max-w-2xl">{body ?? t("st.finalBody")}</p>}
         <div className="flex flex-wrap gap-3">
-          <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
-          <Link href="/browse" className="btn btn-secondary btn-lg">{t("home.ctaLook")}</Link>
+          <Link href="/register" className="btn btn-on-dark btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/browse" className="btn btn-lg border-white/40 text-white hover:bg-white/10">{t("home.ctaLook")}</Link>
         </div>
-        <p className="font-display text-xl text-rose" lang="hi">रिश्तों का प्रेम सेतु</p>
       </div>
     </section>
   );

@@ -1357,3 +1357,13 @@ less text and more taps, real-looking sample photos.
 - **Blocked: photo-real sample portraits.** No image generator this session can reach works (Higgsfield has no credits,
   the Vercel AI Gateway refused the credential, other image hosts are blocked here). Sample profiles keep the drawn
   portraits. Real people's photos are never used as sample members.
+
+## Round 119: How it works and Why PremSetu, tap instead of read
+- /how-it-works: the five steps are an accordion (step 1 open); each shows its one-line summary, and the detail and its
+  link open on tap. The three ways to register are compact icon rows. The adviser box in "meet in person" opens on tap.
+- /verified ("Why PremSetu"): the problem is now four small cards (relatives, big websites, local bureaus, PremSetu)
+  with Trust / Choice marks; tap one for the why. The four checks open one at a time inside the gold certificate. The
+  privacy band uses the same Visitor / Member / Match toggle as the home page, with three short promise lines.
+- Closing panel on story pages is the purple band from the home page.
+- Footer logo: the white disc behind the emblem was sized from the column width (percent padding) and came out huge on
+  phones; it now takes padding from the logo size.

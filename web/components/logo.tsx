@@ -20,7 +20,8 @@ export function PremSetuMark({ size = 32, className = "", disc = false }: { size
   return (
     <span
       aria-hidden="true"
-      className={`ps-mark inline-grid place-items-center shrink-0 ${disc ? "rounded-full bg-white p-[12%] shadow-sm" : ""} ${className}`}
+      className={`ps-mark inline-grid place-items-center shrink-0 ${disc ? "rounded-full bg-white shadow-sm" : ""} ${className}`}
+      style={disc ? { padding: Math.round(size * 0.14) } : undefined}
     >
       {img}
     </span>

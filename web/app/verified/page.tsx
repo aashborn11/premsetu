@@ -21,7 +21,7 @@ export default async function VerifiedPage() {
       <ProblemSection t={t} />
       <VerifiedSection t={t} more={false} />
       <MeetSection t={t} />
-      <PrivacySection t={t} title={t("st.privacyTitle")} lead={t("home.privacyLead")} />
+      <PrivacySection t={t} title={t("st.privacyTitle")} />
       <div className="pt-16 md:pt-20" />
       <FinalCta t={t} />
     </>
