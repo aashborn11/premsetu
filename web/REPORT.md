@@ -1420,3 +1420,10 @@ less text and more taps, real-looking sample photos.
   A real database (`DATABASE_URL` or Supabase mode) never reads or writes this cookie.
 - Checked the restore query on the demo database: allowed people come back, a profile the account may not save is skipped.
 - Other demo writes (interests, profile edits) still live per instance; the demo banner already says changes get wiped.
+
+## Round 127: a shorter Account and privacy page
+- `/me/account` showed eight open boxes and a jump bar. Now the settings people change sit on top (who sees my photo,
+  emails, light/dark), and five rarely used parts are tap-to-open rows with a one-line hint: Who sees what, Blocked
+  (shows the count), Password, Download my data, Delete account (red icon). The jump bar is gone because the page fits.
+- Old links still land: `#photo-vis` and `#email` are open sections, and `#who`, `#blocked`, `#pw`, `#mydata`, `#del` sit on the rows.
+- English and Hindi.

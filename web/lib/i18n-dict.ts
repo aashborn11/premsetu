@@ -919,6 +919,11 @@ const en = {
   "cmp.lock": "Members also see education, height, family and more here.",
   "cmp.need2": "Pick at least two people.",
   "cmp.max": "Only the first three are shown.",
+  "ac.whoHint": "Tap to see what each person can see",
+  "ac.blockedN": "{n} blocked",
+  "cp.hint": "Change it any time",
+  "md.hint": "Everything we keep, in one file",
+  "ac.deleteHint": "This can't be undone",
 };
 
 export type Key = keyof typeof en;
@@ -1831,6 +1836,11 @@ const hi: Record<Key, string> = {
   "cmp.lock": "सदस्य यहाँ पढ़ाई, लंबाई, परिवार और भी बहुत कुछ देखते हैं।",
   "cmp.need2": "कम से कम दो लोग चुनें।",
   "cmp.max": "सिर्फ़ पहले तीन दिखाए गए हैं।",
+  "ac.whoHint": "टैप करें, देखें कौन क्या देख सकता है",
+  "ac.blockedN": "{n} ब्लॉक",
+  "cp.hint": "कभी भी बदलें",
+  "md.hint": "हमारे पास जो कुछ है, एक फ़ाइल में",
+  "ac.deleteHint": "यह वापस नहीं हो सकता",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

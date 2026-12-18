@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/empty-state";
-import { Download, EyeOff, Globe, HeartHandshake, ShieldCheck, Users } from "lucide-react";
+import { Ban, ChevronDown, Download, Eye, EyeOff, Globe, HeartHandshake, KeyRound, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getEmailPrefs, getMyProfile, myBlocks } from "@/lib/data";
@@ -31,32 +32,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <Link href="/me" className="text-sm">{t("common.back")}</Link>
         <h1 className="text-3xl font-semibold">{t("me.account")}</h1>
       </div>
-
-      {/* Jump bar (as in the profile editor): every setting one tap away on a long phone page. */}
-      <nav aria-label={t("ed.jump")} className="sticky top-[4.25rem] z-20 -mx-1 px-1 py-2 bg-page/90 backdrop-blur flex gap-2 overflow-x-auto">
-        {([["who", t("ac.jWho")], ...(me ? [["photo-vis", t("ac.jPhoto")], ["email", t("ac.jEmail")]] : []), ["blocked", t("ac.jBlocked")], ["look", t("ac.jLook")],
-          ["pw", t("cp.title")], ["mydata", t("ac.jData")], ["del", t("ac.jDelete")]] as [string, string][]).map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="chip chip-sm shrink-0 no-underline text-ink">{label}</a>
-        ))}
-      </nav>
-
-      <section className="card p-6 grid gap-3" aria-labelledby="who">
-        <h2 id="who" className="font-semibold text-lg scroll-mt-12">{t("ac.who")}</h2>
-        <dl className="grid gap-4">
-          {([
-            [Globe, t("ac.anyone"), t("ac.anyoneD")],
-            [Users, t("ac.members"), `${vis === "matches" ? t("ac.membersDMatches") : t("ac.membersD")} ${t("ac.activeD")}`],
-            [HeartHandshake, t("ac.matches"), t("ac.matchesD")],
-            [EyeOff, t("ac.never"), t("ac.neverD")],
-          ] as const).map(([Icon, term, desc]) => (
-            <div key={term} className="grid gap-0.5">
-              <dt className="flex items-center gap-3 font-semibold"><span className="icon-tile size-9 rounded-xl shrink-0"><Icon size={17} aria-hidden="true" /></span>{term}</dt>
-              <dd className="text-sm text-muted pl-12">{desc}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-muted text-sm">{t("ac.signedA", { email: v.email })} <Link href="/me">{t("me.title")}</Link>.</p>
-      </section>
 
       {me && (
         <section className="card p-6 grid gap-3" aria-labelledby="photo-vis">
@@ -123,26 +98,79 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <ThemePicker initial={theme} legend={t("th.title")} labels={{ auto: t("th.auto"), light: t("th.light"), dark: t("th.dark") }} />
       </section>
 
-      <section className="card p-6 grid gap-3" aria-labelledby="pw">
-        <h2 id="pw" className="font-semibold text-lg scroll-mt-12">{t("cp.title")}</h2>
-        <PasswordForm lang={lang} />
-        <p className="text-sm text-muted">{t("cp.forgot")}</p>
-      </section>
 
-      <section className="card p-6 grid gap-3" aria-labelledby="mydata">
-        <h2 id="mydata" className="font-semibold text-lg scroll-mt-12">{t("md.title")}</h2>
-        <p className="text-muted">{t("md.body")}</p>
-        {/* A plain link: the browser saves the file. Not a <Link>, which would try to render it as a page. */}
-        <a href="/api/my-data" download className="btn btn-secondary justify-self-start">
-          <Download size={16} aria-hidden="true" />{t("md.button")}
-        </a>
-      </section>
+      {/* Things people rarely need: one tap opens each, so the page is short. */}
+      <div className="grid gap-2">
+        <Fold id="who" icon={Eye} title={t("ac.who")} hint={t("ac.whoHint")}>
+          <dl className="grid gap-4">
+            {([
+              [Globe, t("ac.anyone"), t("ac.anyoneD")],
+              [Users, t("ac.members"), `${vis === "matches" ? t("ac.membersDMatches") : t("ac.membersD")} ${t("ac.activeD")}`],
+              [HeartHandshake, t("ac.matches"), t("ac.matchesD")],
+              [EyeOff, t("ac.never"), t("ac.neverD")],
+            ] as const).map(([Icon, term, desc]) => (
+              <div key={term} className="grid gap-0.5">
+                <dt className="flex items-center gap-3 font-semibold"><span className="icon-tile size-9 rounded-xl shrink-0"><Icon size={17} aria-hidden="true" /></span>{term}</dt>
+                <dd className="text-sm text-muted pl-12">{desc}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-muted text-sm">{t("ac.signedA", { email: v.email })} <Link href="/me">{t("me.title")}</Link>.</p>
+        </Fold>
 
-      <section className="card p-6 grid gap-3 border-bad/30" aria-labelledby="del">
-        <h2 id="del" className="font-semibold text-lg scroll-mt-12">{t("ac.delete")}</h2>
-        <p>{t("ac.deleteBody")}</p>
-        <DeleteForm lang={lang} />
-      </section>
+        <Fold id="blocked" icon={Ban} title={t("ac.blocked")} hint={blocks.length ? t("ac.blockedN", { n: blocks.length }) : t("empty.blockedTitle")}>
+          {blocks.length === 0 ? (
+            <EmptyState compact icon={ShieldCheck} title={t("empty.blockedTitle")}>{t("empty.blockedBody")}</EmptyState>
+          ) : (
+            <ul className="divide-y divide-line">
+              {blocks.map((b) => (
+                <li key={b.id} className="flex items-center justify-between gap-3 py-2">
+                  <span>{b.name} <span className="text-sm text-muted">· {t("ac.since", { date: new Date(b.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" }) })}</span></span>
+                  <form action={unblockAction}>
+                    <input type="hidden" name="id" value={b.id} />
+                    <SubmitButton className="btn btn-quiet" pending="…">{t("ac.unblock")}</SubmitButton>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Fold>
+
+        <Fold id="pw" icon={KeyRound} title={t("cp.title")} hint={t("cp.hint")}>
+          <PasswordForm lang={lang} />
+          <p className="text-sm text-muted">{t("cp.forgot")}</p>
+        </Fold>
+
+        <Fold id="mydata" icon={Download} title={t("md.title")} hint={t("md.hint")}>
+          <p className="text-muted">{t("md.body")}</p>
+          {/* A plain link: the browser saves the file. Not a <Link>, which would try to render it as a page. */}
+          <a href="/api/my-data" download className="btn btn-secondary justify-self-start">
+            <Download size={16} aria-hidden="true" />{t("md.button")}
+          </a>
+        </Fold>
+
+        <Fold id="del" icon={Trash2} title={t("ac.delete")} hint={t("ac.deleteHint")} danger>
+          <p>{t("ac.deleteBody")}</p>
+          <DeleteForm lang={lang} />
+        </Fold>
+      </div>
     </div>
+  );
+}
+
+/** A settings row that opens on tap. The id stays on the box so old links (#pw, #del) still land here. */
+function Fold({ id, icon: Icon, title, hint, danger, children }: { id: string; icon: LucideIcon; title: string; hint: string; danger?: boolean; children: ReactNode }) {
+  return (
+    <details id={id} className={`card group scroll-mt-24 ${danger ? "border-bad/30" : ""}`}>
+      <summary className="flex items-center gap-3 px-5 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <span className={`icon-tile size-9 rounded-xl shrink-0 ${danger ? "text-bad" : ""}`}><Icon size={17} aria-hidden="true" /></span>
+        <span className="grid flex-1 min-w-0">
+          <h2 className="font-semibold">{title}</h2>
+          <span className="text-sm text-muted truncate">{hint}</span>
+        </span>
+        <ChevronDown size={18} aria-hidden="true" className="text-muted shrink-0 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="grid gap-3 px-5 pb-5">{children}</div>
+    </details>
   );
 }
