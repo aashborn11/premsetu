@@ -13,7 +13,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { MeTabs } from "@/components/me-tabs";
-import { Bookmark, Camera, Check, Eye, EyeOff, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Camera, Check, Eye, EyeOff, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
@@ -449,7 +449,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               <p className="text-muted truncate">{v.email}</p>
             </div>
             {[
-              { href: "/me/saved", label: t("me.shortlist"), Icon: Bookmark },
+              { href: "/me/saved", label: t("me.shortlist"), Icon: Heart },
               { href: "/me/account", label: t("me.account"), Icon: UserCog },
               { href: "/safety", label: t("me.safety"), Icon: Shield },
             ].map(({ href, label, Icon }) => (

@@ -1,4 +1,4 @@
-import { Bookmark, BookmarkCheck } from "lucide-react";
+import { Heart } from "lucide-react";
 import { toggleSavedAction } from "@/app/actions";
 import { getT } from "@/lib/i18n";
 import { SubmitButton } from "./submit-button";
@@ -11,7 +11,7 @@ export async function SaveButton({ id, saved, className = "btn btn-secondary" }:
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="save" value={saved ? "0" : "1"} />
       <SubmitButton className={className} pending={saved ? t("common.removing") : t("common.saving")}>
-        {saved ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}
+        <Heart size={18} aria-hidden="true" fill={saved ? "currentColor" : "none"} className={saved ? "text-rose" : undefined} />
         {saved ? t("p.saved") : t("p.save")}
       </SubmitButton>
     </form>

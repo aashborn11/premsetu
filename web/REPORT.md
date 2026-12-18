@@ -1647,3 +1647,6 @@ less text and more taps, real-looking sample photos.
 ## Round 180: shorter empty states and match message
 - Shortlist empty state: one line ("Tap the heart on any card…"). The page already says only you see the list, so the repeat is gone.
 - Shorter text for: no suggestions left, no interest sent yet, profile waiting for checks, and the "It's a match" message. English and Hindi.
+
+## Round 181: one sign for "save"
+- The shortlist used a bookmark on the profile button, the dashboard link and the empty list, but a heart on cards and in the tab bar. It's a heart everywhere now; the profile button's heart fills in rose once saved.
