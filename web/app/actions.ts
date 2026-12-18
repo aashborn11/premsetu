@@ -345,6 +345,7 @@ export async function answerInterestAction(fd: FormData) {
   const from = await answerInterest(v.id, id.data, accept);
   if (accept && from) after(() => notifySafely("match", from, v.id));
   revalidatePath("/me");
+  if (from) revalidatePath(`/p/${from}`);
   // The match moment: straight to their profile, where the number now shows.
   if (accept && from) redirect(`/p/${from}?matched=1`);
 }

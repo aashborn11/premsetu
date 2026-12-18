@@ -386,7 +386,9 @@ export type InterestState = "none" | "sent" | "received" | "matched" | "declined
 
 export type ProfileView =
   | { kind: "full"; profile: Profile; phone: string | null; interest: InterestState; interestId: string | null; note: string | null; saved: boolean }
-  | { kind: "card"; card: Card; saved: boolean };
+  | { kind: "card"; card: Card; saved: boolean;
+      /** Their interest in the viewer, still waiting for an answer (so it can be answered right here). */
+      received: { id: string; note: string | null } | null };
 
 export async function viewProfile(viewer: Viewer | null, id: string): Promise<ProfileView | null> {
   if (viewer) await restoreDemoShortlist(viewer.id);
@@ -414,7 +416,12 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
          from public.profile_cards where id = $1`,
       [id],
     );
-    return card ? { kind: "card", card, saved: viewer ? await isSaved(q, id) : false } : null;
+    if (!card) return null;
+    const [r] = viewer
+      ? await q<{ id: string; note: string | null }>(
+          `select id, note from public.interests where from_id = $1 and to_id = auth.uid() and status = 'pending' limit 1`, [id])
+      : [];
+    return { kind: "card", card, saved: viewer ? await isSaved(q, id) : false, received: r ?? null };
   });
 }
 

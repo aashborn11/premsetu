@@ -110,6 +110,22 @@ export default async function ProfilePage({ params, searchParams }: {
             <div className="flex flex-wrap gap-2"><SaveButton id={c.id} saved={view.saved} />
               <ShareButton path={`/p/${c.id}`} label={t("share.btn")} text={t("share.text", { name: c.name })} copied={t("share.copied")} wa={t("share.wa")} /></div>
           )}
+          {view.received && (
+            <section className="card p-5 grid gap-3 border-t-4 border-t-rose" aria-labelledby="rcv-h">
+              <h2 id="rcv-h" className="font-sans tracking-normal text-lg font-bold flex gap-2 items-center">
+                <HeartHandshake size={19} className="text-rose shrink-0" aria-hidden="true" />{t("p.receivedT", { name: c.name })}
+              </h2>
+              {view.received.note && (
+                <blockquote className="quote whitespace-pre-line [overflow-wrap:anywhere]"><span className="sr-only">{t("p.theirNote")}: </span>{view.received.note}</blockquote>
+              )}
+              <p className="text-sm text-muted">{t("p.receivedBody")}</p>
+              <form action={answerInterestAction} className="grid grid-cols-2 gap-2 sm:max-w-md">
+                <input type="hidden" name="id" value={view.received.id} />
+                <SubmitButton name="answer" value="accept" className="btn btn-primary"><Heart size={17} aria-hidden="true" />{t("common.accept")}</SubmitButton>
+                <ConfirmButton name="answer" value="decline" confirm={t("common.declineSure")} pending={t("common.sending")}>{t("common.decline")}</ConfirmButton>
+              </form>
+            </section>
+          )}
           <div className="card p-6 grid gap-4">
             <h2 className="text-[1.4rem] font-semibold flex gap-2 items-center"><Lock size={18} className="text-rose shrink-0" aria-hidden="true" />{t("p.fullFor")}</h2>
             <div className="grid gap-2">

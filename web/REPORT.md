@@ -1636,3 +1636,7 @@ less text and more taps, real-looking sample photos.
 ## Round 177: less to read at the top of browse, every religion in view
 - Browse (visitors): removed the sentence above the filters. Each card already says photos are for members, and the card at the end of the list asks them to sign up, so the first profiles now start higher on a phone.
 - Home quick search: the religion choices wrap onto a second line instead of sliding sideways with no sign that more exist, so every community shows at once.
+
+## Round 178: answer an interest from the person's own page
+- Someone who isn't a member yet and opens the profile of a person who sent them interest now sees "{name} is interested in you", their note, and Accept and Decline on that page. Before, the page showed only the locked profile, so they had to go back to their dashboard to answer.
+- After an answer, that profile page refreshes too.
