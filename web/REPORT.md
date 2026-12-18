@@ -1560,3 +1560,7 @@ less text and more taps, real-looking sample photos.
 
 ## Round 156: "More filters" fold matches the rest of the site
 - The Browse "More filters" fold now has the same chevron and filter icon as the other folds, and a small count when any of its filters are on, so you can see at a glance that something hidden is filtering the list.
+
+## Round 157: swipe left for the next profile (phones)
+- On a phone, a swipe to the left anywhere on a profile opens the next one. The page follows the finger a little, and the "Next profile" card says "or swipe left" on touch screens only.
+- Swipes that start on the photo strip, chips, buttons or form fields, or that are mostly up and down, are ignored, so scrolling is not affected.

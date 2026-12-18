@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SwipeNext } from "@/components/swipe-next";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
@@ -165,7 +166,7 @@ export default async function ProfilePage({ params, searchParams }: {
 
   return (
     <div className="container-page py-8 md:py-10 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_21rem] items-start">
-      <article className="grid gap-6">
+      <article id="profile-main" className="grid gap-6">
         {viewer && !own && <RecordView viewer={viewer.id} seen={{ id: p.id, name: p.full_name, age: p.age, city: p.city ?? "" }} />}
         {matched === "1" && interest === "matched" && (
           <section className="relative overflow-hidden rounded-[24px] bg-brand-deep text-white p-6 md:p-8 grid gap-3 shadow-glow" aria-labelledby="matched-h" role="status">
@@ -358,12 +359,13 @@ export default async function ProfilePage({ params, searchParams }: {
           <Link href={`/p/${next.id}`} className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
             <span className="portrait pt-ink grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium" style={toneVars(next.id)} aria-hidden="true">{initialsOf(next.name)}</span>
             <span className="grid min-w-0 flex-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}<span className="hidden pointer-coarse:inline normal-case tracking-normal font-medium"> · {t("p.swipe")}</span></span>
               <span className="truncate font-semibold">{next.name.split(" ")[0]}, {next.age}{next.city ? ` · ${next.city}` : ""}</span>
             </span>
             <ArrowRight size={20} className="shrink-0 text-rose-ink transition-transform group-hover/next:translate-x-0.5" aria-hidden="true" />
           </Link>
         )}
+        {next && <SwipeNext href={`/p/${next.id}`} targetId="profile-main" />}
       </article>
 
       {/* Phones: the next step stays in reach while reading (the full form is lower down). */}
