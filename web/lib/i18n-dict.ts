@@ -932,6 +932,7 @@ const en = {
   "pf.no": "outside what you set",
   "pf.edit": "Change",
   "pr.quickAge": "Quick age ranges",
+  "ed.changePhoto": "Change photo",
 };
 
 export type Key = keyof typeof en;
@@ -1857,6 +1858,7 @@ const hi: Record<Key, string> = {
   "pf.no": "आपकी पसंद से बाहर",
   "pf.edit": "बदलें",
   "pr.quickAge": "झटपट उम्र चुनें",
+  "ed.changePhoto": "फ़ोटो बदलें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

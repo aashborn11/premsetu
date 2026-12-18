@@ -1446,3 +1446,9 @@ less text and more taps, real-looking sample photos.
 
 - Profile page: the preferences check from Round 129 now sits inside the "What you have in common" card as a second row, so it is one card, not two. The "n of m fit" count only shows when there is more than one thing to check. Chips that fit are solid; ones outside your settings are dashed with a cross.
 - /me/preferences: five one-tap age ranges (21–25, 25–30, 28–33, 30–35, 35–45) under the two age dropdowns. Tapping one sets both, marks itself as picked and updates the live "people who fit" count.
+
+## Round 131: profile editor, last two long blocks folded
+
+- Prompts: each answered question folds to one row with the question and the start of the answer. Empty slots, and any with an error, stay open.
+- Photo: with a photo already up, the large picker now waits behind a "Change photo" button beside "Remove photo". Members without a photo still see the picker straight away.
+- Checked live in light mode, English, phone size: the editor is now photo, five summary rows and three prompt rows.

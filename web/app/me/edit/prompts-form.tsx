@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { savePromptsAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
@@ -26,7 +27,16 @@ export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }
         const q = val(`q${i}`, prompts[i]?.q ?? "");
         const a = val(`a${i}`, prompts[i]?.a ?? "");
         return (
-          <fieldset key={i} className="rounded-2xl border border-line bg-page p-4 grid gap-2">
+          // An answered question folds to one row (question and the start of the answer); empty or wrong ones stay open.
+          <details key={i} open={!q || !a.trim() || !!err(`q${i}`) || !!err(`a${i}`)} className="group rounded-2xl border border-line bg-page">
+          <summary className="flex items-center gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <span className="grid min-w-0 flex-1">
+              <span className="font-semibold truncate">{q ? t(`pq.${q}` as Key) : t("pq.slot", { n: i + 1 })}</span>
+              <span className={`text-sm truncate ${a.trim() ? "text-muted" : "text-warn"}`}>{a.trim() || t("ed.notSet")}</span>
+            </span>
+            <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <fieldset className="px-4 pb-4 grid gap-2">
             <legend className="sr-only">{t("pq.slot", { n: i + 1 })}</legend>
             <label htmlFor={`q${i}`} className="sr-only">{t("pq.question")}</label>
             <select id={`q${i}`} name={`q${i}`} defaultValue={q} className="input font-semibold"
@@ -49,6 +59,7 @@ export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }
             <ContactWarning show={!!bad[i] && !err(`a${i}`)} id={`a${i}-live`} text={t("err.contact")} />
             {err(`a${i}`) && <p id={`a${i}-err`} className="error">{err(`a${i}`)}</p>}
           </fieldset>
+          </details>
         );
       })}
       <div className="flex flex-wrap items-center gap-3">
