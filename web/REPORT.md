@@ -1643,3 +1643,7 @@ less text and more taps, real-looking sample photos.
 
 ## Round 179: no empty circle while your photo loads
 - The header pill shows your initial, and the phone Profile tab shows the person icon, underneath your photo. Before, both showed an empty circle for a few seconds while the photo loaded (seen on Arjun's account).
+
+## Round 180: shorter empty states and match message
+- Shortlist empty state: one line ("Tap the heart on any card…"). The page already says only you see the list, so the repeat is gone.
+- Shorter text for: no suggestions left, no interest sent yet, profile waiting for checks, and the "It's a match" message. English and Hindi.
