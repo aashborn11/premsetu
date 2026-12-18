@@ -88,7 +88,7 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
         <E k="about" />
       </fieldset>
 
-      <div className="sticky bottom-[4.6rem] md:bottom-0 z-10 -mx-5 md:-mx-7 px-5 md:px-7 py-4 bg-surface/95 backdrop-blur border-t border-line rounded-b-[20px]">
+      <div className="sticky bottom-[4.6rem] lg:bottom-0 z-10 -mx-5 md:-mx-7 px-5 md:px-7 py-4 bg-surface/95 backdrop-blur border-t border-line rounded-b-[20px]">
         <SubmitButton className="btn btn-primary w-full sm:w-auto" pending={t("common.saving")}>{t("ed.save")}</SubmitButton>
       </div>
     </form>

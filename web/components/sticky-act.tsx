@@ -16,7 +16,7 @@ export function StickyAct({ targetId, children }: { targetId: string; children: 
   }, [targetId]);
   return (
     <div data-sticky-act={away ? "away" : "shown"} inert={away}
-         className={`lg:hidden fixed inset-x-0 bottom-[4.6rem] md:bottom-6 z-20 px-4 pointer-events-none flex justify-center transition-[opacity,translate] duration-200 motion-reduce:transition-none ${away ? "opacity-0 translate-y-4" : ""}`}>
+         className={`lg:hidden fixed inset-x-0 bottom-[4.6rem] z-20 px-4 pointer-events-none flex justify-center transition-[opacity,translate] duration-200 motion-reduce:transition-none ${away ? "opacity-0 translate-y-4" : ""}`}>
       {children}
     </div>
   );

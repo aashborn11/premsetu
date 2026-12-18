@@ -1120,3 +1120,9 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Looked at /me, /browse and a profile at 768px: the layouts hold.
 - Profile page on tablets: the floating "Send interest" no longer hovers about 75px up, where a tab bar would be (tablets have none). It sits 24px from the bottom, centred, at most 28rem wide.
 - The menu button shows a rose dot (and says so in its label) when an interest is waiting for an answer. Tablets have no tab bar and now use the menu (Round 94), so without it the "1 waiting" badge was hidden until the menu was opened.
+
+## Round 96: tablets get the app layout
+- Below 1024px, signed in, PremSetu now acts as one app: compact header menu (Round 94) plus the bottom tab bar (For you · Browse · Saved · Profile), now shown on tablets too and centred at most 36rem wide. Before this, tablets had neither tabs nor header links.
+- Everything placed above the tab bar follows the same `lg` breakpoint: the floating "Send interest", the editor's sticky Save bar, toasts.
+- Round 95's menu dot is gone again: the "For you" tab badge already shows waiting interests wherever the menu is used.
+- web/CLAUDE.md updated (the tab bar shows below `lg`). e2e 48/48.

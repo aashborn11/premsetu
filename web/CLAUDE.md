@@ -106,7 +106,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   Server actions accept 6 MB (`next.config.ts`) so the no-JavaScript path still works; `savePhoto` keeps its 5 MB check.
 - People without a visible photo get `<Portrait>` (gradient + initials, same colours per id); every person
   in a list uses the one photo-first card (`SuggestionCard`, wrapped by `ProfileCard`).
-- Phones, signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`).
+- Phones and tablets (below `lg`, 1024px), signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`); the header uses the compact menu there too.
 - Plain English copy, short sentences. Legal pages keep their full formal text.
 - All-community positioning: never single out a caste, religion or region.
 - Forms: `useActionState` + server action + Zod; use `useFormKey(state)` on any form with

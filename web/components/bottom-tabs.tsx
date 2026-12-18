@@ -15,14 +15,14 @@ export function BottomTabs({ tabs, label, waiting, waitingText }: { tabs: Tab[];
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <>
-      <div className="h-20 md:hidden" aria-hidden="true" />
+      <div className="h-20 lg:hidden" aria-hidden="true" />
       <nav
         aria-label={label}
         data-tabbar
         style={{ viewTransitionName: "tab-bar" }}
-        className="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className={`grid ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-2"}`}>
+        <ul className={`grid mx-auto max-w-xl ${tabs.length === 4 ? "grid-cols-4" : "grid-cols-2"}`}>
           {tabs.map((tab) => {
             const Icon = ICONS[tab.icon];
             const on = tab.href === active;

@@ -26,7 +26,7 @@ export function Toaster() {
     return () => window.removeEventListener("ps-toast", on);
   }, []);
   return (
-    <div role="status" aria-live="polite" className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6 z-[60] flex justify-center px-4 pointer-events-none">
+    <div role="status" aria-live="polite" className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-6 z-[60] flex justify-center px-4 pointer-events-none">
       {cur && (
         <div key={cur.n} data-toast="" className="toast pointer-events-auto flex items-center gap-3 rounded-full bg-plum text-white border border-white/10 pl-4 pr-2 py-2 shadow-[0_10px_30px_rgb(30_10_20/0.3)] max-w-md">
           <CheckCircle2 size={18} aria-hidden="true" className="text-[#7fd6b6] shrink-0" />
