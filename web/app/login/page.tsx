@@ -7,6 +7,8 @@ import { translator } from "@/lib/i18n-dict";
 import { isDemo } from "@/lib/env";
 import { DemoAccounts } from "./demo-accounts";
 import { AuthShell } from "@/components/auth-shell";
+import { AuthSync } from "@/components/auth-sync";
+import { hasStaleSession } from "@/lib/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -16,15 +18,19 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
   const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/me";
+  // Signed-in people never see the login form: straight on to where they were going (My PremSetu by default).
   if (await currentViewer()) redirect(safe);
+  const lost = isDemo() && (await hasStaleSession());
   const lang = await getLang();
   const t = translator(lang);
   return (
     <AuthShell t={t}>
+      <AuthSync signedIn={false} />
       <div className="grid gap-1">
         <h1 className="text-4xl font-semibold">{t("auth.welcome")}</h1>
         <p className="text-muted">{t("auth.loginLead")}</p>
       </div>
+      {lost && <p className="notice notice-info" role="status">{t("demo.lost")}</p>}
       {isDemo() && <DemoAccounts t={t} />}
       {isDemo() && (
         <p className="flex items-center gap-3 text-muted text-sm before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t("demo.or")}</p>

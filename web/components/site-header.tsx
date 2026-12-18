@@ -57,7 +57,7 @@ export async function SiteHeader() {
   const themer = <ThemeToggle darkLabel={t("theme.toDark")} lightLabel={t("theme.toLight")} />;
 
   return (
-    <header style={{ viewTransitionName: "site-header" }} className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
+    <header data-signed-in={v ? "1" : "0"} style={{ viewTransitionName: "site-header" }} className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
       <div className="container-page flex h-[4.25rem] items-center gap-4">
         <Link href="/" aria-label="PremSetu home" className="no-underline text-ink shrink-0">
           <Logo />

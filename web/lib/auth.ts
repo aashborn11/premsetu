@@ -97,6 +97,17 @@ export async function getUser(): Promise<SessionUser | null> {
   return row && sessionValid(c, row.encrypted_password) ? { id: row.id, email: row.email } : null;
 }
 
+/**
+ * True when the browser still carries a sign-in cookie that no longer opens an account here.
+ * On the demo site this happens when the account was created on another demo server, or before
+ * the demo restarted (its database is in memory). The login page says so instead of looking broken.
+ */
+export async function hasStaleSession(): Promise<boolean> {
+  if (env().PREMSETU_MODE === "supabase") return false;
+  if (!(await cookies()).get(COOKIE)?.value) return false;
+  return !(await getUser());
+}
+
 export async function requireUser(next = "/me"): Promise<SessionUser> {
   const user = await getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
