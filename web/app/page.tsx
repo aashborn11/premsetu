@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, EyeOff, HeartHandshake, ImageIcon, PhoneOff, ShieldBan, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, EyeOff, HeartHandshake, ImageIcon, PhoneOff, Search, ShieldBan, Sparkles, UserPlus } from "lucide-react";
 import { browse, savedIds } from "@/lib/data";
 import { currentViewer } from "@/lib/session";
 import { ProfileCard } from "@/components/profile-card";
@@ -7,8 +7,11 @@ import { Portrait } from "@/components/portrait";
 import { PremSetuMark } from "@/components/logo";
 import { getT } from "@/lib/i18n";
 import { relLabel } from "@/lib/i18n-dict";
+import { RELIGIONS } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
+
+const QS_AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const [{ deleted }, viewer, t] = await Promise.all([searchParams, currentViewer(), getT()]);
@@ -120,6 +123,42 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           </div>
         </div>
       </section>
+
+      {/* Quick search for visitors, the first thing on most matrimony home pages: a plain GET form to /browse. */}
+      {!viewer && (
+        <section className="container-page relative z-10 -mt-10 md:-mt-14 mb-10" aria-labelledby="qs-h">
+          <form action="/browse" method="get" className="card p-4 sm:p-5 shadow-[var(--shadow-lift)] grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-[1.2fr_1fr_1fr_1.2fr_auto] items-end">
+            <h2 id="qs-h" className="sr-only">{t("home.qs.title")}</h2>
+            <div className="field col-span-2 md:col-span-1">
+              <label htmlFor="qs-seek">{t("home.qs.for")}</label>
+              <select id="qs-seek" name="seek" className="input" defaultValue="female">
+                <option value="female">{t("reg.bride")}</option>
+                <option value="male">{t("reg.groom")}</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="qs-min">{t("browse.ageFrom")}</label>
+              <select id="qs-min" name="minAge" className="input" defaultValue={21}>
+                {QS_AGES.map((a) => <option key={a} value={a}>{a}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="qs-max">{t("browse.ageTo")}</label>
+              <select id="qs-max" name="maxAge" className="input" defaultValue={35}>
+                {QS_AGES.map((a) => <option key={a} value={a}>{a}</option>)}
+              </select>
+            </div>
+            <div className="field col-span-2 md:col-span-1">
+              <label htmlFor="qs-rel">{t("browse.religion")}</label>
+              <select id="qs-rel" name="religion" className="input" defaultValue="">
+                <option value="">{t("browse.any")}</option>
+                {RELIGIONS.map((r) => <option key={r} value={r}>{relLabel(t, r) ?? r}</option>)}
+              </select>
+            </div>
+            <button type="submit" className="btn btn-primary col-span-2 md:col-span-1"><Search size={18} aria-hidden="true" />{t("home.qs.go")}</button>
+          </form>
+        </section>
+      )}
 
       {/* Facts strip */}
       <section className="border-y border-line bg-surface">

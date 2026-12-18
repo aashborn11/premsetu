@@ -1101,3 +1101,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Browse for people without a profile of their own (signed-out visitors, the admin) now opens with an "Everyone · Brides · Grooms" switch, the first question on any matrimony site. It's a `seek` URL parameter, kept by the filter form and the chips. Signed-in people with a profile still always see whom they seek, and `seek` can't override that. RLS is unchanged.
 - Bug fixed along the way: after following a link to other filters (a chip or the new switch), the "Show N people" button kept the old count. It's now keyed by the query string.
 - e2e: new check "visitors can pick brides or grooms on Browse": 48/48.
+
+## Round 92: quick search on the home page
+- Signed-out visitors get a search bar right under the hero: Looking for (a bride or a groom) · age from · age to · religion → Search. It's the first widget on most Indian matrimony home pages. On desktop it sits on the fold line; on phones it's a compact card under the buttons. It's a plain GET form to `/browse` (it uses Round 91's `seek`), so it works without JavaScript.
+- Checks: no overflow at 320px, e2e 48/48 (axe covers the home page).

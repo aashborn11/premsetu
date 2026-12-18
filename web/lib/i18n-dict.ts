@@ -794,6 +794,9 @@ const en = {
   "browse.seg.all": "Everyone",
   "browse.seg.female": "Brides",
   "browse.seg.male": "Grooms",
+  "home.qs.title": "Start looking",
+  "home.qs.for": "Looking for",
+  "home.qs.go": "Search",
 };
 
 export type Key = keyof typeof en;
@@ -1581,6 +1584,9 @@ const hi: Record<Key, string> = {
   "browse.seg.all": "सभी",
   "browse.seg.female": "दुल्हन",
   "browse.seg.male": "दूल्हे",
+  "home.qs.title": "ढूँढना शुरू करें",
+  "home.qs.for": "किसकी तलाश है",
+  "home.qs.go": "खोजें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
