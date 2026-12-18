@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     return (
       <AuthShell t={t}>
         <h1 className="text-4xl font-semibold">{t("demo.switchTitle")}</h1>
-        <DemoAccounts t={t} />
+        <DemoAccounts t={t} bare />
         <Link href="/me" className="btn btn-quiet justify-self-center">{v.firstName ? t("demo.stay", { name: v.firstName }) : t("demo.stayPlain")}</Link>
       </AuthShell>
     );

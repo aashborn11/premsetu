@@ -1621,3 +1621,7 @@ less text and more taps, real-looking sample photos.
 
 ## Round 173: switch sample account in one tap
 - The demo banner's "Try a sample account" used to bounce signed-in people back to My PremSetu. Now it opens "Switch sample account": the four sample people, one tap each, plus "Stay as {name}".
+
+## Round 174: send interest straight from the shortlist
+- Members see a "Send interest" button on each saved person they haven't contacted yet, so deciding from the shortlist takes one tap instead of opening each profile.
+- The switch-account page no longer repeats its heading.

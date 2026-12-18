@@ -10,7 +10,9 @@ import { heightText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
 import { placeText } from "@/lib/fields";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
-import { Bookmark, Check, Columns3, Lock, X } from "lucide-react";
+import { Bookmark, Check, Columns3, Lock, Send, X } from "lucide-react";
+import { SubmitButton } from "@/components/submit-button";
+import { sendInterestAction } from "@/app/actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -160,7 +162,21 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
       {cards.length > 0 && <NoteFilter viewer={v.id} ids={cards.map((c) => c.id)} listId="saved-list" lang={lang} />}
       {cards.length > 0 && (
         <ul id="saved-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} saved after={<NoteTags viewer={v.id} id={c.id} lang={lang} />} />)}
+          {cards.map((c) => (
+            <ProfileCard key={c.id} card={c} isMember={v.isMember} saved after={<>
+              <NoteTags viewer={v.id} id={c.id} lang={lang} />
+              {/* The shortlist is where people decide: members can send interest from here, no need to reopen each profile. */}
+              {v.isMember && !c.rel && (
+                <form action={sendInterestAction} className="px-3 pb-3 sm:px-4">
+                  <input type="hidden" name="to" value={c.id} />
+                  <SubmitButton className="relative z-10 btn btn-secondary btn-sm w-full" pending={t("common.sending")}
+                    label={t("sv.sendTo", { name: c.name.trim().split(/\s+/)[0] || c.name })}>
+                    <Send size={15} aria-hidden="true" />{t("p.sendInterest")}
+                  </SubmitButton>
+                </form>
+              )}
+            </>} />
+          ))}
         </ul>
       )}
     </div>

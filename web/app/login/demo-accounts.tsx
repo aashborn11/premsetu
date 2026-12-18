@@ -20,10 +20,10 @@ const ART: Partial<Record<(typeof DEMO_ACCOUNTS)[number], string>> = {
 };
 
 /** Demo site only: one tap signs in as a sample account. */
-export function DemoAccounts({ t }: { t: (k: Key) => string }) {
+export function DemoAccounts({ t, bare = false }: { t: (k: Key) => string; /** No heading of its own (the page already has one). */ bare?: boolean }) {
   return (
-    <section id="demo" aria-labelledby="demo-h" className="card p-5 md:p-7 grid gap-4">
-      <div>
+    <section id="demo" aria-labelledby={bare ? undefined : "demo-h"} className="card p-5 md:p-7 grid gap-4">
+      <div className={bare ? "sr-only" : undefined}>
         <h2 id="demo-h" className="text-lg font-semibold">{t("demo.try")}</h2>
         <p className="text-muted text-sm mt-1">{t("demo.hint")}</p>
       </div>

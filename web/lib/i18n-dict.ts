@@ -971,6 +971,7 @@ const en = {
   "ct.worried": "Worried about someone you met here?",
 
   // Shortlist: compare
+  "sv.sendTo": "Send interest to {name}",
   "cmp.title": "Compare side by side",
   "cmp.pick": "Pick two or three people.",
   "cmp.go": "Compare",
@@ -1959,6 +1960,7 @@ const hi: Record<Key, string> = {
   "ct.worried": "यहाँ मिले किसी व्यक्ति को लेकर चिंता है?",
 
   // Shortlist: compare
+  "sv.sendTo": "{name} को रुचि भेजें",
   "cmp.title": "साथ-साथ तुलना करें",
   "cmp.pick": "दो या तीन लोग चुनें।",
   "cmp.go": "तुलना करें",
