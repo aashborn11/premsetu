@@ -1289,3 +1289,12 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   shows more people and fewer empty frames. Members (who see photos) keep 4:5; phones keep 4:5 (the lock label needs the room).
 - The placeholder's arch is anchored at the top, so it keeps its shape in any frame.
 - e2e 48/48.
+
+## Round 113: Safety, 404 and error pages
+- Looked at About, Safety and Sign-up on a phone. About and Sign-up read well.
+- Safety tips: the gradient number badges are now printed numerals (01–06, same style as "How it works"); the cards no
+  longer lift on hover (they are not links).
+- 404 and error pages: the glowing gradient circle with a floating icon is now a small sandstone window arch with the icon
+  inside (`components/arch-frame.tsx`, uses the sand tokens, so it works in dark mode).
+- Left as is on purpose: the "You are a match" celebration on a profile (confetti, hearts). That moment earns it.
+- e2e 48/48.

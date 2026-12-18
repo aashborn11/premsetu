@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArchFrame } from "@/components/arch-frame";
 import { Compass } from "lucide-react";
 import { getT } from "@/lib/i18n";
 
@@ -7,9 +8,7 @@ export default async function NotFound() {
   return (
     <div className="bg-glow">
       <div className="container-narrow max-w-md py-20 md:py-28 grid gap-5 text-center justify-items-center">
-        <span className="grid place-items-center size-24 rounded-full bg-brand text-white shadow-glow motion-safe:animate-float" aria-hidden="true">
-          <Compass size={44} strokeWidth={1.75} />
-        </span>
+        <ArchFrame><Compass size={40} strokeWidth={1.6} /></ArchFrame>
         <p className="eyebrow">404</p>
         <h1 className="text-4xl font-semibold">{t("nf.title")}</h1>
         <p className="text-muted text-lg">{t("nf.body")}</p>

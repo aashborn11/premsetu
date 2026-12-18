@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { CloudOff } from "lucide-react";
+import { ArchFrame } from "@/components/arch-frame";
 import { translator, type Lang } from "@/lib/i18n-dict";
 
 const noop = () => () => {};
@@ -14,9 +15,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   return (
     <div className="bg-glow">
       <div className="container-narrow max-w-md py-20 md:py-28 grid gap-5 text-center justify-items-center">
-        <span className="grid place-items-center size-24 rounded-full bg-brand text-white shadow-glow" aria-hidden="true">
-          <CloudOff size={42} strokeWidth={1.75} />
-        </span>
+        <ArchFrame><CloudOff size={38} strokeWidth={1.6} /></ArchFrame>
         <h1 className="text-4xl font-semibold">{t("ep.title")}</h1>
         <p className="text-muted text-lg">{t("ep.body")}</p>
         {error.digest && <p className="text-xs text-muted">{t("ep.ref", { id: error.digest })}</p>}

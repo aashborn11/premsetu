@@ -23,8 +23,8 @@ export default function SafetyPage() {
       </div>
       <ol className="grid gap-4 md:grid-cols-2">
         {TIPS.map(([t, b], i) => (
-          <li key={t} className="card card-hover p-5 grid grid-cols-[auto_1fr] gap-4 content-start">
-            <span className="grid place-items-center size-10 rounded-2xl bg-brand-deep text-white font-bold" aria-hidden="true">{i + 1}</span>
+          <li key={t} className="card p-5 grid grid-cols-[3rem_1fr] gap-4 content-start">
+            <span className="font-display text-4xl font-semibold leading-none text-saffron-ink" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <div className="grid gap-1">
               <h2 className="font-semibold text-lg">{t}</h2>
               <p className="text-muted">{b}</p>
