@@ -6,7 +6,7 @@ import { BadgeCheck, Blend, Heart, MessageCircle, ShieldCheck, Briefcase, Home a
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
 import { inCommon } from "@/lib/common";
-import { phoneLabel, whatsappLink } from "@/lib/fields";
+import { phoneLabel, placeText, whatsappLink } from "@/lib/fields";
 import { getT } from "@/lib/i18n";
 import { heightText, incomeText, managedText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
@@ -56,7 +56,7 @@ export default async function ProfilePage({ params, searchParams }: {
         <div className="grid gap-5">
           <div className="grid gap-2">
             <h1 className="text-4xl font-semibold flex items-center gap-2">{c.name}, {c.age}<BadgeCheck size={24} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" /></h1>
-            <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{[c.city, c.state].filter(Boolean).join(", ")}</p>
+            <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{placeText(c.city, c.state)}</p>
             <p className="flex flex-wrap gap-2">
               {[relLabel(t, c.religion), c.profession].filter(Boolean).map((x) => <span key={x} className="badge badge-muted text-sm py-1 px-3">{x}</span>)}
             </p>
@@ -101,7 +101,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const groups: { title: string; rows: [string, string | null][] }[] = [
     { title: t("p.secBasics"), rows: [
       [t("p.age"), `${p.age}`],
-      [t("p.lives"), [p.city, p.state].filter(Boolean).join(", ") || null],
+      [t("p.lives"), placeText(p.city, p.state) || null],
       [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.height"), heightText(t, p.height_cm)],
       [t("p.tongue"), p.mother_tongue],
@@ -164,8 +164,8 @@ export default async function ProfilePage({ params, searchParams }: {
             <h2 id="matched-h" className="text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
             <p className="text-lg text-white/90 max-w-xl">{t("mt.body", { name: first! })}</p>
             {phone && (
-              <div className="flex flex-wrap gap-2">
-                <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
+              <div className="grid gap-2 sm:flex sm:flex-wrap">
+                <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark btn-wrap"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
                 <a href={whatsappLink(phone, t("wa.hello", { name: first! }))} target="_blank" rel="noopener noreferrer"
                   className="btn btn-lg border-white/50 text-white hover:bg-white/10" aria-label={t("wa.label", { name: first! })}>
                   <MessageCircle size={18} aria-hidden="true" />WhatsApp
@@ -228,7 +228,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 {p.full_name}
                 <BadgeCheck size={26} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" />
               </h1>
-              <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {[p.city, p.state].filter(Boolean).join(", ")}</p>
+              <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {placeText(p.city, p.state)}</p>
               {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
             </div>
             <div className="grid gap-2">

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hasContactDetails, phone, profileSchema, registerSchema } from "../../lib/validation.ts";
-import { ageOn, heightLabel, rupees } from "../../lib/fields.ts";
+import { ageOn, heightLabel, placeText, rupees } from "../../lib/fields.ts";
 import { mockSignature } from "../../lib/payments/mock.ts";
 import { ORDER_ID } from "../../lib/payments/types.ts";
 
@@ -71,4 +71,12 @@ test("mock gateway: signature changes with the body or the secret", () => {
   assert.notEqual(sig, mockSignature("s".repeat(32), body.replace("paid", "PAID")));
   assert.ok(ORDER_ID.test("ps_" + "0f".repeat(16)));
   assert.equal(ORDER_ID.test("ps_../../etc"), false);
+});
+
+test("placeText: city and state, once when they share a name", () => {
+  assert.equal(placeText("Pune", "Maharashtra"), "Pune, Maharashtra");
+  assert.equal(placeText("Chandigarh", "Chandigarh"), "Chandigarh");
+  assert.equal(placeText("delhi", "Delhi"), "delhi");
+  assert.equal(placeText(null, "Kerala"), "Kerala");
+  assert.equal(placeText("", ""), "");
 });

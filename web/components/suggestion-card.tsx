@@ -4,6 +4,7 @@ import { BadgeCheck, Camera, Lock, MapPin } from "lucide-react";
 import type { Card } from "@/lib/data";
 import { getT } from "@/lib/i18n";
 import { heightText, relLabel, type Key } from "@/lib/i18n-dict";
+import { placeText } from "@/lib/fields";
 import { Portrait } from "./portrait";
 import { HeartButton } from "./heart-button";
 
@@ -24,7 +25,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
   morph?: boolean;
 }) {
   const t = await getT();
-  const place = [card.city, card.state].filter(Boolean).join(", ");
+  const place = placeText(card.city, card.state);
   const facts = [
     relLabel(t, card.religion),
     card.profession,

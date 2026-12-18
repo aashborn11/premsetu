@@ -1002,3 +1002,11 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
   shown) instead of a squeezed two-column table on phones.
 - e2e: the "only my matches" check now asserts there is no Save button and that choosing the option
   alone saves it. 47/47 (axe in light and dark included).
+
+## Round 76: "Chandigarh, Chandigarh" and the match buttons
+- Places read "Chandigarh" or "Delhi" once when the city and state share a name, instead of
+  "Chandigarh, Chandigarh" (cards, profile header, profile details). New `placeText()` in `lib/fields.ts`
+  with a unit test (unit 29/29).
+- "It's a match!": on phones Call and WhatsApp are now a matching full-width pair instead of two
+  different-width pills hugging the left.
+- Local e2e 47/47.
