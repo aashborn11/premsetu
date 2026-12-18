@@ -774,6 +774,7 @@ const en = {
   "nx.meet": "Meet people",
   "nx.meetMember": "Browse and send interest. When someone accepts, you both see each other's number.",
   "nx.title": "Your next steps",
+  "common.declineSure": "Yes, decline",
 };
 
 export type Key = keyof typeof en;
@@ -1541,6 +1542,7 @@ const hi: Record<Key, string> = {
   "nx.meet": "लोगों से मिलें",
   "nx.meetMember": "प्रोफ़ाइल देखें और रुचि भेजें। सामने वाला हाँ कहे तो दोनों एक-दूसरे का नंबर देख पाएँगे।",
   "nx.title": "आपके अगले कदम",
+  "common.declineSure": "हाँ, मना करें",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

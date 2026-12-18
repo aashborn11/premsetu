@@ -804,6 +804,11 @@ await check('demo site: notice and one-tap sample accounts (skipped off the demo
   assert((await text(p)).includes('Rohan'), 'not signed in as Rohan');
   // Demo data: an interest waits for Rohan's answer, so visitors see the Accept moment.
   assert((await text(p)).includes('Harleen') && (await p.$('section[aria-labelledby=received-h] button[value=accept]')), 'no sample interest waiting for Rohan');
+  // Decline asks once more before it sends (it cannot be undone).
+  await transitionsDone(p);
+  await p.click('section[aria-labelledby=received-h] button[value=decline]');
+  await p.waitForFunction(() => document.querySelector('section[aria-labelledby=received-h] button[value=decline]')?.textContent === 'Yes, decline', { timeout: 3000 });
+  assert(await p.$('section[aria-labelledby=received-h] button[value=accept]'), 'one tap on Decline already sent the answer');
   await p.waitForNetworkIdle({ idleTime: 300, timeout: 10000 }).catch(() => {});
   await p.screenshot({ path: 'shots/30-demo-login.png' });
   await p.browserContext().close();

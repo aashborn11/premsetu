@@ -1026,3 +1026,12 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   home hero and login all hold up; nothing structural to change.
 - Copy: the empty shortlist told people to press "Save to shortlist", but most saving happens with the
   heart on a card. It now names both (en + hi).
+
+## Round 79: Decline asks once more
+- A received interest can't be re-opened once declined (the database only lets the receiver answer a
+  pending interest, and loosening that for an "Undo" would change the security model). So Decline is
+  now a two-tap button: the first tap turns it red and says "Yes, decline" for 4 seconds; the second
+  sends. Accept stays one tap. Without JavaScript it works as before. (`components/confirm-button.tsx`,
+  used on My PremSetu and on the profile page.)
+- e2e (demo): one tap on Decline shows "Yes, decline" and the interest is still waiting. Local and
+  demo e2e 47/47.

@@ -18,6 +18,7 @@ import { Lightbox } from "@/components/lightbox";
 import { ActiveBadge } from "@/components/active-badge";
 import { Portrait } from "@/components/portrait";
 import { Avatar } from "@/components/avatar";
+import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { NoteComposer } from "@/components/note-composer";
 import { SuggestionCard } from "@/components/suggestion-card";
@@ -386,7 +387,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 <form action={answerInterestAction} className="flex gap-2">
                   <input type="hidden" name="id" value={interestId ?? ""} />
                   <SubmitButton name="answer" value="accept">{t("common.accept")}</SubmitButton>
-                  <SubmitButton name="answer" value="decline" className="btn btn-secondary">{t("common.decline")}</SubmitButton>
+                  <ConfirmButton name="answer" value="decline" confirm={t("common.declineSure")} pending={t("common.sending")}>{t("common.decline")}</ConfirmButton>
                 </form>
               </>
             ) : interest === "declined" ? (

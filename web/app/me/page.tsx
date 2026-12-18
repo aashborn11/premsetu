@@ -8,6 +8,7 @@ import {
   answerInterestAction, hideProfileAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
 } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
+import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { Bookmark, Camera, Check, Eye, EyeOff, ListChecks, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
@@ -68,7 +69,7 @@ async function Received({ r }: { r: InterestRow }) {
       <form action={answerInterestAction} className="grid grid-cols-2 gap-2">
         <input type="hidden" name="id" value={r.id} />
         <SubmitButton name="answer" value="accept" className="btn btn-primary"><Heart size={17} aria-hidden="true" />{t("common.accept")}</SubmitButton>
-        <SubmitButton name="answer" value="decline" className="btn btn-secondary">{t("common.decline")}</SubmitButton>
+        <ConfirmButton name="answer" value="decline" confirm={t("common.declineSure")} pending={t("common.sending")}>{t("common.decline")}</ConfirmButton>
       </form>
       <Link href={`/p/${r.other_id}`} className="text-sm justify-self-start">{t("rc.see", { name: r.name })}</Link>
     </li>
