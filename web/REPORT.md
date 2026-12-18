@@ -1264,3 +1264,10 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   card are gone; that card's heading uses a plain lock icon. The membership plan card has a solid rose border (no glow frame).
 - "For you": the "See everyone" tile next to a short suggestion row is a quiet dashed tile, not a gradient card.
 - e2e 48/48.
+
+## Round 109: two slogans replaced with plain facts
+- "Private by design, not by a setting" → **"Who sees what"**, with a lead that says exactly that: visitors see a first name,
+  age, city, religion and work; members see the full profile; the phone number waits for a yes from both sides.
+- "Your story could start this week." → **"Make the profile tonight. Show your parents tomorrow."** (Hindi: "आज रात
+  प्रोफ़ाइल बनाइए, कल मम्मी-पापा को दिखाइए।"). Specific to how families actually use a matrimony site.
+- Checked the home page in Hindi at 390px: Mukta loads there, the hero, sill and closing panel read well. e2e 48/48, unit 32/32.
