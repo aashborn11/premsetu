@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -17,6 +17,15 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
   const religions = RELIGIONS.map((r) => ({ value: r, label: t(`rel.${r}` as Key) }));
   const [s, action] = useActionState<FormState, FormData>(saveProfileAction, {});
   const formKey = useFormKey(s);
+  // The save bar only follows you down the page once something has changed; leaving with unsaved
+  // changes asks first (the browser's own prompt).
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const [aboutBad, checkAbout] = useContactCheck(s.values?.about ?? d.about ?? "");
   const v = { ...d, ...(s.values ?? {}) };
   const err = (k: string) => s.errors?.[k];
@@ -79,7 +88,7 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
   );
 
   return (
-    <form key={formKey} action={action} className="grid gap-8">
+    <form key={formKey} action={action} className="grid gap-8" onChange={() => setDirty(true)} onInput={() => setDirty(true)} onSubmit={() => setDirty(false)}>
       {s.message && <p className={`notice ${s.ok ? "notice-ok" : "notice-bad"}`} role="status">{s.message}</p>}
       {s.errors && !s.ok && <p className="notice notice-bad" role="alert">{t("ed.check")}</p>}
 
@@ -126,8 +135,11 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
       </Section>
       </div>
 
-      <div className="sticky bottom-[4.6rem] lg:bottom-0 z-10 -mx-5 md:-mx-7 px-5 md:px-7 py-4 bg-surface/95 backdrop-blur border-t border-line rounded-b-[20px]">
-        <SubmitButton className="btn btn-primary w-full sm:w-auto" pending={t("common.saving")}>{t("ed.save")}</SubmitButton>
+      <div className={dirty
+        ? "sticky bottom-[4.6rem] lg:bottom-0 z-10 -mx-5 md:-mx-7 px-5 md:px-7 py-4 bg-surface/95 backdrop-blur border-t border-line rounded-b-[20px] flex flex-wrap items-center gap-x-4 gap-y-2"
+        : "flex flex-wrap items-center gap-x-4 gap-y-2"}>
+        <SubmitButton className={`btn w-full sm:w-auto ${dirty ? "btn-primary" : "btn-secondary"}`} pending={t("common.saving")}>{t("ed.save")}</SubmitButton>
+        {dirty && <span className="text-sm text-muted" role="status">{t("ed.unsaved")}</span>}
       </div>
     </form>
   );
