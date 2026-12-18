@@ -1716,3 +1716,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Profile page: "Say yes" and "Decline" are now two equal buttons, with the heart, as on the dashboard.
 - Dashboard: when fewer than 3 people fit your choices, a tile widens your age range by 3 years each side in one tap (other choices stay).
 - Round 200b: the widen tile now picks the one choice that adds the most people (age by 3 years, any religion, anywhere, or any marital status) and says how many more. Unit tests for it.
+
+## Round 201: biodata page
+- New /me/biodata: your own profile as a one-page biodata, the way families pass them around. One button prints it or saves it as a PDF (only the sheet prints, black on white). Your phone number shows only if you switch it on.
+- Dashboard: a "Biodata" button beside Edit and View.

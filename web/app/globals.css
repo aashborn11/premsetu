@@ -463,3 +463,16 @@ html[data-text="lg"] { font-size: 112.5%; }
 #browse-list:not([data-showgone="1"]) > li[data-gone] { display: none; }
 #browse-list > li[data-gone] { opacity: 0.55; }
 #suggest-list > li[data-gone] { display: none; }
+
+/* Biodata: print only the sheet, in black on white whatever the theme. */
+@media print {
+  body:has(.bio-sheet) * { visibility: hidden; }
+  .bio-sheet, .bio-sheet * { visibility: visible; }
+  .bio-sheet {
+    position: absolute; inset: 0 0 auto 0; margin: 0; box-shadow: none; border: 0;
+    background: #fff !important; color: #111 !important;
+  }
+  .bio-sheet .text-muted { color: #555 !important; }
+  .bio-sheet .text-rose-ink { color: #6b2fa3 !important; }
+  .bio-sheet .border-line, .bio-sheet .border-line\/60 { border-color: #ddd !important; }
+}
