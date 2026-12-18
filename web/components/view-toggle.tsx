@@ -48,6 +48,9 @@ export function ViewToggle({ listId, lang }: { listId: string; lang: Lang }) {
       move(el, e.key === "ArrowRight" ? 1 : -1);
     };
     const raf = requestAnimationFrame(update);
+    // Someone set aside or brought back ("Not now"): the count changes without a scroll.
+    const later = () => { setTimeout(update, 60); };
+    window.addEventListener("ps-hide", later);
     el.tabIndex = 0;
     el.addEventListener("scroll", update, { passive: true });
     el.addEventListener("keydown", onKey);
@@ -58,6 +61,7 @@ export function ViewToggle({ listId, lang }: { listId: string; lang: Lang }) {
       el.removeEventListener("scroll", update);
       el.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", update);
+      window.removeEventListener("ps-hide", later);
     };
   }, [view, listId]);
   const pick = (v: View) => {
