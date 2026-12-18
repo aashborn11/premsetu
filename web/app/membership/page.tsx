@@ -147,11 +147,18 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                 <img src={qr} alt={t("mem.upiQrAlt", { price, upi: upiId! })} width={200} height={200} className="rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)] justify-self-center" />
                 <div className="grid gap-3 content-start">
                   <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-rose text-white text-sm font-bold" aria-hidden="true">1</span><span className="min-w-0 [overflow-wrap:anywhere]">{t("mem.upiStep1", { price, upi: upiId! })}</span></p>
-                  <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm rounded-2xl bg-sunken p-4">
-                    <dt className="text-muted">{t("mem.upiId")}</dt><dd className="flex flex-wrap items-center gap-2"><span className="font-bold select-all break-all">{upiId}</span><CopyButton text={upiId!} label={t("common.copy")} done={t("common.copied")} /></dd>
-                    <dt className="text-muted">{t("mem.upiPayee")}</dt><dd>{env().UPI_PAYEE}</dd>
+                  {/* Label above value: a long UPI ID gets the full width instead of breaking into pieces. */}
+                  <dl className="grid gap-3 rounded-2xl bg-sunken p-4">
+                    <div className="grid gap-1">
+                      <dt className="text-sm text-muted">{t("mem.upiId")}</dt>
+                      <dd className="flex flex-wrap items-center gap-x-3 gap-y-2"><span className="min-w-0 font-bold select-all [overflow-wrap:anywhere]">{upiId!.split("@")[0]}<wbr />{upiId!.includes("@") ? "@" + upiId!.split("@").slice(1).join("@") : ""}</span><span className="shrink-0"><CopyButton text={upiId!} label={t("common.copy")} done={t("common.copied")} /></span></dd>
+                    </div>
+                    <div className="grid gap-1">
+                      <dt className="text-sm text-muted">{t("mem.upiPayee")}</dt>
+                      <dd className="font-semibold">{env().UPI_PAYEE}</dd>
+                    </div>
                   </dl>
-                  <a href={link} className="btn btn-primary justify-self-start sm:hidden">{t("mem.upiApp")}</a>
+                  <a href={link} className="btn btn-primary btn-lg w-full sm:hidden">{t("mem.upiApp")}</a>
                 </div>
               </div>
               <div className="grid gap-2">

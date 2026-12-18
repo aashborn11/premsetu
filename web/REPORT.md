@@ -915,3 +915,11 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Without JavaScript, both steps show as one page, as before (a `<noscript>` style), and the step labels come back.
 - Home on phones: "Create free profile" and "Look around first" are full-width, equal buttons (they were two different widths).
 - e2e: the sign-up checks press Next between steps, and assert that step 2 will not open while step 1 is empty: 47/47.
+
+## Round 67: membership UPI block on phones
+- The UPI ID no longer breaks mid-word in a squeezed two-column box. Label above, value below, and
+  the ID breaks only at the "@" when it has to, with Copy beside it (or under it on a 320px phone).
+- "Open UPI app" is a full-width large button on phones. Step 1 now says "pay ₹499 to the UPI ID below"
+  (en + hi) instead of repeating the long ID inside the sentence.
+- e2e: the "only my matches" check waits for the card text after the page transition (it flaked once
+  by reading the card mid-transition). Local e2e 47/47, demo e2e 47/47, unit 28/28, build OK.
