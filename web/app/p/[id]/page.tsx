@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Blend, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
+import { BadgeCheck, Heart, MessageCircle, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Sparkles, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile } from "@/lib/data";
 import { inCommon } from "@/lib/common";
@@ -264,8 +264,7 @@ export default async function ProfilePage({ params, searchParams }: {
         </div>
         {shared.length > 0 && (
           <section className="relative overflow-hidden rounded-[20px] bg-blush border border-rose/20 p-5 grid gap-3" aria-labelledby="common">
-            <h2 id="common" className="font-sans font-bold text-lg tracking-normal flex items-center gap-2">
-              <span className="grid place-items-center size-9 shrink-0 rounded-[14px] bg-brand text-white"><Blend size={17} aria-hidden="true" /></span>
+            <h2 id="common" className="text-[1.4rem] font-semibold">
               {t("cm.title")}
             </h2>
             <ul className="flex flex-wrap gap-2">

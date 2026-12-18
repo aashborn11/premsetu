@@ -1247,3 +1247,10 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Closing call to action: the rose-to-orange gradient banner with concentric circles is now a sandstone panel (same as the
   hero sill) with two more illustrated people in arched windows (desktop), dark text and the normal rose button.
 - e2e 48/48, unit 32/32.
+
+## Round 107: fewer decorations on the signed-in screens
+- "For you": the section headings (Interest you received, What to do next, Suggested for you, Matches, Interest you sent)
+  lost their pink icon tiles and are now set in the heading font. The profile page's "What you have in common" lost its
+  gradient icon. Real apps don't put an icon square in front of every heading; the content carries the colour now.
+- Demo login: the one-tap sample accounts show the people's illustrated portraits instead of initial bubbles
+  (`public/art/rohan|aditi|arjun.webp`); the team account keeps its initials.

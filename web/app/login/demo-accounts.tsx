@@ -2,6 +2,7 @@ import { demoLoginAction } from "@/app/actions";
 import { DEMO_ACCOUNTS } from "@/lib/auth";
 import type { Key } from "@/lib/i18n-dict";
 import { Avatar } from "@/components/avatar";
+import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 
 const LABEL: Record<(typeof DEMO_ACCOUNTS)[number], Key> = {
@@ -9,6 +10,13 @@ const LABEL: Record<(typeof DEMO_ACCOUNTS)[number], Key> = {
   "aditi@premsetu.test": "demo.aditi",
   "arjun@premsetu.test": "demo.arjun",
   "admin@premsetu.test": "demo.admin",
+};
+
+// The sample people's illustrated portraits (public/art); the team account has none.
+const ART: Partial<Record<(typeof DEMO_ACCOUNTS)[number], string>> = {
+  "rohan@premsetu.test": "/art/rohan.webp",
+  "aditi@premsetu.test": "/art/aditi.webp",
+  "arjun@premsetu.test": "/art/arjun.webp",
 };
 
 /** Demo site only: one tap signs in as a sample account. */
@@ -27,7 +35,11 @@ export function DemoAccounts({ t }: { t: (k: Key) => string }) {
               <form action={demoLoginAction} data-demo="">
                 <input type="hidden" name="email" value={email} />
                 <button type="submit" className="group w-full flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left cursor-pointer transition hover:border-rose/40 hover:bg-rose-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose">
-                  <Avatar id={email} name={who ?? email} showPhoto={false} size={42} />
+                  {ART[email] ? (
+                    <Image src={ART[email]!} alt="" width={42} height={42} className="size-[42px] shrink-0 rounded-full object-cover object-top bg-sunken" />
+                  ) : (
+                    <Avatar id={email} name={who ?? email} showPhoto={false} size={42} />
+                  )}
                   <span className="grid min-w-0 flex-1">
                     <span className="font-bold text-ink">{who}</span>
                     {role && <span className="text-sm text-muted">{role}</span>}
