@@ -1110,3 +1110,8 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Signed in with a profile, `/` now goes to `/me` ("For you"), so the logo works like an app's home button and members no longer get the sales pitch ("₹499 once…") after paying. Visitors, search engines and the admin (no profile) still get the home page. The installed app already opened at `/me` (`manifest.start_url`).
 - Checked the Round 92 search bar in dark mode and in Hindi: both fine.
 - Checks: local e2e 48/48, demo e2e 48/48.
+
+## Round 94: "Saved" on desktop; header fixed at tablet width
+- Desktop has no tab bar, so the header now has "Saved" (the shortlist) next to "Browse profiles" for anyone with a profile. That matches the phone tabs.
+- Bug fixed: between 768 and 1023px, the signed-in header was wider than the screen (874px at 768: the page scrolled sideways). Phones and tablets now use the compact menu up to 1024px, and the full header starts at `lg`. Checked at 768, 1024 and 1100 in English and Hindi, signed out, as a non-member, a member and the admin: no overflow.
+- e2e: the "no page wider than a phone" check also checks /browse and /me at 768px, signed in.

@@ -755,7 +755,14 @@ await check('nothing scrolls sideways on a small phone (360px)', async () => {
   await p.waitForFunction(() => document.querySelector('#filters-panel').offsetHeight > 0, { timeout: 5000 });
   await login(p, 'arjun@premsetu.test');
   bad.push(...await wide('arjun'));
-  assert(!bad.length, `pages wider than the phone: ${bad.join(', ')}`);
+  // Tablet width: the signed-in header (links + account) must fit too.
+  await p.setViewport({ width: 768, height: 900 });
+  for (const path of ['/browse', '/me']) {
+    await go(p, path);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (w > 0) bad.push(`768px ${path} +${w}px`);
+  }
+  assert(!bad.length, `pages wider than the screen: ${bad.join(', ')}`);
   await p.browserContext().close();
 });
 await check('no serious accessibility problems on the main pages (axe)', async () => {

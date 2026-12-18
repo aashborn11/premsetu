@@ -10,7 +10,7 @@ import { getLang } from "@/lib/i18n";
 import { translator } from "@/lib/i18n-dict";
 import { logoutAction } from "@/app/actions";
 
-// Server-rendered header. The phone menu is a plain <details>, so it works without JavaScript.
+// Server-rendered header. The compact menu (phones and tablets, below 1024px) is a plain <details>, so it works without JavaScript.
 export async function SiteHeader() {
   const [v, lang] = await Promise.all([currentViewer(), getLang()]);
   const t = translator(lang);
@@ -18,6 +18,8 @@ export async function SiteHeader() {
   const links = (
     <>
       <Link href="/browse" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.browse")}</Link>
+      {/* Same as the phone tab bar's "Saved": desktop has no tab bar. */}
+      {v?.hasProfile && <Link href="/me/saved" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("tab.saved")}</Link>}
       {!v?.isMember && <Link href="/membership" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.membership")}</Link>}
       {v?.isAdmin && <Link href="/admin" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.admin")}</Link>}
     </>
@@ -58,11 +60,11 @@ export async function SiteHeader() {
         <Link href="/" aria-label="PremSetu home" className="no-underline text-ink shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden md:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
+        <nav aria-label="Main" className="hidden lg:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
           {links}
         </nav>
-        <div className="ml-auto hidden md:flex items-center gap-2">{themer}{switcher}{account}</div>
-        <div className="ml-auto flex items-center gap-1 md:hidden">
+        <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{account}</div>
+        <div className="ml-auto flex items-center gap-1 lg:hidden">
           {switcher}
           <details className="relative group">
             <summary className="btn btn-secondary list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
