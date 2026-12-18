@@ -99,13 +99,18 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <Err s={s} k="seeking" />
       </fieldset>
 
-      <div className="field">
-        <label htmlFor="managedBy">{t("reg.managedBy")}</label>
-        <select id="managedBy" name="managedBy" className="input" defaultValue={v.managedBy ?? "self"}>
-          {MANAGED_BY.map((m) => <option key={m.value} value={m.value}>{t(`mb.${m.value}`)}</option>)}
-        </select>
+      <fieldset className="grid gap-2.5">
+        <legend className="label mb-1">{t("reg.managedBy")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {MANAGED_BY.map((m) => (
+            <label key={m.value} className="chip chip-sm">
+              <input type="radio" name="managedBy" value={m.value} defaultChecked={(v.managedBy ?? "self") === m.value} />
+              {t(`mb.${m.value}`)}
+            </label>
+          ))}
+        </div>
         <p className="hint">{t("reg.managedHint")}</p>
-      </div>
+      </fieldset>
 
       <div className="field">
         <label htmlFor="fullName">{t("reg.name")}</label>

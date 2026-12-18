@@ -1375,3 +1375,11 @@ less text and more taps, real-looking sample photos.
 - हिंदी / English switch: was a server action, which failed ("Something went wrong") on a page opened before a new
   version went live. It is now a plain form post to /api/lang (same-site redirect only), so it always works.
 - e2e updated for the tabs (open the Matches tab before checking it; Hindi check uses the tab label).
+
+## Round 121: one-tap choices instead of dropdowns
+- Sign-up: "Who is creating this profile?" is a row of chips (Myself, A parent, A brother or sister, A relative, A
+  friend) instead of a dropdown.
+- Edit profile: marital status, created by, family type, diet and manglik are chips too ("Prefer not to say" stays a
+  chip where it was allowed). Long lists (religion, state) stay dropdowns. A profile with no marital status yet
+  starts on "Never married", as the dropdown did.
+- Membership: the two paragraphs about payment and refunds fold away under "How payment and refunds work".

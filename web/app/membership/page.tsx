@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, Check, Infinity as Forever, ReceiptText, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Infinity as Forever, ReceiptText, ShieldCheck } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { env } from "@/lib/env";
 import { rupees } from "@/lib/fields";
@@ -173,10 +173,16 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
         </section>
       )}
 
-      <section className="max-w-2xl w-full mx-auto grid gap-2 text-muted text-sm text-center" aria-label="About payment">
-        <p>{t("mem.about1")}</p>
-        <p>{t("mem.about2a")} <Link href="/refund">{t("mem.about2b")}</Link> {t("mem.about2c")}</p>
-      </section>
+      <details className="max-w-2xl w-full mx-auto group rounded-2xl border border-line bg-surface text-sm">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 font-semibold [&::-webkit-details-marker]:hidden">
+          {t("mem.aboutTitle")}
+          <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="grid gap-2 px-5 pb-4 text-muted">
+          <p>{t("mem.about1")}</p>
+          <p>{t("mem.about2a")} <Link href="/refund">{t("mem.about2b")}</Link> {t("mem.about2c")}</p>
+        </div>
+      </details>
     </div>
     </div>
   );

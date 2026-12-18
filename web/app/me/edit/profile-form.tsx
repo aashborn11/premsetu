@@ -41,6 +41,22 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
     </div>
   );
 
+  // Short lists are one tap each instead of a dropdown. "" is "prefer not to say" where that is allowed.
+  const chips = (k: string, lab: string, options: readonly { value: string; label: string }[], any: string | null = t("ed.noSay")) => (
+    <fieldset className="grid gap-2 sm:col-span-2" {...(err(k) ? { "aria-describedby": `${k}-err` } : {})}>
+      <legend className="label mb-1">{lab}</legend>
+      <div className="flex flex-wrap gap-2">
+        {[...options, ...(any ? [{ value: "", label: any }] : [])].map((o) => (
+          <label key={o.value || "none"} className="chip chip-sm">
+            <input type="radio" name={k} value={o.value} defaultChecked={(v[k] || (any === null ? options[0]?.value : "") || "") === o.value} />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      <E k={k} />
+    </fieldset>
+  );
+
   return (
     <form key={formKey} action={action} className="grid gap-8">
       {s.message && <p className={`notice ${s.ok ? "notice-ok" : "notice-bad"}`} role="status">{s.message}</p>}
@@ -50,9 +66,9 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
         <legend className="eyebrow mb-3">{t("ed.basics")}</legend>
         {text("fullName", t("ed.fullName"))}
         {text("phone", t("ed.phone"), { type: "tel", mode: "tel", hint: t("ed.phoneHint") })}
-        {select("maritalStatus", t("p.marital"), opts(MARITAL, "opt."), "")}
+        {chips("maritalStatus", t("p.marital"), opts(MARITAL, "opt."), null)}
         {text("heightCm", t("ed.heightCm"), { mode: "numeric", ph: "165", hint: t("ed.heightHint") })}
-        {select("managedBy", t("ed.createdBy"), opts(MANAGED_BY, "mb."), "")}
+        {chips("managedBy", t("ed.createdBy"), opts(MANAGED_BY, "mb."), null)}
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
@@ -60,9 +76,9 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
         {select("religion", t("p.religion"), religions)}
         {text("community", t("ed.community"), { hint: t("ed.communityHint") })}
         {text("motherTongue", t("p.tongue"), { ph: "Hindi" })}
-        {select("familyType", t("p.family"), opts(FAMILY, "opt."))}
-        {select("diet", t("p.diet"), opts(DIETS, "opt."))}
-        {select("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
+        {chips("familyType", t("p.family"), opts(FAMILY, "opt."))}
+        {chips("diet", t("p.diet"), opts(DIETS, "opt."))}
+        {chips("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
