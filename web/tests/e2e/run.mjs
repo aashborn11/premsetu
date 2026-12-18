@@ -424,7 +424,8 @@ await check('the receiver accepts → both see each other\'s number', async () =
   const more = await rohan.$eval(`section[aria-labelledby=more-photos] img[src="${extraSrc}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(more, 'after the match Rohan cannot see Kavya\'s second photo');
   // The Matches list on My PremSetu shows her photo too (same photo rule as cards).
-  await go(rohan, '/me');
+  await go(rohan, '/me#matches-h');
+  await rohan.waitForSelector('section[aria-labelledby=matches-h]', { visible: true });
   const inList = await rohan.$eval(`section[aria-labelledby=matches-h] img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(inList, 'the Matches list shows initials instead of the match\'s photo');
   assert(await rohan.$('section[aria-labelledby=matches-h] a[href^="https://wa.me/919123456780?text="]') && await rohan.$('section[aria-labelledby=matches-h] a[href="tel:+919123456780"]'),
@@ -505,7 +506,7 @@ await check('Hindi reaches signed-in pages and form errors', async () => {
   await submit(p);
   await go(p, '/me');
   let t = await text(p);
-  assert(t.includes('नमस्ते') && t.includes('आपको मिली रुचि') && t.includes('सदस्यता'), 'My PremSetu not in Hindi');
+  assert(t.includes('नमस्ते') && t.includes('आपके जवाब का इंतज़ार') && t.includes('सदस्यता'), 'My PremSetu not in Hindi');
   assert((await p.title()).startsWith('मेरा प्रेमसेतु'), 'tab title not in Hindi: ' + (await p.title()));
   await go(p, '/p/00000000-0000-4000-8000-000000002001');
   t = await text(p);
@@ -541,7 +542,7 @@ await check('preferences drive "Suggested for you"', async () => {
   await go(kavya, '/me');
   const t = await text(kavya);
   const from = t.indexOf('Suggested for you');
-  const block = t.slice(from, t.indexOf('Matches', from));
+  const block = t.slice(from, t.indexOf('Membership', from));
   assert(block.includes('Arjun'), `Arjun (33, Hindu) should be suggested: ${block.slice(0, 200)}`);
   assert(!block.includes('Karan') && !block.includes('Imran'), 'non-Hindu suggested');
   assert(!block.includes('Rohan'), 'an existing match was suggested');

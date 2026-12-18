@@ -1367,3 +1367,11 @@ less text and more taps, real-looking sample photos.
 - Closing panel on story pages is the purple band from the home page.
 - Footer logo: the white disc behind the emblem was sized from the column width (percent padding) and came out huge on
   phones; it now takes padding from the logo size.
+
+## Round 120: My PremSetu as three tabs; language switch that survives a new release
+- /me: the three counts (Matches, Waiting for your answer, Interest you sent) are now tabs, and only the tapped list
+  shows. It opens on "Waiting" when someone is waiting, otherwise on Matches; /me#matches-h etc. open that tab. Arrow
+  keys move between tabs. The page went from five stacked boxes to tabs, your profile, and suggestions.
+- हिंदी / English switch: was a server action, which failed ("Something went wrong") on a page opened before a new
+  version went live. It is now a plain form post to /api/lang (same-site redirect only), so it always works.
+- e2e updated for the tabs (open the Matches tab before checking it; Hindi check uses the tab label).

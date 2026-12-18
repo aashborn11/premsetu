@@ -11,6 +11,7 @@ import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
+import { MeTabs } from "@/components/me-tabs";
 import { Bookmark, Camera, Check, Eye, EyeOff, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, relLabel, type T } from "@/lib/i18n-dict";
@@ -134,8 +135,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     : { body: t("empty.receivedWait"), action: v.isMember ? <Link href="/browse" className="btn btn-quiet">{t("common.browse")}</Link> : null };
 
   const receivedSection = (
-          <section className={`card p-6 grid gap-1 ${ints.received.length ? "!border-rose/40 ring-4 ring-rose-soft" : ""}`} aria-labelledby="received-h">
-            <h2 id="received-h" className="text-[1.4rem] font-semibold flex items-center gap-2.5 scroll-mt-2">{t("me.received")}</h2>
+          <section className="card p-4 sm:p-6 grid gap-1 relative" aria-labelledby="received-h">
+            <h2 id="received-h" className="sr-only top-0 scroll-mt-40">{t("me.received")}</h2>
             {ints.received.length === 0 ? (
               <EmptyState icon={Inbox} title={t("empty.receivedTitle")} actions={receivedHint.action}>
                 {receivedHint.body}
@@ -205,6 +206,78 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
   );
 
+  const matchesSection = (
+<section className="card p-4 sm:p-6 grid gap-1 relative" aria-labelledby="matches-h">
+            <h2 id="matches-h" className="sr-only top-0 scroll-mt-40">{t("me.matches")}</h2>
+            {ints.matches.length === 0 ? (
+              <EmptyState icon={HeartHandshake} title={t("empty.matchesTitle")}
+                actions={ints.received.length > 0
+                  ? <a href="#received-h" className="btn btn-secondary btn-wrap">{ints.received.length === 1 ? t("empty.answerOne") : t("empty.answerN", { n: ints.received.length })}</a>
+                  : null}>
+                {t("me.matchesNone")}
+              </EmptyState>
+            ) : (
+              <ul className="divide-y divide-line">
+                {ints.matches.map((r) => {
+                  const phone = phones.get(r.other_id);
+                  return (
+                    <Person key={r.id} r={r}>
+                      {phone ? (
+                        // Matched members: reach them from here (the number is theirs to see, by RLS).
+                        <div className="flex gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto [&>a:last-child]:flex-1 sm:[&>a:last-child]:flex-none">
+                          <a href={`tel:${phone}`} className="btn btn-secondary px-3" aria-label={t("mt.call", { name: r.name })}><Phone size={18} aria-hidden="true" /></a>
+                          <a href={whatsappLink(phone, t("wa.hello", { name: r.name }))} target="_blank" rel="noopener noreferrer"
+                            className="btn btn-secondary" aria-label={t("wa.label", { name: r.name })}>
+                            <MessageCircle size={17} aria-hidden="true" />WhatsApp
+                          </a>
+                        </div>
+                      ) : (
+                        <Link href={`/p/${r.other_id}`} className="btn btn-secondary">{t("me.seeNumber")}</Link>
+                      )}
+                    </Person>
+                  );
+                })}
+              </ul>
+            )}
+            {ints.matches.length > 0 && (
+              <p className="text-sm text-muted flex gap-1.5 items-start pt-2">
+                <Shield size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
+                <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
+              </p>
+            )}
+          </section>
+  );
+
+  const sentSection = (
+<section className="card p-4 sm:p-6 grid gap-1 relative" aria-labelledby="sent-h">
+            <h2 id="sent-h" className="sr-only top-0 scroll-mt-40">{t("me.sent")}</h2>
+            {ints.sent.length === 0 ? (
+              <EmptyState icon={Send} title={t("empty.sentTitle")}
+                actions={v.isMember
+                  ? <Link href="/browse" className="btn btn-secondary">{t("common.browse")}</Link>
+                  : <Link href="/membership" className="btn btn-secondary">{t("me.become")}</Link>}>
+                {v.isMember ? t("empty.sentMember") : t("empty.sentNonMember")}
+              </EmptyState>
+            ) : (
+              <ul className="divide-y divide-line">
+                {ints.sent.map((r) => (
+                  <Person key={r.id} r={r} when>
+                    {r.status === "pending" ? (
+                      <form action={withdrawInterestAction} className="flex items-center gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto">
+                        <input type="hidden" name="id" value={r.id} />
+                        <span className="badge badge-warn">{t("me.waiting")}</span>
+                        <SubmitButton className="btn btn-quiet" pending="…">{t("me.withdraw")}</SubmitButton>
+                      </form>
+                    ) : (
+                      <span className="badge badge-muted">{t("me.declined")}</span>
+                    )}
+                  </Person>
+                ))}
+              </ul>
+            )}
+          </section>
+  );
+
   return (
     <div className="container-page py-8 md:py-10 grid gap-6 md:gap-8">
       <div className="grid gap-5">
@@ -212,20 +285,6 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
           <p className="text-muted text-lg">{t("me.today")}</p>
         </div>
-        {!fresh && <ul className="grid grid-cols-3 gap-3 max-w-2xl">
-          {[
-            { n: ints.matches.length, label: t("me.statMatches"), href: "#matches-h", hot: false },
-            { n: ints.received.length, label: t("me.statWaiting"), href: "#received-h", hot: ints.received.length > 0 },
-            { n: ints.sent.length, label: t("me.statSent"), href: "#sent-h", hot: false },
-          ].map((s) => (
-            <li key={s.href}>
-              <a href={s.href} className={`card card-hover grid gap-0.5 p-3 sm:p-4 no-underline h-full ${s.hot ? "!border-rose bg-rose-soft" : ""}`}>
-                <span className={`font-display text-3xl font-semibold ${s.hot ? "text-rose" : "text-ink"}`}>{s.n}</span>
-                <span className="text-xs sm:text-sm font-semibold text-muted leading-snug">{s.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>}
       </div>
       {paid && p.is_member && (
         <p className="notice notice-ok" role="status">
@@ -242,8 +301,14 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <div className="grid gap-6">
-          {/* Someone is waiting for an answer: that comes first, above your own profile. */}
-          {ints.received.length > 0 && receivedSection}
+          {/* Matches, waiting and sent as three tabs: one list at a time, the one that needs you first. */}
+          {!fresh && (
+            <MeTabs label={t("me.people")} initial={ints.received.length > 0 ? "received-h" : "matches-h"} tabs={[
+              { id: "matches-h", label: t("me.statMatches"), n: ints.matches.length, panel: matchesSection },
+              { id: "received-h", label: t("me.statWaiting"), n: ints.received.length, hot: ints.received.length > 0, panel: receivedSection },
+              { id: "sent-h", label: t("me.statSent"), n: ints.sent.length, panel: sentSection },
+            ]} />
+          )}
           <section className="card p-6 grid gap-4" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
               <span className="rounded-full p-[3px] shrink-0" style={{ background: `conic-gradient(var(--color-rose) ${percent * 3.6}deg, var(--color-line) 0)` }}>
@@ -342,79 +407,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
           )}
 
-          {!fresh && (
-<section className="card p-6 grid gap-1" aria-labelledby="matches-h">
-            <h2 id="matches-h" className="text-[1.4rem] font-semibold flex items-center gap-2.5 scroll-mt-2">{t("me.matches")}</h2>
-            {ints.matches.length === 0 ? (
-              <EmptyState icon={HeartHandshake} title={t("empty.matchesTitle")}
-                actions={ints.received.length > 0
-                  ? <a href="#received-h" className="btn btn-secondary btn-wrap">{ints.received.length === 1 ? t("empty.answerOne") : t("empty.answerN", { n: ints.received.length })}</a>
-                  : null}>
-                {t("me.matchesNone")}
-              </EmptyState>
-            ) : (
-              <ul className="divide-y divide-line">
-                {ints.matches.map((r) => {
-                  const phone = phones.get(r.other_id);
-                  return (
-                    <Person key={r.id} r={r}>
-                      {phone ? (
-                        // Matched members: reach them from here (the number is theirs to see, by RLS).
-                        <div className="flex gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto [&>a:last-child]:flex-1 sm:[&>a:last-child]:flex-none">
-                          <a href={`tel:${phone}`} className="btn btn-secondary px-3" aria-label={t("mt.call", { name: r.name })}><Phone size={18} aria-hidden="true" /></a>
-                          <a href={whatsappLink(phone, t("wa.hello", { name: r.name }))} target="_blank" rel="noopener noreferrer"
-                            className="btn btn-secondary" aria-label={t("wa.label", { name: r.name })}>
-                            <MessageCircle size={17} aria-hidden="true" />WhatsApp
-                          </a>
-                        </div>
-                      ) : (
-                        <Link href={`/p/${r.other_id}`} className="btn btn-secondary">{t("me.seeNumber")}</Link>
-                      )}
-                    </Person>
-                  );
-                })}
-              </ul>
-            )}
-            {ints.matches.length > 0 && (
-              <p className="text-sm text-muted flex gap-1.5 items-start pt-2">
-                <Shield size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
-                <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
-              </p>
-            )}
-          </section>
-          )}
 
-          {!fresh && ints.received.length === 0 && receivedSection}
-
-          {!fresh && (
-<section className="card p-6 grid gap-1" aria-labelledby="sent-h">
-            <h2 id="sent-h" className="text-[1.4rem] font-semibold flex items-center gap-2.5 scroll-mt-2">{t("me.sent")}</h2>
-            {ints.sent.length === 0 ? (
-              <EmptyState icon={Send} title={t("empty.sentTitle")}
-                actions={v.isMember
-                  ? <Link href="/browse" className="btn btn-secondary">{t("common.browse")}</Link>
-                  : <Link href="/membership" className="btn btn-secondary">{t("me.become")}</Link>}>
-                {v.isMember ? t("empty.sentMember") : t("empty.sentNonMember")}
-              </EmptyState>
-            ) : (
-              <ul className="divide-y divide-line">
-                {ints.sent.map((r) => (
-                  <Person key={r.id} r={r} when>
-                    {r.status === "pending" ? (
-                      <form action={withdrawInterestAction} className="flex items-center gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto">
-                        <input type="hidden" name="id" value={r.id} />
-                        <span className="badge badge-warn">{t("me.waiting")}</span>
-                        <SubmitButton className="btn btn-quiet" pending="…">{t("me.withdraw")}</SubmitButton>
-                      </form>
-                    ) : (
-                      <span className="badge badge-muted">{t("me.declined")}</span>
-                    )}
-                  </Person>
-                ))}
-              </ul>
-            )}
-          </section>
-          )}
         </div>
 
         <aside className="grid gap-4 lg:sticky lg:top-24">

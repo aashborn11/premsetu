@@ -261,13 +261,6 @@ export async function sendInterestAction(fd: FormData) {
   if (r === "not_allowed") redirect(`/p/${to.data}?refused=1`);
 }
 
-// ── Language ────────────────────────────────────────────────────────────────
-export async function setLangAction(fd: FormData) {
-  const lang = fd.get("lang") === "hi" ? "hi" : "en";
-  (await cookies()).set("lang", lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true });
-  redirect(safeNext(fd.get("back"), "/"));
-}
-
 // ── Partner preferences ─────────────────────────────────────────────────────
 export async function savePrefsAction(_: FormState, fd: FormData): Promise<FormState> {
   const v = await requireViewer("/me/preferences");
