@@ -1457,3 +1457,7 @@ less text and more taps, real-looking sample photos.
 
 - "More photos" on Edit profile now shows the photos you have plus one dashed "Add photo" tile. Tapping the tile opens the picker; it stays closed otherwise.
 - The hint under the heading is one short line in English and Hindi.
+
+## Round 133: My preferences on Browse
+
+- Members with saved partner preferences get a "My preferences" chip first in the quick-filter row on Browse. One tap sets the age range, and the religion, state and (for paid members) marital status when exactly one is saved. The chip hides once the filters already match.
