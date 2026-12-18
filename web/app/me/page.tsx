@@ -373,9 +373,11 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
           {(!fresh || !!prefs) && (
 <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="suggested-h" className="text-[1.4rem] font-semibold flex items-center gap-2.5 scroll-mt-2">{t("me.suggested")}</h2>
-              <Link href="/me/preferences" className="text-sm">{prefs ? t("me.changePrefs") : t("me.setPrefs")}</Link>
+              <Link href="/me/preferences" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors" aria-label={prefs ? t("me.changePrefs") : undefined}>
+                <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" />{prefs ? t("browse.qPrefs") : t("me.setPrefs")}
+              </Link>
             </div>
             {!prefs ? (
               <EmptyState icon={SlidersHorizontal} title={t("empty.prefsTitle")}

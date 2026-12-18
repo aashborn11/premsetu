@@ -217,7 +217,7 @@ html:lang(hi) {
   .switch:checked { background: var(--color-action); }
   .switch:checked::after { transform: translateX(1.15rem); }
   .switch:focus-visible { outline: 3px solid var(--color-rose); outline-offset: 2px; }
-  .chip-check:has(input:checked)::before, .chip-check[aria-pressed="true"]::before { content: "✓"; font-weight: 800; }
+  .chip-check:has(input:checked)::before, .chip-check[aria-pressed="true"]::before { content: "✓" / ""; font-weight: 800; }
   .chip-sm { min-height: 2.25rem; padding: 0.3rem 0.85rem; font-size: 0.9rem; }
   /* Segmented control: radios inside labels, shown as one pill split into choices. */
   .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--color-sunken); border: 1px solid var(--color-line); }

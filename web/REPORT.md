@@ -1497,3 +1497,8 @@ less text and more taps, real-looking sample photos.
 ## Round 141: shortlist compare in one tap
 - With three or fewer people saved, the compare chips start ticked, so Compare is one tap. Ticked chips show a check mark.
 - Shortlist lead cut to "Only you see this list." (Hindi too).
+
+## Round 142: My PremSetu suggestions header
+- "Change what you are looking for" beside "Suggested for you" is now a small "My preferences" chip with the sliders icon, the same as on Browse (the long text stays as its screen-reader label).
+- Check marks on ticked chips are hidden from screen readers, so a chip reads "Hindu", not "✓ Hindu".
+- Checked live: Rounds 137–141 (left-aligned titles, phone footer, membership, Any chips, compare in one tap).
