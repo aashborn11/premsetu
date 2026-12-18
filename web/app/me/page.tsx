@@ -411,25 +411,23 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         </div>
 
         <aside className="grid gap-4 lg:sticky lg:top-24">
-          <div className={`card p-5 grid gap-3 ${p.is_member ? "" : "bg-blush !border-rose/30"}`}>
-            <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
-            {p.is_member ? (
-              <>
-                <span className="badge badge-ok justify-self-start">{t("me.member")}</span>
-                <p className="text-muted text-sm">
-                  {t("me.since", { date: new Date(p.member_since!).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" }) })}
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-muted">{t("me.memberPitch")}</p>
-                <Link href="/membership" className="btn btn-primary">{t("me.become")}</Link>
-              </>
-            )}
-          </div>
+          {!p.is_member && (
+            <div className="card p-5 grid gap-3 bg-blush !border-rose/30">
+              <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
+              <p className="text-muted">{t("me.memberPitch")}</p>
+              <Link href="/membership" className="btn btn-primary">{t("me.become")}</Link>
+            </div>
+          )}
           <div className="card p-2 grid text-sm">
             <div className="px-3 pt-3 pb-2">
-              <h2 className="font-sans tracking-normal font-bold text-base">{t("me.accountBox")}</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-sans tracking-normal font-bold text-base">{t("me.accountBox")}</h2>
+                {p.is_member && (
+                  <span className="badge badge-ok" title={t("me.since", { date: new Date(p.member_since!).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" }) })}>
+                    {t("me.member")}
+                  </span>
+                )}
+              </div>
               <p className="text-muted truncate">{v.email}</p>
             </div>
             {[

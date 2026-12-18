@@ -157,7 +157,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       <form method="get" className="card p-3 sm:p-5 grid gap-4" aria-label={t("browse.filter")}>
        {!viewer?.seeking && f.seek && <input type="hidden" name="seek" value={f.seek} />}
-       <FilterToggle label={t("browse.filtersBtn")} count={chips.length} countLabel={t("browse.filtersOn", { n: chips.length })}
+       <FilterToggle label={t("browse.filtersBtn")} count={chips.length} countLabel={chips.length === 1 ? t("browse.filterOn") : t("browse.filtersOn", { n: chips.length })}
          summary={summary}>
        <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end">
         <div className="field">

@@ -1461,3 +1461,9 @@ less text and more taps, real-looking sample photos.
 ## Round 133: My preferences on Browse
 
 - Members with saved partner preferences get a "My preferences" chip first in the quick-filter row on Browse. One tap sets the age range, and the religion, state and (for paid members) marital status when exactly one is saved. The chip hides once the filters already match.
+
+## Round 134: Lighter For you page
+
+- Members no longer get a separate Membership card on For you; a "Member" badge sits in the Account box instead (the date shows on hover). Non-members still see the join card.
+- Prompts hint cut to one short line in English and Hindi.
+- Browse: the screen-reader label now says "1 filter on" for a single filter.

@@ -614,7 +614,7 @@ const en = {
   "cm.place": "Both from {x}",
   "cm.tongue": "Both speak {x}",
   "pq.title": "Prompts",
-  "pq.lead": "Answer up to 3 questions. Short and honest works best: this is often what people read first.",
+  "pq.lead": "Up to 3. People often read these first.",
   "pq.slot": "Prompt {n}",
   "pq.question": "Question",
   "pq.answer": "Your answer",
@@ -934,6 +934,7 @@ const en = {
   "pr.quickAge": "Quick age ranges",
   "ed.changePhoto": "Change photo",
   "browse.qPrefs": "My preferences",
+  "browse.filterOn": "1 filter on",
 };
 
 export type Key = keyof typeof en;
@@ -1541,7 +1542,7 @@ const hi: Record<Key, string> = {
   "cm.place": "दोनों {x} से",
   "cm.tongue": "दोनों की भाषा {x}",
   "pq.title": "सवाल-जवाब",
-  "pq.lead": "3 सवालों तक जवाब दें। छोटे और सच्चे जवाब सबसे अच्छे लगते हैं: लोग अक्सर यही पहले पढ़ते हैं।",
+  "pq.lead": "3 तक। लोग अक्सर यही पहले पढ़ते हैं।",
   "pq.slot": "सवाल {n}",
   "pq.question": "सवाल",
   "pq.answer": "आपका जवाब",
@@ -1861,6 +1862,7 @@ const hi: Record<Key, string> = {
   "pr.quickAge": "झटपट उम्र चुनें",
   "ed.changePhoto": "फ़ोटो बदलें",
   "browse.qPrefs": "मेरी पसंद",
+  "browse.filterOn": "1 फ़िल्टर लगा है",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
