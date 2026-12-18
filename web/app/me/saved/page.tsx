@@ -179,6 +179,13 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
           ))}
         </ul>
       )}
+      {/* Non-members can only look here: one quiet way forward, not a button on every card. */}
+      {cards.length > 0 && !v.isMember && (
+        <div className="card p-4 flex flex-wrap items-center justify-between gap-3 bg-rose-soft border-rose/20">
+          <p className="flex items-center gap-2 text-sm font-semibold"><Send size={16} className="text-rose shrink-0" aria-hidden="true" />{t("sl.nudge")}</p>
+          <Link href="/membership" className="btn btn-primary btn-sm">{t("me.become")}</Link>
+        </div>
+      )}
     </div>
   );
 }

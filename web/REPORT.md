@@ -1650,3 +1650,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 181: one sign for "save"
 - The shortlist used a bookmark on the profile button, the dashboard link and the empty list, but a heart on cards and in the tab bar. It's a heart everywhere now; the profile button's heart fills in rose once saved.
+
+## Round 182: a way forward on the shortlist for non-members
+- Non-members could only look at their shortlist. One quiet line under the list now says members send interest and see photos from here, with a "Become a member" button (not a button on every card).
