@@ -1526,3 +1526,7 @@ less text and more taps, real-looking sample photos.
 
 ## Round 148: Account page, shorter
 - Account and privacy: the photo options, the email switch and the appearance line now say one short thing each ("Shown on your profile and in lists.", "Others see your initials until you both say yes.", "Email me about interests", "To you@… First name, age and city only.", "Auto follows your device."). Hindi matched.
+
+## Round 149: Private notes
+- Profiles now have a folded "My private note" under Save and Share: four tap tags (Family liked, Ask about work, Call parents, Maybe later) and one short line. It saves as you tap or type, only on this device, never sent anywhere.
+- The shortlist (Saved) shows your tags and note line under each card, so families can sort people at a glance. English and Hindi.

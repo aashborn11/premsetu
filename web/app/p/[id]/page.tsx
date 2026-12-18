@@ -7,7 +7,8 @@ import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { phoneLabel, placeText, whatsappLink } from "@/lib/fields";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
+import { PrivateNote } from "@/components/private-note";
 import { heightText, incomeText, managedText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
@@ -484,6 +485,7 @@ export default async function ProfilePage({ params, searchParams }: {
               <ShareButton path={`/p/${p.id}`} label={t("share.btn")} text={t("share.text", { name: first! })} copied={t("share.copied")} wa={t("share.wa")} className="btn btn-secondary w-full" />
             </div>
           )}
+          {viewer && !own && viewer.seeking === p.gender && <PrivateNote viewer={viewer.id} id={p.id} lang={await getLang()} />}
           <ProfileSafety id={p.id} first={first!} />
         </aside>
       )}

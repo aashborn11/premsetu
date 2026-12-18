@@ -13,8 +13,10 @@ import { HeartButton } from "./heart-button";
 // or only matches, if the person chose that), through /api/photo, which asks the database
 // again. Otherwise the card shows a quiet placeholder with initials and says who can see the photo,
 // and never links to it. Every card on the site is an approved profile, hence the check.
-export async function SuggestionCard({ card, isMember, extra = false, priority = false, saved, morph = true }: {
+export async function SuggestionCard({ card, isMember, extra = false, priority = false, saved, morph = true, after }: {
   card: Card;
+  /** Extra line at the foot of the card (e.g. your private note tags on the shortlist). */
+  after?: React.ReactNode;
   /** Shortlist state; leave out where the viewer cannot save (signed out, or no profile). */
   saved?: boolean;
   isMember: boolean;
@@ -108,6 +110,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
           </p>
         )}
       </div>
+      {after}
     </li>
   );
 }

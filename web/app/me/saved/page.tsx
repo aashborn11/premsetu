@@ -4,7 +4,8 @@ import { z } from "zod";
 import { compareProfiles, getMyProfile, getPrefs, myShortlist, suggestions, type Card, type Profile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { ProfileCard } from "@/components/profile-card";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
+import { NoteTags } from "@/components/private-note";
 import { heightText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
 import { placeText } from "@/lib/fields";
 import { EmptyState } from "@/components/empty-state";
@@ -49,6 +50,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   const v = await requireViewer("/me/saved");
   const [cards, sp] = await Promise.all([myShortlist(v.id), searchParams]);
   const t = await getT();
+  const lang = await getLang();
   // Empty shortlist: offer a few suggested people to start with instead of a dead end.
   let ideas: Awaited<ReturnType<typeof suggestions>> = [];
   if (cards.length === 0 && v.seeking) {
@@ -157,7 +159,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
 
       {cards.length > 0 && (
         <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} saved />)}
+          {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} saved after={<NoteTags viewer={v.id} id={c.id} lang={lang} />} />)}
         </ul>
       )}
     </div>
