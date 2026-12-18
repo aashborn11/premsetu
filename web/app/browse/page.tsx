@@ -5,6 +5,7 @@ import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
+import { HiddenBar, HideButton } from "@/components/hide-person";
 import { ViewToggle } from "@/components/view-toggle";
 import { EmptyState } from "@/components/empty-state";
 import { FilterToggle } from "@/components/filter-toggle";
@@ -27,6 +28,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const f = browseSchema.parse(raw);
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
   const [viewer, t] = await Promise.all([currentViewer(), getT()]);
+  const lang = await getLang();
   const [{ cards, total }, saved, me, prefs] = await Promise.all([
     browse(viewer, f), viewer?.seeking ? savedIds(viewer.id) : null, viewer?.hasProfile ? getMyProfile(viewer.id) : null,
     viewer?.hasProfile ? getPrefs(viewer.id) : null,
@@ -257,9 +259,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {total > 0 && cards.length > 0 && (
         <div className="-mt-2 flex items-center justify-between gap-3">
           <div role="status"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
-          <ViewToggle listId="browse-list" lang={await getLang()} />
+          <ViewToggle listId="browse-list" lang={lang} />
         </div>
       )}
+      {viewer?.seeking && cards.length > 0 && <HiddenBar viewer={viewer.id} ids={cards.map((c) => c.id)} listId="browse-list" lang={lang} />}
       {total === 0 && f.page > 1 && (
         <div className="card px-6" role="status">
           <EmptyState icon={FileSearch} title={t("empty.pageTitle")}
@@ -288,7 +291,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       {cards.length > 0 && (
         <ul id="browse-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} />)}
+          {cards.map((c) => (
+            <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined}
+              after={viewer?.seeking ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} lang={lang} /> : undefined} />
+          ))}
         </ul>
       )}
 

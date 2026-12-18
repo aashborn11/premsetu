@@ -16,8 +16,11 @@ const subscribe = (cb: () => void) => {
   return () => { window.removeEventListener(EVT, cb); window.removeEventListener("storage", cb); };
 };
 
+/** The cards actually on screen (people set aside with "Not now" are display:none). */
+const shown = (el: HTMLElement) => Array.from(el.children).filter((c) => (c as HTMLElement).offsetWidth > 0);
+
 function move(el: HTMLElement, dir: 1 | -1) {
-  const li = el.querySelector(":scope > li");
+  const li = shown(el)[0];
   if (li) el.scrollBy({ left: dir * (li.getBoundingClientRect().width + 16), behavior: "smooth" });
 }
 
@@ -32,7 +35,7 @@ export function ViewToggle({ listId, lang }: { listId: string; lang: Lang }) {
     if (view !== "one") return;
     // Which card is in the middle: drives the "2 / 5" counter and the arrow states.
     const update = () => {
-      const items = el.querySelectorAll(":scope > li");
+      const items = shown(el);
       const w = (items[0]?.getBoundingClientRect().width ?? 0) + 16;
       const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
       const i = end ? items.length - 1 : w > 0 ? Math.round(el.scrollLeft / w) : 0;

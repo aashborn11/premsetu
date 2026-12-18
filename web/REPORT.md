@@ -1547,3 +1547,9 @@ less text and more taps, real-looking sample photos.
 - New A+ button in the header (a "Larger text" row in the phone menu) makes the whole site about 12% bigger, for parents reading along.
 - Account page, Appearance: Normal / Large text size chips.
 - Remembered for a year in a cookie the layout reads, so pages load at the chosen size with no jump.
+
+## Round 154: "Not now" on Browse
+- Each Browse card has a small "Not now" button. Tapping it takes the person out of your list on this device, with an Undo in the toast. Nothing is sent; the other person never knows.
+- Above the list: "2 people set aside · Show · Bring all back". Shown cards are faded with a "Bring back" button.
+- Toasts can now carry an action button (used for Undo).
+- One-at-a-time view counts only the people still on screen.
