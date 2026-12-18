@@ -15,8 +15,8 @@ export async function SiteFooter() {
   const head = `font-sans text-sm font-bold uppercase tracking-wider${compact ? " hidden md:block" : ""}`;
   return (
     <footer className="mt-auto bg-plum text-white/85 [&_a]:text-white/85 [&_a:hover]:text-white [&_h2]:text-white">
-      <div className={`container-page ${compact ? "py-6 gap-3 md:py-12 md:gap-8" : "py-12 gap-8"} grid md:grid-cols-[1.4fr_1fr_1fr]`}>
-        <div className={`${compact ? "hidden md:grid" : "grid"} gap-3 content-start`}>
+      <div className={`container-page ${compact ? "py-6 gap-3 md:py-12 md:gap-8" : "py-12 gap-x-6 gap-y-8 grid-cols-2"} grid md:grid-cols-[1.4fr_1fr_1fr]`}>
+        <div className={`${compact ? "hidden md:grid" : "grid col-span-2 md:col-span-1"} gap-3 content-start`}>
           <Logo size={48} onDark />
           <p className="max-w-sm">{t("footer.about")}</p>
           <p className="font-display text-xl text-white" lang="hi">रिश्तों का प्रेम सेतु</p>

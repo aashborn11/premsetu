@@ -1479,3 +1479,7 @@ less text and more taps, real-looking sample photos.
 ## Round 137: Info page titles line up
 
 - On How it works and Why PremSetu the page title now starts at the same left edge as the sections under it on desktop, instead of floating in the middle.
+
+## Round 138: Shorter footer on phones
+
+- For visitors on a phone, the "PremSetu" and "Legal" link lists in the footer now sit side by side, so the footer is about half as tall. The owner line is unchanged.
