@@ -98,7 +98,8 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             {FREE.map((t) => <li key={t} className="flex gap-3 items-center"><span className="grid place-items-center size-6 shrink-0 rounded-full bg-sunken text-muted" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>{t}</li>)}
           </ul>
         </section>
-        <div className="rounded-[22px] p-[2px] bg-brand shadow-[var(--shadow-glow)]">
+        {/* Phones: the paid plan (and its pay button) comes first; side by side from tablet up. */}
+        <div className="rounded-[22px] p-[2px] bg-brand shadow-[var(--shadow-glow)] order-first md:order-none">
         <section className="h-full rounded-[20px] bg-surface p-7 grid gap-5 content-start" aria-labelledby="member">
           <div className="grid gap-1">
             <h2 id="member" className="text-2xl font-semibold flex items-center gap-2">{t("mem.member")}<BadgeCheck size={22} className="text-rose" aria-hidden="true" /></h2>
@@ -111,7 +112,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             <p className="notice notice-ok">{t("mem.youAre")} <Link href="/browse">{t("nav.browse")}</Link></p>
           ) : v && gateway ? (
             <form action={startCheckoutAction} className="grid gap-2">
-              <SubmitButton className="btn btn-primary btn-lg w-full" pending={t("mem.opening")}>{t("mem.pay", { price })}</SubmitButton>
+              <SubmitButton className="btn btn-primary btn-lg btn-wrap w-full" pending={t("mem.opening")}>{t("mem.pay", { price })}</SubmitButton>
               <p className="hint">
                 {mock
                   ? t("mem.test")
@@ -119,10 +120,10 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
               </p>
             </form>
           ) : v ? (
-            <a href="#upi" className="btn btn-primary btn-lg w-full">{t("mem.upiTitle")}</a>
+            <a href="#upi" className="btn btn-primary btn-lg btn-wrap w-full">{t("mem.upiTitle")}</a>
           ) : (
             <div className="grid gap-2">
-              <Link href="/register" className="btn btn-primary btn-lg w-full">{t("mem.createFirst")}</Link>
+              <Link href="/register" className="btn btn-primary btn-lg btn-wrap w-full">{t("mem.createFirst")}</Link>
               <p className="hint">{t("mem.haveOne")} <Link href="/login?next=/membership">{t("nav.login")}</Link></p>
             </div>
           )}

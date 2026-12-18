@@ -970,3 +970,11 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Same picker for the main photo and "More photos". Hint text updated (en + hi).
 - Tested with a real 9.8 MB JPEG on a 390px phone: crop, zoom, drag, upload, "Photo saved".
   e2e: the photo check now also asserts the crop frame shows and the file becomes a JPEG. 47/47.
+
+## Round 73: membership page leads with the paid plan on phones
+- On phones the Member plan (price, benefits, pay button) now comes before the Free plan, so the pay
+  button is on the first screen after the heading, as on most app paywalls. Tablet and desktop keep
+  Free | Member side by side.
+- The pay / "Pay by UPI" / "Create your profile first" buttons may wrap (`btn-wrap`), so longer Hindi
+  labels and 320px phones never clip.
+- Local e2e 47/47.
