@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { NotebookPen, ChevronDown } from "lucide-react";
 import { translator, type Lang, type Key } from "@/lib/i18n-dict";
 
@@ -85,10 +85,37 @@ export function NoteTags({ viewer, id, lang }: { viewer: string; id: string; lan
   const note = useNote(viewer, id);
   if (!note || (!note.tags.length && !note.text.trim())) return null;
   return (
-    <div className="flex flex-wrap items-center gap-1 px-3 pb-3 -mt-1 text-xs">
+    <div className="flex flex-wrap items-center gap-1 px-3 pb-3 -mt-1 text-xs" data-pn={note.tags.join(" ")}>
       <NotebookPen size={13} className="text-rose" aria-label={t("pn.title")} />
       {note.tags.map((tag) => <span key={tag} className="rounded-full bg-rose-soft text-rose-ink px-2 py-0.5 font-semibold">{t(`pn.${tag}` as Key)}</span>)}
       {note.text.trim() && <span className="w-full truncate text-muted">{note.text}</span>}
+    </div>
+  );
+}
+
+/** Above the shortlist: tap a tag to see only the people you gave it. Hidden until you tag someone. */
+export function NoteFilter({ viewer, ids, listId, lang }: { viewer: string; ids: string[]; listId: string; lang: Lang }) {
+  const t = translator(lang);
+  const raw = useSyncExternalStore(subscribe, () => localStorage.getItem(key(viewer)) ?? "", () => "");
+  const [pick, setPick] = useState<Tag | null>(null);
+  const all = raw ? readAll(viewer) : {};
+  const counts = NOTE_TAGS.map((tag) => [tag, ids.filter((id) => clean(all[id]).tags.includes(tag)).length] as const).filter(([, n]) => n > 0);
+  const active = pick && counts.some(([tag]) => tag === pick) ? pick : null;
+  useEffect(() => {
+    const el = document.getElementById(listId);
+    if (!el) return;
+    if (active) el.dataset.pnf = active; else delete el.dataset.pnf;
+  }, [active, listId]);
+  if (!counts.length) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("pn.filter")}>
+      <span className="text-sm font-semibold text-muted mr-1">{t("pn.filter")}</span>
+      <button type="button" aria-pressed={!active} onClick={() => setPick(null)} className="chip chip-sm chip-check">{t("pn.all")}</button>
+      {counts.map(([tag, n]) => (
+        <button key={tag} type="button" aria-pressed={active === tag} onClick={() => setPick(active === tag ? null : tag)} className="chip chip-sm chip-check">
+          {t(`pn.${tag}` as Key)} <span className="tabular-nums text-muted">{n}</span>
+        </button>
+      ))}
     </div>
   );
 }

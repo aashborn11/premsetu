@@ -1530,3 +1530,7 @@ less text and more taps, real-looking sample photos.
 ## Round 149: Private notes
 - Profiles now have a folded "My private note" under Save and Share: four tap tags (Family liked, Ask about work, Call parents, Maybe later) and one short line. It saves as you tap or type, only on this device, never sent anywhere.
 - The shortlist (Saved) shows your tags and note line under each card, so families can sort people at a glance. English and Hindi.
+
+## Round 150: Shortlist filter by your tags
+- Once you tag someone in a private note, Saved shows "Show: Everyone · Family liked 2 · Call parents 1 …" chips. Tap one to see only those people. Hidden until you tag anyone. English and Hindi.
+- Account page: "Changing this needs no new review." reads clearer than the bare line from Round 148.

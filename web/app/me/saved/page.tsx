@@ -5,7 +5,7 @@ import { compareProfiles, getMyProfile, getPrefs, myShortlist, suggestions, type
 import { requireViewer } from "@/lib/session";
 import { ProfileCard } from "@/components/profile-card";
 import { getLang, getT } from "@/lib/i18n";
-import { NoteTags } from "@/components/private-note";
+import { NoteFilter, NoteTags } from "@/components/private-note";
 import { heightText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
 import { placeText } from "@/lib/fields";
 import { EmptyState } from "@/components/empty-state";
@@ -157,8 +157,9 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
+      {cards.length > 0 && <NoteFilter viewer={v.id} ids={cards.map((c) => c.id)} listId="saved-list" lang={lang} />}
       {cards.length > 0 && (
-        <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <ul id="saved-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} saved after={<NoteTags viewer={v.id} id={c.id} lang={lang} />} />)}
         </ul>
       )}

@@ -433,3 +433,9 @@ html:lang(hi) {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .portrait { --pt-bg: var(--d-bg); --pt-arch: var(--d-arch); --pt-ink: var(--d-ink); }
 }
+
+/* Shortlist filtered by a private-note tag (NoteFilter sets data-pnf on the list). */
+[data-pnf="family"] > li:not(:has([data-pn~="family"])) { display: none; }
+[data-pnf="ask"] > li:not(:has([data-pn~="ask"])) { display: none; }
+[data-pnf="call"] > li:not(:has([data-pn~="call"])) { display: none; }
+[data-pnf="maybe"] > li:not(:has([data-pn~="maybe"])) { display: none; }
