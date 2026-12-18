@@ -118,7 +118,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
           // A match is the one card where the next step is talking: one tap to their number.
           <div className="relative z-10 mt-1 grid gap-1.5">
             <p className="flex items-center gap-1.5 text-[0.8rem] font-bold text-ok"><HeartHandshake size={14} aria-hidden="true" />{t("sc.relMatched")}</p>
-            <Link href={`/p/${card.id}#matched-h`} className="btn btn-secondary btn-sm w-full"
+            <Link href={`/p/${card.id}#act`} className="btn btn-secondary btn-sm w-full"
               aria-label={t("sc.talkTo", { name: card.name.trim().split(/\s+/)[0] || card.name })}>
               <Phone size={15} aria-hidden="true" />{t("sc.talk")}
             </Link>
