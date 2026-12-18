@@ -1226,3 +1226,14 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - e2e: the dark-mode check still expected a first visit on a dark phone to open dark; since "light by default" it now
   checks that, then that Auto follows the system, then axe in dark. 48/48 on demo. Unit 32/32. `CREDITS.md` added.
 - Stock photos (Unsplash/Pexels) could not be fetched from this session; see "Needs you" at the end of this run.
+
+## Round 105: English pages download 116 KB of fonts instead of ~300 KB
+- Measured the live home page on a throttled phone (Lighthouse, mobile): 87, first paint 1.2–2.6 s. Six font files loaded on
+  an English page: Mukta (the Hindi font, ~130 KB) only because of a few Devanagari words (the हिंदी switch, the hero sill,
+  the footer tagline), and Fraunces' and Jakarta's latin-ext files (59 + 22 KB) only for the ₹ sign.
+- Now Mukta joins the font stack only on Hindi pages (`html:lang(hi)`); on English pages those few words use the phone's own
+  Devanagari font (every Android/iPhone/Windows has one). A tiny `PS Rupee` face draws ₹ from a system font. English pages
+  fetch two font files (Fraunces + Jakarta latin, 96 KB); Hindi pages still get Mukta.
+- The hero text no longer fades in from transparent (it is the largest paint).
+- Local mobile Lighthouse: performance 86 → 93, first paint 2.3 s → 0.9 s. (Lighthouse's simulated LCP stays ~3 s; the
+  real trace shows the largest paint at the same moment as the first, 216 ms.) e2e 48/48.

@@ -58,7 +58,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       {/* Hero */}
       <section className="overflow-hidden border-b border-line/70">
         <div className="container-page grid gap-12 pt-12 pb-16 md:pt-20 md:pb-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div className="grid gap-6 animate-rise">
+          <div className="grid gap-6">
             <p className="eyebrow">{t("home.eyebrow")}</p>
             <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.1rem] font-semibold">
               {t("home.title")}

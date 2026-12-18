@@ -31,8 +31,11 @@
   --color-bad: #a3241b;
   --color-bad-soft: #fcebea;
 
-  --font-sans: var(--font-jakarta), var(--font-mukta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif;
-  --font-display: var(--font-fraunces), var(--font-mukta), ui-serif, Georgia, "Noto Serif", "Nirmala UI", "Noto Serif Devanagari", serif;
+  /* English pages: the few Hindi words (the हिंदी switch, the tagline) use the phone's own Devanagari font, so
+     Mukta (~130 KB) is only downloaded on Hindi pages (html:lang(hi) below). "PS Rupee" draws ₹ from a system
+     font so the headings don't fetch Fraunces' 59 KB latin-ext file for one symbol. */
+  --font-sans: "PS Rupee", var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", Arial, sans-serif;
+  --font-display: "PS Rupee", var(--font-fraunces), ui-serif, Georgia, "Noto Serif", "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", serif;
 
   --radius-card: 20px;
   --radius-control: 999px;
@@ -44,6 +47,16 @@
 
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
+}
+
+@font-face {
+  font-family: "PS Rupee";
+  src: local("Noto Sans"), local("NotoSans-Regular"), local("Roboto"), local("Segoe UI"), local("Helvetica Neue"), local("Arial"), local("DejaVu Sans");
+  unicode-range: U+20B9;
+}
+html:lang(hi) {
+  --font-sans: "PS Rupee", var(--font-jakarta), var(--font-mukta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif;
+  --font-display: "PS Rupee", var(--font-fraunces), var(--font-mukta), ui-serif, Georgia, "Noto Serif", "Nirmala UI", "Noto Serif Devanagari", serif;
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
