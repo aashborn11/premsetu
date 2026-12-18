@@ -402,7 +402,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           )}
         </div>
 
-        <aside className="grid gap-4">
+        <aside className="grid gap-4 lg:sticky lg:top-24">
           <div className={`card p-5 grid gap-3 ${p.is_member ? "" : "bg-blush !border-rose/30"}`}>
             <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
             {p.is_member ? (

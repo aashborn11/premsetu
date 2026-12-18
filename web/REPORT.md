@@ -1063,3 +1063,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 83
 - Checked the phone menu signed in and out: it's clean, so no change.
 - Register: tapping "A man" or "A woman" now pre-picks the likely "Looking for" answer (bride or groom), which saves a tap. A choice the person already made is never overwritten.
+
+## Round 84
+- /me on desktop: the right-hand column (Membership, Account) now stays in view while the longer main column scrolls.
+- Checked /me, /me/saved and /membership in dark mode on phones and on desktop: no problems found.
