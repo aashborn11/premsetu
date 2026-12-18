@@ -1578,3 +1578,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 161: phone menu closes like people expect
 - Found live: the phone menu stayed open after tapping a link in it, and Escape or a tap outside did nothing. It now closes after moving to another page, on a tap outside, and on Escape (focus goes back to the menu button). It still opens without JavaScript.
+
+## Round 162: desktop dashboard uses its right column
+- On a wide screen, "Your profile" now sits in the right-hand column beside the people tabs, above the Account box, so the right side is no longer mostly empty and suggestions move up. Phones are unchanged (one column, same order).

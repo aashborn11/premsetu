@@ -301,8 +301,10 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
-        <div className="grid gap-6">
+      {/* Desktop: the main column flattens into the outer grid so "Your profile" can sit in the right-hand
+          column next to the people tabs, instead of leaving that column mostly empty. Phones keep one column. */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-flow-row-dense items-start">
+        <div className="grid gap-6 lg:contents lg:[&>*]:col-start-1">
           {/* Matches, waiting and sent as three tabs: one list at a time, the one that needs you first. */}
           {!fresh && (
             <MeTabs label={t("me.people")} initial={ints.received.length > 0 ? "received-h" : "matches-h"} tabs={[
@@ -311,7 +313,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               { id: "sent-h", label: t("me.statSent"), n: ints.sent.length, panel: sentSection },
             ]} />
           )}
-          <section className="card p-6 grid gap-4" aria-labelledby="profile-h">
+          <section className="card p-6 grid gap-4 lg:col-start-2! lg:p-5" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
               <span className="rounded-full p-[3px] shrink-0" style={{ background: `conic-gradient(var(--color-rose) ${percent * 3.6}deg, var(--color-line) 0)` }}>
                 <span className="block rounded-full ring-[3px] ring-surface">
@@ -415,7 +417,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <RecentlyViewed viewer={v.id} lang={lang as Lang} />
         </div>
 
-        <aside className="grid gap-4 lg:sticky lg:top-24">
+        <aside className="grid gap-4 lg:col-start-2">
           {!p.is_member && (
             <div className="card p-5 grid gap-3 bg-blush !border-rose/30">
               <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
