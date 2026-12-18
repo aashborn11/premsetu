@@ -1493,3 +1493,7 @@ less text and more taps, real-looking sample photos.
 - Religion and marital status each start with an "Any" chip. It shows ticked when nothing is picked and clears the group when tapped, so the "Tap to pick. Pick none for any…" hints are gone.
 - "Where they live" is a chip with a chevron, and its label counts states as you tick them.
 - Lead cut to "Only you see this. We use it to suggest people." (Hindi too).
+
+## Round 141: shortlist compare in one tap
+- With three or fewer people saved, the compare chips start ticked, so Compare is one tap. Ticked chips show a check mark.
+- Shortlist lead cut to "Only you see this list." (Hindi too).

@@ -108,8 +108,9 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
           <form action="/me/saved#compare" method="get" className="grid gap-3">
             <div className="flex flex-wrap gap-2">
               {cards.map((c) => (
-                <label key={c.id} className="chip chip-sm">
-                  <input type="checkbox" name="c" value={c.id} defaultChecked={asked.includes(c.id)} />
+                <label key={c.id} className="chip chip-sm chip-check">
+                  {/* With three or fewer saved, all start ticked so Compare is one tap. */}
+                  <input type="checkbox" name="c" value={c.id} defaultChecked={comparing ? asked.includes(c.id) : cards.length <= 3} />
                   {c.name}
                 </label>
               ))}
