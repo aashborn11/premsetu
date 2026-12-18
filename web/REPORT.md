@@ -1105,3 +1105,8 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 92: quick search on the home page
 - Signed-out visitors get a search bar right under the hero: Looking for (a bride or a groom) · age from · age to · religion → Search. It's the first widget on most Indian matrimony home pages. On desktop it sits on the fold line; on phones it's a compact card under the buttons. It's a plain GET form to `/browse` (it uses Round 91's `seek`), so it works without JavaScript.
 - Checks: no overflow at 320px, e2e 48/48 (axe covers the home page).
+
+## Round 93: the logo takes members home to "For you"
+- Signed in with a profile, `/` now goes to `/me` ("For you"), so the logo works like an app's home button and members no longer get the sales pitch ("₹499 once…") after paying. Visitors, search engines and the admin (no profile) still get the home page. The installed app already opened at `/me` (`manifest.start_url`).
+- Checked the Round 92 search bar in dark mode and in Hindi: both fine.
+- Checks: local e2e 48/48, demo e2e 48/48.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight, BadgeCheck, Check, EyeOff, HeartHandshake, ImageIcon, PhoneOff, Search, ShieldBan, Sparkles, UserPlus } from "lucide-react";
 import { browse, savedIds } from "@/lib/data";
 import { currentViewer } from "@/lib/session";
@@ -15,6 +16,8 @@ const QS_AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const [{ deleted }, viewer, t] = await Promise.all([searchParams, currentViewer(), getT()]);
+  // Signed in with a profile: the app's home is "For you" (/me), as in any app once you're in. The pitch is for visitors.
+  if (viewer?.hasProfile) redirect("/me");
   const STEPS = [
     { icon: UserPlus, title: t("home.step1t"), body: t("home.step1b") },
     { icon: BadgeCheck, title: t("home.step2t"), body: t("home.step2b") },
