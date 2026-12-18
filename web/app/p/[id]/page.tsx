@@ -315,14 +315,17 @@ export default async function ProfilePage({ params, searchParams }: {
       </article>
 
       {/* Phones: the next step stays in reach while reading (the full form is lower down). */}
-      {!own && viewer?.isMember && (interest === "none" || interest === "received") && (
+      {/* A match: the number is the next step, so it stays in reach too. It leads to the panel (not straight to
+          tel:) so the safety line next to the number is always seen first. */}
+      {!own && ((viewer?.isMember && (interest === "none" || interest === "received")) || (interest === "matched" && !!phone)) && (
         <div className="lg:hidden h-10 order-last" aria-hidden="true" />
       )}
-      {!own && viewer?.isMember && (interest === "none" || interest === "received") && (
+      {!own && ((viewer?.isMember && (interest === "none" || interest === "received")) || (interest === "matched" && !!phone)) && (
         <StickyAct targetId="act">
           <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full md:max-w-md shadow-[var(--shadow-glow)]">
-            <HeartHandshake size={19} aria-hidden="true" />
-            {interest === "received" ? t("p.receivedT", { name: first! }) : t("p.sendInterest")}
+            {interest === "matched" ? <Phone size={19} aria-hidden="true" /> : <HeartHandshake size={19} aria-hidden="true" />}
+            {interest === "matched" ? t("p.contactT", { name: first! })
+              : interest === "received" ? t("p.receivedT", { name: first! }) : t("p.sendInterest")}
           </a>
         </StickyAct>
       )}

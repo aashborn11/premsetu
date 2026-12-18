@@ -1204,3 +1204,9 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   small round camera-off icon in the corner (with a tooltip and screen-reader text). Locked photos keep the full pill ("Photo for
   members" / "Photo after you match"): that one tells people what membership or a match unlocks.
 - e2e 48/48 (demo).
+
+## Round 103: a match keeps "Call or WhatsApp" in reach on phones
+- On a matched profile the number sat at the very bottom, below every fact. Phones now get the same floating button as "Send
+  interest": **Call or WhatsApp Aditi**. It scrolls to the match panel (not straight to `tel:`), so the safety line next to the
+  number is always seen first, then steps aside like the interest button (English + Hindi).
+- Checked at 390px as Rohan on Aditi's profile. e2e 48/48 (demo), unit 29/29.
