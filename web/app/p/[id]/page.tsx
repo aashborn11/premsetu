@@ -80,12 +80,11 @@ export default async function ProfilePage({ params, searchParams }: {
           )}
           <div className="card p-6 grid gap-4">
             <h2 className="text-[1.4rem] font-semibold flex gap-2 items-center"><Lock size={18} className="text-rose shrink-0" aria-hidden="true" />{t("p.fullFor")}</h2>
-            <p className="text-muted">{t("p.fullForBody")}</p>
-            <div className="grid gap-1">
-              <p className="text-sm font-bold">{t("p.lockedList")}</p>
-              <ul className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <p className="sr-only">{t("p.lockedList")}</p>
+              <ul className="flex flex-wrap gap-2">
                 {LOCKED.map((x) => (
-                  <li key={x} className="flex gap-2 items-center text-sm"><Check size={15} strokeWidth={2.5} className="text-rose shrink-0" aria-hidden="true" />{x}</li>
+                  <li key={x} className="inline-flex gap-1.5 items-center rounded-full bg-blush text-rose-ink px-3 py-1.5 text-sm font-semibold"><Check size={14} strokeWidth={2.5} className="shrink-0" aria-hidden="true" />{x}</li>
                 ))}
               </ul>
             </div>

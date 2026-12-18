@@ -1467,3 +1467,7 @@ less text and more taps, real-looking sample photos.
 - Members no longer get a separate Membership card on For you; a "Member" badge sits in the Account box instead (the date shows on hover). Non-members still see the join card.
 - Prompts hint cut to one short line in English and Hindi.
 - Browse: the screen-reader label now says "1 filter on" for a single filter.
+
+## Round 135: Shorter locked profile card
+
+- Visitors and non-members on a profile now see "The full profile is for members" with five short chips (Photos, Their own words, Education, work and income, Family, diet and height, Send interest) and the buttons. The paragraph that repeated the list is gone.
