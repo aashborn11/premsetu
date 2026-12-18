@@ -25,6 +25,7 @@ import { StickyAct } from "@/components/sticky-act";
 import { SuggestionCard } from "@/components/suggestion-card";
 import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
+import { RecordView } from "@/components/recently-viewed";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [{ id }, t] = await Promise.all([params, getT()]);
@@ -59,6 +60,7 @@ export default async function ProfilePage({ params, searchParams }: {
     const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), t("p.l5")];
     return (
       <div className="container-page py-8 md:py-12 grid gap-6 md:grid-cols-[20rem_1fr] lg:grid-cols-[24rem_1fr] items-start max-w-5xl">
+        {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: c.city ?? "" }} />}
         <div className="card p-2 grid gap-2">
           <ViewTransition name={`ph-${c.id}`} share="morph" default="none">
           <Portrait id={c.id} name={c.name} className="relative aspect-[16/10] md:aspect-[4/5] rounded-[14px]" textSize="text-7xl">
@@ -155,6 +157,7 @@ export default async function ProfilePage({ params, searchParams }: {
   return (
     <div className="container-page py-8 md:py-10 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_21rem] items-start">
       <article className="grid gap-6">
+        {viewer && !own && <RecordView viewer={viewer.id} seen={{ id: p.id, name: p.full_name, age: p.age, city: p.city ?? "" }} />}
         {matched === "1" && interest === "matched" && (
           <section className="relative overflow-hidden rounded-[24px] bg-brand-deep text-white p-6 md:p-8 grid gap-3 shadow-glow" aria-labelledby="matched-h" role="status">
             {[["left-[6%]", "top-3", 22, "0s"], ["left-[78%]", "top-6", 30, "1.2s"], ["left-[88%]", "bottom-4", 18, "0.6s"], ["left-[55%]", "-top-2", 16, "1.8s"]].map(([l, tp, sz, d]) => (

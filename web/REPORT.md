@@ -1516,3 +1516,7 @@ less text and more taps, real-looking sample photos.
 
 ## Round 145: refund rules you can read at a glance
 - Membership: the "How payment and refunds work" fold now shows two short lists, "Full refund if" (ticks) and "No refund if" (crosses), taken from the refund policy, with a link to the full policy. The long payment paragraph is now one line. English and Hindi.
+
+## Round 146: "Recently viewed" on My PremSetu (new feature)
+- Opening someone's profile now remembers it on your own device (first name, age, city only; one list per account, last 8).
+- My PremSetu shows them as a row of tappable pills under "Suggested for you", with a Clear button. Nothing is stored on the server. English and Hindi.

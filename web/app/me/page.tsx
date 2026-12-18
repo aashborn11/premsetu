@@ -14,7 +14,8 @@ import { EmptyState } from "@/components/empty-state";
 import { MeTabs } from "@/components/me-tabs";
 import { Bookmark, Camera, Check, Eye, EyeOff, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
-import { listText, relLabel, type T } from "@/lib/i18n-dict";
+import { RecentlyViewed } from "@/components/recently-viewed";
+import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -409,7 +410,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
           )}
 
-
+          <RecentlyViewed viewer={v.id} lang={lang as Lang} />
         </div>
 
         <aside className="grid gap-4 lg:sticky lg:top-24">
