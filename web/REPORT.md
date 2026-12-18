@@ -1606,3 +1606,7 @@ less text and more taps, real-looking sample photos.
 ## Round 169: one tap to start suggestions
 - On My PremSetu, an empty "Suggested for you" now asks "What age are you looking for?" with five age chips (21–25 … 35–45). One tap saves that range and fills the suggestions; "More choices" opens the full preferences page.
 - The duplicate "Set preferences" button above the empty box is gone (it shows only once preferences exist, as "My preferences"). English and Hindi.
+
+## Round 170: "Next profile" for everyone
+- Visitors and signed-in people who aren't members yet now get the "Next profile" card (with swipe on phones and → on computers) at the end of the short profile, instead of a dead end. It walks the same list they can browse.
+- The next-profile card is one shared piece now, so both views look the same.

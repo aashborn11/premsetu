@@ -11,7 +11,7 @@ import { phoneLabel, placeText } from "@/lib/fields";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
 import { PrivateNote } from "@/components/private-note";
-import { heightText, incomeText, managedText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
+import { heightText, incomeText, managedText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
@@ -47,6 +47,31 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 export const dynamic = "force-dynamic";
 
+// "Next" walks the same list Browse shows (newest first), so people can keep going without going back.
+async function nextAfter(viewer: Awaited<ReturnType<typeof currentViewer>>, id: string): Promise<Card | null> {
+  const { cards } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1, sort: "new" });
+  const i = cards.findIndex((c) => c.id === id);
+  if (i < 0) return null;
+  const n = cards[(i + 1) % cards.length];
+  return n && n.id !== id ? n : null;
+}
+
+function NextCard({ next, t }: { next: Card; t: T }) {
+  return (
+    <>
+      <Link href={`/p/${next.id}`} aria-keyshortcuts="ArrowRight" className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
+        <span className="portrait pt-ink grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium" style={toneVars(next.id)} aria-hidden="true">{initialsOf(next.name)}</span>
+        <span className="grid min-w-0 flex-1">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}<span className="hidden pointer-coarse:inline normal-case tracking-normal font-medium"> · {t("p.swipe")}</span><span className="hidden pointer-fine:inline normal-case tracking-normal font-medium"> · {t("p.key")}</span></span>
+          <span className="truncate font-semibold">{next.name.split(" ")[0]}, {next.age}{next.city ? ` · ${next.city}` : ""}</span>
+        </span>
+        <ArrowRight size={20} className="shrink-0 text-rose-ink transition-transform group-hover/next:translate-x-0.5" aria-hidden="true" />
+      </Link>
+      <SwipeNext href={`/p/${next.id}`} targetId="profile-main" />
+    </>
+  );
+}
+
 export default async function ProfilePage({ params, searchParams }: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ refused?: string; matched?: string }>;
@@ -61,6 +86,8 @@ export default async function ProfilePage({ params, searchParams }: {
   if (view.kind === "card") {
     const c = view.card;
     const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), t("p.l5")];
+    // Visitors and non-members can keep going too (the same list they can browse).
+    const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id) : null;
     return (
       <div className="container-page py-8 md:py-12 grid gap-6 md:grid-cols-[20rem_1fr] lg:grid-cols-[24rem_1fr] items-start max-w-5xl">
         {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: c.city ?? "" }} />}
@@ -71,7 +98,7 @@ export default async function ProfilePage({ params, searchParams }: {
           </Portrait>
           </ViewTransition>
         </div>
-        <div className="grid gap-5">
+        <div id="profile-main" className="grid gap-5">
           <div className="grid gap-2">
             <h1 className="text-4xl font-semibold flex items-center gap-2">{c.name}, {c.age}<BadgeCheck size={24} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" /></h1>
             <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{placeText(c.city, c.state)}</p>
@@ -104,6 +131,7 @@ export default async function ProfilePage({ params, searchParams }: {
               )}
             </div>
           </div>
+          {next && <NextCard next={next} t={t} />}
           {viewer?.hasProfile && viewer.id !== c.id && <ProfileSafety id={c.id} first={c.name} />}
         </div>
       </div>
@@ -148,14 +176,7 @@ export default async function ProfilePage({ params, searchParams }: {
   // How this person sits against the viewer's own "who I'm looking for" settings, if they set any.
   const prefs = mine ? await getPrefs(viewer!.id) : null;
   const fit = prefs ? prefFit(prefs, p) : [];
-  // "Next" walks the same list Browse shows (newest first), so members can keep going without going back.
-  let next: Card | null = null;
-  if (viewer?.isMember && !own && viewer.seeking === p.gender) {
-    const { cards } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1, sort: "new" });
-    const i = cards.findIndex((c) => c.id === p.id);
-    const n = cards[(i + 1) % cards.length];
-    if (n && n.id !== p.id) next = n;
-  }
+  const next = viewer?.isMember && !own && viewer.seeking === p.gender ? await nextAfter(viewer, p.id) : null;
   const fitText = (k: (typeof fit)[number]["kind"]) =>
     k === "age" ? t("pf.age", { n: p.age }) : k === "religion" ? relLabel(t, p.religion) ?? "" : k === "marital" ? optLabel(t, p.marital_status) ?? "" : p.state ?? "";
   const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;
@@ -353,17 +374,7 @@ export default async function ProfilePage({ params, searchParams }: {
             })}
           </div>
         </section>
-        {next && (
-          <Link href={`/p/${next.id}`} aria-keyshortcuts="ArrowRight" className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
-            <span className="portrait pt-ink grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium" style={toneVars(next.id)} aria-hidden="true">{initialsOf(next.name)}</span>
-            <span className="grid min-w-0 flex-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}<span className="hidden pointer-coarse:inline normal-case tracking-normal font-medium"> · {t("p.swipe")}</span><span className="hidden pointer-fine:inline normal-case tracking-normal font-medium"> · {t("p.key")}</span></span>
-              <span className="truncate font-semibold">{next.name.split(" ")[0]}, {next.age}{next.city ? ` · ${next.city}` : ""}</span>
-            </span>
-            <ArrowRight size={20} className="shrink-0 text-rose-ink transition-transform group-hover/next:translate-x-0.5" aria-hidden="true" />
-          </Link>
-        )}
-        {next && <SwipeNext href={`/p/${next.id}`} targetId="profile-main" />}
+        {next && <NextCard next={next} t={t} />}
       </article>
 
       {/* Phones: the next step stays in reach while reading (the full form is lower down). */}
