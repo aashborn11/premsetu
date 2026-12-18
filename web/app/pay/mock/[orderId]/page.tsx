@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { getOrder } from "@/lib/data";
 import { rupees } from "@/lib/fields";
 import { mockSignature } from "@/lib/payments/mock";
+import { applyVerifiedPayment, payments } from "@/lib/payments";
 import { ORDER_ID } from "@/lib/payments/types";
 import { requireViewer } from "@/lib/session";
 import { SubmitButton } from "@/components/submit-button";
@@ -11,8 +12,10 @@ import { SubmitButton } from "@/components/submit-button";
 export const metadata: Metadata = { title: "Test payment", robots: { index: false } };
 
 // The test gateway's "hosted page". It exists only with PAYMENT_PROVIDER=mock.
-// Pressing a button sends a signed webhook to our own webhook route, the same
-// way Cashfree would, so the real verify-and-activate code runs.
+// Pressing a button signs a webhook body the way Cashfree would and runs the real
+// verify-and-activate code on it. In-process, not over HTTP: on Vercel the demo's
+// in-memory database lives in one server instance, and a request to our own URL can
+// land on another instance that has never seen this order.
 export default async function MockPayPage({ params }: { params: Promise<{ orderId: string }> }) {
   const { orderId } = await params;
   if (env().PAYMENT_PROVIDER !== "mock" || !ORDER_ID.test(orderId)) notFound();
@@ -25,12 +28,10 @@ export default async function MockPayPage({ params }: { params: Promise<{ orderI
     "use server";
     const result = fd.get("result") === "paid" ? "paid" : "failed";
     const body = JSON.stringify({ orderId, status: result, amountPaise: order!.amount_paise, currency: "INR" });
-    const res = await fetch(`${env().SITE_URL}/api/payments/webhook/mock`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-mock-signature": mockSignature(env().SESSION_SECRET, body) },
-      body,
-    });
-    if (!res.ok) throw new Error("The test webhook was rejected.");
+    const headers = new Headers({ "content-type": "application/json", "x-mock-signature": mockSignature(env().SESSION_SECRET, body) });
+    const verified = payments().verifyWebhook(body, headers);
+    if (!verified) throw new Error("The test webhook was rejected.");
+    await applyVerifiedPayment(verified);
     redirect(result === "paid" ? "/me?paid=1" : "/membership?status=failed");
   }
 

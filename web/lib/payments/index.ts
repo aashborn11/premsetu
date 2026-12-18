@@ -21,7 +21,7 @@ function build(): PaymentProvider {
       siteUrl: e.SITE_URL,
     });
   }
-  return createMockProvider(e.SESSION_SECRET, e.SITE_URL);
+  return createMockProvider(e.SESSION_SECRET);
 }
 
 /** True when members can pay through a gateway (Cashfree, or the test gateway locally). */

@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/env";
 
 export default function robots(): MetadataRoute.Robots {
-  const site = process.env.SITE_URL ?? "http://localhost:3000";
+  const site = siteUrl();
   return {
     // Profiles are people: never offered to search engines.
     rules: { userAgent: "*", allow: "/", disallow: ["/p/", "/me", "/admin", "/pay/", "/api/"] },

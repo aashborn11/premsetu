@@ -34,9 +34,41 @@ const schema = z.object({
 type Env = z.infer<typeof schema>;
 let cached: Env | null = null;
 
+const DEMO_SECRET = "demo-only-secret-not-for-real-members-0123456789";
+
+/** On Vercel: the production address, else this deployment's address. Locally: SITE_URL or localhost. */
+export function siteUrl(): string {
+  if (process.env.SITE_URL) return process.env.SITE_URL;
+  const host =
+    process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : process.env.VERCEL_URL;
+  return host ? `https://${host}` : "http://localhost:3000";
+}
+
+/**
+ * Zero-setup demo on Vercel: with no DATABASE_URL and not in Supabase mode, a Vercel
+ * deployment runs the public demo (in-memory sample data, one-tap sample logins). It never
+ * applies locally (there a missing DATABASE_URL is still an error) and never once a real
+ * database is configured. The demo secret is public on purpose: it only signs sessions for
+ * throwaway sample data that resets on every cold start.
+ */
+function withDefaults(src: NodeJS.ProcessEnv): Record<string, string | undefined> {
+  const out: Record<string, string | undefined> = { ...src, SITE_URL: siteUrl() };
+  const vercelDemo = !!src.VERCEL && !src.DATABASE_URL && src.PREMSETU_MODE !== "supabase";
+  if (vercelDemo) {
+    out.DATABASE_URL = "pglite";
+    out.PREMSETU_DEMO = src.PREMSETU_DEMO ?? "1";
+    // Same as start:demo: a UPI ID no bank handles, so the UPI screens show and nobody can pay it by mistake.
+    out.UPI_ID = src.UPI_ID ?? "premsetu.demo@notarealbank";
+  }
+  if (out.DATABASE_URL === "pglite" && out.PREMSETU_DEMO === "1" && !src.SESSION_SECRET) out.SESSION_SECRET = DEMO_SECRET;
+  return out;
+}
+
 export function env(): Env {
   if (cached) return cached;
-  const parsed = schema.safeParse(process.env);
+  const parsed = schema.safeParse(withDefaults(process.env));
   if (!parsed.success) {
     const msg = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid server configuration: ${msg}`);

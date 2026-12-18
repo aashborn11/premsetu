@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { siteUrl } from "@/lib/env";
 import { SiteHeader } from "@/components/site-header";
 import { getLang } from "@/lib/i18n";
 import { translator } from "@/lib/i18n-dict";
@@ -23,7 +24,7 @@ const deva = Mukta({ subsets: ["devanagari"], weight: ["400", "600", "700"], var
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "PremSetu · Matrimony for every Indian family", template: "%s · PremSetu" },
   description:
     "Find a life partner from every community across India. Profiles are checked by a person, phone numbers stay private until both sides agree, and membership is a one-time ₹499.",

@@ -3,5 +3,8 @@
   "framework": "nextjs",
   "installCommand": "npm ci",
   "buildCommand": "next build",
-  "regions": ["bom1"]
+  "outputDirectory": ".next",
+  "regions": [
+    "bom1"
+  ]
 }

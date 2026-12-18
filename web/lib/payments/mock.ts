@@ -12,13 +12,14 @@ export function mockSignature(secret: string, rawBody: string) {
   return createHmac("sha256", secret).update(rawBody).digest("base64");
 }
 
-export function createMockProvider(secret: string, siteUrl: string): PaymentProvider {
+// The checkout link is a path on this same site, so it works on any host (Vercel previews too).
+export function createMockProvider(secret: string): PaymentProvider {
   const orders = new Map<string, VerifiedPayment>();
   return {
     name: "mock",
     async createOrder({ orderId, amountPaise }) {
       orders.set(orderId, { orderId, status: "pending", amountPaise, currency: "INR" });
-      return { checkoutUrl: `${siteUrl.replace(/\/$/, "")}/pay/mock/${orderId}` };
+      return { checkoutUrl: `/pay/mock/${orderId}` };
     },
     verifyWebhook(rawBody, headers) {
       const sig = headers.get("x-mock-signature") ?? "";

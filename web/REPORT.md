@@ -1,3 +1,29 @@
+# ▶ Launch the demo on Vercel: what's left for you (updated 18 Dec 2026, after Round 101)
+
+Everything else is in the repo (`web/vercel.json`: Next.js, `npm ci`, `next build`, output `.next`, Mumbai region;
+Node 24 from `package.json`). **The demo needs no environment variables**: on Vercel, with no `DATABASE_URL`, the
+app runs the demo by itself (sample profiles in memory, one-tap sample logins, demo notice, no emails, test payments).
+
+1. **vercel.com → Add New… → Project → Import** `aashborn11/premsetu`.
+2. On the import screen, **Root Directory → Edit → `web`**. Leave Framework, Build, Output and Install as they are
+   (they come from `web/vercel.json`). **Environment Variables: none.** Press **Deploy**.
+   - The first build uses `main`, which has no `web/` folder, so it fails. That's expected; go to step 3.
+3. **Settings → Git → Production Branch = `rebuild/next-supabase`** → Save.
+4. **Deployments → Create Deployment** (top right) → branch `rebuild/next-supabase` → Create. (Or tell me and I push
+   a commit to the branch; that deploys it too.) When it's green, open the `….vercel.app` link.
+
+Already have the old `premsetu-web` project? Then only: Settings → Build and Deployment → Root Directory `web`,
+and turn **off** any Output Directory / Framework override there (vercel.json sets them); then steps 3–4.
+
+Optional: `SESSION_SECRET` (any 40+ random characters) if you'd rather not use the public demo one; `SITE_URL` once
+you have a custom domain (otherwise the Vercel address is used for links and share previews).
+
+Good to know about the demo: its database lives in the server's memory. It resets whenever Vercel starts a fresh
+server (after some idle time or a redeploy), and if Vercel ever runs two servers at once, a new sign-up may not be
+seen on the other one. The sample accounts always work. For real members you need Supabase ("Needs you" below).
+
+---
+
 # PremSetu v2: rebuild report (16 Dec 2026)
 
 ## What changed and why
@@ -1151,3 +1177,19 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 100: the phone tab bar marks the right section
 - On phones, Account and privacy and Your preferences lit up "For you" (they live under `/me`). Like Instagram's profile tab, which covers its settings, **Profile** now owns Edit profile, Account and Preferences (`also` paths on a tab; the longest match still wins, so Saved stays Saved).
 - e2e: the 360px check now also asserts the marked tab on /me/account, /me/saved and /me: 48/48.
+
+## Round 101: Vercel launch with no environment variables
+- **The demo deploys with zero env vars.** On Vercel (`VERCEL` set), with no `DATABASE_URL` and not Supabase mode, `lib/env.ts`
+  switches on the demo by itself: in-memory database, `PREMSETU_DEMO=1`, the public demo session secret, and the same
+  never-real UPI ID as `start:demo`. Setting `DATABASE_URL` or `PREMSETU_MODE=supabase` turns all of it off; locally nothing changes
+  (a missing `DATABASE_URL` is still an error). Steps for you are at the top of this file.
+- `siteUrl()`: links, share previews, robots and sitemap use the Vercel address (production address on production) unless `SITE_URL` is set.
+- `web/vercel.json` also pins the output directory (`.next`), so a leftover "public" override in the dashboard can't break the build.
+- Two bugs that would have hit the Vercel demo, found by running the build the way Vercel does (`VERCEL=1`, no env vars):
+  - The test gateway sent its checkout link as `<SITE_URL>/pay/mock/…`; it is now a path on the same site, so it works on any host.
+  - The test "Pay" button called our own webhook over HTTP. On Vercel that request can reach a different server instance,
+    whose in-memory database has never seen the order. It now runs the same signature check and `applyVerifiedPayment` in-process.
+    The webhook route is unchanged (the forged-webhook check still passes).
+- Checks: tsc, eslint, unit 29/29, build; e2e 48/48 on `start:demo`; 44/48 in the Vercel simulation (the 4 are the email-outbox
+  checks, which look in the project folder while on Vercel the outbox goes to the temp folder; the demo sends no real email anyway).
+  No database changes, so the RLS tests were not re-run.

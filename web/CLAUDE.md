@@ -125,8 +125,11 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
    UPI direct: `UPI_ID`, `UPI_PAYEE`, `ADMIN_EMAIL` (works with or without Cashfree; `none` = UPI only).
    In Supabase → Authentication → URL configuration: Site URL = the live site, and add `<site>/auth/confirm` to
    Redirect URLs (sign-up confirmation and password reset links come back there).
-3. Vercel project `premsetu-web`: Root Directory **`web`** (the folder inside the repo), Framework Next.js,
-   no Output Directory override. `web/vercel.json` pins framework, install and build commands. Lawyer review of the legal pages.
+3. Vercel project `premsetu-web`: Root Directory **`web`** (the folder inside the repo). `web/vercel.json` pins
+   framework, install, build, output directory (`.next`) and region. Lawyer review of the legal pages.
+   **Zero-setup demo:** on Vercel (`VERCEL` set) with no `DATABASE_URL` and not Supabase mode, `lib/env.ts` turns on
+   demo mode by itself (`pglite`, `PREMSETU_DEMO=1`, a public demo session secret) and `siteUrl()` uses the Vercel
+   address. Setting `DATABASE_URL` or `PREMSETU_MODE=supabase` switches all of that off. Locally nothing changes.
 
 ## Language (Hindi)
 - All interface text for translated pages lives in `lib/i18n-dict.ts` (`en` and `hi`; TypeScript makes

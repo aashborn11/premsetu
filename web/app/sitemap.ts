@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/env";
 
 // Public information pages only. Profiles are deliberately left out.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const site = process.env.SITE_URL ?? "http://localhost:3000";
+  const site = siteUrl();
   return ["", "/membership", "/about", "/safety", "/contact", "/terms", "/privacy", "/refund", "/delivery", "/register"].map((path) => ({
     url: `${site}${path}`,
     changeFrequency: "monthly",
