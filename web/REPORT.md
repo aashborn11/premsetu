@@ -1298,3 +1298,10 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   inside (`components/arch-frame.tsx`, uses the sand tokens, so it works in dark mode).
 - Left as is on purpose: the "You are a match" celebration on a profile (confetti, hearts). That moment earns it.
 - e2e 48/48.
+
+## Round 114: the link preview matches the new home page
+- The picture WhatsApp shows for a shared PremSetu link (`app/opengraph-image.tsx`) had three fanned gradient tiles with
+  letters. It now has the hero's three arched windows with the illustrated people on a sandstone sill ("Every family. Every
+  community."), on a plain page background. The art is embedded from `public/art/og/*.png` (next/og can't read WebP).
+- Profile link previews keep the person's initials (never a photo, by design since Round 99), now on their muted tone.
+- Looked at the profile editor on a phone: fine.

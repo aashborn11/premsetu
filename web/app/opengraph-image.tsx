@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { MarkSvg } from "@/app/brand-mark";
 
@@ -5,21 +7,20 @@ export const alt = "PremSetu: matrimony for every Indian family";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const TILES = [
-  { i: "A", bg: "linear-gradient(160deg, #c7b8f5, #7b5cd6)", r: -8, x: 0, y: 40 },
-  { i: "R", bg: "linear-gradient(160deg, #a6dcc8, #2f8f74)", r: 4, x: 150, y: 0 },
-  { i: "S", bg: "linear-gradient(160deg, #f9c6a3, #e5762f)", r: 12, x: 300, y: 50 },
-];
+// The illustrated people from the home page hero (fictional; drawn by scripts/demo-portraits.mjs).
+const ART = ["sana", "aditi", "karan"] as const;
 
 // The picture shown when someone shares a PremSetu link on WhatsApp and elsewhere. No real people in it.
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const art = await Promise.all(ART.map(async (n) =>
+    `data:image/png;base64,${(await readFile(join(process.cwd(), "public", "art", "og", `${n}.png`))).toString("base64")}`));
   return new ImageResponse(
     (
       <div style={{
         width: "100%", height: "100%", display: "flex", alignItems: "center", padding: "0 72px",
-        background: "radial-gradient(circle at 15% 10%, #fde3ea 0%, #fcf8f6 45%), #fcf8f6", color: "#2a1020", fontFamily: "sans-serif",
+        background: "#fcf8f6", color: "#2a1020", fontFamily: "sans-serif",
       }}>
-        <div style={{ display: "flex", flexDirection: "column", width: 660, flexShrink: 0 }}>
+        <div style={{ display: "flex", flexDirection: "column", width: 590, flexShrink: 0, marginRight: 40 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <MarkSvg size={64} />
             <div style={{ display: "flex", fontSize: 46, fontWeight: 700 }}>
@@ -37,14 +38,20 @@ export default function OpengraphImage() {
             ))}
           </div>
         </div>
-        <div style={{ display: "flex", position: "relative", width: 480, height: 420 }}>
-          {TILES.map((t) => (
-            <div key={t.i} style={{
-              position: "absolute", left: t.x, top: t.y, width: 200, height: 270, borderRadius: 28, background: t.bg,
-              transform: `rotate(${t.r}deg)`, display: "flex", alignItems: "center", justifyContent: "center",
-              color: "#fff", fontSize: 96, fontWeight: 700, border: "8px solid #fff", boxShadow: "0 20px 40px rgba(42,16,32,0.18)",
-            }}>{t.i}</div>
-          ))}
+        <div style={{ display: "flex", flexDirection: "column", width: 400 }}>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 14, padding: "0 6px" }}>
+            {art.map((src, i) => (
+              <div key={i} style={{
+                display: "flex", width: 120, height: i === 1 ? 232 : 192, overflow: "hidden",
+                borderTopLeftRadius: 64, borderTopRightRadius: 64, border: "6px solid #ffffff", borderBottom: "none",
+                boxShadow: "0 18px 36px rgba(42,16,32,0.16)",
+              }}>
+                <img src={src} width={128} height={160} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", justifyContent: "center", height: 64, alignItems: "center", borderRadius: 16,
+            background: "#ead9c4", color: "#5a3a22", fontSize: 24, fontWeight: 600 }}>Every family. Every community.</div>
         </div>
       </div>
     ),
