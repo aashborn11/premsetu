@@ -668,6 +668,8 @@ await check('pay by UPI: QR and UPI ID shown; a wrong UTR is explained', async (
   priya = await fresh();
   await login(priya, 'priya@premsetu.test');
   await go(priya, '/membership');
+  // Folded when a checkout button is set up (round 172): open it like a person would.
+  await priya.$eval('#upi', (d) => { if (d.tagName === 'DETAILS') d.open = true; });
   assert(await priya.$('#upi img[alt*="UPI QR code"]'), 'no QR code');
   const t = await text(priya);
   assert(t.includes('premsetu.test@okaxis') || t.includes('premsetu.demo@notarealbank'), 'UPI ID not shown');

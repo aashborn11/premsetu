@@ -70,6 +70,46 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
     );
   }
 
+  const upiBody = showUpi && (
+    <>
+      {claim?.status === "created" ? (
+        <p className="notice notice-warn" role="status">{t("mem.upiWaiting", { utr: claim.utr })}</p>
+      ) : (
+        <>
+          {claim?.status === "failed" && (
+            <p className="notice notice-bad" role="alert">
+              {t("mem.upiRefused", { utr: claim.utr, note: claim.review_note ? `${claim.review_note.replace(/[.\s]*$/, "")}.` : t("mem.upiRefusedDefault") })}
+            </p>
+          )}
+          <div className="grid gap-5 sm:grid-cols-[auto_1fr] items-start">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={qr} alt={t("mem.upiQrAlt", { price, upi: upiId! })} width={200} height={200} className="rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)] justify-self-center" />
+            <div className="grid gap-3 content-start">
+              <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">1</span><span className="min-w-0 [overflow-wrap:anywhere]">{t("mem.upiStep1", { price, upi: upiId! })}</span></p>
+              {/* Label above value: a long UPI ID gets the full width instead of breaking into pieces. */}
+              <dl className="grid gap-3 rounded-2xl bg-sunken p-4">
+                <div className="grid gap-1">
+                  <dt className="text-sm text-muted">{t("mem.upiId")}</dt>
+                  <dd className="flex flex-wrap items-center gap-x-3 gap-y-2"><span className="min-w-0 font-bold select-all [overflow-wrap:anywhere]">{upiId!.split("@")[0]}<wbr />{upiId!.includes("@") ? "@" + upiId!.split("@").slice(1).join("@") : ""}</span><span className="shrink-0"><CopyButton text={upiId!} label={t("common.copy")} done={t("common.copied")} /></span></dd>
+                </div>
+                <div className="grid gap-1">
+                  <dt className="text-sm text-muted">{t("mem.upiPayee")}</dt>
+                  <dd className="font-semibold">{env().UPI_PAYEE}</dd>
+                </div>
+              </dl>
+              <a href={link} className="btn btn-primary btn-lg w-full sm:hidden">{t("mem.upiApp")}</a>
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">2</span><span>{t("mem.upiStep2")}</span></p>
+            <UpiForm lang={lang} />
+          </div>
+        </>
+      )}
+      <p className="hint">{t("mem.upiNote")}</p>
+    </>
+  );
+
   return (
     <div className="bg-glow">
     <div className="container-page py-10 md:py-14 grid gap-10">
@@ -130,46 +170,23 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
         </div>
       </div>
 
-      {showUpi && (
+      {showUpi && (gateway && !claim ? (
+        // With a card or UPI checkout above, paying by hand is the rare path: folded, so the page is one card and one button.
+        <details id="upi" className="card max-w-4xl w-full mx-auto scroll-mt-2 group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 md:px-8 font-semibold [&::-webkit-details-marker]:hidden">
+            <span id="upi-title">{t("mem.upiOr")}</span>
+            <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="grid gap-6 px-6 pb-6 md:px-8 md:pb-8">
+            {upiBody}
+          </div>
+        </details>
+      ) : (
         <section id="upi" className="card p-6 md:p-8 grid gap-6 max-w-4xl w-full mx-auto scroll-mt-2" aria-labelledby="upi-title">
           <h2 id="upi-title" className="text-2xl font-semibold">{gateway ? t("mem.upiOr") : t("mem.upiTitle")}</h2>
-          {claim?.status === "created" ? (
-            <p className="notice notice-warn" role="status">{t("mem.upiWaiting", { utr: claim.utr })}</p>
-          ) : (
-            <>
-              {claim?.status === "failed" && (
-                <p className="notice notice-bad" role="alert">
-                  {t("mem.upiRefused", { utr: claim.utr, note: claim.review_note ? `${claim.review_note.replace(/[.\s]*$/, "")}.` : t("mem.upiRefusedDefault") })}
-                </p>
-              )}
-              <div className="grid gap-5 sm:grid-cols-[auto_1fr] items-start">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={qr} alt={t("mem.upiQrAlt", { price, upi: upiId! })} width={200} height={200} className="rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)] justify-self-center" />
-                <div className="grid gap-3 content-start">
-                  <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">1</span><span className="min-w-0 [overflow-wrap:anywhere]">{t("mem.upiStep1", { price, upi: upiId! })}</span></p>
-                  {/* Label above value: a long UPI ID gets the full width instead of breaking into pieces. */}
-                  <dl className="grid gap-3 rounded-2xl bg-sunken p-4">
-                    <div className="grid gap-1">
-                      <dt className="text-sm text-muted">{t("mem.upiId")}</dt>
-                      <dd className="flex flex-wrap items-center gap-x-3 gap-y-2"><span className="min-w-0 font-bold select-all [overflow-wrap:anywhere]">{upiId!.split("@")[0]}<wbr />{upiId!.includes("@") ? "@" + upiId!.split("@").slice(1).join("@") : ""}</span><span className="shrink-0"><CopyButton text={upiId!} label={t("common.copy")} done={t("common.copied")} /></span></dd>
-                    </div>
-                    <div className="grid gap-1">
-                      <dt className="text-sm text-muted">{t("mem.upiPayee")}</dt>
-                      <dd className="font-semibold">{env().UPI_PAYEE}</dd>
-                    </div>
-                  </dl>
-                  <a href={link} className="btn btn-primary btn-lg w-full sm:hidden">{t("mem.upiApp")}</a>
-                </div>
-              </div>
-              <div className="grid gap-2">
-                <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">2</span><span>{t("mem.upiStep2")}</span></p>
-                <UpiForm lang={lang} />
-              </div>
-            </>
-          )}
-          <p className="hint">{t("mem.upiNote")}</p>
+          {upiBody}
         </section>
-      )}
+      ))}
 
       <details id="how-pay" className="max-w-2xl w-full mx-auto scroll-mt-28 group rounded-2xl border border-line bg-surface text-sm">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 font-semibold [&::-webkit-details-marker]:hidden">

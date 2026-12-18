@@ -1614,3 +1614,7 @@ less text and more taps, real-looking sample photos.
 ## Round 171: shorter locked cards on phones, no "Not now" after an interest
 - Non-members see square cards on phones (was 4:5), so Browse shows more people per screen and less empty placeholder.
 - Browse hides "Not now" on a person you already sent an interest to, got one from, or matched with.
+
+## Round 172: Membership shows one card and one button
+- When the checkout button is there, "Or pay by UPI yourself" (QR, UPI ID, UTR form) is now a fold, closed until tapped. The phone page is about half as long.
+- With no checkout set up, or a UPI payment waiting or refused, the UPI steps stay open as before.
