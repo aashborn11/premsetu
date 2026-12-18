@@ -17,9 +17,10 @@ export const dynamic = "force-dynamic";
 
 const W = 1080;
 const font = (f: string) => readFile(join(process.cwd(), "public", "fonts", f));
-// Latin text, plus Devanagari only so the rupee sign has a glyph. The picture is in English: the image
-// renderer can't join Devanagari letters correctly, and a broken Hindi biodata is worse than an English one.
+// The picture is in English: the image renderer can't join Devanagari letters correctly, and a broken
+// Hindi biodata is worse than an English one. The font has no rupee sign, so amounts say "Rs".
 const LATIN = /^[\u0000-\u024f\u2000-\u206f\u20b9\u2122\s]*$/;
+const rs = (s: string) => s.replace(/₹\s?/g, "Rs ");
 
 /** Your own biodata as one picture (portrait, sized for WhatsApp). Signed-in only, and only your own profile.
     Your phone number is on it only with ?phone=1, the same switch as on the page. */
@@ -31,9 +32,8 @@ export async function GET(req: Request) {
   const t = translator("en");
   const withPhone = new URL(req.url).searchParams.get("phone") === "1" && !!p.phone;
 
-  const [l4, l7, d4, d7, { emblem }] = await Promise.all([
-    font("noto-sans-latin-400-normal.woff"), font("noto-sans-latin-700-normal.woff"),
-    font("noto-sans-devanagari-devanagari-400-normal.woff"), font("noto-sans-devanagari-devanagari-700-normal.woff"), brandArt(),
+  const [l4, l7, { emblem }] = await Promise.all([
+    font("noto-sans-latin-400-normal.woff"), font("noto-sans-latin-700-normal.woff"), brandArt(),
   ]);
 
   // The photo goes on only as JPEG or PNG (the renderer reads no WebP); otherwise the initials tile, as on the site.
@@ -78,7 +78,7 @@ export async function GET(req: Request) {
           </div>
         </div>
 
-        {aboutText && <div style={{ display: "flex", fontSize: 28, lineHeight: 1.45, marginTop: 30 }}>{aboutText}</div>}
+        {aboutText && <div style={{ display: "flex", width: W - 128, fontSize: 28, lineHeight: 1.45, marginTop: 30 }}>{aboutText}</div>}
 
         <div style={{ display: "flex", flexDirection: "column", gap: 26, marginTop: 30 }}>
           {groups.map((g) => (
@@ -87,8 +87,8 @@ export async function GET(req: Request) {
               <div style={{ display: "flex", flexWrap: "wrap", columnGap: 40 }}>
                 {g.rows.map(([k, v]) => (
                   <div key={k} style={{ display: "flex", width: 456, padding: "9px 0", borderBottom: `1px solid ${line}` }}>
-                    <div style={{ display: "flex", width: 170, flexShrink: 0, color: muted, fontSize: 25 }}>{k}</div>
-                    <div style={{ display: "flex", flexGrow: 1, fontWeight: 700, fontSize: 25 }}>{v}</div>
+                    <div style={{ display: "flex", width: 190, flexShrink: 0, color: muted, fontSize: 25 }}>{k}</div>
+                    <div style={{ display: "flex", flexGrow: 1, fontWeight: 700, fontSize: 25 }}>{rs(v)}</div>
                   </div>
                 ))}
               </div>
@@ -99,7 +99,7 @@ export async function GET(req: Request) {
         {prompt && (
           <div style={{ display: "flex", flexDirection: "column", marginTop: 30, padding: "20px 26px", borderRadius: 22, background: "#f3ecfa" }}>
             <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: rose }}>{t(`pq.${prompt.q}` as Key)}</div>
-            <div style={{ display: "flex", fontSize: 26, marginTop: 6, lineHeight: 1.4 }}>
+            <div style={{ display: "flex", width: W - 180, fontSize: 26, marginTop: 6, lineHeight: 1.4 }}>
               {prompt.a.length > 160 ? `${prompt.a.slice(0, 157).trimEnd()}…` : prompt.a}
             </div>
           </div>
@@ -113,8 +113,6 @@ export async function GET(req: Request) {
       fonts: [
         { name: "Noto Sans", data: l4, weight: 400, style: "normal" },
         { name: "Noto Sans", data: l7, weight: 700, style: "normal" },
-        { name: "Noto Sans", data: d4, weight: 400, style: "normal" },
-        { name: "Noto Sans", data: d7, weight: 700, style: "normal" },
       ],
       headers: { "cache-control": "private, no-store", "x-robots-tag": "noindex" },
     },

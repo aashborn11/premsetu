@@ -1724,4 +1724,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 202: biodata as a picture for WhatsApp
 - /me/biodata: a new "Send as a picture" button makes a portrait PNG of the biodata (sized for WhatsApp) and opens the phone's share sheet; on a computer it downloads. Phone number only when switched on. Print stays as the second button.
-- The picture is in English, because the image renderer cannot join Devanagari letters correctly. Fonts: Noto Sans (SIL Open Font License, copy in public/fonts).
+- The picture is in English, because the image renderer cannot join Devanagari letters correctly. Fonts: Noto Sans (SIL Open Font License, copy in public/fonts); amounts say "Rs" because the font has no rupee sign.
+- Round 202b: fixed the intro overlapping the first heading on the picture; amounts say "Rs" there.
