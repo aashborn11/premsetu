@@ -1677,3 +1677,6 @@ The recently viewed chips on the dashboard show the person's photo when you may 
 ## Round 189: send interest from the empty "sent" tab
 
 When a member has sent no interest yet, the "sent" tab lists up to three people from their shortlist, each with a one-tap "Send interest" button.
+
+## Round 190: signed-in visitors on How it works and Why PremSetu
+- Members no longer see "Create free profile" there. Step 1 shows a tick and links to editing the profile; the steps open at "find"; the last box offers Browse and My PremSetu.

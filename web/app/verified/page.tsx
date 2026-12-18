@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n";
+import { currentViewer } from "@/lib/session";
 import { FinalCta, MeetSection, PrivacySection, ProblemSection, VerifiedSection } from "@/components/story";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -9,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function VerifiedPage() {
   const t = await getT();
+  const signedIn = !!(await currentViewer());
   return (
     <>
       <div className="bg-glow">
@@ -23,7 +25,7 @@ export default async function VerifiedPage() {
       <MeetSection t={t} />
       <PrivacySection t={t} title={t("st.privacyTitle")} />
       <div className="pt-16 md:pt-20" />
-      <FinalCta t={t} />
+      <FinalCta t={t} signedIn={signedIn} />
     </>
   );
 }

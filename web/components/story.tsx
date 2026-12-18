@@ -110,23 +110,32 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
 const STEP_LINKS = ["/register", "/verified", "/browse", "/safety", "/register"] as const;
 
 /** The five steps as an accordion: the short line shows, the detail and link open on tap. */
-export function StepsSection({ t, title }: { t: T; title: string }) {
+export function StepsSection({ t, title, signedIn = false }: { t: T; title: string; signedIn?: boolean }) {
   const steps = ([1, 2, 3, 4, 5] as const).map((n, i) => ({
     title: t(`st.s${n}t`),
     body: t(`st.s${n}b`),
     detail: t(`st.s${n}d`),
-    cta: t(`st.s${n}c`),
-    href: STEP_LINKS[i]!,
+    cta: signedIn && n === 1 ? t("st.s1cMember") : signedIn && n === 5 ? t("st.s5cMember") : t(`st.s${n}c`),
+    href: signedIn && n === 1 ? "/me/edit" : signedIn && n === 5 ? "/me" : STEP_LINKS[i]!,
   }));
+  // Signed in, step 1 is done, so the steps open at "find" instead.
+  const openAt = signedIn ? 2 : 0;
   return (
     <section className="grid gap-6 content-start" aria-labelledby="steps">
       <h2 id="steps" className="text-3xl sm:text-4xl font-semibold">{title}</h2>
       <ol className="grid gap-3">
         {steps.map((s, i) => (
           <li key={s.title} id={`step-${i + 1}`} className="scroll-mt-24">
-            <details open={i === 0} className="group card px-4 py-4 sm:px-5 open:shadow-[var(--shadow-card)]">
+            <details open={i === openAt} className="group card px-4 py-4 sm:px-5 open:shadow-[var(--shadow-card)]">
               <summary className="list-none cursor-pointer grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3 [&::-webkit-details-marker]:hidden">
-                <span aria-hidden="true" className="grid place-items-center size-11 rounded-full bg-rose-soft font-display text-xl font-semibold text-rose-ink group-open:bg-action group-open:text-white transition">{i + 1}</span>
+                {signedIn && i === 0 ? (
+                  <span className="grid place-items-center size-11 rounded-full bg-action text-white">
+                    <Check size={20} aria-hidden="true" />
+                    <span className="sr-only">{t("st.doneStep")}</span>
+                  </span>
+                ) : (
+                  <span aria-hidden="true" className="grid place-items-center size-11 rounded-full bg-rose-soft font-display text-xl font-semibold text-rose-ink group-open:bg-action group-open:text-white transition">{i + 1}</span>
+                )}
                 <span className="grid">
                   <span className="text-lg font-bold">{s.title}</span>
                   <span className="text-sm text-muted">{s.body}</span>
@@ -239,7 +248,21 @@ export function PrivacySection({ t, title }: { t: T; title: string }) {
 }
 
 /** Closing call to action for the story pages. */
-export function FinalCta({ t, title, body }: { t: T; title?: string; body?: string }) {
+export function FinalCta({ t, title, body, signedIn = false }: { t: T; title?: string; body?: string; signedIn?: boolean }) {
+  if (signedIn) {
+    return (
+      <section className="container-page pb-16 md:pb-20">
+        <div className="rounded-[28px] bg-brand-deep text-white p-8 sm:p-12 grid gap-4 justify-items-start">
+          <p className="font-display text-xl text-[#f0c27a]" lang="hi">रिश्तों का प्रेम सेतु</p>
+          <h2 className="text-3xl sm:text-4xl font-semibold">{t("st.finalMemberTitle")}</h2>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/browse" className="btn btn-on-dark btn-lg">{t("nav.browse")}<ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/me" className="btn btn-lg border-white/40 text-white hover:bg-white/10">{t("me.title")}</Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="container-page pb-16 md:pb-20">
       <div className="rounded-[28px] bg-brand-deep text-white p-8 sm:p-12 grid gap-4 justify-items-start">
