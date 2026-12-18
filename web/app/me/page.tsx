@@ -13,7 +13,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { Bookmark, Camera, Check, Eye, EyeOff, ListChecks, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
-import { listText, type T } from "@/lib/i18n-dict";
+import { listText, relLabel, type T } from "@/lib/i18n-dict";
+import { inCommon, type CommonFacts } from "@/lib/common";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -48,8 +49,10 @@ function ago(t: T, iso: string) {
 }
 
 /** Someone who sent you interest: photo-first, their note as a speech bubble, two big answers (like Hinge's Likes). */
-async function Received({ r }: { r: InterestRow }) {
+async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
   const t = await getT();
+  // Only public-card facts on both sides, so nothing here is new to the viewer.
+  const shared = inCommon(mine, { city: r.city, state: r.state, religion: r.religion, mother_tongue: null, diet: null, family_type: null });
   return (
     <li className="py-4 grid gap-3">
       <div className="flex items-center gap-3">
@@ -59,8 +62,21 @@ async function Received({ r }: { r: InterestRow }) {
         <div className="grid min-w-0">
           <Link href={`/p/${r.other_id}`} className="font-bold text-lg text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
           <span className="text-sm text-muted">{[r.city, ago(t, r.created_at)].filter(Boolean).join(" · ")}</span>
+          {(r.religion || r.profession) && (
+            <span className="text-sm text-muted">{[r.religion ? relLabel(t, r.religion) ?? r.religion : null, r.profession].filter(Boolean).join(" · ")}</span>
+          )}
         </div>
       </div>
+      {shared.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label={t("cm.title")}>
+          {shared.map((c) => (
+            <li key={c.kind} className="inline-flex items-center gap-1.5 rounded-full bg-rose-soft text-rose-ink px-2.5 py-1 text-xs font-semibold">
+              <Sparkles size={12} aria-hidden="true" />
+              {c.kind === "place" ? t("cm.place", { x: c.value }) : relLabel(t, c.value) ?? c.value}
+            </li>
+          ))}
+        </ul>
+      )}
       {r.note && (
         <blockquote className="relative rounded-2xl rounded-tl-md bg-blush px-4 py-3 text-ink whitespace-pre-line [overflow-wrap:anywhere]">
           <span className="sr-only">{t("rc.note", { name: r.name })} </span>{r.note}
@@ -127,7 +143,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </EmptyState>
             ) : (
               <ul className="divide-y divide-line">
-                {ints.received.map((r) => <Received key={r.id} r={r} />)}
+                {ints.received.map((r) => <Received key={r.id} r={r} mine={p} />)}
               </ul>
             )}
           </section>

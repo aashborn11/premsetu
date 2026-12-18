@@ -1092,3 +1092,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Checks: the new strings fit at 320px in Hindi with no overflow. axe (dark and light) is clean in every new state: preferences at 0, the contact warnings, Browse "No one fits yet". The match moment after accepting is already strong, so it's unchanged.
 - Account settings: the auto-save "Saving…" status no longer holds an empty row at the bottom of the Photo and Emails cards (it's for screen readers only now; the page still shows "Saved" after the save).
 - Looked at, not changed: the shared i18n chunk (English and Hindi together) is about 28 KB gzipped on every page and cached after the first visit. Splitting it per language would save about 14 KB, which isn't worth the risk now.
+
+## Round 90: decide on an interest from the list
+- Interests waiting for an answer on /me now show the sender's religion and work, plus "in common" chips (same place or same religion), so a yes or no can be weighed without opening the profile first, like Hinge's Likes list. Only public-card facts on both sides (`profile_cards` via `myInterests`), so it reveals nothing new.
+- e2e: when Kavya (Hindu) sends interest to Rohan (Hindu), the received card must show "Hindu" in common.

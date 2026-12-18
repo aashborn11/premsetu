@@ -389,6 +389,9 @@ await check('the receiver accepts → both see each other\'s number', async () =
   const items = await rohan.$$('section li');
   let ok = false;
   for (const li of items) if ((await li.evaluate((e) => e.innerText)).includes('Kavya')) {
+    // Both Hindu: the received card says so before answering.
+    const common = await li.$eval('ul[aria-label="What you have in common"]', (u) => u.innerText).catch(() => '');
+    assert(common.includes('Hindu'), `no "in common" on the received interest: ${common}`);
     const b = await li.$('button[value=accept]');
     if (b) { await Promise.all([afterSubmit(rohan), b.click()]); ok = true; break; }
   }
