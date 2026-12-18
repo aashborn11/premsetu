@@ -51,6 +51,15 @@ export function ViewToggle({ listId, lang }: { listId: string; lang: Lang }) {
     // Someone set aside or brought back ("Not now"): the count changes without a scroll.
     const later = () => { setTimeout(update, 60); };
     window.addEventListener("ps-hide", later);
+    // Saved someone with the heart: slide on to the next person, like a "yes" on a swipe app.
+    let advance: ReturnType<typeof setTimeout> | undefined;
+    const onSaved = (e: Event) => {
+      const src = (e as CustomEvent<HTMLElement>).detail;
+      if (!src || !el.contains(src)) return;
+      clearTimeout(advance);
+      advance = setTimeout(() => move(el, 1), 550);
+    };
+    window.addEventListener("ps-saved", onSaved);
     el.tabIndex = 0;
     el.addEventListener("scroll", update, { passive: true });
     el.addEventListener("keydown", onKey);
@@ -62,6 +71,8 @@ export function ViewToggle({ listId, lang }: { listId: string; lang: Lang }) {
       el.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", update);
       window.removeEventListener("ps-hide", later);
+      window.removeEventListener("ps-saved", onSaved);
+      clearTimeout(advance);
     };
   }, [view, listId]);
   const pick = (v: View) => {

@@ -1694,3 +1694,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Profile prompts: questions are tap chips instead of a dropdown, and a question used in another slot is left out.
 - Only the first empty prompt starts open, so the edit page shows one thing to fill instead of two blank forms.
 - A Remove button clears a slot (question and answer).
+
+## Round 195: save and move on in one-at-a-time browsing
+- In the one-at-a-time view, tapping the heart saves the person and slides to the next one, like a yes on a swipe app. The grid view is unchanged.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState } from "react";
+import { useOptimistic, useRef, useState } from "react";
 import { toast } from "./toaster";
 import { Heart } from "lucide-react";
 import { toggleSavedAction } from "@/app/actions";
@@ -13,12 +13,16 @@ export function HeartButton({ id, saved, saveLabel, unsaveLabel, toasts }: {
 }) {
   const [on, setOn] = useOptimistic(saved);
   const [pop, setPop] = useState(0);
+  const form = useRef<HTMLFormElement>(null);
   return (
     <form
+      ref={form}
       action={async (fd) => {
         const next = !on;
         setOn(next);
         if (next) setPop((n) => n + 1);
+        // One-at-a-time browsing moves on to the next person after a save (see ViewToggle).
+        if (next && form.current) window.dispatchEvent(new CustomEvent("ps-saved", { detail: form.current }));
         await toggleSavedAction(fd);
         if (toasts) toast(next ? { text: toasts.saved, href: "/me/saved", link: toasts.view } : { text: toasts.removed });
       }}
