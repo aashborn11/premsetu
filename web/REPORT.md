@@ -1625,3 +1625,7 @@ less text and more taps, real-looking sample photos.
 ## Round 174: send interest straight from the shortlist
 - Members see a "Send interest" button on each saved person they haven't contacted yet, so deciding from the shortlist takes one tap instead of opening each profile.
 - The switch-account page no longer repeats its heading.
+
+## Round 175: your own photo in the header and tab bar
+- Signed in, the desktop "My PremSetu" button and the phone's Profile tab now show your own photo (initials or the icon when there is none), so the account reads as yours at a glance.
+- Membership: the folded pay-by-UPI steps now match the "how paying works" fold below them in width and style.

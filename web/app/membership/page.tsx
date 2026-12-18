@@ -172,12 +172,13 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
 
       {showUpi && (gateway && !claim ? (
         // With a card or UPI checkout above, paying by hand is the rare path: folded, so the page is one card and one button.
-        <details id="upi" className="card max-w-4xl w-full mx-auto scroll-mt-2 group">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 md:px-8 font-semibold [&::-webkit-details-marker]:hidden">
+        // Same shape as the "how paying works" fold below it, so the two read as a pair.
+        <details id="upi" className="max-w-2xl w-full mx-auto scroll-mt-2 group rounded-2xl border border-line bg-surface">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
             <span id="upi-title">{t("mem.upiOr")}</span>
             <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="grid gap-6 px-6 pb-6 md:px-8 md:pb-8">
+          <div className="grid gap-6 px-5 pb-5">
             {upiBody}
           </div>
         </details>

@@ -13,6 +13,7 @@ export async function BottomNav() {
     <BottomTabs
       label={t("tab.label")}
       waiting={waiting}
+      photo={v.photo}
       waitingText={waiting === 1 ? t("nav.waiting1") : t("nav.waitingN")}
       tabs={!v.hasProfile && v.isAdmin ? [
         // Team accounts have no profile of their own: Admin and Browse only.

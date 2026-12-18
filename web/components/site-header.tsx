@@ -34,9 +34,14 @@ export async function SiteHeader() {
   const account = v ? (
     <>
       {!teamOnly && <Link href="/me" className="btn btn-secondary pl-1.5">
-        <span aria-hidden="true" className="grid place-items-center size-8 rounded-full bg-brand text-white text-sm font-bold">
-          {(v.firstName ?? v.email).charAt(0).toUpperCase()}
-        </span>
+        {v.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
+          <img src={v.photo} alt="" aria-hidden="true" width={32} height={32} className="size-8 rounded-full object-cover bg-sunken" />
+        ) : (
+          <span aria-hidden="true" className="grid place-items-center size-8 rounded-full bg-brand text-white text-sm font-bold">
+            {(v.firstName ?? v.email).charAt(0).toUpperCase()}
+          </span>
+        )}
         {t("nav.my")}
         {waiting > 0 && (
           <span className="ml-1 inline-grid min-w-5 h-5 place-items-center rounded-full bg-rose px-1.5 text-xs font-bold text-white">

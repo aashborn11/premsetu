@@ -19,6 +19,8 @@ export type Viewer = {
   seeking: Gender | null;
   status: Status | null;
   firstName: string | null;
+  /** Their own main photo's address (through /api/photo), or null when they have none. */
+  photo: string | null;
 };
 
 export type Profile = {
@@ -87,8 +89,8 @@ const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, 
 
 export async function getViewer(user: { id: string; email: string }): Promise<Viewer> {
   return asUser(user.id, async (q) => {
-    const [row] = await q<{ is_member: boolean; seeking: Gender; status: Status; full_name: string; admin: boolean }>(
-      `select p.is_member, p.seeking, p.status, p.full_name, public.is_admin() as admin
+    const [row] = await q<{ is_member: boolean; seeking: Gender; status: Status; full_name: string; admin: boolean; photo_path: string | null; updated_at: Date | string }>(
+      `select p.is_member, p.seeking, p.status, p.full_name, p.photo_path, p.updated_at, public.is_admin() as admin
          from public.profiles p where p.id = auth.uid()`,
     );
     const [adm] = row ? [{ admin: row.admin }] : await q<{ admin: boolean }>("select public.is_admin() as admin");
@@ -102,6 +104,7 @@ export async function getViewer(user: { id: string; email: string }): Promise<Vi
       seeking: row?.seeking ?? null,
       status: row?.status ?? null,
       firstName: row ? row.full_name.split(" ")[0]! : null,
+      photo: row?.photo_path ? `/api/photo/${user.id}?v=${new Date(row.updated_at).getTime() || 0}` : null,
     };
   });
 }

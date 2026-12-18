@@ -7,7 +7,7 @@ import { Heart, Home, Search, ShieldCheck, UserRound } from "lucide-react";
 const ICONS = { home: Home, search: Search, heart: Heart, user: UserRound, shield: ShieldCheck } as const;
 type Tab = { href: string; label: string; icon: keyof typeof ICONS; also?: string[] };
 
-export function BottomTabs({ tabs, label, waiting, waitingText }: { tabs: Tab[]; label: string; waiting: number; waitingText: string }) {
+export function BottomTabs({ tabs, label, waiting, waitingText, photo }: { tabs: Tab[]; label: string; waiting: number; waitingText: string; photo?: string | null }) {
   const path = usePathname();
   // The longest matching href wins, so /me/saved lights "Saved", not "For you".
   // `also` lets a tab own other pages too (Profile owns Account and Preferences).
@@ -36,7 +36,14 @@ export function BottomTabs({ tabs, label, waiting, waitingText }: { tabs: Tab[];
                   className={`relative flex flex-col items-center gap-0.5 pt-2.5 pb-2 text-xs font-semibold no-underline ${on ? "text-rose" : "text-muted hover:text-ink"}`}
                 >
                   <span className={`grid place-items-center h-8 w-14 rounded-full transition-colors ${on ? "bg-rose-soft" : ""}`}>
-                    <Icon size={21} strokeWidth={on ? 2.4 : 1.9} aria-hidden="true" fill={on && tab.icon === "heart" ? "currentColor" : "none"} />
+                    {tab.icon === "user" && photo ? (
+                      // Your own photo stands for the Profile tab, as in most phone apps.
+                      // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
+                      <img src={photo} alt="" aria-hidden="true" width={24} height={24}
+                        className={`size-6 rounded-full object-cover bg-sunken ${on ? "ring-2 ring-rose ring-offset-1 ring-offset-rose-soft" : ""}`} />
+                    ) : (
+                      <Icon size={21} strokeWidth={on ? 2.4 : 1.9} aria-hidden="true" fill={on && tab.icon === "heart" ? "currentColor" : "none"} />
+                    )}
                   </span>
                   {tab.label}
                   {tab.icon === "home" && waiting > 0 && (
