@@ -14,7 +14,7 @@ import { sendMail } from "@/lib/mail";
 import { buildResetMail } from "@/lib/mail-text";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
-  reportProfile, savePrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
+  reportProfile, savePrefs, countForPrefs, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
@@ -279,6 +279,18 @@ export async function savePrefsAction(_: FormState, fd: FormData): Promise<FormS
   await savePrefs(v.id, parsed.data);
   revalidatePath("/me");
   return out({ ok: true, message: "Saved. Suggestions on My PremSetu now follow these preferences." });
+}
+
+/** Live count for the preferences form; null when the answers are not valid yet. Read-only. */
+export async function prefsCountAction(fd: FormData): Promise<number | null> {
+  const v = await requireViewer("/me/preferences");
+  const parsed = prefsSchema.safeParse({
+    ageMin: fd.get("ageMin"), ageMax: fd.get("ageMax"),
+    religions: fd.getAll("religions"), states: fd.getAll("states"), marital: fd.getAll("marital"),
+  });
+  if (!parsed.success) return null;
+  const d = parsed.data;
+  return countForPrefs(v, { age_min: d.ageMin, age_max: d.ageMax, religions: d.religions, states: d.states, marital: d.marital });
 }
 
 // ── Shortlist and blocks ────────────────────────────────────────────────────

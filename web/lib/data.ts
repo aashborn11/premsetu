@@ -343,6 +343,24 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
   return asUser(viewer.id, (q) => q<Card>(sql, params));
 }
 
+/** How many people fit these preferences right now (RLS decides who is counted; interests are not excluded). */
+export async function countForPrefs(viewer: Viewer, prefs: Prefs): Promise<number> {
+  if (!viewer.seeking) return 0;
+  const params: unknown[] = [viewer.seeking, prefs.age_min, prefs.age_max];
+  const t = viewer.isMember ? "p" : "c";
+  const where = [`${t}.gender = $1`, `${t}.id <> auth.uid()`,
+    viewer.isMember ? `date_part('year', age(p.date_of_birth)) between $2 and $3` : `c.age between $2 and $3`];
+  if (prefs.religions.length) { params.push(prefs.religions); where.push(`${t}.religion = any($${params.length})`); }
+  if (prefs.states.length) { params.push(prefs.states); where.push(`${t}.state = any($${params.length})`); }
+  if (viewer.isMember) {
+    where.push(`p.status = 'approved'`);
+    if (prefs.marital.length) { params.push(prefs.marital); where.push(`p.marital_status = any($${params.length}::public.marital_status[])`); }
+  }
+  const from = viewer.isMember ? "public.profiles p" : "public.profile_cards c";
+  const [r] = await asUser(viewer.id, (q) => q<{ n: number }>(`select count(*)::int as n from ${from} where ${where.join(" and ")}`, params));
+  return r?.n ?? 0;
+}
+
 export type InterestState = "none" | "sent" | "received" | "matched" | "declined";
 
 export type ProfileView =

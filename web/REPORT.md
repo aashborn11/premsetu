@@ -1067,3 +1067,9 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 84
 - /me on desktop: the right-hand column (Membership, Account) now stays in view while the longer main column scrolls.
 - Checked /me, /me/saved and /membership in dark mode on phones and on desktop: no problems found.
+
+## Round 85: live "people fit this" count on preferences
+- /me/preferences now shows "N people fit this right now" under the choices. It updates about a third of a second after each change, like the results count on a shopping filter sheet, so nobody saves a search that matches no one.
+- With 0 matches it turns red and suggests a wider age range. If the From age is above the To age, it shows that message before the person tries to save.
+- The count runs as the signed-in person (`countForPrefs`, RLS-bounded, read-only server action `prefsCountAction`, same rules as the suggestions). Members count approved full profiles; non-members count only the public cards they can already see, so it reveals nothing new.
+- e2e: the preferences check now asserts all three states: the age message, no one, and some people.

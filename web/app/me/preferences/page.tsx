@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPrefs } from "@/lib/data";
+import { countForPrefs, getPrefs } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { PrefsForm } from "./prefs-form";
 import { getLang, getT } from "@/lib/i18n";
@@ -18,6 +18,7 @@ export default async function PreferencesPage() {
     ageMin: p?.age_min ?? 21, ageMax: p?.age_max ?? 35,
     religions: p?.religions ?? [], states: p?.states ?? [], marital: p?.marital ?? [],
   };
+  const fit = await countForPrefs(v, { age_min: d.ageMin, age_max: d.ageMax, religions: d.religions, states: d.states, marital: d.marital });
   return (
     <div className="container-narrow max-w-3xl py-10 grid gap-6">
       <div className="grid gap-2">
@@ -26,7 +27,7 @@ export default async function PreferencesPage() {
         <p className="text-muted">{t("pr.lead")}</p>
       </div>
       <div className="card p-5 md:p-7">
-        <PrefsForm d={d} isMember={v.isMember} lang={lang} />
+        <PrefsForm d={d} fit={fit} isMember={v.isMember} lang={lang} />
       </div>
     </div>
   );

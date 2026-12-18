@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { savePrefsAction, type FormState } from "@/app/actions";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { Users } from "lucide-react";
+import { prefsCountAction, savePrefsAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { MARITAL, RELIGIONS, STATES } from "@/lib/fields";
@@ -11,12 +12,26 @@ const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 
 export type PrefsDefaults = { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[] };
 
-export function PrefsForm({ d, isMember, lang }: { d: PrefsDefaults; isMember: boolean; lang: Lang }) {
+export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: number; isMember: boolean; lang: Lang }) {
   const t = translator(lang);
   const [s, action] = useActionState<FormState, FormData>(savePrefsAction, {});
   const key = useFormKey(s);
+  // Live "how many people fit" while choosing (like a results count on a filter sheet), so nobody saves an empty search.
+  const [count, setCount] = useState<number | null>(fit);
+  const [counting, startCount] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const recount = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const f = form.current;
+      if (f) startCount(async () => setCount(await prefsCountAction(new FormData(f))));
+    }, 350);
+  };
+  const fitText = count === null ? t("err.ages") : count === 0 ? t("pr.fit0") : count === 1 ? t("pr.fit1") : t("pr.fitN", { n: count });
   return (
-    <form key={key} action={action} className="grid gap-8">
+    <form key={key} ref={form} action={action} onChange={recount} className="grid gap-8">
       {s.message && <p className="notice notice-ok" role="status">{s.message}</p>}
 
       <fieldset className="grid gap-3">
@@ -81,7 +96,14 @@ export function PrefsForm({ d, isMember, lang }: { d: PrefsDefaults; isMember: b
         </details>
       </fieldset>
 
+      <div className="grid gap-4">
+        <p role="status" aria-live="polite" aria-busy={counting} data-fit={count ?? ""}
+           className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold transition-opacity ${!count ? "bg-bad-soft text-bad" : "bg-rose-soft text-rose-ink"} ${counting ? "opacity-60" : ""}`}>
+          <Users className="size-4 shrink-0" aria-hidden="true" />
+          <span>{fitText}</span>{counting && <span className="sr-only">{t("pr.fitCheck")}</span>}
+        </p>
       <SubmitButton className="btn btn-primary justify-self-start" pending={t("common.saving")}>{t("pr.save")}</SubmitButton>
+      </div>
     </form>
   );
 }

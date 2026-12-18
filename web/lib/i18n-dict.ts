@@ -784,6 +784,10 @@ const en = {
   "ep.ref": "Reference: {id}",
   "tab.admin": "Admin",
   "p.moreRound": "See more people",
+  "pr.fitN": "{n} people fit this right now",
+  "pr.fit1": "1 person fits this right now",
+  "pr.fit0": "No one fits this yet. Try a wider age range or fewer choices.",
+  "pr.fitCheck": "Counting…",
 };
 
 export type Key = keyof typeof en;
@@ -1561,6 +1565,10 @@ const hi: Record<Key, string> = {
   "ep.ref": "संदर्भ: {id}",
   "tab.admin": "एडमिन",
   "p.moreRound": "और लोग देखें",
+  "pr.fitN": "अभी {n} लोग इससे मेल खाते हैं",
+  "pr.fit1": "अभी 1 व्यक्ति इससे मेल खाता है",
+  "pr.fit0": "अभी कोई मेल नहीं खाता। उम्र की सीमा बढ़ाएँ या कम चीज़ें चुनें।",
+  "pr.fitCheck": "गिन रहे हैं…",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

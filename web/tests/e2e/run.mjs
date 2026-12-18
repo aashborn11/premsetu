@@ -505,6 +505,15 @@ await check('preferences drive "Suggested for you"', async () => {
   await kavya.select('#ageMin', '28');
   await kavya.select('#ageMax', '40');
   await kavya.click('input[name=religions][value=Hindu]');
+  // Live count follows the choices: none above 79, some again after widening.
+  await kavya.select('#ageMin', '50');
+  await kavya.waitForFunction(() => document.querySelector('[data-fit]')?.textContent.includes('lower age must not'), { timeout: 10000 });
+  await kavya.select('#ageMax', '80');
+  await kavya.select('#ageMin', '79');
+  await kavya.waitForFunction(() => document.querySelector('[data-fit]')?.textContent.includes('No one fits'), { timeout: 10000 });
+  await kavya.select('#ageMin', '28');
+  await kavya.select('#ageMax', '40');
+  await kavya.waitForFunction(() => Number(document.querySelector('[data-fit]')?.getAttribute('data-fit')) > 0, { timeout: 10000 });
   await clickButton(kavya, 'Save preferences');
   await kavya.waitForFunction(() => document.body.innerText.includes('Suggestions on My PremSetu'), { timeout: 10000 });
   await go(kavya, '/me');
