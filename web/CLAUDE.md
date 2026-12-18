@@ -104,9 +104,12 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   `morph` on). Clicks during the ~0.3s transition are swallowed, so e2e `clickButton` waits for it (`transitionsDone`).
 - Photo uploads: `PhotoPicker` crops to 4:5 in the browser and swaps the file for a 960×1200 JPEG (no EXIF, well under 1 MB).
   Server actions accept 6 MB (`next.config.ts`) so the no-JavaScript path still works; `savePhoto` keeps its 5 MB check.
-- People without a visible photo get `<Portrait>` (gradient + initials, same colours per id); every person
+- People without a visible photo get `<Portrait>` (muted paper tone + arch + initials, same colours per id); every person
   in a list uses the one photo-first card (`SuggestionCard`, wrapped by `ProfileCard`).
 - Phones and tablets (below `lg`, 1024px), signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`); the header uses the compact menu there too.
+- Imagery: the demo's sample people have illustrated portraits (`scripts/demo-portraits.mjs` → `supabase/demo-photos/`,
+  set by `demo-seed.sql`, served by `readPhoto` in demo mode only, through the normal photo rules). Never a real person's
+  photo as a sample member. Every image's source goes in `CREDITS.md`. Avoid gradient blobs, sparkle badges and emoji.
 - Plain English copy, short sentences. Legal pages keep their full formal text.
 - All-community positioning: never single out a caste, religion or region.
 - Forms: `useActionState` + server action + Zod; use `useFormKey(state)` on any form with

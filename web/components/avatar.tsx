@@ -40,8 +40,8 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className="grid place-items-center font-display font-semibold shrink-0 select-none text-white"
-      style={{ width: size, height: size, borderRadius: radius, background: `radial-gradient(120% 90% at 20% 10%, ${a}, ${b})`, fontSize: size * 0.36 }}
+      className="grid place-items-center font-display font-semibold shrink-0 select-none"
+      style={{ width: size, height: size, borderRadius: radius, background: a, color: b, fontSize: size * 0.36 }}
     >
       {initialsOf(name)}
     </span>

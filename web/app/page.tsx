@@ -1,16 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BadgeCheck, Check, EyeOff, HeartHandshake, ImageIcon, PhoneOff, Search, ShieldBan, Sparkles, UserPlus } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, EyeOff, HeartHandshake, ImageIcon, PhoneOff, Search, ShieldBan, UserPlus } from "lucide-react";
 import { browse, savedIds } from "@/lib/data";
 import { currentViewer } from "@/lib/session";
 import { ProfileCard } from "@/components/profile-card";
-import { Portrait } from "@/components/portrait";
-import { PremSetuMark } from "@/components/logo";
 import { getT } from "@/lib/i18n";
 import { relLabel } from "@/lib/i18n-dict";
 import { RELIGIONS } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
+
+// Illustrations in public/art (drawn by scripts/demo-portraits.mjs; fictional people).
+const HERO_ART = ["sana", "aditi", "karan"] as const;
 
 const QS_AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 
@@ -31,7 +33,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const STATS = ([1, 2, 3, 4] as const).map((n) => ({ big: t(`home.stat${n}`), small: t(`home.stat${n}b`) }));
   const FAQ = ([1, 2, 3, 4, 5, 6] as const).map((n) => ({ q: t(`home.q${n}`), a: t(`home.a${n}`) }));
   const { cards, total } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1 });
-  const fan = cards.slice(0, 3);
   const saved = viewer?.seeking ? await savedIds(viewer.id) : null;
 
   const primary = viewer ? (
@@ -55,12 +56,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       )}
 
       {/* Hero */}
-      <section className="bg-glow overflow-hidden">
+      <section className="overflow-hidden border-b border-line/70">
         <div className="container-page grid gap-12 pt-12 pb-16 md:pt-20 md:pb-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="grid gap-6 animate-rise">
-            <p className="badge badge-rose justify-self-start text-sm py-1 px-3">
-              <Sparkles size={14} aria-hidden="true" />{t("home.eyebrow")}
-            </p>
+            <p className="eyebrow">{t("home.eyebrow")}</p>
             <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.1rem] font-semibold">
               {t("home.title")}
             </h1>
@@ -76,54 +75,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </ul>
           </div>
 
-          {cards.length >= 4 && (
-            <div className="flex items-center gap-3 sm:hidden -mt-4">
-              <div className="flex -space-x-3" aria-hidden="true">
-                {cards.slice(0, 5).map((c) => (
-                  <Portrait key={c.id} id={c.id} name={c.name} className="relative size-11 rounded-full ring-2 ring-surface" textSize="text-sm" />
-                ))}
-              </div>
-              <p className="text-sm font-semibold">{total} {total === 1 ? t("home.approved1") : t("home.approvedN")}</p>
-            </div>
-          )}
-
-          {/* Decorative: three approved people, fanned like a hand of cards. The real list is below. */}
-          <div aria-hidden="true" className="relative h-[26rem] sm:h-[30rem] hidden sm:block">
-            {fan.length === 3 ? (
-              <>
-                {fan.map((c, i) => (
-                  <div
-                    key={c.id}
-                    className="absolute top-1/2 left-1/2 w-56 sm:w-64 card p-2 shadow-[var(--shadow-lift)]"
-                    style={{
-                      transform: `translate(-50%, -50%) translateX(${(i - 1) * 9.5}rem) rotate(${(i - 1) * 7}deg) translateY(${i === 1 ? -1.2 : 0.8}rem)`,
-                      zIndex: i === 1 ? 2 : 1,
-                    }}
-                  >
-                    <Portrait id={c.id} name={c.name} className="relative aspect-[4/5] rounded-[14px]" textSize="text-6xl" />
-                    <div className="px-2 pt-3 pb-1.5">
-                      <p className="font-bold flex items-center gap-1">{c.name}, {c.age}<BadgeCheck size={16} className="text-rose" /></p>
-                      <p className="text-sm text-muted truncate">{[c.city, relLabel(t, c.religion)].filter(Boolean).join(" · ")}</p>
-                    </div>
-                  </div>
-                ))}
-                <span className="badge badge-glass absolute left-[4%] top-[12%] z-10 text-sm px-3 py-2 animate-float">
-                  <HeartHandshake size={16} className="text-rose" />{t("home.chipAccepted")}
-                </span>
-                <span className="badge badge-glass absolute right-[2%] bottom-[10%] z-10 text-sm px-3 py-2 animate-float [animation-delay:-3s]">
-                  <BadgeCheck size={16} className="text-ok" />{t("home.chipChecked")}
-                </span>
-              </>
-            ) : (
-              <div className="grid h-full place-items-center">
-                <div className="card p-10 grid gap-4 justify-items-center text-center">
-                  <PremSetuMark size={110} />
-                  <p className="font-display text-2xl" lang="hi">रिश्ता नहीं, जीवन का सेतु</p>
-                  <p className="text-muted">{t("home.tagline")}</p>
+          {/* Decorative: a row of jharokha windows with illustrated people (art, not members' photos). */}
+          <figure aria-hidden="true" className="relative w-full max-w-[30rem] mx-auto lg:max-w-[34rem] animate-rise [animation-delay:120ms]">
+            <div className="grid grid-cols-3 items-end gap-3 sm:gap-4 px-2">
+              {HERO_ART.map((a, i) => (
+                <div
+                  key={a}
+                  className={`relative overflow-hidden rounded-t-full border-[5px] border-surface bg-sunken shadow-[var(--shadow-lift)] outline outline-1 outline-offset-4 outline-[#c9a24a]/45 ${i === 1 ? "aspect-[3/5]" : "aspect-[3/4.3]"}`}
+                >
+                  <Image src={`/art/${a}.webp`} alt="" fill sizes="(min-width: 1024px) 11rem, 30vw" className="object-cover" priority={i === 1} />
                 </div>
-              </div>
-            )}
-          </div>
+              ))}
+            </div>
+            <div className="relative -mt-1 rounded-xl bg-[#ead9c4] dark:bg-[#3a2b22] px-4 py-3 text-center shadow-[inset_0_2px_0_rgb(255_255_255/0.5)]">
+              <p className="font-display text-lg sm:text-xl text-[#5a3a22] dark:text-[#f0dcc4]" lang="hi">रिश्ता नहीं, जीवन का सेतु</p>
+            </div>
+          </figure>
         </div>
       </section>
 

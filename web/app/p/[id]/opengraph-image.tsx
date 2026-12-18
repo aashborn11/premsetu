@@ -30,8 +30,8 @@ export default async function ProfileOgImage({ params }: { params: Promise<{ id:
       }}>
         <div style={{
           display: "flex", alignItems: "center", justifyContent: "center", width: 330, height: 420, flexShrink: 0, borderRadius: 36,
-          background: `radial-gradient(120% 90% at 20% 10%, ${a} 0%, ${b} 100%)`, border: "10px solid #fff",
-          boxShadow: "0 24px 48px rgba(42,16,32,0.18)", color: "#fff", fontSize: 140, fontWeight: 700,
+          background: a, border: "10px solid #fff",
+          boxShadow: "0 24px 48px rgba(42,16,32,0.18)", color: b, fontSize: 140, fontWeight: 700,
         }}>{name ? initialsOf(card!.name) : <MarkSvg size={150} />}</div>
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>

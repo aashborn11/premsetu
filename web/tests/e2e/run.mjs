@@ -785,7 +785,7 @@ await check('no serious accessibility problems on the main pages (axe)', async (
   assert(problems.length === 0, problems.join(' | '));
 });
 
-await check('dark mode: follows the system, passes axe, and the toggle and Auto choice are remembered', async () => {
+await check('dark mode: light by default, Auto follows the system, passes axe, and the toggle and Auto choice are remembered', async () => {
   const problems = [];
   const scan = async (p, path) => {
     await go(p, path);
@@ -794,11 +794,18 @@ await check('dark mode: follows the system, passes axe, and the toggle and Auto 
       .filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target}`));
     for (const x of v) problems.push(`dark ${path} ${x}`);
   };
+  // Light is the default even on a dark phone; Dark (or Auto) only when chosen.
+  const pageColour = (p) => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-page').trim());
   await anon.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
   await go(anon, '/');
-  const page = await anon.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-page').trim());
-  assert(page === '#151013', `system dark not followed (page colour ${page})`);
+  const first = await pageColour(anon);
+  assert(first === '#fcf8f6', `a first visit on a dark system should open light (page colour ${first})`);
+  await anon.setCookie({ name: 'theme', value: 'auto', url: BASE });
+  await go(anon, '/');
+  const auto = await pageColour(anon);
+  assert(auto === '#151013', `Auto did not follow the dark system (page colour ${auto})`);
   for (const path of ['/', '/browse', '/login', '/register', '/membership']) await scan(anon, path);
+  await anon.deleteCookie({ name: 'theme', url: BASE });
   await anon.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
   // Header toggle on a light system: dark at once, and still dark after a reload (cookie).
   await go(kavya, '/me');

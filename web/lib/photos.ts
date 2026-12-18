@@ -1,7 +1,7 @@
 import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { env, writableDir } from "./env";
+import { env, isDemo, writableDir } from "./env";
 
 // Photos are private. Supabase mode: the private "photos" bucket, served through
 // 60-second signed URLs. Local mode: files under .local-uploads/. Either way the
@@ -59,6 +59,16 @@ export async function readPhoto(path: string): Promise<{ url: string } | { bytes
   if (env().PREMSETU_MODE === "supabase") {
     const { data } = await (await storage()).createSignedUrl(path, 60);
     return data ? { url: data.signedUrl } : null;
+  }
+  // Demo site: the sample people's illustrated portraits ship with the app (supabase/demo-photos,
+  // drawn by scripts/demo-portraits.mjs). The database has already said this viewer may see them.
+  const sample = isDemo() && /^(00000000-0000-4000-8000-0000000\d{5})\/main-1\.webp$/.exec(path);
+  if (sample) {
+    try {
+      return { bytes: await readFile(join(process.cwd(), "supabase", "demo-photos", `${sample[1]}.webp`)), type: "image/webp" };
+    } catch {
+      return null;
+    }
   }
   try {
     const bytes = await readFile(join(LOCAL_DIR, path));

@@ -23,3 +23,9 @@ insert into public.interests (from_id, to_id, status, note, created_at) values
   -- Sana → Arjun (Arjun is not a member: he sees the interest and what membership adds)
   ('00000000-0000-4000-8000-000000002005', '00000000-0000-4000-8000-000000001002', 'pending',
    'Hi Arjun, I liked that you work with your father. Family business people understand family.', now() - interval '3 hours');
+
+-- Illustrated portraits for the sample people (fictional, so never a real face). The files ship in
+-- supabase/demo-photos/<id>.webp and lib/photos.ts serves them in demo mode only. They go through the
+-- same photo rules as real photos: visitors and non-members see the locked card, members see them.
+update public.profiles set photo_path = id::text || '/main-1.webp'
+  where id::text like '00000000-0000-4000-8000-00000000%' and id <> '00000000-0000-4000-8000-0000000000a1';

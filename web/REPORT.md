@@ -1210,3 +1210,19 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   interest": **Call or WhatsApp Aditi**. It scrolls to the match panel (not straight to `tel:`), so the safety line next to the
   number is always seen first, then steps aside like the interest button (English + Hindi).
 - Checked at 390px as Rohan on Aditi's profile. e2e 48/48 (demo), unit 29/29.
+
+## Round 104: real faces for the sample people (illustrated), calmer placeholders, a new hero
+- **Sample profiles now have portraits.** Twelve original illustrations (drawn in code by `scripts/demo-portraits.mjs`,
+  960×1200 WebP, ~30 KB each): different communities, skin tones and dress (saree, kurta, turban, hijab, jhumkas, gajra).
+  They are illustrations on purpose: the demo's people are fictional, so no stranger's face is passed off as a member.
+  They go through the real photo rules (`demo-seed.sql` sets `photo_path`; `readPhoto` serves the bundled file in demo
+  mode only): visitors and non-members still see the locked card; members see the portraits on Browse, For you and profiles.
+- **Placeholder without a photo**: the rainbow gradient + white initial is gone. Now a muted paper tone (six earthy
+  colours) with a thin window-arch outline and the initials in the heading font. Same for avatars and link previews.
+- **Home hero**: the fanned gradient cards, floating "glass" chips and sparkle badge are replaced by three arched
+  jharokha windows with illustrated people on a sandstone sill carrying "रिश्ता नहीं, जीवन का सेतु". Shown on phones
+  too (they had only a row of initial bubbles). Images through `next/image` (AVIF/WebP, sized). The hero lost its
+  pink/orange glow background.
+- e2e: the dark-mode check still expected a first visit on a dark phone to open dark; since "light by default" it now
+  checks that, then that Auto follows the system, then axe in dark. 48/48 on demo. Unit 32/32. `CREDITS.md` added.
+- Stock photos (Unsplash/Pexels) could not be fetched from this session; see "Needs you" at the end of this run.
