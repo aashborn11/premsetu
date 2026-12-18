@@ -192,7 +192,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         </div>
         <div className="flex gap-2 col-span-2 lg:col-span-1">
           <LiveShowButton key={new URLSearchParams(Object.entries(raw).filter((e): e is [string, string] => !!e[1])).toString()} className="btn btn-primary btn-wrap flex-1 lg:flex-none" initial={total} labels={{ n: t("browse.showN"), one: t("browse.show1"), none: t("browse.show0") }} />
-          <Link href="/browse" className="btn btn-quiet">{t("browse.clear")}</Link>
+          {/* "Clear" only when something is set: with nothing to clear it is a button that does nothing. */}
+          {chips.length > 0 && <Link href="/browse" className="btn btn-quiet">{t("browse.clear")}</Link>}
         </div>
        </div>
         <details open={more} className="group">

@@ -1595,3 +1595,6 @@ less text and more taps, real-looking sample photos.
 
 ## Round 166: Preferences save button matches too
 - "Save preferences" is quiet until an age, religion, marital status or state changes (including the age shortcuts and "Any"), then turns solid with the unsaved line. Leaving with unsaved preferences asks first. All three edit forms now behave the same way.
+
+## Round 167: Browse "Clear" only when there is something to clear
+- The "Clear" link beside "Show N people" now only shows once a filter is set. Before, it sat there doing nothing on the default view.
