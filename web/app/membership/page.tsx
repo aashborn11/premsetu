@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, Check, ChevronDown, Infinity as Forever, ReceiptText, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, ReceiptText, ShieldCheck } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { env } from "@/lib/env";
 import { rupees } from "@/lib/fields";
@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
 export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const [{ status }, v, t, lang] = await Promise.all([searchParams, currentViewer(), getT(), getLang()]);
   const FREE = [t("mem.f1"), t("mem.f2"), t("mem.f3")];
-  const MEMBER = [t("mem.m1"), t("mem.m2"), t("mem.m3"), t("mem.m4")];
+  const MEMBER = [t("mem.m1"), t("mem.m2"), t("mem.m3")];
   const price = rupees(env().MEMBERSHIP_PRICE_PAISE);
   const mock = env().PAYMENT_PROVIDER === "mock";
   const gateway = gatewayEnabled();
@@ -78,10 +78,8 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
         <h1 className="text-4xl md:text-5xl font-semibold">{t("mem.title", { price })}</h1>
         <p className="text-lg text-muted">{t("mem.lead")}</p>
         <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
-          {[[Forever, t("mem.trust1")], [ShieldCheck, t("mem.trust2")], [ReceiptText, t("mem.trust3")]].map(([Icon, x]) => {
-            const I = Icon as typeof Check;
-            return <li key={x as string} className="flex items-center gap-1.5"><I size={16} className="text-rose" aria-hidden="true" />{x as string}</li>;
-          })}
+          <li className="flex items-center gap-1.5"><ShieldCheck size={16} className="text-rose" aria-hidden="true" />{t("mem.trust2")}</li>
+          <li><a href="#how-pay" className="flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 hover:decoration-rose"><ReceiptText size={16} className="text-rose" aria-hidden="true" />{t("mem.trust3")}</a></li>
         </ul>
       </div>
 
@@ -173,7 +171,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
         </section>
       )}
 
-      <details className="max-w-2xl w-full mx-auto group rounded-2xl border border-line bg-surface text-sm">
+      <details id="how-pay" className="max-w-2xl w-full mx-auto scroll-mt-28 group rounded-2xl border border-line bg-surface text-sm">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 font-semibold [&::-webkit-details-marker]:hidden">
           {t("mem.aboutTitle")}
           <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />

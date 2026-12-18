@@ -1483,3 +1483,8 @@ less text and more taps, real-looking sample photos.
 ## Round 138: Shorter footer on phones
 
 - For visitors on a phone, the "PremSetu" and "Legal" link lists in the footer now sit side by side, so the footer is about half as tall. The owner line is unchanged.
+
+## Round 139: membership says "once" once
+- /membership said "pay once, never renews" three times (lead, a trust chip, a card line). The chip and the card line are gone; the lead stays.
+- "Refund rules in plain words" is now a link that opens the "How payment and refunds work" fold.
+- Site-wide: a link to a folded section (or to something inside one) now opens that fold, on load and on same-page jumps.
