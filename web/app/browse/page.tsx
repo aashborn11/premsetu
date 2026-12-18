@@ -10,7 +10,7 @@ import { ViewToggle } from "@/components/view-toggle";
 import { EmptyState } from "@/components/empty-state";
 import { FilterToggle } from "@/components/filter-toggle";
 import { LiveShowButton } from "@/components/live-show-button";
-import { ChevronDown, FileSearch, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
+import { ChevronDown, FileSearch, HeartHandshake, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getLang, getT } from "@/lib/i18n";
 import { optLabel, relLabel } from "@/lib/i18n-dict";
@@ -302,6 +302,25 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
               after={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} lang={lang} /> : undefined} />
           ))}
         </ul>
+      )}
+
+      {/* Visitors and non-members reach the end of a list of locked cards: one clear next step there. */}
+      {cards.length > 0 && (!viewer || (viewer.hasProfile && !viewer.isMember)) && (
+        <section className="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4" aria-labelledby="bend-h">
+          <span className="grid place-items-center size-12 shrink-0 rounded-full bg-rose-soft text-rose" aria-hidden="true"><HeartHandshake size={24} /></span>
+          <div className="grid gap-1 flex-1">
+            <h2 id="bend-h" className="text-xl font-semibold">{t("bend.title")}</h2>
+            <p className="text-muted">{viewer ? t("bend.member") : t("bend.visitor")}</p>
+          </div>
+          {viewer ? (
+            <Link href="/membership" className="btn btn-primary btn-wrap">{t("me.become")}</Link>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/register" className="btn btn-primary btn-wrap">{t("nav.create")}</Link>
+              <Link href="/login?next=/browse" className="btn btn-quiet">{t("nav.login")}</Link>
+            </div>
+          )}
+        </section>
       )}
 
       {pages > 1 && (

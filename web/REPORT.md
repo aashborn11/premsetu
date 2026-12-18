@@ -1629,3 +1629,6 @@ less text and more taps, real-looking sample photos.
 ## Round 175: your own photo in the header and tab bar
 - Signed in, the desktop "My PremSetu" button and the phone's Profile tab now show your own photo (initials or the icon when there is none), so the account reads as yours at a glance.
 - Membership: the folded pay-by-UPI steps now match the "how paying works" fold below them in width and style.
+
+## Round 176: a next step at the end of the browse list
+- Visitors and non-members scroll past locked cards and used to hit the footer with nothing to do. The list now ends with one card: "Like someone here?", with Create free profile and Log in for visitors, or Become a member for signed-in non-members.
