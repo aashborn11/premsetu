@@ -684,6 +684,17 @@ await check('members can sort by recently active; visitors cannot', async () => 
   await go(anon, '/browse?sort=active');
   assert(!(await anon.$('#sort option[value=active]')), 'visitors are offered the activity sort');
   assert((await text(anon)).includes('people'), 'a visitor asking for ?sort=active gets no list');
+  // Quick filters: one tap adds a filter; the activity one is for members only.
+  const quick = (p) => p.$$eval('main a', (as) => as.filter((a) => a.querySelector('svg.lucide-plus')).map((a) => [a.textContent.trim(), a.getAttribute('href')]));
+  await go(rohan, '/browse');
+  const mine = await quick(rohan);
+  assert(mine.some(([l, h]) => l === 'Active lately' && h.includes('sort=active')), `no "Active lately" quick filter: ${JSON.stringify(mine)}`);
+  const photo = mine.find(([l]) => l === 'With photo');
+  assert(photo && photo[1].includes('photo=1'), 'no "With photo" quick filter');
+  await go(rohan, photo[1]);
+  assert(await rohan.$('a[aria-label="Remove filter: With photo"]'), 'the quick filter did not turn into a removable chip');
+  await go(anon, '/browse');
+  assert(!(await quick(anon)).some(([l]) => l === 'Active lately'), 'visitors get the activity quick filter');
 });
 await check('nothing scrolls sideways on a small phone (360px)', async () => {
   const p = await fresh();

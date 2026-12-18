@@ -755,6 +755,9 @@ const en = {
   "reg.next": "Next: your account",
   "reg.back": "Back",
   "reg.fillStep": "Please fill in everything on this step first.",
+  "browse.qState": "In {s}",
+  "browse.qActive": "Active lately",
+  "browse.quick": "Quick filters",
 };
 
 export type Key = keyof typeof en;
@@ -1503,6 +1506,9 @@ const hi: Record<Key, string> = {
   "reg.next": "आगे: आपका अकाउंट",
   "reg.back": "पीछे",
   "reg.fillStep": "पहले इस चरण की सारी जानकारी भरें।",
+  "browse.qState": "{s} में",
+  "browse.qActive": "हाल में सक्रिय",
+  "browse.quick": "झटपट फ़िल्टर",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

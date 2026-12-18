@@ -947,3 +947,13 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
   "A brother or sister", "Non-vegetarian" and "Jammu and Kashmir" got cut off at 390px.
 - Dark-mode axe scan: 0 serious issues on every page (including received interests, the match screen
   and two-step sign-up). Local e2e 47/47.
+
+## Round 71: quick filters on Browse
+- Under the filter bar there is now one scrolling row of chips, like Airbnb or Zomato: filters that are
+  on come first (filled, tap × to remove), then one-tap suggestions (outlined, +): "In <your state>",
+  "With photo", and for members "Active lately", "Vegetarian" and "Never married".
+- Suggestions hide when nothing matches, so they never lead into an empty page. "Active lately" also
+  shows as a removable chip when it is on (before, the sort could only be undone in "More filters").
+- On phones the row scrolls sideways inside the page (no page overflow at 320px); from tablet up it wraps.
+- e2e: the activity-sort check now also covers the quick filters (member sees "Active lately", tapping
+  "With photo" turns it into a removable chip, visitors don't get the member-only one). 47/47.

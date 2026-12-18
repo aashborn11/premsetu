@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { browse, PAGE_SIZE, savedIds } from "@/lib/data";
+import { browse, getMyProfile, PAGE_SIZE, savedIds } from "@/lib/data";
 import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
 import { EmptyState } from "@/components/empty-state";
 import { FilterToggle } from "@/components/filter-toggle";
-import { FileSearch, SearchX, Users, X } from "lucide-react";
+import { FileSearch, Plus, SearchX, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getT } from "@/lib/i18n";
 import { optLabel, relLabel } from "@/lib/i18n-dict";
@@ -25,7 +25,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const f = browseSchema.parse(raw);
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
   const [viewer, t] = await Promise.all([currentViewer(), getT()]);
-  const [{ cards, total }, saved] = await Promise.all([browse(viewer, f), viewer?.seeking ? savedIds(viewer.id) : null]);
+  const [{ cards, total }, saved, me] = await Promise.all([
+    browse(viewer, f), viewer?.seeking ? savedIds(viewer.id) : null, viewer?.hasProfile ? getMyProfile(viewer.id) : null,
+  ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (page: number) => {
     const q = new URLSearchParams();
@@ -74,6 +76,22 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (viewer?.isMember && f.diet) chips.push({ label: optLabel(t, f.diet) ?? f.diet, href: without("diet") });
   if (viewer?.isMember && f.tongue) chips.push({ label: f.tongue, href: without("tongue") });
   if (f.photo) chips.push({ label: t("browse.withPhoto"), href: without("photo") });
+  if (viewer?.isMember && f.sort === "active") chips.push({ label: t("browse.qActive"), href: without("sort") });
+  // Quick filters: one tap adds a common filter (it then shows up above as a chip with an X).
+  const add = (set: Record<string, string>) => {
+    const q = new URLSearchParams();
+    for (const [k, val] of Object.entries({ ...raw, ...set })) if (val && k !== "page") q.set(k, val);
+    return `/browse?${q}`;
+  };
+  const myState = me?.state && (STATES as readonly string[]).includes(me.state) ? me.state : null;
+  const quick: { label: string; href: string }[] = [];
+  if (myState && !f.state) quick.push({ label: t("browse.qState", { s: myState }), href: add({ state: myState }) });
+  if (!f.photo) quick.push({ label: t("browse.withPhoto"), href: add({ photo: "1" }) });
+  if (viewer?.isMember) {
+    if (f.sort !== "active") quick.push({ label: t("browse.qActive"), href: add({ sort: "active" }) });
+    if (!f.diet) quick.push({ label: optLabel(t, "veg") ?? "veg", href: add({ diet: "veg" }) });
+    if (!f.marital) quick.push({ label: optLabel(t, "never_married") ?? "never_married", href: add({ marital: "never_married" }) });
+  }
   // One line for the phone filter bar: the main three always, then any extra filter that is on.
   const summary = [
     `${f.minAge}–${f.maxAge}`,
@@ -180,19 +198,26 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
        </FilterToggle>
       </form>
 
-      {(chips.length > 0 || (total > 0 && cards.length > 0)) && (
-        <div className="flex flex-wrap items-center gap-2 -mt-2">
-          {total > 0 && cards.length > 0 && (
-            <div role="status" className="mr-2"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
-          )}
+      {/* One scrolling row: filters that are on (tap to remove), then quick ones to add (only while people show). */}
+      {(chips.length > 0 || (total > 0 && quick.length > 0)) && (
+        <div className="-mt-4 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto no-scrollbar sm:flex-wrap py-0.5">
           {chips.length > 0 && <span className="sr-only">{t("browse.active")}:</span>}
           {chips.map((c) => (
-            <Link key={c.href} href={c.href} className="inline-flex items-center gap-1.5 rounded-full bg-rose-soft text-rose-ink pl-3 pr-2 py-1 text-sm font-semibold no-underline hover:bg-rose hover:text-white transition-colors"
+            <Link key={c.href} href={c.href} className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-transparent bg-rose-soft text-rose-ink pl-3.5 pr-2.5 py-1.5 text-sm font-semibold no-underline hover:bg-rose hover:text-white transition-colors"
               aria-label={t("browse.removeFilter", { f: c.label })}>
-              {c.label}<X size={14} aria-hidden="true" />
+              {c.label}<X size={15} aria-hidden="true" />
+            </Link>
+          ))}
+          {total > 0 && quick.length > 0 && <span className="sr-only">{t("browse.quick")}:</span>}
+          {total > 0 && quick.map((c) => (
+            <Link key={c.href} href={c.href} className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors">
+              <Plus size={15} aria-hidden="true" className="text-rose" />{c.label}
             </Link>
           ))}
         </div>
+      )}
+      {total > 0 && cards.length > 0 && (
+        <div role="status" className="-mt-2"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
       )}
       {total === 0 && f.page > 1 && (
         <div className="card px-6" role="status">
