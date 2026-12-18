@@ -10,7 +10,7 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
-import { Bookmark, Camera, Check, Eye, ListChecks, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bookmark, Camera, Check, Eye, EyeOff, ListChecks, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { listText, type T } from "@/lib/i18n-dict";
 
@@ -226,6 +226,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <div className="grid gap-6">
+          {/* Someone is waiting for an answer: that comes first, above your own profile. */}
+          {ints.received.length > 0 && receivedSection}
           <section className="card p-6 grid gap-4" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
               <span className="rounded-full p-[3px] shrink-0" style={{ background: `conic-gradient(var(--color-rose) ${percent * 3.6}deg, var(--color-line) 0)` }}>
@@ -278,7 +280,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 <Link href="/me/edit" className="btn btn-primary">{t("me.completeCta")}</Link>
               )}
               {(p.status === "approved" || p.status === "pending_review") && (
-                <form action={hideProfileAction}><SubmitButton className="btn btn-secondary" pending={t("me.hiding")}>{t("me.hide")}</SubmitButton></form>
+                <form action={hideProfileAction}><SubmitButton className="btn btn-quiet btn-sm -ml-3 text-muted" pending={t("me.hiding")}><EyeOff size={15} aria-hidden="true" />{t("me.hide")}</SubmitButton></form>
               )}
               {p.status === "hidden" && (
                 <form action={unhideProfileAction}><SubmitButton pending={t("common.sending")}>{t("me.show")}</SubmitButton></form>
@@ -287,7 +289,6 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
 
           {fresh && nextSteps}
-          {ints.received.length > 0 && receivedSection}
 
           {(!fresh || !!prefs) && (
 <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">

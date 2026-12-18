@@ -1010,3 +1010,13 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - "It's a match!": on phones Call and WhatsApp are now a matching full-width pair instead of two
   different-width pills hugging the left.
 - Local e2e 47/47.
+
+## Round 77: design review of My PremSetu and Browse
+Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, states):
+- **Fixed (must):** an interest waiting for your answer is the one urgent thing on My PremSetu, but it
+  sat below the whole profile card (below the fold on phones and desktop). It now comes first, right
+  under the counters.
+- **Fixed (should):** "Hide my profile" looked as important as Edit/View. It is now a quiet text button
+  with an icon at the bottom of the profile card.
+- Seen and fine: stat tiles, quick filters, card grid at all three widths.
+- Local e2e 47/47.
