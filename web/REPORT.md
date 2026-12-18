@@ -1686,3 +1686,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 192: "Spot the red flag" on Safety
 - Five short situations, one at a time. Tap Okay or Red flag, see why in one line, get a score. Hindi and English.
+
+## Round 193: Contact topic chips
+- "What is it about?" chips (Payment, My profile, Report someone, Something else) open the email with the subject and the few lines we need already filled in. Owner details unchanged.

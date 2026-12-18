@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronDown, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
 import { getT } from "@/lib/i18n";
+import { ContactTopics } from "@/components/contact-topics";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -20,6 +21,9 @@ export default async function ContactPage() {
         <h1 className="text-3xl md:text-4xl font-semibold">{t("ct.title")}</h1>
         <p className="text-lg text-muted">{t("ct.lead")}</p>
       </div>
+
+      <ContactTopics email={EMAIL} title={t("ct.topicTitle")} cta={t("ct.topicCta")}
+        topics={([1, 2, 3, 4] as const).map((n) => ({ label: t(`ct.tp${n}`), subject: t(`ct.tp${n}s`), body: t(`ct.tp${n}b`) }))} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <a href={`mailto:${EMAIL}`} className="card p-5 grid gap-1 no-underline text-ink hover:border-rose" aria-labelledby="c-email">
