@@ -1729,3 +1729,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 203: send the shortlist to family
 - /me/saved: one button sends a numbered list (first name, age, city and the profile link for each, up to 10) to family through the phone's share sheet, ending "Reply with the numbers you like." On a computer it copies the list and offers WhatsApp Web.
+
+## Round 204: "More like this person"
+- Profile pages (after Next profile) get a one-tap "More like {name}" link: same religion, age three years either side, same state when at least two others match. Hidden when nobody else matches, so it never opens an empty list.

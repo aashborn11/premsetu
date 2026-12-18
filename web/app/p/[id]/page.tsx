@@ -48,12 +48,45 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export const dynamic = "force-dynamic";
 
 // "Next" walks the same list Browse shows (newest first), so people can keep going without going back.
-async function nextAfter(viewer: Awaited<ReturnType<typeof currentViewer>>, id: string): Promise<Card | null> {
+async function nextAfter(viewer: Viewer, id: string): Promise<Card | null> {
   const { cards } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1, sort: "new" });
   const i = cards.findIndex((c) => c.id === id);
   if (i < 0) return null;
   const n = cards[(i + 1) % cards.length];
   return n && n.id !== id ? n : null;
+}
+
+type Viewer = Awaited<ReturnType<typeof currentViewer>>;
+type Like = { id: string; age: number; religion: string | null; state: string | null; gender?: string | null };
+
+/** One tap to a list of people like this one: same religion, a few years either side, the same state when
+ *  enough people match. Hidden when the list would hold only this person, so the tap never lands on nothing. */
+async function moreLike(viewer: Viewer, who: Like): Promise<{ href: string; n: number } | null> {
+  if (!who.religion) return null;
+  const minAge = Math.max(18, who.age - 3), maxAge = Math.min(80, who.age + 3);
+  const seek: "female" | "male" | undefined = who.gender === "female" || who.gender === "male" ? who.gender : undefined;
+  const base = { minAge, maxAge, religion: who.religion, page: 1, sort: "new" as const, seek };
+  const others = async (state?: string) => {
+    const { cards, total } = await browse(viewer, { ...base, state });
+    return total - (cards.some((x) => x.id === who.id) ? 1 : 0);
+  };
+  let state = who.state ?? undefined;
+  let n = state ? await others(state) : 0;
+  if (n < 2) { state = undefined; n = await others(); }
+  if (n < 1) return null;
+  const q = new URLSearchParams({ minAge: String(minAge), maxAge: String(maxAge), religion: who.religion });
+  if (state) q.set("state", state);
+  if (seek) q.set("seek", seek);
+  return { href: `/browse?${q}`, n };
+}
+
+function MoreLike({ like, name, t }: { like: { href: string; n: number } | null; name: string; t: T }) {
+  if (!like) return null;
+  return (
+    <Link href={like.href} className="btn btn-quiet btn-sm justify-self-start">
+      <UsersRound size={16} aria-hidden="true" />{t("p.moreLike", { name: name.split(" ")[0] ?? name })}
+    </Link>
+  );
 }
 
 function NextCard({ next, t }: { next: Card; t: T }) {
@@ -148,6 +181,7 @@ export default async function ProfilePage({ params, searchParams }: {
             </div>
           </div>
           {next && <NextCard next={next} t={t} />}
+          {next && <MoreLike like={await moreLike(viewer, c)} name={c.name} t={t} />}
           {viewer?.hasProfile && viewer.id !== c.id && <ProfileSafety id={c.id} first={c.name} />}
         </div>
       </div>
@@ -394,6 +428,7 @@ export default async function ProfilePage({ params, searchParams }: {
           </div>
         </section>
         {next && <NextCard next={next} t={t} />}
+        {next && <MoreLike like={await moreLike(viewer, p)} name={first ?? p.full_name} t={t} />}
       </article>
 
       {/* Phones: the next step stays in reach while reading (the full form is lower down). */}
