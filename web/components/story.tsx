@@ -61,10 +61,10 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
           {more && <p><More href="/verified">{t("st.verCta")}</More></p>}
         </div>
         {/* A double gold rule, like the border of a printed certificate. */}
-        <div className="rounded-[22px] border border-[#c9a24a]/60 p-1.5">
-          <div className="rounded-[18px] border border-[#c9a24a]/40 bg-page p-6 sm:p-8 grid gap-6">
+        <div className="rounded-[22px] border border-saffron/60 p-1.5">
+          <div className="rounded-[18px] border border-saffron/40 bg-page p-6 sm:p-8 grid gap-6">
             <p className="flex items-center gap-3">
-              <span className="grid place-items-center size-12 rounded-full border-2 border-[#c9a24a]/70 text-rose" aria-hidden="true">
+              <span className="grid place-items-center size-12 rounded-full border-2 border-saffron/70 text-rose" aria-hidden="true">
                 <BadgeCheck size={26} />
               </span>
               <span className="font-display text-2xl font-semibold">{t("st.verEyebrow")}</span>
@@ -200,18 +200,18 @@ export function PrivacySection({ t, title, lead }: { t: T; title: string; lead: 
     <section className="bg-plum text-white" aria-labelledby="privacy">
       <div className="container-page py-16 md:py-20 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <div className="grid gap-4 content-start">
-          <p className="eyebrow !text-[#ffb3c9]">{t("home.privacyEyebrow")}</p>
+          <p className="eyebrow !text-[#f0c27a]">{t("home.privacyEyebrow")}</p>
           <h2 id="privacy" className="text-3xl sm:text-4xl font-semibold">{title}</h2>
           <p className="text-white/80 text-lg">{lead}</p>
           <p className="flex gap-2 items-start text-white/80 border-t border-white/15 pt-4">
-            <Check size={18} className="mt-1 shrink-0 text-[#ffb3c9]" aria-hidden="true" />{t("st.pvGov")}
+            <Check size={18} className="mt-1 shrink-0 text-[#f0c27a]" aria-hidden="true" />{t("st.pvGov")}
           </p>
           <p className="[&_a]:text-white"><More href="/privacy">{t("st.pvMore")}</More></p>
         </div>
         <ul className="grid gap-4 sm:grid-cols-2">
           {items.map((p) => (
             <li key={p.title} className="grid gap-2 content-start rounded-[20px] bg-white/[0.06] border border-white/10 p-5">
-              <span className="grid place-items-center size-10 rounded-full border border-white/20 text-[#ffb3c9]" aria-hidden="true"><p.icon size={19} /></span>
+              <span className="grid place-items-center size-10 rounded-full border border-white/20 text-[#f0c27a]" aria-hidden="true"><p.icon size={19} /></span>
               <h3 className="font-bold">{p.title}</h3>
               <p className="text-white/75">{p.body}</p>
             </li>

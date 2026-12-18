@@ -28,19 +28,19 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: "PremSetu · Matrimony for every Indian family", template: "%s · PremSetu" },
   description:
-    "Find a life partner from every community across India. Profiles are checked by a person, phone numbers stay private until both sides agree, and membership is a one-time ₹499.",
+    "Find a life partner from every community across India. Profiles are checked by a person, phone numbers stay private until both sides agree, and families meet in person.",
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: "PremSetu",
     title: "PremSetu · Matrimony for every Indian family",
-    description: "Profiles checked by a person. Phone numbers private until both sides agree. ₹499 once.",
+    description: "Profiles checked by a person. Phone numbers private until both sides agree. Families meet in person.",
   },
   twitter: { card: "summary_large_image" },
 };
 
-const LIGHT_BAR = "#b0164f";
-const DARK_BAR = "#151013";
+const LIGHT_BAR = "#4a2a6e";
+const DARK_BAR = "#120f17";
 
 // Browser bar colour follows the site's theme: light unless the person chose Dark (or Auto on a dark phone).
 export async function generateViewport(): Promise<Viewport> {

@@ -35,9 +35,9 @@ export function buildMail(kind: MailKind, to: string, other: Person, site: strin
   const p = (s: string, style = "") => `<p style="margin:0 0 12px;${style}">${esc(s)}</p>`;
   const html = `<!doctype html><html><body style="margin:0;background:#fbf8f6;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1f1a1c">
 <div style="max-width:520px;margin:0 auto;padding:24px">
-<p style="margin:0 0 20px;font-weight:700;color:#b0164f">PremSetu</p>
+<p style="margin:0 0 20px;font-weight:700;color:#5b2d8e">PremSetu</p>
 ${en.lines.map((l) => p(l)).join("\n")}
-<p style="margin:20px 0 28px"><a href="${esc(link)}" style="background:#b0164f;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Open PremSetu</a></p>
+<p style="margin:20px 0 28px"><a href="${esc(link)}" style="background:#5b2d8e;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Open PremSetu</a></p>
 <div lang="hi" style="line-height:1.7">${hi.map((l) => p(l)).join("\n")}</div>
 <hr style="border:none;border-top:1px solid #e7dfdb;margin:20px 0">
 ${p(footEn, "font-size:13px;color:#5e5458")}
@@ -48,12 +48,12 @@ ${p(footEn, "font-size:13px;color:#5e5458")}
 
 const shell = (body: string) => `<!doctype html><html><body style="margin:0;background:#fbf8f6;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1f1a1c">
 <div style="max-width:520px;margin:0 auto;padding:24px">
-<p style="margin:0 0 20px;font-weight:700;color:#b0164f">PremSetu</p>
+<p style="margin:0 0 20px;font-weight:700;color:#5b2d8e">PremSetu</p>
 ${body}
 </div></body></html>`;
 const para = (s: string, style = "") => `<p style="margin:0 0 12px;${style}">${esc(s)}</p>`;
 const button = (href: string, label: string) =>
-  `<p style="margin:20px 0 28px"><a href="${esc(href)}" style="background:#b0164f;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">${esc(label)}</a></p>`;
+  `<p style="margin:20px 0 28px"><a href="${esc(href)}" style="background:#5b2d8e;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">${esc(label)}</a></p>`;
 
 /** To the member, when their payment is confirmed (UPI after the team's check). Always sent: it is about their purchase. */
 export function buildMemberMail(to: string, site: string): Mail {

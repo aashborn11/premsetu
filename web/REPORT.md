@@ -1333,3 +1333,27 @@ Requested from another chat: make the website carry the marketing, with no names
   on Browse; the new pages join the overflow and axe scans (light and dark). 48/48.
 - Note: the copy promises office and village-camp registration, ID/address checks, a live photo, a parent call, home visits
   and an adviser. The app does not collect ID documents; these are offline team processes and must really happen before launch.
+
+## Round 118: new logo, new tagline, a lighter home page
+Requested by the owner after a review: change the logo and tagline, remove the hijab illustration from the home page,
+less text and more taps, real-looking sample photos.
+- **Logo**: the owner's own logo (couple over a bridge, heart and infinity knot, lotus, "Prem Setu / MATRIMONY",
+  रिश्तों का प्रेम सेतु), cut from the slide he sent. `public/brand/`: emblem (transparent), full lockup on white,
+  PWA icons (any + maskable), `app/icon.png`, `app/apple-icon.png`. Header and footer use the emblem with "Prem Setu /
+  MATRIMONY" set in Fraunces; on dark the emblem sits on a small white disc. Old SVG mark and the generated icon routes
+  are gone.
+- **Colours** follow the logo: purple (#5b2d8e, ink #482868) with gold (#c9973f) and the tagline red (#a8323a), in light
+  and dark. Token names stay (`rose` now means the brand purple).
+- **Tagline**: "Two families. One bridge of love." / दो परिवार, एक प्रेम सेतु। with रिश्तों का प्रेम सेतु above it.
+  Other options considered: "A bridge of love between two families" (now the sign-in panel line), "Where two families
+  become one", and the old "Rishtas you can trust, close to home."
+- **Home art**: the hijab illustration is replaced by another illustrated person (rohan, aditi, karan). The site stays
+  for every community (FAQ, religion chips in quick search).
+- **Home page, less reading, more tapping**: quick search is now a Bride/Groom switch plus religion chips; "How it works"
+  is a five-step tap-through; Setu Verified is four icon tiles that open on tap; privacy is a Visitor / Member / Match
+  toggle that shows what each can see; membership is one compact card; FAQ cut to four; the problem, meet-in-person and
+  referral blocks moved off the home page (still on /how-it-works and /verified). English and Hindi.
+- Link preview (`opengraph-image`): the logo on a white card beside the tagline and three short lines, no people.
+- **Blocked: photo-real sample portraits.** No image generator this session can reach works (Higgsfield has no credits,
+  the Vercel AI Gateway refused the credential, other image hosts are blocked here). Sample profiles keep the drawn
+  portraits. Real people's photos are never used as sample members.

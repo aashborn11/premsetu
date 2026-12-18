@@ -4,7 +4,7 @@
 |---|---|---|
 | Illustrated portraits of the sample people (12) | `supabase/demo-photos/*.webp` (demo profile photos), `public/art/*.webp` (home page) | Original artwork for PremSetu, drawn in code by `scripts/demo-portraits.mjs`. The people are fictional; no real person's likeness is used. Owned by the project. |
 | Placeholder for people without a photo | `components/portrait.tsx` | Original (SVG in code). |
-| Logo mark | `components/logo.tsx` | PremSetu's own logo, redrawn as SVG. |
+| Logo, emblem and app icons | `public/brand/*`, `app/icon.png`, `app/apple-icon.png`, used by `components/logo.tsx` and the link previews | PremSetu's own logo, supplied by the owner (Dec 2026); cut out and resized from his artwork, not redrawn. Owned by the project. |
 | Icons | `lucide-react` | ISC licence. |
 | Fonts: Fraunces, Plus Jakarta Sans | `next/font/google`, served from this site | SIL Open Font License 1.1. |
 

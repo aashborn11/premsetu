@@ -67,7 +67,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <legend className="sr-only">{t("pv.title")}</legend>
               {(["members", "matches"] as const).map((o) => (
                 <label key={o} className="flex gap-3 items-start rounded-[10px] border border-line p-3 cursor-pointer has-[:checked]:border-rose has-[:checked]:bg-rose-soft/40">
-                  <input type="radio" name="visibility" value={o} defaultChecked={vis === o} className="mt-1 size-4 accent-[#b0164f]" />
+                  <input type="radio" name="visibility" value={o} defaultChecked={vis === o} className="mt-1 size-4 accent-rose" />
                   <span className="grid gap-0.5">
                     <span className="font-semibold">{t(o === "members" ? "pv.members" : "pv.matches")}</span>
                     <span className="text-sm text-muted">{t(o === "members" ? "pv.membersD" : "pv.matchesD")}</span>

@@ -14,8 +14,8 @@ export function AuthShell({ t, children }: { t: T; children: React.ReactNode }) 
       <div className="container-page py-8 md:py-12 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] items-start">
         <aside className="relative hidden lg:grid overflow-hidden rounded-[28px] bg-plum text-white p-10 gap-8 content-between min-h-[34rem] lg:sticky lg:top-24">
           <div className="relative grid gap-5">
-            <PremSetuMark size={64} />
-            <p className="font-display text-4xl leading-tight" lang="hi">रिश्ता नहीं,<br />जीवन का सेतु</p>
+            <PremSetuMark size={76} disc />
+            <p className="font-display text-4xl leading-tight" lang="hi">रिश्तों का<br />प्रेम सेतु</p>
             <p className="text-white/75">{t("home.tagline")}</p>
           </div>
           <ul className="relative grid gap-4">

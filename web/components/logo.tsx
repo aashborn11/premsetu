@@ -1,38 +1,43 @@
-// The PremSetu mark: two figures leaning together into a heart, with a bridge
-// (setu) inside. Ported from the v1 Logo.jsx; colours are fixed so the mark
-// reads the same on any background.
+import Image from "next/image";
 
-export function PremSetuMark({ size = 32, className = "" }: { size?: number; className?: string }) {
+// The PremSetu logo (Dec 2026): a couple holding hands over a bridge (setu), a heart and infinity knot, a lotus.
+// The emblem is the owner's own artwork (public/brand/emblem*.webp, cut from the logo he supplied); the
+// "Prem Setu / MATRIMONY" lettering is set in type so it stays sharp at any size.
+// On dark surfaces the emblem sits on a white disc, as in the original white card.
+
+export function PremSetuMark({ size = 32, className = "", disc = false }: { size?: number; className?: string; disc?: boolean }) {
+  const img = (
+    <Image
+      src={size > 72 ? "/brand/emblem.webp" : "/brand/emblem-288.webp"}
+      alt=""
+      width={size}
+      height={Math.round(size * 0.86)}
+      className="object-contain"
+      style={{ width: size, height: Math.round(size * 0.86) }}
+      priority={size <= 72}
+    />
+  );
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true" className={className}>
-      <defs>
-        <linearGradient id="ps-heart" x1="0" y1="0.2" x2="1" y2="0.8">
-          <stop offset="0" stopColor="#e91e63" />
-          <stop offset="0.5" stopColor="#d81b60" />
-          <stop offset="1" stopColor="#f57c00" />
-        </linearGradient>
-      </defs>
-      <circle cx="34" cy="18" r="9.5" fill="#c2185b" />
-      <circle cx="86" cy="18" r="9.5" fill="#f57c00" />
-      <path d="M60 112 C 18 82, 7 52, 24 35 C 37 22, 54 26, 60 44 C 66 26, 83 22, 96 35 C 113 52, 102 82, 60 112 Z" fill="url(#ps-heart)" />
-      <g stroke="#fff" strokeWidth="3.4" fill="none" strokeLinecap="round">
-        <path d="M40 70 Q60 55 80 70" />
-        <line x1="38" y1="72" x2="82" y2="72" />
-        <line x1="48" y1="65" x2="48" y2="78" />
-        <line x1="60" y1="62" x2="60" y2="78" />
-        <line x1="72" y1="65" x2="72" y2="78" />
-      </g>
-    </svg>
+    <span
+      aria-hidden="true"
+      className={`ps-mark inline-grid place-items-center shrink-0 ${disc ? "rounded-full bg-white p-[12%] shadow-sm" : ""} ${className}`}
+    >
+      {img}
+    </span>
   );
 }
 
-export function Logo({ size = 30, onDark = false }: { size?: number; onDark?: boolean }) {
+export function Logo({ size = 46, onDark = false, compact = false }: { size?: number; onDark?: boolean; compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <PremSetuMark size={size} />
-      <span className="text-[1.3rem] font-bold tracking-tight">
-        <span className={onDark ? "text-white" : "text-rose"}>Prem</span>
-        <span className={onDark ? "text-[#ffc59a]" : "text-saffron-ink"}>Setu</span>
+      <PremSetuMark size={onDark ? Math.round(size * 0.8) : size} disc={onDark} className={onDark ? "" : "ps-mark-auto"} />
+      <span className="grid leading-none">
+        <span className={`font-display font-semibold tracking-tight text-[1.45rem] ${onDark ? "text-white" : "text-brand-ink"}`}>Prem Setu</span>
+        {!compact && (
+          <span className={`mt-1 flex items-center gap-1.5 text-[0.56rem] font-bold tracking-[0.32em] ${onDark ? "text-white/75" : "text-brand-ink/80"}`}>
+            <span className="h-px w-2.5 bg-current opacity-50" aria-hidden="true" />MATRIMONY<span className="h-px w-2.5 bg-current opacity-50" aria-hidden="true" />
+          </span>
+        )}
       </span>
     </span>
   );

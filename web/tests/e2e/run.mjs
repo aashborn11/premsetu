@@ -112,8 +112,8 @@ const anon = await fresh();
 await check('home page tells the story; Browse shows approved profiles', async () => {
   await go(anon, '/');
   const t = await text(anon);
-  assert(t.includes('Rishtas you can trust'), 'headline missing');
-  for (const s of ['Setu Verified', 'Shortlist', 'Families still decide over tea', 'Nothing without your consent']) assert(t.includes(s), 'home story missing: ' + s);
+  assert(t.includes('Two families. One bridge of love.'), 'headline missing');
+  for (const s of ['Setu Verified', 'Shortlist', 'Who sees what', 'Phone number']) assert(t.includes(s), 'home story missing: ' + s);
   assert(!/Rohan|Aditi|₹/.test(t), 'home page shows member details or a price');
   await anon.screenshot({ path: 'shots/01-home.png', fullPage: true });
   for (const [path, s] of [['/how-it-works', 'Three ways to register'], ['/verified', 'A live photo, matched to the ID']]) {
