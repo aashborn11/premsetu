@@ -309,7 +309,7 @@ export default async function ProfilePage({ params, searchParams }: {
       )}
       {!own && viewer?.isMember && (interest === "none" || interest === "received") && (
         <StickyAct targetId="act">
-          <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full shadow-[var(--shadow-glow)]">
+          <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full md:max-w-md shadow-[var(--shadow-glow)]">
             <HeartHandshake size={19} aria-hidden="true" />
             {interest === "received" ? t("p.receivedT", { name: first! }) : t("p.sendInterest")}
           </a>

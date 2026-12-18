@@ -1115,3 +1115,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Desktop has no tab bar, so the header now has "Saved" (the shortlist) next to "Browse profiles" for anyone with a profile. That matches the phone tabs.
 - Bug fixed: between 768 and 1023px, the signed-in header was wider than the screen (874px at 768: the page scrolled sideways). Phones and tablets now use the compact menu up to 1024px, and the full header starts at `lg`. Checked at 768, 1024 and 1100 in English and Hindi, signed out, as a non-member, a member and the admin: no overflow.
 - e2e: the "no page wider than a phone" check also checks /browse and /me at 768px, signed in.
+
+## Round 95: tablet pass
+- Looked at /me, /browse and a profile at 768px: the layouts hold.
+- Profile page on tablets: the floating "Send interest" no longer hovers about 75px up, where a tab bar would be (tablets have none). It sits 24px from the bottom, centred, at most 28rem wide.
