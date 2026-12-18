@@ -479,9 +479,9 @@ export default async function ProfilePage({ params, searchParams }: {
                 <p className="font-semibold">{t("p.receivedT", { name: first! })}</p>
                 {note && <blockquote className="quote"><span className="sr-only">{t("p.theirNote")}: </span>{note}</blockquote>}
                 <p className="text-muted">{t("p.receivedBody")}</p>
-                <form action={answerInterestAction} className="flex gap-2">
+                <form action={answerInterestAction} className="grid grid-cols-2 gap-2">
                   <input type="hidden" name="id" value={interestId ?? ""} />
-                  <SubmitButton name="answer" value="accept">{t("common.accept")}</SubmitButton>
+                  <SubmitButton name="answer" value="accept" className="btn btn-primary"><Heart size={17} aria-hidden="true" />{t("common.accept")}</SubmitButton>
                   <ConfirmButton name="answer" value="decline" confirm={t("common.declineSure")} pending={t("common.sending")}>{t("common.decline")}</ConfirmButton>
                 </form>
               </>

@@ -6,7 +6,7 @@ import { SuggestionCard } from "@/components/suggestion-card";
 import { GoneSweep } from "@/components/hide-person";
 import { requireViewer } from "@/lib/session";
 import {
-  answerInterestAction, hideProfileAction, sendInterestAction, quickPrefsAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
+  answerInterestAction, hideProfileAction, sendInterestAction, quickPrefsAction, widenPrefsAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
 } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -434,6 +434,17 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             ) : (
               <ul id="suggest-list" className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
                 {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} />)}
+                {suggested.length < 3 && (prefs.age_min > 18 || prefs.age_max < 80) && (
+                  <li className="snap-start">
+                    <form action={widenPrefsAction} className="h-full">
+                      <button type="submit" className="h-full w-full min-h-56 rounded-[20px] border-2 border-dashed border-rose/40 bg-rose-soft/40 p-5 grid content-center justify-items-center gap-3 text-center text-ink cursor-pointer transition hover:border-rose">
+                        <span className="grid place-items-center size-12 rounded-full border border-line-strong bg-surface text-rose" aria-hidden="true"><SlidersHorizontal size={20} /></span>
+                        <span className="font-bold">{t("me.widen", { a: Math.max(18, prefs.age_min - 3), b: Math.min(80, prefs.age_max + 3) })}</span>
+                        <span className="text-sm text-muted">{t("me.widenB")}</span>
+                      </button>
+                    </form>
+                  </li>
+                )}
                 {suggested.length < 4 && (
                   <li className="snap-start">
                     <Link href="/browse" className="h-full min-h-56 rounded-[20px] border-2 border-dashed border-line-strong bg-sunken/60 p-5 grid content-center justify-items-center gap-3 text-center no-underline text-ink transition hover:border-rose/50">

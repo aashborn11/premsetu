@@ -15,7 +15,7 @@ import { sendMail } from "@/lib/mail";
 import { buildResetMail } from "@/lib/mail-text";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
-  reportProfile, savePrefs, countForPrefs, browse, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
+  reportProfile, savePrefs, getPrefs, countForPrefs, browse, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
@@ -281,6 +281,21 @@ export async function quickPrefsAction(fd: FormData) {
   const v = await requireViewer("/me");
   const [a, b] = String(fd.get("range") ?? "").split("-");
   const parsed = prefsSchema.safeParse({ ageMin: a, ageMax: b, religions: [], states: [], marital: [] });
+  if (!parsed.success) redirect("/me/preferences");
+  await savePrefs(v.id, parsed.data);
+  revalidatePath("/me");
+  redirect("/me#suggested-h");
+}
+
+/** One tap from the dashboard: widen the saved age range by 3 years each side, keeping every other choice. */
+export async function widenPrefsAction() {
+  const v = await requireViewer("/me");
+  const p = await getPrefs(v.id);
+  if (!p) redirect("/me/preferences");
+  const parsed = prefsSchema.safeParse({
+    ageMin: Math.max(18, p.age_min - 3), ageMax: Math.min(80, p.age_max + 3),
+    religions: p.religions ?? [], states: p.states ?? [], marital: p.marital ?? [],
+  });
   if (!parsed.success) redirect("/me/preferences");
   await savePrefs(v.id, parsed.data);
   revalidatePath("/me");
