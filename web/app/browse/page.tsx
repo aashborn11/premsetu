@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { browse, getMyProfile, getPrefs, PAGE_SIZE, savedIds } from "@/lib/data";
 import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
@@ -25,6 +26,13 @@ const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 
 export default async function BrowsePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const raw = await searchParams;
+  // The home page's age chips send "age=21-25": turn it into the usual from/to filters.
+  if (raw.age !== undefined) {
+    const q = new URLSearchParams(Object.entries(raw).filter((e): e is [string, string] => typeof e[1] === "string" && e[0] !== "age"));
+    const m = /^(\d{2})-(\d{2})$/.exec(raw.age);
+    if (m) { q.set("minAge", m[1]!); q.set("maxAge", m[2]!); }
+    redirect(q.size ? `/browse?${q}` : "/browse");
+  }
   const f = browseSchema.parse(raw);
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
   const [viewer, t] = await Promise.all([currentViewer(), getT()]);

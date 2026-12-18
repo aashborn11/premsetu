@@ -1704,3 +1704,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 197: no gap on the desktop dashboard, ideas on an empty shortlist
 - /me on desktop: "Your profile" now spans two rows, so the interest list and suggestions sit together with no empty gap.
 - /me/saved: with no preferences set yet, an empty shortlist still shows four of the newest profiles to heart.
+
+## Round 198: age as taps on the home search
+- Home quick search: the two 63-option age dropdowns became one row of tap chips (Any, 21–25, 25–30, 28–33, 30–35, 35–45).
+- /browse turns the chip (age=21-25) into the usual from/to filters and cleans the address.

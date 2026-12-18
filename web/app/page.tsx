@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 // Illustrations in public/art (drawn by scripts/demo-portraits.mjs; fictional people).
 const HERO_ART = ["rohan", "aditi", "karan"] as const;
-const QS_AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
+const QS_RANGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 const QS_RELIGIONS = RELIGIONS.filter((r) => r !== "Other");
 const STEP_LINKS = ["/register", "/verified", "/browse", "/safety", "/register"] as const;
 
@@ -101,20 +101,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                   <label><input type="radio" name="seek" value="male" />{t("reg.groom")}</label>
                 </div>
               </fieldset>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="field">
-                  <label htmlFor="qs-min" className="text-sm font-bold">{t("browse.ageFrom")}</label>
-                  <select id="qs-min" name="minAge" className="input" defaultValue={21}>
-                    {QS_AGES.map((a) => <option key={a} value={a}>{a}</option>)}
-                  </select>
+              <fieldset className="grid gap-1.5 min-w-0">
+                <legend className="text-sm font-bold mb-1.5">{t("p.age")}</legend>
+                {/* Age ranges as taps; /browse turns "age=21-25" into the from/to filters. */}
+                <div className="flex flex-wrap gap-2">
+                  <label className="chip chip-sm"><input type="radio" name="age" value="" defaultChecked />{t("browse.any")}</label>
+                  {QS_RANGES.map(([a, b]) => (
+                    <label key={a} className="chip chip-sm" aria-label={t("me.ageRange", { a, b })}><input type="radio" name="age" value={`${a}-${b}`} />{a}–{b}</label>
+                  ))}
                 </div>
-                <div className="field">
-                  <label htmlFor="qs-max" className="text-sm font-bold">{t("browse.ageTo")}</label>
-                  <select id="qs-max" name="maxAge" className="input" defaultValue={35}>
-                    {QS_AGES.map((a) => <option key={a} value={a}>{a}</option>)}
-                  </select>
-                </div>
-              </div>
+              </fieldset>
             </div>
             <fieldset className="grid gap-1.5 min-w-0">
               <legend className="text-sm font-bold mb-1.5">{t("browse.religion")}</legend>
