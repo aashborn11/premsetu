@@ -289,7 +289,7 @@ export default async function ProfilePage({ params, searchParams }: {
               return (
                 <div key={g.title} className="card p-5 grid gap-3 content-start">
                   <h3 className="font-bold">{g.title}</h3>
-                  <dl className="grid gap-2.5">
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-1 md:gap-y-2.5">
                     {rows.map(([k, v]) => (
                       <div key={k} className="grid gap-0.5"><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
                     ))}
@@ -303,7 +303,7 @@ export default async function ProfilePage({ params, searchParams }: {
 
       {/* Phones: the next step stays in reach while reading (the full form is lower down). */}
       {!own && viewer?.isMember && (interest === "none" || interest === "received") && (
-        <div className="lg:hidden h-14" aria-hidden="true" />
+        <div className="lg:hidden h-10 order-last" aria-hidden="true" />
       )}
       {!own && viewer?.isMember && (interest === "none" || interest === "received") && (
         <div className="lg:hidden fixed inset-x-0 bottom-[4.6rem] z-20 px-4 pointer-events-none" data-sticky-act>

@@ -930,3 +930,10 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Matches: on phones, Call and WhatsApp sit in one row under the name, lined up with it, with WhatsApp
   filling the row, instead of floating right on a half-empty line. Desktop is unchanged.
 - Local e2e 47/47, unit 28/28, build OK, no overflow at 320px.
+
+## Round 69: profile page on phones
+- The empty ~100px band above the "Send interest" card is gone: the spacer that keeps the floating
+  button from covering content now sits at the very end of the page.
+- Profile details are a two-column grid on phones (Age | Lives in, Education | Work…), so the three
+  detail cards are about 40% shorter. Tablet and desktop keep one column per card.
+- Local e2e 47/47, lint and build OK.
