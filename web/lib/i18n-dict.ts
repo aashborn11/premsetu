@@ -775,6 +775,13 @@ const en = {
   "nx.meetMember": "Browse and send interest. When someone accepts, you both see each other's number.",
   "nx.title": "Your next steps",
   "common.declineSure": "Yes, decline",
+  "nf.title": "Page not found",
+  "nf.body": "This page doesn't exist, or the profile is no longer available.",
+  "nf.home": "Home",
+  "ep.title": "Something went wrong",
+  "ep.body": "Nothing you did caused this. Please try again in a moment.",
+  "ep.retry": "Try again",
+  "ep.ref": "Reference: {id}",
 };
 
 export type Key = keyof typeof en;
@@ -1543,6 +1550,13 @@ const hi: Record<Key, string> = {
   "nx.meetMember": "प्रोफ़ाइल देखें और रुचि भेजें। सामने वाला हाँ कहे तो दोनों एक-दूसरे का नंबर देख पाएँगे।",
   "nx.title": "आपके अगले कदम",
   "common.declineSure": "हाँ, मना करें",
+  "nf.title": "पेज नहीं मिला",
+  "nf.body": "यह पेज मौजूद नहीं है, या वह प्रोफ़ाइल अब उपलब्ध नहीं है।",
+  "nf.home": "होम",
+  "ep.title": "कुछ गड़बड़ हो गई",
+  "ep.body": "इसमें आपकी कोई गलती नहीं है। कृपया थोड़ी देर में फिर कोशिश करें।",
+  "ep.retry": "फिर कोशिश करें",
+  "ep.ref": "संदर्भ: {id}",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

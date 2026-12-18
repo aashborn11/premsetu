@@ -1035,3 +1035,13 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
   used on My PremSetu and on the profile page.)
 - e2e (demo): one tap on Decline shows "Yes, decline" and the interest is still waiting. Local and
   demo e2e 47/47.
+
+## Round 80: friendlier 404 and error pages, in Hindi too
+- The 404 page now follows the language setting (it was English only).
+- The error page ("Something went wrong") gets the same look as the 404 (gradient icon, two buttons)
+  and follows the page language.
+- New `app/global-error.tsx`: if the root layout itself ever fails, people see a branded page in English
+  and Hindi with "Try again" and "Home" instead of Next.js's bare default.
+- Seen: the Hindi 404 at 390px (status 404 kept). Not seen rendered: the two error pages, because
+  nothing in the app can be made to throw on purpose; they are checked by type check, lint and build.
+- Local e2e 47/47.
