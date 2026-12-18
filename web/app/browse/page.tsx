@@ -23,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
+const AGE_RANGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 
 export default async function BrowsePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const raw = await searchParams;
@@ -166,6 +167,17 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
        {!viewer?.seeking && f.seek && <input type="hidden" name="seek" value={f.seek} />}
        <FilterToggle label={t("browse.filtersBtn")} count={chips.length} countLabel={chips.length === 1 ? t("browse.filterOn") : t("browse.filtersOn", { n: chips.length })}
          summary={summary}>
+       {/* Common age ranges as one-tap links; the dropdowns below stay for exact ages. */}
+       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("p.age")}>
+        <span className="text-sm font-bold mr-1">{t("p.age")}</span>
+        {AGE_RANGES.map(([a, b]) => {
+          const on = f.minAge === a && f.maxAge === b;
+          return (
+            <Link key={a} href={add({ minAge: String(a), maxAge: String(b) })} aria-current={on ? "true" : undefined} aria-label={t("me.ageRange", { a, b })}
+              className={`chip chip-sm no-underline ${on ? "!border-rose bg-rose-soft text-rose-ink" : "text-ink"}`}>{a}–{b}</Link>
+          );
+        })}
+       </div>
        <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end">
         <div className="field">
           <label htmlFor="minAge">{t("browse.ageFrom")}</label>

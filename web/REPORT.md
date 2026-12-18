@@ -1708,3 +1708,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 198: age as taps on the home search
 - Home quick search: the two 63-option age dropdowns became one row of tap chips (Any, 21–25, 25–30, 28–33, 30–35, 35–45).
 - /browse turns the chip (age=21-25) into the usual from/to filters and cleans the address.
+
+## Round 199: age ranges as one-tap links in the Browse filters
+- The filter panel on /browse now opens with a row of age ranges (21–25 … 35–45). One tap applies it and keeps the other filters; the current range is highlighted. The dropdowns stay for exact ages.
