@@ -937,3 +937,13 @@ Checks: end to end 40/40 (with the axe scan), typecheck, lint, build clean.
 - Profile details are a two-column grid on phones (Age | Lives in, Education | Work…), so the three
   detail cards are about 40% shorter. Tablet and desktop keep one column per card.
 - Local e2e 47/47, lint and build OK.
+
+## Round 70: "How it works" stepper on phones
+- On phones the three tall "How it works" cards are now a connected stepper (icon, a soft rose line to
+  the next step, numbered title, text): same words, about 330px less scrolling. Tablet and desktop keep
+  the three cards.
+- Profile details: a short value ("31") no longer floats to the middle when the value beside it wraps.
+- Tried and dropped: pairing short fields two-to-a-row in the profile editor. Real values such as
+  "A brother or sister", "Non-vegetarian" and "Jammu and Kashmir" got cut off at 390px.
+- Dark-mode axe scan: 0 serious issues on every page (including received interests, the match screen
+  and two-step sign-up). Local e2e 47/47.

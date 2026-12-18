@@ -156,12 +156,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <section className="bg-surface border-y border-line" aria-labelledby="how">
         <div className="container-page py-16 md:py-20 grid gap-10">
           <h2 id="how" className="text-3xl sm:text-4xl font-semibold">{t("home.how")}</h2>
-          <ol className="grid gap-5 md:grid-cols-3">
+          {/* Phones: a connected stepper (icon, line, text). Tablet and up: three cards. */}
+          <ol className="grid md:gap-5 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="relative grid gap-3 content-start rounded-[20px] bg-page border border-line p-6">
-                <span className="absolute top-5 right-6 font-display text-5xl font-semibold text-line-strong/70" aria-hidden="true">{i + 1}</span>
-                <span className="icon-tile size-12 rounded-2xl"><s.icon size={22} aria-hidden="true" /></span>
-                <h3 className="font-bold text-lg">{s.title}</h3>
+              <li key={s.title} className="relative grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 gap-y-1 content-start pb-8 last:pb-0
+                not-last:before:absolute not-last:before:left-6 not-last:before:top-[3.75rem] not-last:before:bottom-2 not-last:before:w-0.5 not-last:before:-translate-x-1/2 not-last:before:rounded-full not-last:before:bg-rose-soft
+                md:grid-cols-1 md:gap-3 md:rounded-[20px] md:bg-page md:border md:border-line md:p-6 md:last:pb-6 md:before:hidden">
+                <span className="hidden md:block absolute top-5 right-6 font-display text-5xl font-semibold text-line-strong/70" aria-hidden="true">{i + 1}</span>
+                <span className="icon-tile size-12 rounded-2xl row-span-2 md:row-span-1"><s.icon size={22} aria-hidden="true" /></span>
+                <h3 className="font-bold text-lg self-center md:self-auto"><span className="md:hidden text-rose-ink">{i + 1}. </span>{s.title}</h3>
                 <p className="text-muted">{s.body}</p>
               </li>
             ))}

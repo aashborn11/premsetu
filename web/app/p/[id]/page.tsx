@@ -291,7 +291,7 @@ export default async function ProfilePage({ params, searchParams }: {
                   <h3 className="font-bold">{g.title}</h3>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-1 md:gap-y-2.5">
                     {rows.map(([k, v]) => (
-                      <div key={k} className="grid gap-0.5"><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
+                      <div key={k} className="grid gap-0.5 content-start"><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
                     ))}
                   </dl>
                 </div>
