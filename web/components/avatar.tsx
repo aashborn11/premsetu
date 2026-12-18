@@ -26,7 +26,7 @@ export function Avatar({
     return (
       // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser
       <img
-        src={`/api/photo/${id}${version ? `?v=${encodeURIComponent(version)}` : ""}`}
+        src={`/api/photo/${id}${version ? `?v=${new Date(version).getTime() || encodeURIComponent(version)}` : ""}`}
         alt={alt ?? `Photo of ${name}`}
         width={size}
         height={size}

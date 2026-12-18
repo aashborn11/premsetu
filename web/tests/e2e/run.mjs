@@ -381,12 +381,15 @@ await check('member sees full profile and sends interest', async () => {
   let t = await text(kavya);
   assert(t.includes('Gujarati'), 'full profile not shown');
   assert(!t.includes('9876500001'), 'phone shown before match');
+  // The note sits in a fold; open it the way a person would.
+  await kavya.$eval('details:has(#note)', (d) => { d.open = true; });
   await kavya.type('#note', 'Call me on 98765 43210');
   // Warned while typing, before sending (the server still refuses it below).
   await kavya.waitForFunction(() => document.querySelector('#note-live')?.textContent.includes('Please remove phone numbers'), { timeout: 5000 });
   await clickButton(kavya, 'Send interest');
   t = await text(kavya);
   assert(kavya.url().includes('refused=note') && t.includes('Please remove phone numbers'), 'a note with a phone number was accepted');
+  await kavya.$eval('details:has(#note)', (d) => { d.open = true; });
   await kavya.type('#note', 'Our families both love old Hindi songs.');
   await clickButton(kavya, 'Send interest');
   t = await text(kavya);

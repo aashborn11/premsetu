@@ -210,10 +210,10 @@ export default async function ProfilePage({ params, searchParams }: {
             <ViewTransition name={`ph-${p.id}`} share="morph" default="none">
             <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-sunken">
               {showPhoto ? (
-                <a href={`/api/photo/${p.id}?v=${encodeURIComponent(p.updated_at)}`} target="_blank" rel="noopener" data-lightbox className="absolute inset-0 cursor-zoom-in">
+                <a href={`/api/photo/${p.id}?v=${new Date(p.updated_at).getTime()}`} target="_blank" rel="noopener" data-lightbox className="absolute inset-0 cursor-zoom-in">
                   {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image; not for the optimiser */}
                   <img
-                    src={`/api/photo/${p.id}?v=${encodeURIComponent(p.updated_at)}`}
+                    src={`/api/photo/${p.id}?v=${new Date(p.updated_at).getTime()}`}
                     alt={t("sc.photoOf", { name: p.full_name })}
                     className="absolute inset-0 size-full object-cover"
                   />
@@ -443,7 +443,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 <p className="text-muted">{t("p.like", { name: first! })}</p>
                 <form action={sendInterestAction} className="grid gap-3">
                   <input type="hidden" name="to" value={p.id} />
-                  <NoteComposer label={t("p.noteLabel")} hint={t("p.noteHint")} placeholder={t("p.notePh")} startersLabel={t("ns.title")} contactWarning={t("err.contact")}
+                  <NoteComposer label={t("p.noteLabel")} hint={t("p.noteHint")} placeholder={t("p.notePh")} startersLabel={t("ns.title")} contactWarning={t("err.contact")} open={refused === "note"}
                     starters={[
                       t("ns.hello", { name: first! }),
                       ...(p.prompts ?? []).slice(0, 1).map((x) => t("ns.prompt", { q: t(`pq.${x.q}` as Key).replace(/…$/, "") })),

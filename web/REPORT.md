@@ -1502,3 +1502,10 @@ less text and more taps, real-looking sample photos.
 - "Change what you are looking for" beside "Suggested for you" is now a small "My preferences" chip with the sliders icon, the same as on Browse (the long text stays as its screen-reader label).
 - Check marks on ticked chips are hidden from screen readers, so a chip reads "Hindu", not "✓ Hindu".
 - Checked live: Rounds 137–141 (left-aligned titles, phone footer, membership, Any chips, compare in one tap).
+
+## Round 143: profile page action panel
+- The note with an interest is folded behind an "Add a note (optional)" chip. Opening it puts the cursor in the box; it opens by itself when a note was refused.
+- The note hint no longer repeats the "numbers after you both say yes" line that sits right above it.
+- "Report this profile" and "Block …" have icons and chevrons like the other folds, instead of bare triangles.
+- Photo links use a plain number as their version tag, not a long date string.
+- e2e script opens the note fold before typing (not run here: no Chrome).
