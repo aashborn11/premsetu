@@ -1697,3 +1697,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 195: save and move on in one-at-a-time browsing
 - In the one-at-a-time view, tapping the heart saves the person and slides to the next one, like a yes on a swipe app. The grid view is unchanged.
+
+## Round 196: a clear "Not now" in one-at-a-time browsing
+- In the one-at-a-time view, "Not now" is a full-width button under each person, so each card ends in a clear choice: heart to save, or Not now to skip. The grid keeps the small link.

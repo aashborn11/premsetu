@@ -48,7 +48,7 @@ export function HideButton({ viewer, id, name, lang }: { viewer: string; id: str
           <Eye size={14} aria-hidden="true" />{t("hd.back")}
         </button>
       ) : (
-        <button type="button" onClick={hide} aria-label={t("hd.label", { name })} className="relative z-10 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-sunken hover:text-ink">
+        <button type="button" onClick={hide} aria-label={t("hd.label", { name })} className="hide-btn relative z-10 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-sunken hover:text-ink">
           <EyeOff size={14} aria-hidden="true" />{t("hd.notNow")}
         </button>
       )}
