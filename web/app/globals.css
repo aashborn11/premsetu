@@ -439,3 +439,11 @@ html:lang(hi) {
 [data-pnf="ask"] > li:not(:has([data-pn~="ask"])) { display: none; }
 [data-pnf="call"] > li:not(:has([data-pn~="call"])) { display: none; }
 [data-pnf="maybe"] > li:not(:has([data-pn~="maybe"])) { display: none; }
+
+/* Browse "one at a time": the same list as a swipeable row of big cards. */
+#browse-list[data-view="one"] {
+  display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0;
+  padding-bottom: 0.5rem; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+#browse-list[data-view="one"]::-webkit-scrollbar { display: none; }
+#browse-list[data-view="one"] > li { flex: 0 0 min(100%, 26rem); scroll-snap-align: center; }

@@ -5,12 +5,13 @@ import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
+import { ViewToggle } from "@/components/view-toggle";
 import { EmptyState } from "@/components/empty-state";
 import { FilterToggle } from "@/components/filter-toggle";
 import { LiveShowButton } from "@/components/live-show-button";
 import { FileSearch, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
 import { optLabel, relLabel } from "@/lib/i18n-dict";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -254,7 +255,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         </div>
       )}
       {total > 0 && cards.length > 0 && (
-        <div role="status" className="-mt-2"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
+        <div className="-mt-2 flex items-center justify-between gap-3">
+          <div role="status"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
+          <ViewToggle listId="browse-list" lang={await getLang()} />
+        </div>
       )}
       {total === 0 && f.page > 1 && (
         <div className="card px-6" role="status">
@@ -283,7 +287,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       )}
 
       {cards.length > 0 && (
-        <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <ul id="browse-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((c) => <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} />)}
         </ul>
       )}

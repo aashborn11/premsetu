@@ -1534,3 +1534,6 @@ less text and more taps, real-looking sample photos.
 ## Round 150: Shortlist filter by your tags
 - Once you tag someone in a private note, Saved shows "Show: Everyone · Family liked 2 · Call parents 1 …" chips. Tap one to see only those people. Hidden until you tag anyone. English and Hindi.
 - Account page: "Changing this needs no new review." reads clearer than the bare line from Round 148.
+
+## Round 151: Browse one at a time
+- Browse has a small Grid / One-at-a-time switch next to the count. One at a time shows the same results as big cards you swipe through on a phone (arrows on a computer). The heart and the card work the same. The choice is remembered on the device. English and Hindi.
