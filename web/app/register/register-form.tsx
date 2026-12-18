@@ -50,6 +50,12 @@ export function RegisterForm({ lang }: { lang: Lang }) {
     go(2);
   };
 
+  // Most people look for the other gender: pre-pick it once, unless "Looking for" is already answered.
+  const pickSeeking = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const seeking = e.currentTarget.form?.elements.namedItem("seeking") as RadioNodeList | null;
+    if (seeking && !seeking.value) seeking.value = e.currentTarget.value === "male" ? "female" : "male";
+  };
+
   if (s.ok) return <p className="notice notice-ok" role="status">{s.message}</p>;
 
   return (
@@ -72,7 +78,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
         <div className="grid grid-cols-2 gap-3">
           {[["male", t("reg.man")], ["female", t("reg.woman")]].map(([val, lab]) => (
             <label key={val} className="flex gap-2.5 items-center cursor-pointer rounded-2xl border border-line-strong bg-surface px-4 py-3 font-semibold transition-colors hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink">
-              <input type="radio" name="gender" value={val} defaultChecked={v.gender === val} required />
+              <input type="radio" name="gender" value={val} defaultChecked={v.gender === val} required onChange={pickSeeking} />
               {lab}
             </label>
           ))}

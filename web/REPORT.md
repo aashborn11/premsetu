@@ -1059,3 +1059,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - Interest you sent (My PremSetu) shows how long ago each was sent ("Chennai · 2 days ago"), and the
   Waiting · Withdraw row lines up under the name on phones like the match row.
 - Local e2e 47/47.
+
+## Round 83
+- Checked the phone menu signed in and out: it's clean, so no change.
+- Register: tapping "A man" or "A woman" now pre-picks the likely "Looking for" answer (bride or groom), which saves a tap. A choice the person already made is never overwritten.
