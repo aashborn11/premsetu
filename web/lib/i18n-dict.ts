@@ -790,6 +790,10 @@ const en = {
   "browse.showN": "Show {n} people",
   "browse.show1": "Show 1 person",
   "browse.show0": "No one fits yet",
+  "browse.seg": "Who to show",
+  "browse.seg.all": "Everyone",
+  "browse.seg.female": "Brides",
+  "browse.seg.male": "Grooms",
 };
 
 export type Key = keyof typeof en;
@@ -1573,6 +1577,10 @@ const hi: Record<Key, string> = {
   "browse.showN": "{n} लोग दिखाएँ",
   "browse.show1": "1 व्यक्ति दिखाएँ",
   "browse.show0": "अभी कोई मेल नहीं",
+  "browse.seg": "किसे दिखाएँ",
+  "browse.seg.all": "सभी",
+  "browse.seg.female": "दुल्हन",
+  "browse.seg.male": "दूल्हे",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

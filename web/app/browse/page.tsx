@@ -60,7 +60,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       if ("minAge" in change) { q.set("minAge", "18"); q.set("maxAge", "80"); }
       relax.push({ key, href: `/browse?${q}`, n: counts[i]! });
     });
-    if (relax.length === 0) everyone = (await browse(viewer, { minAge: 18, maxAge: 80, page: 1 })).total;
+    if (relax.length === 0) everyone = (await browse(viewer, { minAge: 18, maxAge: 80, page: 1, seek: f.seek })).total;
   }
   // The filters in use, each as a chip that removes just that one.
   const without = (...keys: string[]) => {
@@ -102,12 +102,32 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     f.photo ? t("browse.withPhoto") : null,
   ].filter(Boolean).join(" · ");
   const more = !!(f.marital || f.diet || f.tongue || f.photo || f.sort !== "new");
-  const title = viewer?.seeking === "female" ? t("browse.title.female") : viewer?.seeking === "male" ? t("browse.title.male") : t("browse.title.profiles");
+  const seek = viewer?.seeking ?? f.seek;
+  const title = seek === "female" ? t("browse.title.female") : seek === "male" ? t("browse.title.male") : t("browse.title.profiles");
+  // No profile of their own (visitors, the team): a Brides / Grooms switch, the first question on any matrimony site.
+  const segs = viewer?.seeking ? [] : ([[undefined, "browse.seg.all"], ["female", "browse.seg.female"], ["male", "browse.seg.male"]] as const)
+    .map(([val, key]) => {
+      const q = new URLSearchParams();
+      for (const [k, v] of Object.entries(raw)) if (v && k !== "page" && k !== "seek") q.set(k, v);
+      if (val) q.set("seek", val);
+      const qs = q.toString();
+      return { label: t(key), href: qs ? `/browse?${qs}` : "/browse", on: f.seek === val };
+    });
 
   return (
     <div className="container-page py-10 grid gap-8">
       <div className="grid gap-2">
         <h1 className="text-4xl font-semibold">{title}</h1>
+        {segs.length > 0 && (
+          <nav aria-label={t("browse.seg")} className="justify-self-start inline-flex rounded-full border border-line-strong bg-surface p-1 my-1">
+            {segs.map((sg) => (
+              <Link key={sg.href} href={sg.href} aria-current={sg.on ? "page" : undefined}
+                className={`rounded-full px-4 min-h-10 inline-flex items-center text-sm font-bold no-underline transition-colors ${sg.on ? "bg-rose text-white" : "text-ink hover:bg-blush"}`}>
+                {sg.label}
+              </Link>
+            ))}
+          </nav>
+        )}
         {!viewer && (
           <p className="text-muted">
             {t("browse.anonA")} <Link href="/register">{t("browse.anonB")}</Link> {t("browse.anonC")}
@@ -121,6 +141,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       </div>
 
       <form method="get" className="card p-3 sm:p-5 grid gap-4" aria-label={t("browse.filter")}>
+       {!viewer?.seeking && f.seek && <input type="hidden" name="seek" value={f.seek} />}
        <FilterToggle label={t("browse.filtersBtn")} count={chips.length} countLabel={t("browse.filtersOn", { n: chips.length })}
          summary={summary}>
        <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end">
@@ -151,7 +172,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           </select>
         </div>
         <div className="flex gap-2 col-span-2 lg:col-span-1">
-          <LiveShowButton className="btn btn-primary btn-wrap flex-1 lg:flex-none" initial={total} labels={{ n: t("browse.showN"), one: t("browse.show1"), none: t("browse.show0") }} />
+          <LiveShowButton key={new URLSearchParams(Object.entries(raw).filter((e): e is [string, string] => !!e[1])).toString()} className="btn btn-primary btn-wrap flex-1 lg:flex-none" initial={total} labels={{ n: t("browse.showN"), one: t("browse.show1"), none: t("browse.show0") }} />
           <Link href="/browse" className="btn btn-quiet">{t("browse.clear")}</Link>
         </div>
        </div>

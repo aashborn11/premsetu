@@ -242,6 +242,8 @@ export function missingFields(p: Profile): NeededField[] {
 export type BrowseFilters = {
   minAge: number; maxAge: number; religion?: string; state?: string; page: number;
   marital?: string; diet?: string; tongue?: string; photo?: "1"; sort?: "new" | "age" | "active";
+  /** Brides or grooms, for anyone without a profile of their own (signed-in people always see whom they seek). */
+  seek?: "female" | "male";
 };
 export const PAGE_SIZE = 12;
 
@@ -256,7 +258,8 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     where.push(`c.age between $1 and $2`);
   }
   const col = (name: string) => (viewer?.isMember ? `p.${name}` : `c.${name}`);
-  if (viewer?.seeking) { params.push(viewer.seeking); where.push(`${col("gender")} = $${params.length}`); }
+  const seek = viewer?.seeking ?? f.seek;
+  if (seek) { params.push(seek); where.push(`${col("gender")} = $${params.length}`); }
   if (viewer) { params.push(viewer.id); where.push(`${col("id")} <> $${params.length}`); }
   if (f.religion) { params.push(f.religion); where.push(`${col("religion")} = $${params.length}`); }
   if (f.state) { params.push(f.state); where.push(`${col("state")} = $${params.length}`); }

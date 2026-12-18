@@ -117,6 +117,15 @@ await check('home page loads and shows approved profiles', async () => {
   assert(!t.includes('Aniket') && !t.includes('Meera'), 'unapproved profile shown');
   await anon.screenshot({ path: 'shots/01-home.png', fullPage: true });
 });
+await check('visitors can pick brides or grooms on Browse', async () => {
+  await go(anon, '/browse?seek=female');
+  const t = await text(anon);
+  assert(t.includes('Browse brides') && t.includes('Aditi') && !t.includes('Rohan,'), 'brides view shows the wrong people');
+  assert(await anon.$('nav a[aria-current=page][href*="seek=female"]'), 'Brides not marked as current');
+  await go(anon, '/browse?seek=male');
+  const m = await text(anon);
+  assert(m.includes('Browse grooms') && m.includes('Rohan') && !m.includes('Aditi,'), 'grooms view shows the wrong people');
+});
 await check('signed-out profile page shows the card only: no phone, no photo', async () => {
   await go(anon, `/p/${ROHAN}`);
   const t = await text(anon);

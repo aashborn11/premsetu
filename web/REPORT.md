@@ -1096,3 +1096,8 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 ## Round 90: decide on an interest from the list
 - Interests waiting for an answer on /me now show the sender's religion and work, plus "in common" chips (same place or same religion), so a yes or no can be weighed without opening the profile first, like Hinge's Likes list. Only public-card facts on both sides (`profile_cards` via `myInterests`), so it reveals nothing new.
 - e2e: when Kavya (Hindu) sends interest to Rohan (Hindu), the received card must show "Hindu" in common.
+
+## Round 91: Brides / Grooms switch for visitors
+- Browse for people without a profile of their own (signed-out visitors, the admin) now opens with an "Everyone · Brides · Grooms" switch, the first question on any matrimony site. It's a `seek` URL parameter, kept by the filter form and the chips. Signed-in people with a profile still always see whom they seek, and `seek` can't override that. RLS is unchanged.
+- Bug fixed along the way: after following a link to other filters (a chip or the new switch), the "Show N people" button kept the old count. It's now keyed by the query string.
+- e2e: new check "visitors can pick brides or grooms on Browse": 48/48.
