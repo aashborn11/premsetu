@@ -1078,3 +1078,7 @@ Rendered at 390 / 768 / 1440 px and reviewed (purpose, hierarchy, consistency, s
 - The Browse filter button now says how many people the current choices would show ("Show 5 people", "Show 1 person", "No one fits yet") and updates while filters change, before the person presses it, like Airbnb's filter sheet. Same idea as Round 85's preferences count.
 - `components/live-show-button.tsx` + `browseCountAction` reuse `browse()` exactly, as the visitor (signed out → public cards only; non-members → no member-only filters), so it can't count anything the results page wouldn't show. Without JavaScript it's a plain submit button that shows the current total.
 - e2e: "member filters narrow the results" also checks that the button matches the results, then follows a diet change live.
+
+## Round 87
+- Reviewed the profile page as a member, the signed-out home page on desktop, and the editor on a phone. All are in good shape.
+- Prompts editor: each answer shows a live "90/200" counter, which turns rose near the limit (the same pattern as the interest note). A question already used in one slot is greyed out in the others, so the "same question twice" error can't happen from the UI any more (the server check stays).

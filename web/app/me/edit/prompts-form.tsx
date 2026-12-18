@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { savePromptsAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
@@ -13,6 +13,10 @@ export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }
   const formKey = useFormKey(s);
   const val = (k: string, fallback: string) => s.values?.[k] ?? fallback;
   const err = (k: string) => s.errors?.[k];
+  // Chosen questions (to grey out a question already used in another slot) and answer lengths (live counter).
+  const [qs, setQs] = useState(() => Array.from({ length: MAX_PROMPTS }, (_, i) => val(`q${i}`, prompts[i]?.q ?? "")));
+  const [lens, setLens] = useState(() => Array.from({ length: MAX_PROMPTS }, (_, i) => val(`a${i}`, prompts[i]?.a ?? "").length));
+  const setAt = <T,>(arr: T[], i: number, v: T) => arr.map((x, j) => (j === i ? v : x));
   return (
     <form key={formKey} action={action} className="grid gap-4" noValidate>
       {Array.from({ length: MAX_PROMPTS }, (_, i) => {
@@ -23,15 +27,22 @@ export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }
             <legend className="sr-only">{t("pq.slot", { n: i + 1 })}</legend>
             <label htmlFor={`q${i}`} className="sr-only">{t("pq.question")}</label>
             <select id={`q${i}`} name={`q${i}`} defaultValue={q} className="input font-semibold"
+              onChange={(e) => { const v = e.currentTarget.value; setQs((o) => setAt(o, i, v)); }}
               aria-invalid={!!err(`q${i}`) || undefined} aria-describedby={err(`q${i}`) ? `q${i}-err` : undefined}>
               <option value="">{t("pq.choose")}</option>
-              {PROMPT_IDS.map((id) => <option key={id} value={id}>{t(`pq.${id}` as Key)}</option>)}
+              {PROMPT_IDS.map((id) => (
+                <option key={id} value={id} disabled={qs.some((x, j) => j !== i && x === id)}>{t(`pq.${id}` as Key)}</option>
+              ))}
             </select>
             {err(`q${i}`) && <p id={`q${i}-err`} className="error">{err(`q${i}`)}</p>}
             <label htmlFor={`a${i}`} className="sr-only">{t("pq.answer")}</label>
             <textarea id={`a${i}`} name={`a${i}`} rows={2} maxLength={200} defaultValue={a} className="input"
               placeholder={t("pq.answerPh")}
-              aria-invalid={!!err(`a${i}`) || undefined} aria-describedby={err(`a${i}`) ? `a${i}-err` : undefined} />
+              onInput={(e) => { const n = e.currentTarget.value.length; setLens((o) => setAt(o, i, n)); }}
+              aria-invalid={!!err(`a${i}`) || undefined} aria-describedby={`a${i}-count${err(`a${i}`) ? ` a${i}-err` : ""}`} />
+            <p id={`a${i}-count`} className={`text-xs justify-self-end tabular-nums ${(lens[i] ?? 0) >= 180 ? "text-rose-ink font-semibold" : "text-muted"}`}>
+              {lens[i] ?? 0}/200
+            </p>
             {err(`a${i}`) && <p id={`a${i}-err`} className="error">{err(`a${i}`)}</p>}
           </fieldset>
         );
