@@ -19,6 +19,7 @@ import { RecentlyViewed } from "@/components/recently-viewed";
 import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
+import { Toran, Diya } from "@/components/festive";
 
 // One-tap age ranges for a first preference (the same as the quick ranges on the preferences page).
 const QUICK_AGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
@@ -319,12 +320,12 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   );
 
   return (
-    <div className="container-page py-8 md:py-10 grid gap-6 md:gap-8">
-      <div className="grid gap-5">
-        <div className="grid gap-1">
-          <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
-          <p className="text-muted text-lg">{t("me.today")}</p>
-        </div>
+    <>
+    <Toran id="me-toran" className="opacity-80" />
+    <div className="container-page pt-4 pb-8 md:pt-6 md:pb-10 grid gap-6 md:gap-8">
+      <div className="flex items-center gap-3">
+        <Diya size={34} />
+        <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
       </div>
       {paid && p.is_member && (
         <p className="notice notice-ok" role="status">
@@ -509,5 +510,6 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         </aside>
       </div>
     </div>
+    </>
   );
 }

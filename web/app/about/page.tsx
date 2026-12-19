@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toran } from "@/components/festive";
 import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, Languages, LockKeyhole, ShieldCheck, UserPlus } from "lucide-react";
@@ -22,7 +23,9 @@ export default async function AboutPage() {
     { icon: Languages, text: t("ab.p5") },
   ];
   return (
-    <div className="container-narrow max-w-3xl py-12 grid gap-8">
+    <>
+    <Toran id="pg-toran" className="opacity-80" />
+    <div className="container-narrow max-w-3xl pt-6 pb-12 md:pt-8 grid gap-8">
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="grid gap-3">
           <h1 className="text-3xl md:text-4xl font-semibold">{t("ab.title")}</h1>
@@ -85,5 +88,6 @@ export default async function AboutPage() {
         ))}
       </nav>
     </div>
+    </>
   );
 }

@@ -1746,3 +1746,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - How it works and Why PremSetu: a toran header with one headline, icon steps with titles only, the closing panel matches the home page.
 - Hidden photos show a soft head-and-shoulders instead of a bare letter.
 - Photos: Pexels, Pixabay and Wikimedia are blocked from the build machine, so no stock photos were added.
+
+## Round 207: festive part 2
+- Browse: the filters fold into one bar at every width (the quick chips cover the common cases), so profiles show on the first screen on desktop too.
+- My PremSetu: a toran and a diya beside "Namaste", the extra line under it removed.
+- About, Safety, Contact and Membership: a toran at the top, lead paragraphs removed.

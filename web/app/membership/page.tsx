@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toran } from "@/components/festive";
 import Link from "next/link";
 import { BadgeCheck, Check, ChevronDown, ReceiptText, ShieldCheck, X } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
@@ -112,11 +113,11 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
 
   return (
     <div className="bg-glow">
-    <div className="container-page py-10 md:py-14 grid gap-10">
+    <Toran id="mem-toran" className="opacity-80" />
+    <div className="container-page pt-6 pb-10 md:pt-8 md:pb-14 grid gap-10">
       <div className="grid gap-4 max-w-2xl mx-auto text-center justify-items-center">
         <p className="eyebrow">{t("mem.eyebrow")}</p>
         <h1 className="text-4xl md:text-5xl font-semibold">{t("mem.title", { price })}</h1>
-        <p className="text-lg text-muted">{t("mem.lead")}</p>
         <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
           <li className="flex items-center gap-1.5"><ShieldCheck size={16} className="text-rose" aria-hidden="true" />{t("mem.trust2")}</li>
           <li><a href="#how-pay" className="flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 hover:decoration-rose"><ReceiptText size={16} className="text-rose" aria-hidden="true" />{t("mem.trust3")}</a></li>

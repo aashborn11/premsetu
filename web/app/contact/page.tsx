@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toran } from "@/components/festive";
 import Link from "next/link";
 import { ChevronDown, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
@@ -16,10 +17,11 @@ const PHONE = BUSINESS.phone;
 export default async function ContactPage() {
   const t = await getT();
   return (
-    <div className="container-narrow max-w-3xl py-12 grid gap-8">
+    <>
+    <Toran id="pg-toran" className="opacity-80" />
+    <div className="container-narrow max-w-3xl pt-6 pb-12 md:pt-8 grid gap-8">
       <div className="grid gap-2">
         <h1 className="text-3xl md:text-4xl font-semibold">{t("ct.title")}</h1>
-        <p className="text-lg text-muted">{t("ct.lead")}</p>
       </div>
 
       <ContactTopics email={EMAIL} title={t("ct.topicTitle")} cta={t("ct.topicCta")}
@@ -83,5 +85,6 @@ export default async function ContactPage() {
         </nav>
       </div>
     </div>
+    </>
   );
 }
