@@ -12,6 +12,7 @@ export function AuthShell({ t, children }: { t: T; children: React.ReactNode }) 
   ];
   return (
     <div className="bg-glow">
+      <Toran id="auth-toran-m" className="lg:hidden opacity-80" />
       <div className="container-page py-8 md:py-12 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] items-start">
         <aside className="relative hidden lg:grid overflow-hidden rounded-[28px] bg-sand text-sand-ink border border-gold/60 pb-10 gap-7 content-start lg:sticky lg:top-24">
           <Toran id="auth-toran" />

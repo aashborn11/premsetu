@@ -120,12 +120,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <ol className="relative grid grid-cols-5 gap-1 sm:gap-4">
           <span aria-hidden="true" className="absolute left-[10%] right-[10%] top-7 sm:top-9 border-t-2 border-dotted border-saffron" />
           {steps.map((s, i) => (
-            <li key={s.label} className="relative grid justify-items-center gap-2 text-center">
-              <span className="grid place-items-center size-14 sm:size-18 rounded-full bg-surface border-2 border-gold text-rose shadow-[var(--shadow-card)]" aria-hidden="true">
-                <s.icon size={24} strokeWidth={1.8} />
-              </span>
-              <span className="text-xs font-bold text-saffron-ink">{i + 1}</span>
-              <span className="text-sm sm:text-lg font-semibold leading-tight">{s.label}</span>
+            <li key={s.label} className="relative">
+              <Link href={`/how-it-works#step-${i + 1}`} className="group grid justify-items-center gap-2 text-center no-underline text-ink">
+                <span className="grid place-items-center size-14 sm:size-18 rounded-full bg-surface border-2 border-gold text-rose shadow-[var(--shadow-card)] transition group-hover:bg-action group-hover:border-action group-hover:text-white group-hover:-translate-y-0.5" aria-hidden="true">
+                  <s.icon size={24} strokeWidth={1.8} />
+                </span>
+                <span className="text-xs font-bold text-saffron-ink">{i + 1}</span>
+                <span className="text-sm sm:text-lg font-semibold leading-tight">{s.label}</span>
+              </Link>
             </li>
           ))}
         </ol>

@@ -125,8 +125,8 @@ export function StepsSection({ t, title, signedIn = false }: { t: T; title: stri
       <h2 id="steps" className="text-3xl sm:text-4xl font-semibold">{title}</h2>
       <ol className="grid gap-3">
         {steps.map((s, i) => (
-          <li key={s.title} id={`step-${i + 1}`} className="scroll-mt-24">
-            <details open={i === openAt} className="group card px-4 py-4 sm:px-5 open:shadow-[var(--shadow-card)]">
+          <li key={s.title}>
+            <details id={`step-${i + 1}`} open={i === openAt} className="scroll-mt-24 group card px-4 py-4 sm:px-5 open:shadow-[var(--shadow-card)]">
               <summary className="list-none cursor-pointer grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3 [&::-webkit-details-marker]:hidden">
                 {signedIn && i === 0 ? (
                   <span className="grid place-items-center size-11 rounded-full bg-action text-white">

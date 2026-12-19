@@ -22,7 +22,6 @@ export default async function RegisterPage() {
       <AuthSync signedIn={false} />
       <div className="grid gap-1">
         <h1 className="text-4xl font-semibold">{t("reg.title")}</h1>
-        <p className="text-muted">{t("reg.lead")}</p>
       </div>
       <div className="card p-5 md:p-7">
         <RegisterForm lang={lang} />

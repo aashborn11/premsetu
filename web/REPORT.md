@@ -1755,3 +1755,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 208: faces and arches
 - Home: a row of illustrated faces under the promises (art, not members).
 - Profile page: the main photo sits in an arch with a gold line, shorter on phones.
+
+## Round 209: small taps
+- Home: each of the five steps opens that step on How it works.
+- Sign-up and login on phones: a toran at the top; the sign-up lead line removed.
