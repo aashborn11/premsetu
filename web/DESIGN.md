@@ -1,0 +1,28 @@
+# PremSetu design direction (Dec 19, 2026)
+
+Karmveer's feedback: the site got worse. The purple feels like a tech or dating app, there is too much
+text, and nothing feels Indian or festive. He wants it gentle, a little festive, and something you look at
+rather than read.
+
+## What the references do (looked at Dec 19)
+- **Shaadi.com:** one warm, full-width hero picture, a single headline, and the search right inside the hero
+  ("I'm looking for a … aged … to … of religion …"). Almost nothing else above the fold.
+- **Jeevansathi:** hero picture with one line and one button, then two icon tiles with a two-line caption each.
+- **WedMeGood:** festive marigold and pink, big photos, everything is a picture with a short label. No paragraphs.
+- Common thread: pictures carry the mood, words are labels, the first action sits in the hero.
+
+## Direction
+1. **Palette: gentle festive.** Ivory paper (#FFF9F1), sandalwood panels (#F6E8D6), maroon kumkum for actions
+   (#9B2D40), soft rose washes (#F9E6E3), marigold for decoration (#E3A23A), leaf green for "good" (#2F6B4A),
+   gold hairlines (#D8B57A). Warm cocoa ink (#2E1E1A). No purple outside the logo.
+2. **Festive, not loud:** a marigold-and-mango-leaf toran drawn in SVG across the hero and page tops, small
+   rangoli and diya marks as section dividers, arch frames for portraits. Motifs are drawn by us (no licence risk)
+   and stay soft (low contrast, thin lines).
+3. **Show, don't tell:** every section is a picture or icon with a 1 to 4 word label. Paragraphs go. Headlines
+   stay to one line where possible.
+4. **The first action sits in the hero:** "Looking for a bride/groom, age, religion, Search" as one bar.
+5. **One idea per section:** home goes hero+search, three icon promises, four illustrated steps, sample
+   faces, closing call. "Who sees what", the long FAQ and the membership blurb leave the home page
+   (they live on their own pages).
+6. **Photos:** free-licence photo sites (Pexels, Pixabay, Wikimedia Commons) are blocked from the build machine,
+   so scenes are drawn as illustrations. Sample members stay illustrated, never real faces.

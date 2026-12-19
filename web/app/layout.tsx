@@ -39,8 +39,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-const LIGHT_BAR = "#4a2a6e";
-const DARK_BAR = "#120f17";
+const LIGHT_BAR = "#7a2233";
+const DARK_BAR = "#1a1311";
 
 // Browser bar colour follows the site's theme: light unless the person chose Dark (or Auto on a dark phone).
 export async function generateViewport(): Promise<Viewport> {

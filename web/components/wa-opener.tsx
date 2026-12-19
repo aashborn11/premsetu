@@ -16,7 +16,7 @@ export function WaOpener({ phone, name, lang, linkClass, size = 18, dark = false
   const t = translator(lang);
   const [kind, setKind] = useState<Kind>("hello");
   const chip = (on: boolean) => dark
-    ? `rounded-full px-3 py-1 text-sm font-semibold border ${on ? "bg-white text-[#45206f] border-white" : "border-white/50 text-white hover:bg-white/10"}`
+    ? `rounded-full px-3 py-1 text-sm font-semibold border ${on ? "bg-white text-[#6f1f2e] border-white" : "border-white/50 text-white hover:bg-white/10"}`
     : `rounded-full px-3 py-1 text-sm font-semibold border ${on ? "bg-action text-white border-action" : "border-line text-ink hover:bg-rose-soft"}`;
   return (
     <div className="grid gap-2">

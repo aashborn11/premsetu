@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Camera, Check, FileLock2, Globe, House, IdCard, Laptop, Landmark, PhoneCall, Plus, ShieldBan, Store, Tent, UsersRound, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Camera, Check, FileLock2, Globe, Heart, HeartHandshake, House, IdCard, Laptop, Landmark, PhoneCall, Plus, ShieldBan, Store, Tent, UserPlus, UsersRound, X } from "lucide-react";
+import { Diya } from "@/components/festive";
 import type { T } from "@/lib/i18n-dict";
 import { WhoSees } from "@/components/who-sees";
 
@@ -83,7 +84,6 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
         <div className="grid gap-4 content-start">
           <p className="eyebrow">{t("st.verEyebrow")}</p>
           <h2 id="verified" className="text-3xl sm:text-4xl font-semibold">{t("st.verTitle")}</h2>
-          <p className="text-muted">{t("st.verLead")}</p>
           {more && <p><More href="/verified">{t("st.verCta")}</More></p>}
         </div>
         {/* A double gold rule, like the border of a printed certificate. */}
@@ -108,13 +108,13 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
 }
 
 const STEP_LINKS = ["/register", "/verified", "/browse", "/safety", "/register"] as const;
+const STEP_ICONS = [UserPlus, BadgeCheck, Heart, UsersRound, HeartHandshake] as const;
 
 /** The five steps as an accordion: the short line shows, the detail and link open on tap. */
 export function StepsSection({ t, title, signedIn = false }: { t: T; title: string; signedIn?: boolean }) {
   const steps = ([1, 2, 3, 4, 5] as const).map((n, i) => ({
     title: t(`st.s${n}t`),
     body: t(`st.s${n}b`),
-    detail: t(`st.s${n}d`),
     cta: signedIn && n === 1 ? t("st.s1cMember") : signedIn && n === 5 ? t("st.s5cMember") : t(`st.s${n}c`),
     href: signedIn && n === 1 ? "/me/edit" : signedIn && n === 5 ? "/me" : STEP_LINKS[i]!,
   }));
@@ -134,16 +134,16 @@ export function StepsSection({ t, title, signedIn = false }: { t: T; title: stri
                     <span className="sr-only">{t("st.doneStep")}</span>
                   </span>
                 ) : (
-                  <span aria-hidden="true" className="grid place-items-center size-11 rounded-full bg-rose-soft font-display text-xl font-semibold text-rose-ink group-open:bg-action group-open:text-white transition">{i + 1}</span>
+                  <span aria-hidden="true" className="grid place-items-center size-11 rounded-full bg-marigold-soft border border-gold text-rose group-open:bg-action group-open:border-action group-open:text-white transition">{(() => { const I = STEP_ICONS[i]!; return <I size={20} strokeWidth={1.8} />; })()}</span>
                 )}
-                <span className="grid">
+                <span className="flex items-baseline gap-2">
+                  <span className="text-xs font-bold text-saffron-ink">{i + 1}</span>
                   <span className="text-lg font-bold">{s.title}</span>
-                  <span className="text-sm text-muted">{s.body}</span>
                 </span>
                 <Plus size={18} aria-hidden="true" className="text-muted group-open:rotate-45 transition" />
               </summary>
               <div className="mt-3 sm:pl-14 grid gap-3 justify-items-start">
-                <p className="text-muted">{s.detail}</p>
+                <p className="text-muted">{s.body}</p>
                 <Link href={s.href} className="btn btn-secondary btn-sm">{s.cta}<ArrowRight size={15} aria-hidden="true" /></Link>
               </div>
             </details>
@@ -164,14 +164,11 @@ export function RegisterWays({ t }: { t: T }) {
   return (
     <section className="grid gap-5 content-start lg:sticky lg:top-24" aria-labelledby="ways">
       <h2 id="ways" className="text-2xl sm:text-3xl font-semibold">{t("st.regTitle")}</h2>
-      <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+      <ul className="grid grid-cols-3 gap-3">
         {ways.map((w) => (
-          <li key={w.title} className="card p-4 flex gap-3 items-start">
-            <span className="icon-tile" aria-hidden="true"><w.icon size={20} /></span>
-            <span className="grid gap-0.5">
-              <span className="font-bold">{w.title}</span>
-              <span className="text-sm text-muted">{w.body}</span>
-            </span>
+          <li key={w.title} className="grid justify-items-center gap-2 text-center" title={w.body}>
+            <span className="grid place-items-center size-16 rounded-full bg-sunken border border-gold text-rose" aria-hidden="true"><w.icon size={24} strokeWidth={1.7} /></span>
+            <span className="font-bold leading-tight">{w.title}</span>
           </li>
         ))}
       </ul>
@@ -187,7 +184,6 @@ export function MeetSection({ t, art = ["joseph", "sneha"] }: { t: T; art?: read
         <div className="grid gap-4 justify-items-start pb-10 sm:pb-14 text-sand-muted">
           <p className="eyebrow !text-sand-muted">{t("st.meetEyebrow")}</p>
           <h2 id="meet" className="text-3xl sm:text-4xl font-semibold text-sand-ink">{t("st.meetTitle")}</h2>
-          <p className="text-lg max-w-xl">{t("st.meetBody")}</p>
           <details className="group rounded-[18px] bg-sand-edge/70 px-5 py-4 max-w-xl w-full">
             <summary className="list-none cursor-pointer flex items-center justify-between gap-3 font-bold text-sand-ink [&::-webkit-details-marker]:hidden">
               {t("st.advT")}
@@ -252,12 +248,12 @@ export function FinalCta({ t, title, body, signedIn = false }: { t: T; title?: s
   if (signedIn) {
     return (
       <section className="container-page pb-16 md:pb-20">
-        <div className="rounded-[28px] bg-brand-deep text-white p-8 sm:p-12 grid gap-4 justify-items-start">
-          <p className="font-display text-xl text-[#f0c27a]" lang="hi">रिश्तों का प्रेम सेतु</p>
+        <div className="rounded-[28px] bg-sand text-sand-ink border border-gold/60 p-8 sm:p-12 grid gap-4 justify-items-center text-center">
+          <span className="flex items-end gap-6"><Diya size={26} /><Diya size={36} /><Diya size={26} /></span>
           <h2 className="text-3xl sm:text-4xl font-semibold">{t("st.finalMemberTitle")}</h2>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/browse" className="btn btn-on-dark btn-lg">{t("nav.browse")}<ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link href="/me" className="btn btn-lg border-white/40 text-white hover:bg-white/10">{t("me.title")}</Link>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/browse" className="btn btn-primary btn-lg">{t("nav.browse")}<ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/me" className="btn btn-secondary btn-lg">{t("me.title")}</Link>
           </div>
         </div>
       </section>
@@ -265,13 +261,14 @@ export function FinalCta({ t, title, body, signedIn = false }: { t: T; title?: s
   }
   return (
     <section className="container-page pb-16 md:pb-20">
-      <div className="rounded-[28px] bg-brand-deep text-white p-8 sm:p-12 grid gap-4 justify-items-start">
-        <p className="font-display text-xl text-[#f0c27a]" lang="hi">रिश्तों का प्रेम सेतु</p>
+      <div className="rounded-[28px] bg-sand text-sand-ink border border-gold/60 p-8 sm:p-12 grid gap-4 justify-items-center text-center">
+        <span className="flex items-end gap-6"><Diya size={26} /><Diya size={36} /><Diya size={26} /></span>
+        <p className="font-display text-xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
         <h2 className="text-3xl sm:text-4xl font-semibold">{title ?? t("st.finalTitle")}</h2>
-        {body !== "" && <p className="text-lg text-white/80 max-w-2xl">{body ?? t("st.finalBody")}</p>}
-        <div className="flex flex-wrap gap-3">
-          <Link href="/register" className="btn btn-on-dark btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
-          <Link href="/browse" className="btn btn-lg border-white/40 text-white hover:bg-white/10">{t("home.ctaLook")}</Link>
+        {body && <p className="text-lg text-sand-muted max-w-2xl">{body}</p>}
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href="/browse" className="btn btn-secondary btn-lg">{t("home.ctaLook")}</Link>
         </div>
       </div>
     </section>

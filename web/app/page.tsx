@@ -1,47 +1,37 @@
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BadgeCheck, Camera, Check, House, IdCard, PhoneCall, Plus, Search } from "lucide-react";
+import { ArrowRight, BadgeCheck, HeartHandshake, Lock, Search, Sparkles, UserPlus, Users, Heart } from "lucide-react";
 import { currentViewer } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { relLabel } from "@/lib/i18n-dict";
 import { RELIGIONS } from "@/lib/fields";
-import { HomeSteps } from "@/components/home-steps";
-import { WhoSees } from "@/components/who-sees";
+import { Toran, Rangoli, Diya } from "@/components/festive";
+import { HeroArt } from "@/components/hero-art";
 
 export const dynamic = "force-dynamic";
 
-// Illustrations in public/art (drawn by scripts/demo-portraits.mjs; fictional people).
-const HERO_ART = ["rohan", "aditi", "karan"] as const;
+// Illustrations in public/art (drawn by scripts/demo-portraits.mjs; fictional people, not members).
 const QS_RANGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 const QS_RELIGIONS = RELIGIONS.filter((r) => r !== "Other");
-const STEP_LINKS = ["/register", "/verified", "/browse", "/safety", "/register"] as const;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const [{ deleted }, viewer, t] = await Promise.all([searchParams, currentViewer(), getT()]);
   // Signed in with a profile: the app's home is "For you" (/me). The pitch is for visitors.
   if (viewer?.hasProfile) redirect("/me");
 
-  const FAQ = ([1, 4, 5, 6] as const).map((n) => ({ q: t(`home.q${n}`), a: t(`home.a${n}`) }));
-  const steps = ([1, 2, 3, 4, 5] as const).map((n, i) => ({ title: t(`st.s${n}t`), body: t(`st.s${n}b`), cta: t(`st.s${n}c`), href: STEP_LINKS[i]! }));
-  const checks = [
-    { icon: IdCard, title: t("st.v1t"), body: t("st.v1b") },
-    { icon: Camera, title: t("st.v2t"), body: t("st.v2b") },
-    { icon: PhoneCall, title: t("st.v3t"), body: t("st.v3b") },
-    { icon: House, title: t("st.v4t"), body: t("st.v4b") },
+  const promises = [
+    { icon: BadgeCheck, label: t("home.p1"), tone: "bg-marigold-soft text-saffron-ink", ring: "border-saffron/70" },
+    { icon: Lock, label: t("home.p2"), tone: "bg-rose-soft text-rose", ring: "border-rose/40" },
+    { icon: Users, label: t("home.p3"), tone: "bg-leaf-soft text-ok", ring: "border-leaf/50" },
+    { icon: Sparkles, label: t("home.p4"), tone: "bg-sunken text-rose-ink", ring: "border-gold" },
   ];
-
-  const primary = viewer ? (
-    <>
-      <Link href="/browse" className="btn btn-primary btn-lg">{t("home.ctaBrowse")}<ArrowRight size={18} aria-hidden="true" /></Link>
-      <Link href="/me" className="btn btn-secondary btn-lg">{t("home.ctaMy")}</Link>
-    </>
-  ) : (
-    <>
-      <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
-      <Link href="/browse" className="btn btn-secondary btn-lg">{t("home.ctaLook")}</Link>
-    </>
-  );
+  const steps = [
+    { icon: UserPlus, label: t("st.s1t") },
+    { icon: BadgeCheck, label: t("st.s2t") },
+    { icon: Heart, label: t("st.s3t") },
+    { icon: Users, label: t("st.s4t") },
+    { icon: HeartHandshake, label: t("st.s5t") },
+  ];
 
   return (
     <>
@@ -51,178 +41,96 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
       )}
 
-      {/* Hero */}
-      <section className="overflow-hidden border-b border-line/70 bg-glow">
-        <div className="container-page grid gap-10 pt-10 pb-16 md:pt-16 md:pb-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div className="grid gap-5">
+      {/* Hero: the tagline, two families joined by a bridge, and the search right there. */}
+      <section className="relative overflow-hidden bg-glow">
+        <Toran id="hero-toran" tall className="opacity-90" />
+        <div className="container-page relative grid gap-8 pt-6 pb-10 md:pt-10 md:pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <div className="grid gap-4 sm:gap-5 justify-items-start">
             <p className="font-display text-xl sm:text-2xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
-            <h1 className="text-[2.5rem] leading-[1.05] sm:text-6xl lg:text-[4rem] font-semibold text-brand-ink">{t("home.title")}</h1>
-            <p className="text-lg sm:text-xl text-muted max-w-lg">{t("home.lead")}</p>
-            <div className="grid sm:flex sm:flex-wrap gap-3">{primary}</div>
-            <ul className="flex flex-wrap gap-2">
-              {[t("home.point1"), t("home.point2"), t("home.point3")].map((x) => (
-                <li key={x} className="badge badge-rose !py-1.5 !px-3 gap-1.5"><Check size={13} strokeWidth={3} aria-hidden="true" />{x}</li>
-              ))}
-            </ul>
+            <h1 className="text-[2.6rem] leading-[1.04] sm:text-6xl lg:text-[4.2rem] font-semibold text-brand-ink">{t("home.title")}</h1>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link href="/browse" className="btn btn-secondary btn-lg">{t("home.ctaLook")}</Link>
+            </div>
           </div>
-
-          {/* Decorative: a row of arched windows with illustrated people (art, not members' photos). */}
-          <figure aria-hidden="true" className="relative w-full max-w-[28rem] mx-auto lg:max-w-[32rem] animate-rise [animation-delay:120ms]">
-            <div className="grid grid-cols-3 items-end gap-3 sm:gap-4 px-2">
-              {HERO_ART.map((a, i) => (
-                <div
-                  key={a}
-                  className={`relative overflow-hidden rounded-t-full border-[5px] border-surface bg-sunken shadow-[var(--shadow-lift)] outline outline-1 outline-offset-4 outline-saffron/50 ${i === 1 ? "aspect-[3/5]" : "aspect-[3/4.3]"}`}
-                >
-                  <Image src={`/art/${a}.webp`} alt="" fill sizes="(min-width: 1024px) 11rem, 30vw" className="object-cover" priority={i === 1} />
-                </div>
-              ))}
-            </div>
-            <div className="relative -mt-1 grid place-items-center rounded-xl bg-surface border border-line px-4 py-3 shadow-[var(--shadow-lift)]">
-              <Image src="/brand/emblem-288.webp" alt="" width={64} height={55} className="ps-mark-auto" />
-            </div>
-          </figure>
+          <HeroArt />
         </div>
-      </section>
 
-      {/* Quick search: a plain GET form to /browse, built from taps instead of dropdowns. */}
-      {!viewer && (
-        <section className="container-page relative z-10 -mt-10 md:-mt-14 mb-14" aria-labelledby="qs-h">
-          <form action="/browse" method="get" className="card p-4 sm:p-6 shadow-[var(--shadow-lift)] grid gap-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="qs-h" className="text-xl sm:text-2xl font-semibold">{t("home.qs.title")}</h2>
-              <span className="hidden sm:inline text-sm text-muted">{t("home.qs.hint")}</span>
+        {/* One search bar: who, age, faith, go. A plain GET form to /browse. */}
+        <div className="container-page relative pb-12 md:pb-16">
+          <form action="/browse" method="get" aria-label={t("home.qs.title")}
+            className="grid gap-3 rounded-[24px] border border-gold/60 bg-surface/95 p-3 sm:p-4 shadow-[var(--shadow-lift)] md:grid-cols-[1.25fr_1fr_1fr_auto] md:items-center">
+            <div className="seg" role="radiogroup" aria-label={t("home.qs.for")}>
+              <label><input type="radio" name="seek" value="female" defaultChecked />{t("reg.bride")}</label>
+              <label><input type="radio" name="seek" value="male" />{t("reg.groom")}</label>
             </div>
-            <div className="grid gap-4 md:grid-cols-[1.1fr_1fr] md:items-end">
-              <fieldset className="grid gap-1.5">
-                <legend className="text-sm font-bold mb-1.5">{t("home.qs.for")}</legend>
-                <div className="seg">
-                  <label><input type="radio" name="seek" value="female" defaultChecked />{t("reg.bride")}</label>
-                  <label><input type="radio" name="seek" value="male" />{t("reg.groom")}</label>
-                </div>
-              </fieldset>
-              <fieldset className="grid gap-1.5 min-w-0">
-                <legend className="text-sm font-bold mb-1.5">{t("p.age")}</legend>
-                {/* Age ranges as taps; /browse turns "age=21-25" into the from/to filters. */}
-                <div className="flex flex-wrap gap-2">
-                  <label className="chip chip-sm"><input type="radio" name="age" value="" defaultChecked />{t("browse.any")}</label>
-                  {QS_RANGES.map(([a, b]) => (
-                    <label key={a} className="chip chip-sm" aria-label={t("me.ageRange", { a, b })}><input type="radio" name="age" value={`${a}-${b}`} />{a}–{b}</label>
-                  ))}
-                </div>
-              </fieldset>
+            <div className="grid grid-cols-2 gap-3 md:contents">
+              <label className="grid">
+                <span className="sr-only">{t("p.age")}</span>
+                <select name="age" className="input" defaultValue="">
+                  <option value="">{t("p.age")}: {t("browse.any")}</option>
+                  {QS_RANGES.map(([a, b]) => <option key={a} value={`${a}-${b}`}>{t("p.age")} {a}–{b}</option>)}
+                </select>
+              </label>
+              <label className="grid">
+                <span className="sr-only">{t("browse.religion")}</span>
+                <select name="religion" className="input" defaultValue="">
+                  <option value="">{t("browse.religion")}: {t("browse.any")}</option>
+                  {QS_RELIGIONS.map((r) => <option key={r} value={r}>{relLabel(t, r) ?? r}</option>)}
+                </select>
+              </label>
             </div>
-            <fieldset className="grid gap-1.5 min-w-0">
-              <legend className="text-sm font-bold mb-1.5">{t("browse.religion")}</legend>
-              <div className="flex flex-wrap gap-2">
-                <label className="chip chip-sm"><input type="radio" name="religion" value="" defaultChecked />{t("browse.any")}</label>
-                {QS_RELIGIONS.map((r) => (
-                  <label key={r} className="chip chip-sm"><input type="radio" name="religion" value={r} />{relLabel(t, r) ?? r}</label>
-                ))}
-              </div>
-            </fieldset>
-            <button type="submit" className="btn btn-primary btn-lg w-full md:w-auto md:justify-self-end"><Search size={18} aria-hidden="true" />{t("home.qs.go")}</button>
+            <button type="submit" className="btn btn-primary btn-lg w-full md:w-auto"><Search size={18} aria-hidden="true" />{t("home.qs.go")}</button>
           </form>
-        </section>
-      )}
-
-      {/* How it works: tap through the five steps. */}
-      <section className="container-page pb-16 md:pb-20 grid gap-6" aria-labelledby="steps">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="steps" className="text-3xl sm:text-4xl font-semibold">{t("home.how")}</h2>
-          <Link href="/how-it-works" className="font-bold no-underline hover:underline inline-flex items-center gap-1">{t("st.stepsCta")}<ArrowRight size={16} aria-hidden="true" /></Link>
-        </div>
-        <HomeSteps steps={steps} label={t("home.how")} />
-      </section>
-
-      {/* Setu Verified: four icon tiles; tap one for what it means. */}
-      <section className="bg-surface border-y border-line" aria-labelledby="verified">
-        <div className="container-page py-16 md:py-20 grid gap-8">
-          <div className="grid gap-3 max-w-2xl">
-            <p className="eyebrow inline-flex items-center gap-1.5"><BadgeCheck size={16} aria-hidden="true" />{t("st.verEyebrow")}</p>
-            <h2 id="verified" className="text-3xl sm:text-4xl font-semibold">{t("st.verTitle")}</h2>
-          </div>
-          <ul className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-            {checks.map((c) => (
-              <li key={c.title}>
-                <details className="group h-full rounded-[20px] border border-line bg-page p-4 sm:p-5 open:border-rose/50 open:bg-rose-soft/40 transition">
-                  <summary className="list-none cursor-pointer grid gap-3 [&::-webkit-details-marker]:hidden">
-                    <span className="flex items-start justify-between gap-2">
-                      <span className="icon-tile" aria-hidden="true"><c.icon size={20} /></span>
-                      <Plus size={18} aria-hidden="true" className="text-muted group-open:rotate-45 transition" />
-                    </span>
-                    <span className="font-bold leading-snug">{c.title}</span>
-                  </summary>
-                  <p className="mt-2 text-sm text-muted">{c.body}</p>
-                </details>
-              </li>
-            ))}
-          </ul>
-          <p><Link href="/verified" className="font-bold no-underline hover:underline inline-flex items-center gap-1">{t("st.verCta")}<ArrowRight size={16} aria-hidden="true" /></Link></p>
         </div>
       </section>
 
-      {/* Who sees what: a toggle instead of paragraphs. */}
-      <section className="bg-plum text-white" aria-labelledby="privacy">
-        <div className="container-page py-16 md:py-20 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div className="grid gap-3 content-start">
-            <p className="eyebrow !text-[#f0c27a]">{t("home.privacyEyebrow")}</p>
-            <h2 id="privacy" className="text-3xl sm:text-4xl font-semibold">{t("home.privacyTitle")}</h2>
-            <p className="text-white/80 text-lg">{t("home.ws.lead")}</p>
-            <p><Link href="/privacy" className="text-white font-bold no-underline hover:underline inline-flex items-center gap-1">{t("st.pvMore")}<ArrowRight size={16} aria-hidden="true" /></Link></p>
-          </div>
-          <WhoSees
-            l={{
-              title: t("home.privacyTitle"),
-              roles: [t("home.ws.visitor"), t("home.ws.member"), t("home.ws.match")],
-              rows: [t("home.ws.r1"), t("home.ws.r2"), t("home.ws.r3"), t("home.ws.r4")],
-              shown: t("home.ws.shown"),
-              hidden: t("home.ws.hidden"),
-              photoNote: t("home.ws.photoNote"),
-            }}
-          />
-        </div>
-      </section>
-
-      {/* Membership, without figures: the price lives on /membership. */}
-      <section className="container-page py-16 md:py-20" aria-labelledby="price">
-        <div className="rounded-[24px] border-2 border-rose bg-surface shadow-[var(--shadow-lift)] p-6 sm:p-8 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-          <div className="grid gap-4">
-            <h2 id="price" className="text-2xl sm:text-3xl font-semibold">{t("st.memTitle")}</h2>
-            <ul className="flex flex-wrap gap-2">
-              {[t("home.m1"), t("home.m2"), t("home.m3"), t("home.m4")].map((x) => (
-                <li key={x} className="badge badge-muted !py-1.5 !px-3 gap-1.5"><Check size={13} strokeWidth={3} className="text-rose" aria-hidden="true" />{x}</li>
-              ))}
-            </ul>
-          </div>
-          <Link href="/membership" className="btn btn-primary btn-lg">{t("home.priceCta")}</Link>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="container-narrow pb-16 md:pb-20 grid gap-5" aria-labelledby="faq">
-        <h2 id="faq" className="text-3xl sm:text-4xl font-semibold text-center">{t("home.faq")}</h2>
-        <div className="grid gap-2.5">
-          {FAQ.map((f) => (
-            <details key={f.q} className="group card px-5 py-4 open:shadow-[var(--shadow-lift)] transition-shadow">
-              <summary className="cursor-pointer font-bold list-none flex justify-between items-center gap-4 [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <span aria-hidden="true" className="grid place-items-center size-8 shrink-0 rounded-full bg-sunken text-ink group-open:rotate-45 group-open:bg-action group-open:text-white transition">+</span>
-              </summary>
-              <p className="mt-3 text-muted">{f.a}</p>
-            </details>
+      {/* Four promises: an icon and a few words each. */}
+      <section className="container-page py-12 md:py-16" aria-label={t("home.promises")}>
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8">
+          {promises.map((p) => (
+            <li key={p.label} className="grid justify-items-center gap-3 text-center">
+              <span className={`relative grid place-items-center size-24 sm:size-28 rounded-full ${p.tone}`} aria-hidden="true">
+                <span className={`absolute inset-2 rounded-full border-2 border-dashed ${p.ring}`} />
+                <p.icon size={36} strokeWidth={1.6} />
+              </span>
+              <span className="font-display text-lg sm:text-xl font-semibold leading-snug max-w-[12rem]">{p.label}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      {/* Closing call to action */}
+      <Rangoli />
+
+      {/* How it works: five steps on a garland. */}
+      <section className="container-page py-12 md:py-16 grid gap-8" aria-labelledby="steps">
+        <h2 id="steps" className="text-3xl sm:text-4xl font-semibold text-center">{t("home.how")}</h2>
+        <ol className="relative grid grid-cols-5 gap-1 sm:gap-4">
+          <span aria-hidden="true" className="absolute left-[10%] right-[10%] top-7 sm:top-9 border-t-2 border-dotted border-saffron" />
+          {steps.map((s, i) => (
+            <li key={s.label} className="relative grid justify-items-center gap-2 text-center">
+              <span className="grid place-items-center size-14 sm:size-18 rounded-full bg-surface border-2 border-gold text-rose shadow-[var(--shadow-card)]" aria-hidden="true">
+                <s.icon size={24} strokeWidth={1.8} />
+              </span>
+              <span className="text-xs font-bold text-saffron-ink">{i + 1}</span>
+              <span className="text-sm sm:text-lg font-semibold leading-tight">{s.label}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-center">
+          <Link href="/how-it-works" className="btn btn-quiet">{t("st.stepsCta")}<ArrowRight size={16} aria-hidden="true" /></Link>
+        </p>
+      </section>
+
+      {/* Closing: a sandalwood panel under a toran. */}
       {!viewer && (
         <section className="container-page pb-16 md:pb-20">
-          <div className="rounded-[28px] bg-brand-deep text-white p-8 sm:p-12 grid gap-5 justify-items-start">
-            <p className="font-display text-xl text-[#f0c27a]" lang="hi">रिश्तों का प्रेम सेतु</p>
-            <h2 className="text-3xl sm:text-4xl font-semibold">{t("home.ctaTitle")}</h2>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/register" className="btn btn-on-dark btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+          <div className="relative overflow-hidden rounded-[28px] bg-sand text-sand-ink border border-gold/60">
+            <div className="grid gap-4 justify-items-center text-center px-6 py-10 sm:py-12">
+              <span className="flex items-end gap-6"><Diya size={30} /><Diya size={40} /><Diya size={30} /></span>
+              <p className="font-display text-xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
+              <h2 className="text-3xl sm:text-4xl font-semibold max-w-xl">{t("home.ctaTitle")}</h2>
+              <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
             </div>
           </div>
         </section>

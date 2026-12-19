@@ -13,7 +13,7 @@ export default async function OpengraphImage() {
     (
       <div style={{
         width: "100%", height: "100%", display: "flex", alignItems: "center", gap: 56, padding: "0 64px",
-        background: "linear-gradient(135deg, #3a1d5c 0%, #26143d 100%)", color: "#ffffff", fontFamily: "sans-serif",
+        background: "linear-gradient(135deg, #5e1a27 0%, #3a1b22 100%)", color: "#ffffff", fontFamily: "sans-serif",
       }}>
         <div style={{ display: "flex", width: 470, height: 492, flexShrink: 0, alignItems: "center", justifyContent: "center",
           background: "#ffffff", borderRadius: 32, boxShadow: "0 24px 60px rgba(0,0,0,0.35)" }}>
@@ -26,7 +26,7 @@ export default async function OpengraphImage() {
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 36 }}>
             {["Every profile checked by a person", "Numbers private until both say yes", "Families meet in person"].map((x) => (
-              <div key={x} style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28, color: "#efe7f8" }}>
+              <div key={x} style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28, color: "#f9e6e3" }}>
                 <div style={{ display: "flex", width: 14, height: 14, borderRadius: 999, background: "#c9973f" }} />
                 {x}
               </div>

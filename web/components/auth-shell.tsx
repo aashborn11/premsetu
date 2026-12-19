@@ -1,5 +1,6 @@
 import { BadgeCheck, IndianRupee, PhoneOff } from "lucide-react";
-import { PremSetuMark } from "./logo";
+import { Toran } from "./festive";
+import { HeroArt } from "./hero-art";
 import type { T } from "@/lib/i18n-dict";
 
 /** Log in and sign up: the form on the right, a brand panel on the left (desktop only). */
@@ -12,17 +13,18 @@ export function AuthShell({ t, children }: { t: T; children: React.ReactNode }) 
   return (
     <div className="bg-glow">
       <div className="container-page py-8 md:py-12 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] items-start">
-        <aside className="relative hidden lg:grid overflow-hidden rounded-[28px] bg-plum text-white p-10 gap-8 content-between min-h-[34rem] lg:sticky lg:top-24">
-          <div className="relative grid gap-5">
-            <PremSetuMark size={76} disc />
-            <p className="font-display text-4xl leading-tight" lang="hi">रिश्तों का<br />प्रेम सेतु</p>
-            <p className="text-white/75">{t("home.tagline")}</p>
+        <aside className="relative hidden lg:grid overflow-hidden rounded-[28px] bg-sand text-sand-ink border border-gold/60 pb-10 gap-7 content-start lg:sticky lg:top-24">
+          <Toran id="auth-toran" />
+          <div className="relative grid gap-2 px-10 text-center justify-items-center">
+            <p className="font-display text-3xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
+            <p className="text-sand-muted">{t("home.tagline")}</p>
           </div>
-          <ul className="relative grid gap-4">
+          <HeroArt className="max-w-[20rem] lg:max-w-[20rem]" />
+          <ul className="relative grid gap-3 px-10">
             {points.map(({ Icon, text }) => (
               <li key={text} className="flex gap-3 items-start">
-                <span className="grid place-items-center size-9 shrink-0 rounded-xl bg-white/10" aria-hidden="true"><Icon size={18} /></span>
-                <span className="pt-1.5 text-white/90">{text}</span>
+                <span className="grid place-items-center size-9 shrink-0 rounded-full bg-surface text-rose border border-gold/60" aria-hidden="true"><Icon size={18} /></span>
+                <span className="pt-1.5">{text}</span>
               </li>
             ))}
           </ul>

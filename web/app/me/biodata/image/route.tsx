@@ -51,17 +51,17 @@ export async function GET(req: Request) {
   const prompt = (p.prompts ?? []).find((x) => latin(x.a));
   const [bg, fg] = tone(p.id);
   const place = placeText(p.city, p.state);
-  const ink = "#1c1524", muted = "#5a5162", rose = "#6b2fa0", line = "#e7dff0";
+  const ink = "#2e1e1a", muted = "#6b564c", rose = "#8e2a3b", line = "#f0e2d2";
 
   const H = 1350;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fbf8f7",
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fff9f1",
         color: ink, fontFamily: "Noto Sans", padding: "56px 64px", fontSize: 28 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <img src={emblem} width={56} height={48} alt="" style={{ width: 56, height: 48 }} />
-            <div style={{ display: "flex", fontSize: 32, fontWeight: 700, color: "#482868" }}>Prem Setu</div>
+            <div style={{ display: "flex", fontSize: 32, fontWeight: 700, color: "#5a2236" }}>Prem Setu</div>
           </div>
           <div style={{ display: "flex", fontSize: 26, fontWeight: 700, color: rose, letterSpacing: 4 }}>BIODATA</div>
         </div>

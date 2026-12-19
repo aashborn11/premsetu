@@ -1735,3 +1735,14 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 205: details line up on wide screens
 - On a profile page, the three detail folds sit side by side from tablet width up. There they now all open at once, so the columns line up and nothing hides behind a tap. Phones keep the first fold open and the rest on tap.
+
+## Round 206: gentle festive redesign, part 1 (Dec 19)
+- See web/DESIGN.md for the direction and the reference sites (Shaadi, Jeevansathi, WedMeGood).
+- New palette: ivory paper, sandalwood, maroon kumkum for actions, marigold and mango-leaf green for decoration. No purple outside the logo. Dark mode retuned to warm browns.
+- Drawn festive marks (components/festive.tsx): marigold toran, rangoli divider, diya. No image licences needed.
+- Home: toran, two families joined by a bridge, one search bar in the hero, four icon promises, five icon steps, a sandalwood closing panel. The paragraphs, privacy table, membership blurb and FAQ left the home page.
+- Footer: sandalwood with a toran instead of the dark band. Demo bar: soft rose.
+- Login and sign-up side panel: sandalwood, toran, the two-families art.
+- How it works and Why PremSetu: a toran header with one headline, icon steps with titles only, the closing panel matches the home page.
+- Hidden photos show a soft head-and-shoulders instead of a bare letter.
+- Photos: Pexels, Pixabay and Wikimedia are blocked from the build machine, so no stock photos were added.

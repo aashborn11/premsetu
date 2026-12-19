@@ -1,37 +1,41 @@
 @import "tailwindcss";
 
 /* PremSetu v2 design tokens: the only place colours, radius, shadows and type live.
-   Warm and modern, in the colours of the PremSetu logo (Dec 2026): a soft ivory page, white cards that float
-   a little, one action colour (the logo's purple; the tokens are still called "rose") and gold for decoration.
+   Gentle and a little festive (Dec 19, 2026, see DESIGN.md): ivory paper, sandalwood panels, one action colour
+   (maroon kumkum; the tokens are still called "rose"), marigold and mango-leaf green for decoration.
    Every text pair is WCAG AA; orange is never used for small text. */
 @theme {
-  --color-page: #fbf8f7;
-  --color-surface: #ffffff;
-  --color-sunken: #f3eef3;
-  --color-blush: #f5effa;
-  --color-ink: #1c1524;
-  --color-muted: #5a5162;        /* 7.3:1 on page */
-  --color-line: #ebe5ec;
-  --color-line-strong: #d5ccd8;
+  --color-page: #fff9f1;         /* ivory paper */
+  --color-surface: #fffdf9;
+  --color-sunken: #f6ebde;       /* sandalwood */
+  --color-blush: #fcefe8;        /* a soft rose wash */
+  --color-ink: #2e1e1a;          /* warm cocoa */
+  --color-muted: #6b564c;        /* 6.6:1 on page */
+  --color-line: #f0e2d2;
+  --color-line-strong: #dfc8b2;
 
-  --color-rose: #5b2d8e;         /* the logo's purple, 9:1 on white: buttons, links (token name kept from the rose era) */
-  --color-rose-dark: #45206f;
-  --color-rose-soft: #efe7f8;
-  --color-rose-ink: #3a1a5e;     /* text on rose-soft */
-  --color-action: #5b2d8e;       /* filled buttons, white text on it (same as rose in light) */
-  --color-action-dark: #45206f;
-  --color-saffron: #c9973f;      /* the logo's gold: decoration only, never small text */
-  --color-saffron-ink: #8a5f12;  /* gold for large bold text only */
-  --color-brand-ink: #482868;    /* the logo's "Prem Setu" lettering */
+  --color-rose: #8e2a3b;         /* maroon kumkum: links and small accents (token name kept from the rose era), 8:1 on page */
+  --color-rose-dark: #6f1f2e;
+  --color-rose-soft: #f9e6e3;
+  --color-rose-ink: #5e1a27;     /* text on rose-soft */
+  --color-action: #9b2d40;       /* filled buttons, white text on it, 7:1 */
+  --color-action-dark: #7a2233;
+  --color-saffron: #e3a23a;      /* marigold: decoration only, never small text */
+  --color-saffron-ink: #8a5a0e;  /* marigold for large bold text only */
+  --color-marigold-soft: #fcefd6;
+  --color-leaf: #4f7a5a;         /* mango-leaf green: decoration */
+  --color-leaf-soft: #e9f1e8;
+  --color-gold: #d8b57a;         /* hairlines and frames */
+  --color-brand-ink: #5a2236;    /* the "Prem Setu" lettering */
   --color-tagline: #a8323a;      /* the logo's red Hindi tagline */
-  --color-plum: #26143d;         /* dark brand surfaces (the logo slide's purple, deepened) */
-  --color-sand: #ead9c4;         /* sandstone panels (hero sill, closing panel) */
+  --color-plum: #3a1b22;         /* deep maroon-brown for dark brand surfaces */
+  --color-sand: #f3dfc4;         /* sandstone panels (hero sill, closing panel) */
   --color-sand-ink: #3b2417;
   --color-sand-muted: #5a3a22;
-  --color-sand-edge: #f6ece0;
+  --color-sand-edge: #fbf1e4;
 
-  --color-ok: #1d6b45;
-  --color-ok-soft: #e6f3ec;
+  --color-ok: #2f6b4a;
+  --color-ok-soft: #e8f2ea;
   --color-warn: #8a5300;
   --color-warn-soft: #fdf1dc;
   --color-bad: #a3241b;
@@ -47,9 +51,9 @@
   --radius-control: 999px;
   --radius-input: 12px;
 
-  --shadow-card: 0 1px 2px rgb(38 20 61 / 0.04), 0 4px 16px -6px rgb(38 20 61 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(38 20 61 / 0.05), 0 18px 40px -16px rgb(38 20 61 / 0.22);
-  --shadow-glow: 0 10px 30px -10px rgb(91 45 142 / 0.5);
+  --shadow-card: 0 1px 2px rgb(70 35 25 / 0.04), 0 4px 16px -6px rgb(70 35 25 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(70 35 25 / 0.05), 0 18px 40px -16px rgb(70 35 25 / 0.22);
+  --shadow-glow: 0 10px 30px -10px rgb(155 45 64 / 0.5);
 
   --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
@@ -136,11 +140,11 @@ html:lang(hi) {
   .card-hover:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: var(--color-line-strong); }
 
   /* Brand gradient (the logo's rose to saffron). Decoration and large text only. */
-  .bg-brand { background: linear-gradient(120deg, #4a2a6e 0%, #7a3a8f 50%, #c9973f 100%); }
+  .bg-brand { background: linear-gradient(120deg, #7a2233 0%, #a8323a 50%, #e3a23a 100%); }
   /* Deeper version for surfaces with white text on them (AA at every stop). */
-  .bg-brand-deep { background: linear-gradient(120deg, #3a1d5c 0%, #5b2d8e 55%, #7a3a6e 100%); }
+  .bg-brand-deep { background: linear-gradient(120deg, #5e1a27 0%, #8e2a3b 55%, #8a3f22 100%); }
   .text-brand {
-    background: linear-gradient(100deg, #4a2a6e 10%, #7a3a8f 55%, #9a6a12 100%);
+    background: linear-gradient(100deg, #7a2233 10%, #a8323a 55%, #9a6a12 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   /* A soft blush wash at the top of a page that fades to the page colour: no coloured blobs. */
@@ -156,7 +160,7 @@ html:lang(hi) {
   }
   .btn:active:not(:disabled) { transform: scale(0.98); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-primary { background: var(--color-action); color: #fff; box-shadow: 0 6px 18px -8px rgb(91 45 142 / 0.7); }
+  .btn-primary { background: var(--color-action); color: #fff; box-shadow: 0 6px 18px -8px rgb(155 45 64 / 0.7); }
   .btn-primary:hover { background: var(--color-action-dark); color: #fff; box-shadow: var(--shadow-glow); }
   .btn-secondary { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line-strong); }
   .btn-secondary:hover { border-color: var(--color-ink); color: var(--color-ink); }
@@ -222,7 +226,7 @@ html:lang(hi) {
   /* Segmented control: radios inside labels, shown as one pill split into choices. */
   .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: var(--color-sunken); border: 1px solid var(--color-line); }
   .seg label { position: relative; display: grid; place-items: center; min-height: 2.6rem; padding: 0.3rem 0.75rem; border-radius: 999px; font-weight: 700; color: var(--color-muted); cursor: pointer; transition: all 140ms; text-align: center; }
-  .seg label:has(input:checked) { background: var(--color-surface); color: var(--color-rose-ink); box-shadow: 0 1px 3px rgb(38 20 61 / 0.14); }
+  .seg label:has(input:checked) { background: var(--color-surface); color: var(--color-rose-ink); box-shadow: 0 1px 3px rgb(70 35 25 / 0.14); }
   .seg label:has(input:focus-visible) { outline: 3px solid var(--color-rose); outline-offset: 1px; }
   .seg input { position: absolute; opacity: 0; pointer-events: none; }
   .chip-row { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.15rem; }
@@ -246,9 +250,9 @@ html:lang(hi) {
   .eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-rose); }
 
   /* Public demo only: a thin dark bar above the header. */
-  .demo-banner { background: var(--color-plum); color: #fff; }
-  .demo-banner a { color: #fff; }
-  .demo-banner a:hover { color: var(--color-rose-soft); }
+  .demo-banner { background: var(--color-rose-soft); color: var(--color-rose-ink); }
+  .demo-banner a { color: var(--color-rose-ink); }
+  .demo-banner a:hover { color: var(--color-rose); }
 
   .notice { border-radius: 16px; padding: 0.9rem 1rem; border: 1px solid; }
   /* A person's own words (interest note): set apart, plainly. */
@@ -256,7 +260,7 @@ html:lang(hi) {
   .notice-ok { background: var(--color-ok-soft); border-color: #b9dcc8; color: #14502f; }
   .notice-warn { background: var(--color-warn-soft); border-color: #f0d29d; color: #6b4000; }
   .notice-bad { background: var(--color-bad-soft); border-color: #f1c2be; color: #7d1a13; }
-  .notice-info { background: var(--color-rose-soft); border-color: #dccdee; color: var(--color-rose-ink); }
+  .notice-info { background: var(--color-rose-soft); border-color: #efcfc9; color: var(--color-rose-ink); }
 
   .facts { display: grid; grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr); gap: 0.5rem 1.25rem; }
   .facts dd { overflow-wrap: anywhere; }
@@ -292,29 +296,31 @@ html:lang(hi) {
    Keep the two copies identical. Rose text turns light pink; filled buttons use --color-action. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-page: #120f17;
-  --color-surface: #1c1724;
-  --color-sunken: #262031;
-  --color-blush: #221a2e;
-  --color-ink: #f3eff8;
-  --color-muted: #bdb3c8;
-  --color-line: #2f2839;
-  --color-line-strong: #463d52;
-  --color-rose: #c9a8ff;
-  --color-rose-dark: #ddc8ff;
-  --color-rose-soft: #2e2145;
-  --color-rose-ink: #e3d3ff;
-  --color-action: #6d3cb0;
-  --color-action-dark: #5a2f96;
-  --color-plum: #0b0810;
+  --color-page: #1a1311;
+  --color-surface: #241a17;
+  --color-sunken: #2e2320;
+  --color-blush: #2a1d1b;
+  --color-ink: #f7ede4;
+  --color-muted: #cdb9ac;
+  --color-line: #3a2c27;
+  --color-line-strong: #52403a;
+  --color-rose: #f2a7a0;
+  --color-rose-dark: #f8c3bd;
+  --color-rose-soft: #3a2224;
+  --color-rose-ink: #fad3ce;
+  --color-action: #a3364a;
+  --color-action-dark: #8a2b3d;
+  --color-marigold-soft: #3a2a14;
+  --color-leaf-soft: #1c2a20;
+  --color-plum: #120c0b;
   --color-sand: #33261e;
   --color-sand-ink: #f3e3d0;
   --color-sand-muted: #e2cdb5;
   --color-sand-edge: #4a382c;
   --color-saffron-ink: #f0c27a;
-  --color-brand-ink: #e6d8ff;
+  --color-brand-ink: #f5d8d2;
   --color-tagline: #ff9a9e;
-  --color-ok: #73d3a5;
+  --color-ok: #8fd3a8;
   --color-ok-soft: #13301f;
   --color-warn: #f3b968;
   --color-warn-soft: #34250c;
@@ -324,16 +330,16 @@ html:lang(hi) {
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.7);
 }
 @layer components {
-  :root[data-theme="dark"] .btn-on-dark { background: #fff; color: #45206f; }
-  :root[data-theme="dark"] .btn-on-dark:hover { background: #efe7f8; color: #45206f; }
-  :root[data-theme="dark"] .badge-glass { background: rgb(28 23 36 / 0.86); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
+  :root[data-theme="dark"] .btn-on-dark { background: #fff; color: #6f1f2e; }
+  :root[data-theme="dark"] .btn-on-dark:hover { background: #f9e6e3; color: #6f1f2e; }
+  :root[data-theme="dark"] .badge-glass { background: rgb(36 26 23 / 0.86); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
   :root[data-theme="dark"] .notice-ok { border-color: #2b5a40; color: #a8e6c6; }
   :root[data-theme="dark"] .notice-warn { border-color: #6b4a14; color: #f6cf8f; }
   :root[data-theme="dark"] .notice-bad { border-color: #6e2a25; color: #ffb3ac; }
-  :root[data-theme="dark"] .notice-info { border-color: #4a3a66; }
-  :root[data-theme="dark"] .text-brand { background-image: linear-gradient(100deg, #c9a8ff 10%, #e9a8d8 55%, #f0c27a 100%); }
+  :root[data-theme="dark"] .notice-info { border-color: #5a3434; }
+  :root[data-theme="dark"] .text-brand { background-image: linear-gradient(100deg, #f2a7a0 10%, #f6c1a0 55%, #f0c27a 100%); }
   
-  :root[data-theme="dark"] select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c2b2b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  :root[data-theme="dark"] select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23cdb9ac' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 }
 @layer utilities {
   :root[data-theme="dark"] .bg-rose { background-color: var(--color-action); }
@@ -341,29 +347,31 @@ html:lang(hi) {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
   color-scheme: dark;
-  --color-page: #120f17;
-  --color-surface: #1c1724;
-  --color-sunken: #262031;
-  --color-blush: #221a2e;
-  --color-ink: #f3eff8;
-  --color-muted: #bdb3c8;
-  --color-line: #2f2839;
-  --color-line-strong: #463d52;
-  --color-rose: #c9a8ff;
-  --color-rose-dark: #ddc8ff;
-  --color-rose-soft: #2e2145;
-  --color-rose-ink: #e3d3ff;
-  --color-action: #6d3cb0;
-  --color-action-dark: #5a2f96;
-  --color-plum: #0b0810;
+  --color-page: #1a1311;
+  --color-surface: #241a17;
+  --color-sunken: #2e2320;
+  --color-blush: #2a1d1b;
+  --color-ink: #f7ede4;
+  --color-muted: #cdb9ac;
+  --color-line: #3a2c27;
+  --color-line-strong: #52403a;
+  --color-rose: #f2a7a0;
+  --color-rose-dark: #f8c3bd;
+  --color-rose-soft: #3a2224;
+  --color-rose-ink: #fad3ce;
+  --color-action: #a3364a;
+  --color-action-dark: #8a2b3d;
+  --color-marigold-soft: #3a2a14;
+  --color-leaf-soft: #1c2a20;
+  --color-plum: #120c0b;
   --color-sand: #33261e;
   --color-sand-ink: #f3e3d0;
   --color-sand-muted: #e2cdb5;
   --color-sand-edge: #4a382c;
   --color-saffron-ink: #f0c27a;
-  --color-brand-ink: #e6d8ff;
+  --color-brand-ink: #f5d8d2;
   --color-tagline: #ff9a9e;
-  --color-ok: #73d3a5;
+  --color-ok: #8fd3a8;
   --color-ok-soft: #13301f;
   --color-warn: #f3b968;
   --color-warn-soft: #34250c;
@@ -373,15 +381,15 @@ html:lang(hi) {
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 40px -16px rgb(0 0 0 / 0.7);
   }
   @layer components {
-  :root:not([data-theme="light"]) .btn-on-dark { background: #fff; color: #45206f; }
-  :root:not([data-theme="light"]) .btn-on-dark:hover { background: #efe7f8; color: #45206f; }
-  :root:not([data-theme="light"]) .badge-glass { background: rgb(28 23 36 / 0.86); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
+  :root:not([data-theme="light"]) .btn-on-dark { background: #fff; color: #6f1f2e; }
+  :root:not([data-theme="light"]) .btn-on-dark:hover { background: #f9e6e3; color: #6f1f2e; }
+  :root:not([data-theme="light"]) .badge-glass { background: rgb(36 26 23 / 0.86); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
   :root:not([data-theme="light"]) .notice-ok { border-color: #2b5a40; color: #a8e6c6; }
   :root:not([data-theme="light"]) .notice-warn { border-color: #6b4a14; color: #f6cf8f; }
   :root:not([data-theme="light"]) .notice-bad { border-color: #6e2a25; color: #ffb3ac; }
-  :root:not([data-theme="light"]) .notice-info { border-color: #4a3a66; }
-  :root:not([data-theme="light"]) .text-brand { background-image: linear-gradient(100deg, #c9a8ff 10%, #e9a8d8 55%, #f0c27a 100%); }
-  :root:not([data-theme="light"]) select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c2b2b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  :root:not([data-theme="light"]) .notice-info { border-color: #5a3434; }
+  :root:not([data-theme="light"]) .text-brand { background-image: linear-gradient(100deg, #f2a7a0 10%, #f6c1a0 55%, #f0c27a 100%); }
+  :root:not([data-theme="light"]) select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23cdb9ac' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   }
   @layer utilities {
   :root:not([data-theme="light"]) .bg-rose { background-color: var(--color-action); }

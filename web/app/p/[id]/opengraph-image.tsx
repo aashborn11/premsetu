@@ -28,7 +28,7 @@ export default async function ProfileOgImage({ params }: { params: Promise<{ id:
     (
       <div style={{
         width: "100%", height: "100%", display: "flex", alignItems: "center", gap: 64, padding: "0 80px",
-        background: "radial-gradient(circle at 15% 10%, #efe7f8 0%, #fbf8f7 45%), #fbf8f7", color: "#1c1524", fontFamily: "sans-serif",
+        background: "radial-gradient(circle at 15% 10%, #f9e6e3 0%, #fff9f1 45%), #fff9f1", color: "#2e1e1a", fontFamily: "sans-serif",
       }}>
         <div style={{
           display: "flex", alignItems: "center", justifyContent: "center", width: 330, height: 420, flexShrink: 0, borderRadius: 36,
@@ -38,7 +38,7 @@ export default async function ProfileOgImage({ params }: { params: Promise<{ id:
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {mark(64)}
-            <div style={{ display: "flex", fontSize: 40, fontWeight: 700, color: "#482868" }}>Prem Setu</div>
+            <div style={{ display: "flex", fontSize: 40, fontWeight: 700, color: "#5a2236" }}>Prem Setu</div>
           </div>
           <div style={{ display: "flex", fontSize: 84, fontWeight: 700, marginTop: 26, letterSpacing: -1.5 }}>
             {name ? `${name}, ${card!.age}` : "A profile on PremSetu"}
@@ -47,7 +47,7 @@ export default async function ProfileOgImage({ params }: { params: Promise<{ id:
           {facts && <div style={{ display: "flex", fontSize: 34, marginTop: 6, color: "#5a5162" }}>{facts}</div>}
           <div style={{ display: "flex", marginTop: 34 }}>
             <div style={{ display: "flex", alignItems: "center", height: 54, padding: "0 22px", borderRadius: 999, fontSize: 24, fontWeight: 600,
-              background: "#ffffff", border: "1px solid #dccdee", color: "#3a1a5e" }}>Checked by the PremSetu team</div>
+              background: "#ffffff", border: "1px solid #efcfc9", color: "#5e1a27" }}>Checked by the PremSetu team</div>
           </div>
         </div>
       </div>
