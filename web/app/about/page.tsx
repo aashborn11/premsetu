@@ -44,11 +44,6 @@ export default async function AboutPage() {
         </figure>
       </div>
 
-      <section className="grid gap-2" aria-labelledby="why">
-        <h2 id="why" className="text-xl font-semibold">{t("ab.whyTitle")}</h2>
-        <p className="text-muted">{t("ab.why")}</p>
-      </section>
-
       <section className="grid gap-3" aria-labelledby="promises">
         <h2 id="promises" className="text-xl font-semibold">{t("ab.promises")}</h2>
         <ul className="grid gap-2 sm:grid-cols-2">

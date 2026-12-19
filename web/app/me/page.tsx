@@ -143,7 +143,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       ? { badge: "badge-muted", text: t("me.st.draft"), body: t("me.st.draftBody", { fields: listText(t, missing) }) }
       : { badge: "badge-warn", text: t("me.st.ready"), body: t("me.st.readyBody") },
     pending_review: { badge: "badge-warn", text: t("me.st.pending"), body: t("me.st.pendingBody") },
-    approved: { badge: "badge-ok", text: t("me.st.approved"), body: t("me.st.approvedBody") },
+    approved: { badge: "badge-ok", text: t("me.st.approved"), body: "" },
     hidden: { badge: "badge-muted", text: t("me.st.hidden"), body: t("me.st.hiddenBody") },
   }[p.status];
 
@@ -372,7 +372,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 <Link href="/me/biodata" className="btn btn-secondary"><FileText size={16} aria-hidden="true" />{t("me.bio")}</Link>
               </div>
             </div>
-            <p className="text-muted">{status.body}</p>
+            {status.body && <p className="text-muted">{status.body}</p>}
             {tips.length > 0 && (
               <div className="rounded-2xl bg-blush p-4 grid gap-2">
                 <p className="text-sm font-bold flex items-center gap-1.5"><Wand2 size={15} className="text-rose" aria-hidden="true" />{t("tip.title")}</p>

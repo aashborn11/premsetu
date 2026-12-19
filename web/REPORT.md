@@ -1759,3 +1759,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 209: small taps
 - Home: each of the five steps opens that step on How it works.
 - Sign-up and login on phones: a toran at the top; the sign-up lead line removed.
+
+## Round 210: last extra lines
+- Home: tighter space between the search bar and the promises; a flower icon for "Every community".
+- Empty boxes: the icon sits in a soft marigold ring like the home promises.
+- About: the "Why we started" paragraph removed (the promise tiles say it). Dashboard: no line under "Live".

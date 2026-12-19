@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 // What a box shows when it has nothing in it yet: a quiet icon, one line saying what will
-// appear here, one line saying why it is empty, and the single next step. Calm, no art.
+// appear here, one line saying why it is empty, and the single next step. Calm: one festive ring, no art.
 export function EmptyState({
   icon: Icon,
   title,
@@ -19,8 +19,9 @@ export function EmptyState({
     <div className={`flex gap-4 items-start ${compact ? "py-2" : "py-4"}`} data-empty>
       <span
         aria-hidden="true"
-        className={`grid place-items-center shrink-0 rounded-full bg-sunken text-muted ${compact ? "size-10" : "size-12"}`}
+        className={`relative grid place-items-center shrink-0 rounded-full bg-marigold-soft text-rose ${compact ? "size-11" : "size-14"}`}
       >
+        <span className="absolute inset-1 rounded-full border border-dashed border-saffron/70" />
         <Icon size={compact ? 18 : 22} strokeWidth={1.75} />
       </span>
       <div className="grid gap-1.5 min-w-0 justify-items-start">

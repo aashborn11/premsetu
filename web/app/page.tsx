@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BadgeCheck, HeartHandshake, Lock, Search, Sparkles, UserPlus, Users, Heart } from "lucide-react";
+import { ArrowRight, BadgeCheck, Flower2, HeartHandshake, Lock, Search, UserPlus, Users, Heart } from "lucide-react";
 import { currentViewer } from "@/lib/session";
 import { getT } from "@/lib/i18n";
 import { relLabel } from "@/lib/i18n-dict";
@@ -24,7 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     { icon: BadgeCheck, label: t("home.p1"), tone: "bg-marigold-soft text-saffron-ink", ring: "border-saffron/70" },
     { icon: Lock, label: t("home.p2"), tone: "bg-rose-soft text-rose", ring: "border-rose/40" },
     { icon: Users, label: t("home.p3"), tone: "bg-leaf-soft text-ok", ring: "border-leaf/50" },
-    { icon: Sparkles, label: t("home.p4"), tone: "bg-sunken text-rose-ink", ring: "border-gold" },
+    { icon: Flower2, label: t("home.p4"), tone: "bg-sunken text-rose-ink", ring: "border-gold" },
   ];
   const steps = [
     { icon: UserPlus, label: t("st.s1t") },
@@ -58,7 +58,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
 
         {/* One search bar: who, age, faith, go. A plain GET form to /browse. */}
-        <div className="container-page relative pb-12 md:pb-16">
+        <div className="container-page relative pb-6 md:pb-8">
           <form action="/browse" method="get" aria-label={t("home.qs.title")}
             className="grid gap-3 rounded-[24px] border border-gold/60 bg-surface/95 p-3 sm:p-4 shadow-[var(--shadow-lift)] md:grid-cols-[1.25fr_1fr_1fr_auto] md:items-center">
             <div className="seg" role="radiogroup" aria-label={t("home.qs.for")}>
@@ -87,7 +87,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       </section>
 
       {/* Four promises: an icon and a few words each. */}
-      <section className="container-page py-12 md:py-16" aria-label={t("home.promises")}>
+      <section className="container-page pt-8 pb-10 md:pt-10 md:pb-12" aria-label={t("home.promises")}>
         <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8">
           {promises.map((p) => (
             <li key={p.label} className="grid justify-items-center gap-3 text-center">
