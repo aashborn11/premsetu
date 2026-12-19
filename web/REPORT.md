@@ -1751,3 +1751,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Browse: the filters fold into one bar at every width (the quick chips cover the common cases), so profiles show on the first screen on desktop too.
 - My PremSetu: a toran and a diya beside "Namaste", the extra line under it removed.
 - About, Safety, Contact and Membership: a toran at the top, lead paragraphs removed.
+
+## Round 208: faces and arches
+- Home: a row of illustrated faces under the promises (art, not members).
+- Profile page: the main photo sits in an arch with a gold line, shorter on phones.

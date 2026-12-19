@@ -291,7 +291,7 @@ export default async function ProfilePage({ params, searchParams }: {
           <Lightbox labels={{ close: t("lb.close"), prev: t("lb.prev"), next: t("lb.next"), of: t("lb.of") }}>
           <div className="grid gap-2">
             <ViewTransition name={`ph-${p.id}`} share="morph" default="none">
-            <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-sunken">
+            <div className="relative aspect-square sm:aspect-[4/5] rounded-t-[999px] rounded-b-[14px] overflow-hidden bg-sunken outline outline-1 outline-offset-[3px] outline-gold">
               {showPhoto ? (
                 <>
                 <Portrait id={p.id} name={p.full_name} className="absolute inset-0" textSize="text-7xl" />
