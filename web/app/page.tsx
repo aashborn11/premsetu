@@ -7,6 +7,7 @@ import { relLabel } from "@/lib/i18n-dict";
 import { RELIGIONS } from "@/lib/fields";
 import { Toran, Rangoli, Diya } from "@/components/festive";
 import { HeroArt } from "@/components/hero-art";
+import Image from "next/image";
 
 export const dynamic = "force-dynamic";
 
@@ -98,6 +99,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Every community: a row of illustrated faces (art, not members). */}
+      <section className="container-page pb-12 md:pb-16 grid justify-items-center gap-4" aria-label={t("home.p4")}>
+        <div aria-hidden="true" className="flex -space-x-4 sm:-space-x-5">
+          {["rohan", "sneha", "karan", "aditi", "joseph", "arjun"].map((a, i) => (
+            <span key={a} className={`relative size-16 sm:size-20 overflow-hidden rounded-full border-4 border-surface shadow-[var(--shadow-card)] ${i % 2 ? "translate-y-2" : ""}`}>
+              <Image src={`/art/${a}.webp`} alt="" fill sizes="5rem" className="object-cover object-top scale-125 origin-top" />
+            </span>
+          ))}
+        </div>
       </section>
 
       <Rangoli />
