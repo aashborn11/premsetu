@@ -33,7 +33,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
   const facts = [
     relLabel(t, card.religion),
     card.profession,
-    isMember && extra ? card.education : null,
+    isMember && extra ? card.education : null, // (cut to one line on phones below)
     isMember ? heightText(t, card.height_cm, false) : null,
   ]
     .filter(Boolean)
@@ -102,7 +102,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
             <span className="truncate">{place}</span>
           </p>
         )}
-        {facts && <p className="text-sm text-ink/80 line-clamp-2">{facts}</p>}
+        {facts && <p className="text-sm text-ink/80 line-clamp-1 sm:line-clamp-2">{facts}</p>}
         {card.rel === "received" && card.rcv_id ? (
           // They already said yes to you: answer right here. Accepting opens their profile with the number;
           // saying no takes a moment longer on the profile, on purpose.
