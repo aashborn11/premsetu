@@ -61,8 +61,8 @@ export function Portrait({ id, name, className = "", textSize = "text-5xl", chil
 }) {
   const vars = toneVars(id);
   return (
-    <div className={`portrait overflow-hidden grid place-items-center select-none [container-type:inline-size] ${className || "relative"}`} style={vars}>
-      <svg aria-hidden="true" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" className="absolute inset-0 size-full">
+    <div className={`portrait overflow-hidden grid place-items-center select-none ${className || "relative"}`} style={vars}>
+      <svg aria-hidden="true" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
         <path d="M70 520 V230 C70 140 130 82 200 82 C270 82 330 140 330 230 V520 Z" className="pt-arch" />
         <path d="M88 520 V234 C88 152 140 100 200 100 C260 100 312 152 312 234 V520" fill="none" className="pt-line" strokeOpacity="0.18" strokeWidth="2" />
         {/* a soft head-and-shoulders: a person is here, the photo is not shown */}
@@ -71,7 +71,7 @@ export function Portrait({ id, name, className = "", textSize = "text-5xl", chil
           <path d="M66 520 C66 410 124 352 200 352 C276 352 334 410 334 520 Z" />
         </g>
       </svg>
-      <span aria-hidden="true" className={`pt-ink absolute inset-x-0 top-[62.5cqw] -translate-y-1/2 text-center leading-none font-display font-medium tracking-wide ${textSize}`}>
+      <span aria-hidden="true" className={`pt-ink relative leading-none font-display font-medium tracking-wide ${textSize}`}>
         {initialsOf(name)}
       </span>
       {children}

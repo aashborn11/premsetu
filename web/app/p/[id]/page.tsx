@@ -127,7 +127,7 @@ export default async function ProfilePage({ params, searchParams }: {
         {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: c.city ?? "" }} />}
         <div className="card p-2 grid gap-2">
           <ViewTransition name={`ph-${c.id}`} share="morph" default="none">
-          <Portrait id={c.id} name={c.name} className="relative aspect-[16/10] md:aspect-[4/5] rounded-[14px]" textSize="text-7xl">
+          <Portrait id={c.id} name={c.name} className="relative aspect-[4/3] md:aspect-[4/5] rounded-[14px] md:rounded-t-[999px]" textSize="text-7xl">
             <span className="badge badge-glass absolute bottom-3 left-3 right-3 justify-center text-muted"><Lock size={13} aria-hidden="true" />{t("sc.photoMembers")}</span>
           </Portrait>
           </ViewTransition>

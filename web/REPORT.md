@@ -1769,3 +1769,4 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Image routes tried: Vercel AI Gateway refused the connection (401, nothing billed); Pexels, Pixabay and Wikimedia stay blocked on the build machine; Higgsfield has no credits. No photos added.
 - Phones: the demo notice is one short line.
 - Edit profile, preferences and biodata: the lead lines are shorter or gone.
+- Hidden photos: the letter and the soft head-and-shoulders now line up at any card shape. The visitor profile photo is taller on phones and arched on wider screens.
