@@ -73,7 +73,7 @@ export default async function ContactPage() {
 
       <div className="grid gap-3">
         <p className="text-muted">{t("ct.worried")} <Link href="/safety">{t("footer.safety")}</Link></p>
-        <nav aria-label={t("footer.legal")} className="flex flex-wrap gap-2">
+        <nav aria-label={t("ct.policies")} className="flex flex-wrap gap-2">
           {([
             ["/privacy", t("footer.privacy")],
             ["/terms", t("footer.terms")],

@@ -259,7 +259,7 @@ export default async function ProfilePage({ params, searchParams }: {
             {mine && (
               <div className="flex items-center" aria-hidden="true">
                 <span className="rounded-full ring-4 ring-white/85 -rotate-6 shadow-lg"><Avatar id={mine.id} name={mine.full_name} showPhoto={!!mine.photo_path} size={76} alt="" /></span>
-                <span className="relative z-10 -mx-3 grid place-items-center size-11 rounded-full bg-white text-rose shadow-lg heart-pop"><Heart size={22} fill="currentColor" /></span>
+                <span className="relative z-10 -mx-3 grid place-items-center size-11 rounded-full bg-white text-[#8e2a3b] shadow-lg heart-pop"><Heart size={22} fill="currentColor" /></span>
                 <span className="rounded-full ring-4 ring-white/85 rotate-6 shadow-lg"><Avatar id={p.id} name={p.full_name} showPhoto={showPhoto} size={76} alt="" /></span>
               </div>
             )}

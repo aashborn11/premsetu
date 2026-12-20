@@ -1770,3 +1770,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Phones: the demo notice is one short line.
 - Edit profile, preferences and biodata: the lead lines are shorter or gone.
 - Hidden photos: the letter and the soft head-and-shoulders now line up at any card shape. The visitor profile photo is taller on phones and arched on wider screens.
+
+## Round 213: accessibility pass (automated axe check, light, dark and Hindi)
+- Every main page now passes axe (WCAG 2.1 AA plus best practices) for visitors and members, light and dark.
+- Fixed: the demo notice is a labelled landmark; the privacy toggle text and selected button had low contrast in dark mode; a duplicate "Legal" landmark on Contact; an ARIA attribute on the biodata phone switch.

@@ -33,7 +33,7 @@ export function WhoSees({ l }: { l: Labels }) {
             role="radio"
             aria-checked={n === r}
             onClick={() => setR(n)}
-            className={`rounded-full min-h-11 px-2 text-sm sm:text-base font-bold transition ${n === r ? "bg-white text-rose-dark shadow" : "text-white/80 hover:text-white"}`}
+            className={`rounded-full min-h-11 px-2 text-sm sm:text-base font-bold transition ${n === r ? "bg-white text-[#6f1f2e] shadow" : "text-white/80 hover:text-white"}`}
           >
             {name}
           </button>
@@ -48,11 +48,11 @@ export function WhoSees({ l }: { l: Labels }) {
               key={row}
               className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition-all duration-300 ${on ? "border-white/25 bg-white/[0.1]" : "border-white/10 bg-transparent"}`}
             >
-              <span className={`grid place-items-center size-9 rounded-full transition ${on ? "bg-white text-rose-dark" : "bg-white/10 text-white/50"}`} aria-hidden="true">
+              <span className={`grid place-items-center size-9 rounded-full transition ${on ? "bg-white text-[#6f1f2e]" : "bg-white/10 text-white/50"}`} aria-hidden="true">
                 {on ? <Icon size={17} /> : <Lock size={16} />}
               </span>
               <span className={`flex-1 font-semibold ${on ? "text-white" : "text-white/55 line-through decoration-white/30"}`}>{row}</span>
-              <span className={`inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide ${on ? "text-[#f0c27a]" : "text-white/45"}`}>
+              <span className={`inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide ${on ? "text-[#f0c27a]" : "text-white/65"}`}>
                 {on ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
                 {on ? l.shown : l.hidden}
               </span>

@@ -38,7 +38,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
           label={t("bio.image")} busy={t("bio.imageBusy")} />
         <PrintButton label={t("bio.print")} />
         {p.phone && (
-          <Link href={showPhone ? "/me/biodata" : "/me/biodata?phone=1"} replace scroll={false} aria-pressed={showPhone}
+          <Link href={showPhone ? "/me/biodata" : "/me/biodata?phone=1"} replace scroll={false} role="switch" aria-checked={showPhone}
             className={`chip no-underline ${showPhone ? "!border-rose bg-rose-soft text-rose-ink" : "text-ink"}`}>
             <Phone size={15} aria-hidden="true" />{t("bio.phoneOn")}
           </Link>
