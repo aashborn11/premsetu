@@ -1774,3 +1774,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 213: accessibility pass (automated axe check, light, dark and Hindi)
 - Every main page now passes axe (WCAG 2.1 AA plus best practices) for visitors and members, light and dark.
 - Fixed: the demo notice is a labelled landmark; the privacy toggle text and selected button had low contrast in dark mode; a duplicate "Legal" landmark on Contact; an ARIA attribute on the biodata phone switch.
+
+## Round 214: loading and tap feedback
+- Loading screens: a small flickering diya and a soft sandalwood shimmer in the shapes of the real page (arched photos). Profiles now have their own loading screen, so a tap on a card answers at once.
+- Cards and chips give a little on tap.
