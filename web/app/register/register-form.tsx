@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { registerAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
@@ -100,9 +101,10 @@ export function RegisterForm({ lang }: { lang: Lang }) {
       <fieldset className="grid gap-3">
         <legend className="label mb-1">{t("reg.for")}</legend>
         <div className="grid grid-cols-2 gap-3">
-          {[["male", t("reg.man")], ["female", t("reg.woman")]].map(([val, lab]) => (
-            <label key={val} className="flex gap-2.5 items-center cursor-pointer rounded-2xl border border-line-strong bg-surface px-4 py-3 font-semibold transition-colors hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink">
-              <input type="radio" name="gender" value={val} defaultChecked={v.gender === val} required onChange={pickSeeking} />
+          {[["male", t("reg.man"), "arjun"], ["female", t("reg.woman"), "aditi"]].map(([val, lab, art]) => (
+            <label key={val} className="flex flex-col items-center gap-2 cursor-pointer rounded-2xl border border-line-strong bg-surface px-3 pt-3 pb-2.5 font-semibold transition hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-rose relative">
+              <input type="radio" name="gender" value={val} defaultChecked={v.gender === val} required onChange={pickSeeking} className="sr-only" />
+              <span aria-hidden="true" className="relative size-14 overflow-hidden rounded-full border-2 border-gold bg-sunken"><Image src={`/art/${art}.webp`} alt="" fill sizes="56px" className="object-cover object-top scale-125 origin-top" /></span>
               {lab}
             </label>
           ))}
@@ -113,9 +115,10 @@ export function RegisterForm({ lang }: { lang: Lang }) {
       <fieldset className="grid gap-3">
         <legend className="label mb-1">{t("reg.seeking")}</legend>
         <div className="grid grid-cols-2 gap-3">
-          {[["female", t("reg.bride")], ["male", t("reg.groom")]].map(([val, lab]) => (
-            <label key={val} className="flex gap-2.5 items-center cursor-pointer rounded-2xl border border-line-strong bg-surface px-4 py-3 font-semibold transition-colors hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink">
-              <input type="radio" name="seeking" value={val} defaultChecked={v.seeking === val} required />
+          {[["female", t("reg.bride"), "sneha"], ["male", t("reg.groom"), "rohan"]].map(([val, lab, art]) => (
+            <label key={val} className="flex flex-col items-center gap-2 cursor-pointer rounded-2xl border border-line-strong bg-surface px-3 pt-3 pb-2.5 font-semibold transition hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-rose relative">
+              <input type="radio" name="seeking" value={val} defaultChecked={v.seeking === val} required className="sr-only" />
+              <span aria-hidden="true" className="relative size-14 overflow-hidden rounded-full border-2 border-gold bg-sunken"><Image src={`/art/${art}.webp`} alt="" fill sizes="56px" className="object-cover object-top scale-125 origin-top" /></span>
               {lab}
             </label>
           ))}

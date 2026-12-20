@@ -1778,3 +1778,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 214: loading and tap feedback
 - Loading screens: a small flickering diya and a soft sandalwood shimmer in the shapes of the real page (arched photos). Profiles now have their own loading screen, so a tap on a card answers at once.
 - Cards and chips give a little on tap.
+
+## Round 215: sign-up with pictures
+- Sign-up step 1: "This profile is for" and "Looking for" are picture tiles (illustrated faces) instead of radio buttons, with a clear selected state and keyboard focus ring.
