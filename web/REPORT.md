@@ -1781,3 +1781,10 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 215: sign-up with pictures
 - Sign-up step 1: "This profile is for" and "Looking for" are picture tiles (illustrated faces) instead of radio buttons, with a clear selected state and keyboard focus ring.
+
+## Round 216: lighter cards
+- Browse and suggestion cards: the facts line stays on one line on phones.
+
+## Round 217: "Your steps together" (family feature)
+- On a matched profile: five tappable steps two families usually take (first call, families talk, biodata swap, meet for tea, rishta) with a progress bar. Saved on that phone only; nothing is sent or shared.
+- Speed check: pages load in well under a second locally; no large images; nothing to fix.

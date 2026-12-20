@@ -30,6 +30,7 @@ import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
 import { RecordView } from "@/components/recently-viewed";
 import { OpenOnWide } from "@/components/open-on-wide";
+import { RishtaSteps } from "@/components/rishta-steps";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [{ id }, t] = await Promise.all([params, getT()]);
@@ -276,6 +277,10 @@ export default async function ProfilePage({ params, searchParams }: {
               <span>{t("sf.line")} <Link href="/safety" className="text-white font-semibold">{t("sf.link")}</Link></span>
             </p>
           </section>
+        )}
+        {interest === "matched" && (
+          <RishtaSteps id={p.id} title={t("rs.title")} doneLabel={t("rs.done")}
+            steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} />
         )}
         {refused && interest === "none" && (
           <p className="notice notice-warn" role="alert">
