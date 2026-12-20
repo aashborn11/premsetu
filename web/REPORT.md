@@ -1764,3 +1764,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Home: tighter space between the search bar and the promises; a flower icon for "Every community".
 - Empty boxes: the icon sits in a soft marigold ring like the home promises.
 - About: the "Why we started" paragraph removed (the promise tiles say it). Dashboard: no line under "Live".
+
+## Round 211: shorter lines (Dec 20)
+- Image routes tried: Vercel AI Gateway refused the connection (401, nothing billed); Pexels, Pixabay and Wikimedia stay blocked on the build machine; Higgsfield has no credits. No photos added.
+- Phones: the demo notice is one short line.
+- Edit profile, preferences and biodata: the lead lines are shorter or gone.

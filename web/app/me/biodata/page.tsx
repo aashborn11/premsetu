@@ -32,7 +32,6 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
       <div className="grid gap-2 print:hidden">
         <Link href="/me" className="text-sm">{t("common.back")}</Link>
         <h1 className="text-3xl font-semibold">{t("bio.title")}</h1>
-        <p className="text-muted">{t("bio.lead")}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <ShareImageButton href={`/me/biodata/image${showPhone ? "?phone=1" : ""}`} file={`biodata-${(p.full_name.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "") || "premsetu"}.png`}
