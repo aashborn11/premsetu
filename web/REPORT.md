@@ -2080,3 +2080,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - New web/GO-LIVE.md: the steps to switch premsetu.ulki.in from the demo to real members, in order: Supabase (Mumbai region, every migration, make your own account the admin, keep Confirm email on), Resend, every Vercel setting with what to put in it (prices are placeholders; ANTHROPIC_API_KEY switches on Jyotish Baba; SESSION_SECRET), and what to do before the first real member.
 - The old root DEPLOYMENT.md (MongoDB/Railway) now says it is for the old app and points to GO-LIVE.md.
+
+- Browse has two more member filters that families ask for first: Manglik (not manglik / manglik) and "At least this tall" (5 ft 0 in to 5 ft 11 in). Each shows as a chip with an X, counts live on the Show button, and is offered back when a search finds no one ("Manglik or not (3)", "Any height (2)").
+- A quick "Not manglik" chip joins the one-tap filters. Hindi labels included. Accessibility clean; tried with the sample data (5 people, 2 not manglik, 2 at least 5 ft 5 in).

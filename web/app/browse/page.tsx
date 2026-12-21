@@ -26,7 +26,7 @@ import { LiveShowButton } from "@/components/live-show-button";
 import { ChevronDown, FileSearch, HeartHandshake, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getLang, getT } from "@/lib/i18n";
-import { optLabel, relLabel } from "@/lib/i18n-dict";
+import { heightText, optLabel, relLabel } from "@/lib/i18n-dict";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -36,6 +36,7 @@ export const dynamic = "force-dynamic";
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 const AGE_RANGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
+const MIN_HEIGHTS = [150, 155, 160, 165, 170, 175, 180];
 
 export default async function BrowsePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { noid, ...raw } = await searchParams;
@@ -72,7 +73,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   let everyone = 0;
   let faces: { id: string; name: string; photo: boolean }[] = [];
   const DEFAULT_AGE = { minAge: 18, maxAge: 60 };
-  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue ||
+  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.manglik || f.minHeight ||
     f.minAge !== DEFAULT_AGE.minAge || f.maxAge !== DEFAULT_AGE.maxAge);
   if (total === 0 && f.page === 1 && anyFilter) {
     const drops: [Key, string[], Partial<typeof f>][] = [];
@@ -84,6 +85,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       if (f.marital) drops.push(["empty.drop.marital", ["marital"], { marital: undefined }]);
       if (f.diet) drops.push(["empty.drop.diet", ["diet"], { diet: undefined }]);
       if (f.tongue) drops.push(["empty.drop.tongue", ["tongue"], { tongue: undefined }]);
+      if (f.manglik) drops.push(["empty.drop.manglik", ["manglik"], { manglik: undefined }]);
+      if (f.minHeight) drops.push(["empty.drop.height", ["minHeight"], { minHeight: undefined }]);
     }
     const counts = await Promise.all(drops.map(([, , change]) => browse(viewer, { ...f, ...change, page: 1 }).then((r) => r.total)));
     drops.forEach(([key, names, change], i) => {
@@ -113,6 +116,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (viewer?.isMember && f.marital) chips.push({ label: optLabel(t, f.marital) ?? f.marital, href: without("marital") });
   if (viewer?.isMember && f.diet) chips.push({ label: optLabel(t, f.diet) ?? f.diet, href: without("diet") });
   if (viewer?.isMember && f.tongue) chips.push({ label: f.tongue, href: without("tongue") });
+  if (viewer?.isMember && f.manglik) chips.push({ label: optLabel(t, f.manglik) ?? f.manglik, href: without("manglik") });
+  if (viewer?.isMember && f.minHeight) chips.push({ label: t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" }), href: without("minHeight") });
   if (f.photo) chips.push({ label: t("browse.withPhoto"), href: without("photo") });
   if (viewer?.isMember && f.sort === "active") chips.push({ label: t("browse.qActive"), href: without("sort") });
   if (byGuna) chips.push({ label: t("browse.byGuna"), href: without("sort") });
@@ -145,16 +150,18 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     if (f.sort !== "guna" && gunas.size) quick.push({ label: t("browse.byGuna"), href: add({ sort: "guna" }) });
     if (!f.diet) quick.push({ label: optLabel(t, "veg") ?? "veg", href: add({ diet: "veg" }) });
     if (!f.marital) quick.push({ label: optLabel(t, "never_married") ?? "never_married", href: add({ marital: "never_married" }) });
+    if (!f.manglik) quick.push({ label: optLabel(t, "no") ?? "no", href: add({ manglik: "no" }) });
   }
   // One line for the phone filter bar: the main three always, then any extra filter that is on.
   const summary = [
     `${f.minAge}–${f.maxAge}`,
     f.religion ? relLabel(t, f.religion) ?? f.religion : t("browse.any"),
     f.state || t("browse.anywhere"),
-    ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), f.tongue] : []),
+    ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), f.tongue,
+      f.manglik && optLabel(t, f.manglik), f.minHeight && t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" })] : []),
     f.photo ? t("browse.withPhoto") : null,
   ].filter(Boolean).join(" · ");
-  const moreN = [f.marital, f.diet, f.tongue, f.photo, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
+  const moreN = [f.marital, f.diet, f.tongue, f.manglik, f.minHeight, f.photo, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
   const more = moreN > 0;
   const seek = viewer?.seeking ?? f.seek;
   const title = seek === "female" ? t("browse.title.female") : seek === "male" ? t("browse.title.male") : t("browse.title.profiles");
@@ -272,6 +279,21 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
                 <div className="field">
                   <label htmlFor="tongue">{t("browse.tongue")}</label>
                   <input id="tongue" name="tongue" className="input" defaultValue={f.tongue ?? ""} placeholder={t("browse.any")} maxLength={40} />
+                </div>
+                <div className="field">
+                  <label htmlFor="manglik">{t("browse.manglik")}</label>
+                  <select id="manglik" name="manglik" className="input" defaultValue={f.manglik ?? ""}>
+                    <option value="">{t("browse.any")}</option>
+                    <option value="no">{optLabel(t, "no")}</option>
+                    <option value="yes">{optLabel(t, "yes")}</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="minHeight">{t("browse.minHeight")}</label>
+                  <select id="minHeight" name="minHeight" className="input" defaultValue={f.minHeight ? String(f.minHeight) : ""}>
+                    <option value="">{t("browse.any")}</option>
+                    {MIN_HEIGHTS.map((h) => <option key={h} value={h}>{heightText(t, h, false)}</option>)}
+                  </select>
                 </div>
               </>
             ) : (

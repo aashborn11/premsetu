@@ -141,6 +141,9 @@ export const browseSchema = z.object({
   marital: z.enum(["never_married", "divorced", "widowed", "awaiting_divorce"]).optional().catch(undefined),
   diet: z.enum(["veg", "non_veg", "eggetarian", "vegan"]).optional().catch(undefined),
   tongue: z.string().trim().max(40).optional().transform((v) => v || undefined).catch(undefined),
+  manglik: z.enum(["yes", "no"]).optional().catch(undefined),
+  /** Shortest height wanted, in cm (members only). */
+  minHeight: z.coerce.number().int().min(140).max(200).optional().catch(undefined),
   photo: z.literal("1").optional().catch(undefined),
   sort: z.enum(["new", "age", "active", "guna"]).catch("new"),
   seek: z.enum(["female", "male"]).optional().catch(undefined),

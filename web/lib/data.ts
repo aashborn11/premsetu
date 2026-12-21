@@ -275,7 +275,7 @@ export function missingFields(p: Profile): NeededField[] {
 // ── Browsing ────────────────────────────────────────────────────────────────
 export type BrowseFilters = {
   minAge: number; maxAge: number; religion?: string; state?: string; page: number;
-  marital?: string; diet?: string; tongue?: string; photo?: "1"; sort?: "new" | "age" | "active" | "guna";
+  marital?: string; diet?: string; tongue?: string; manglik?: "yes" | "no"; minHeight?: number; photo?: "1"; sort?: "new" | "age" | "active" | "guna";
   /** Members only: show exactly these profiles, in this order (one page, already sorted elsewhere). */
   ids?: string[];
   /** Results per page; only the Guna sort asks for more than a page. */
@@ -306,6 +306,8 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     if (f.marital) { params.push(f.marital); where.push(`p.marital_status = $${params.length}::public.marital_status`); }
     if (f.diet) { params.push(f.diet); where.push(`p.diet = $${params.length}::public.diet`); }
     if (f.tongue) { params.push(f.tongue); where.push(`lower(p.mother_tongue) = lower($${params.length})`); }
+    if (f.manglik) { params.push(f.manglik); where.push(`p.manglik = $${params.length}::public.manglik`); }
+    if (f.minHeight) { params.push(f.minHeight); where.push(`p.height_cm >= $${params.length}`); }
   }
   if (viewer?.isMember && f.ids) {
     params.push(f.ids);
