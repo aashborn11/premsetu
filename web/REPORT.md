@@ -2105,3 +2105,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Admin: "Setu Sathi families to call back" list with name, PremSetu ID, phone link and a "Called, mark done" button (logged). Team gets an email with the ID only.
 - Database: new table, server-only writes, 3 a day, one open at a time; tests (db 90, unit 63, e2e 55).
 - Admin and member dates now show India time.
+
+- Visitors: rights only on the public cards view. No one can TRUNCATE (it skips row security), add triggers or foreign keys.
+- Members can no longer write the admin list, audit log or payments directly (the server does).
+- 4 older tests now expect the stricter "permission denied". DB tests 93/93, e2e 55/55.

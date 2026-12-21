@@ -32,7 +32,9 @@ test('signed-out visitors see only public cards of approved profiles', async () 
     const keys = Object.keys(cards[0]);
     for (const hidden of ['full_name', 'date_of_birth', 'about', 'phone', 'photo_path', 'community'])
       assert.ok(!keys.includes(hidden), `card must not expose ${hidden}`);
-    assert.equal((await rows('select * from profile_contacts')).length, 0, 'contacts hidden');
+  });
+  await as(c, 'anon', async () => {
+    await assert.rejects(c.query('select * from profile_contacts'), /permission denied/, 'contacts hidden');
   });
   await as(c, 'anon', async () => {
     await assert.rejects(c.query('select id from profiles'), /permission denied/, 'full profiles hidden');
@@ -175,7 +177,7 @@ test('only the receiver can accept an interest', async () => {
 test('payments: users cannot write them or call complete_payment', async () => {
   await as(c, ARJUN, async () => {
     await fails(() => c.query(`insert into payments (user_id, provider, provider_order_id, amount_paise, status)
-                               values ($1, 'x', 'o1', 49900, 'paid')`, [ARJUN]), /row-level security/);
+                               values ($1, 'x', 'o1', 49900, 'paid')`, [ARJUN]), /permission denied/);
   });
   await as(c, ARJUN, async () => {
     await fails(() => c.query(`select complete_payment('o1')`), /permission denied/);
@@ -208,8 +210,9 @@ test('admin status changes: admins only, always logged; the log is append-only',
     const [log] = await rows(`select action, actor_id from audit_log where target_id = $1`, [ANIKET]);
     assert.equal(log.action, 'profile.status');
     assert.equal(log.actor_id, ADMIN);
-    const del = await c.query('delete from audit_log');
-    assert.equal(del.rowCount, 0, 'even an admin cannot delete log rows');
+  });
+  await as(c, ADMIN, async () => {
+    await fails(() => c.query('delete from audit_log'), /permission denied/);
   });
 });
 

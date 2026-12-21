@@ -30,8 +30,10 @@ test('members cannot write a claim or confirm one themselves', async () => {
   await as(c, KARAN, () => assert.rejects(claim(KARAN, 1, '111111111111'), /row-level security|permission denied/));
   await claim(KARAN, 2, '222222222222');
   await as(c, KARAN, async () => {
-    // RLS: no update policy for anyone but the server.
-    await c.query(`update payments set status = 'paid' where provider_order_id = $1`, [order(2)]);
+    // No write rights on payments for members at all; only the server writes them.
+    await assert.rejects(c.query(`update payments set status = 'paid' where provider_order_id = $1`, [order(2)]), /permission denied/);
+  });
+  await as(c, KARAN, async () => {
     await assert.rejects(c.query(`select public.complete_payment($1)`, [order(2)]), /permission denied/);
   });
   await as(c, KARAN, () => assert.rejects(c.query(`select public.admin_review_upi($1, true)`, [order(2)]), /admin only/));

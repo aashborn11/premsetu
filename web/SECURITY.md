@@ -133,6 +133,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 328 (call-back requests).** New table `callback_requests`: nobody can add, change or delete rows through the API; the server adds one only for a Setu Sathi member, at most 3 a day and one open at a time. Members read only their own; visitors read nothing; only the team marks one done, and that is logged. The alert email to the team carries the PremSetu ID, never the phone number. Tests in `tests/db/round328.test.mjs`.
 
+- **Round 329 (table rights).** Supabase gives the API roles every right on new tables by default and relies on row security alone. Now visitors have rights only on the public cards view; nobody can TRUNCATE (which skips row security), add triggers or foreign keys; members cannot write the admin list, the audit log or payments at all. New tables start without TRUNCATE/TRIGGER/REFERENCES too. Tests in `tests/db/round329.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
