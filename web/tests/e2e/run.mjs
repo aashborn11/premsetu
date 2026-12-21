@@ -151,7 +151,8 @@ await check('signed-out profile page shows the card only: no phone, no photo', a
   const t = await text(anon);
   assert(t.includes('full profile is for members'), 'lock notice missing');
   assert(!t.includes('9876500001') && !t.includes('Gujarati'), 'locked field leaked');
-  assert(!(await anon.$('a[href^="https://wa.me/"], a[href^="tel:"]')), 'a call or WhatsApp link shown to a visitor');
+  // PremSetu's own help line in the menu is fine; a member's number is not.
+  assert(!(await anon.$('a[href^="https://wa.me/"], a[href^="tel:"]:not([href="tel:+917409868966"])')), 'a call or WhatsApp link shown to a visitor');
   const r = await anon.goto(`${BASE}/api/photo/${ROHAN}`);
   assert(r.status() === 404, `photo status ${r.status()}`);
 });

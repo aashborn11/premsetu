@@ -2013,3 +2013,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - A "Listen" button (सुनें in Hindi) next to a profile's About text, under Jyotish Baba's reading and under each answer reads it aloud with the phone's own voice, for people who find long text hard to read. Nothing leaves the phone.
 - Hindi text uses a Hindi voice; the button only shows when the phone has a voice for that language, so nobody hears Hindi read in an English voice. Tap again to stop.
 - Checked in a browser with a stand-in voice: it reads sentence by sentence and turns back to Listen at the end.
+
+- The visitor test looked for any phone link on a profile page and failed on PremSetu's own help line, added to the phone menu in round 288. It now allows that one number and still fails on any member's number or WhatsApp link. Browser tests: 54 of 54 pass.
