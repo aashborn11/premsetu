@@ -141,6 +141,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 340 (daily reminder).** `/api/cron/digest` runs only with `Authorization: Bearer CRON_SECRET` (compared in constant time); without the secret it answers 503 and does nothing. Who is due is decided by a server-only database function (interest waiting over a day, sender live and not blocked, emails on, not reminded in the last 3 days). The email has a count and a link, never a name. Tests in `tests/db/round340.test.mjs`.
 
+- **Round 345 (account deletion).** A test checks that every database link to a person deletes with them (24 of 25), the only exception being payments, which are kept for tax law with the person detached, as the privacy policy says. It also deletes a full account (including call-backs, profile views and reminders) and finds nothing left pointing at it. A new table that forgets this fails the test. `tests/db/round345.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

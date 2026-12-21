@@ -2155,3 +2155,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - On the free Guna Milan page, signed-in people were told "ask Jyotish Baba" while Baba shows "coming soon" everywhere else. Until the AI key is added it now says "See your full kundali: signs, nakshatra and dasha."
 
 - New "Call backs" count among the admin tiles; it lights up when a Setu Sathi family is waiting and jumps to the list. axe clean.
+
+- New DB test: every link to a person deletes with them except payments (kept, detached, for tax law, as the privacy policy says). Deleting a full account leaves nothing pointing at it. Fails if a future table forgets.
