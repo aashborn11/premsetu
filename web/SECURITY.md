@@ -63,6 +63,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 241: private files stay on this site**
   - Member photos, the biodata picture and "Download my data" now carry `Cross-Origin-Resource-Policy: same-origin`, so another website cannot even show them inside its own page. (Login cookies are already SameSite=Lax, so this is a second lock.)
 
+- **Round 253: checks on every push**
+  - GitHub now runs types, lint, the unit tests and the database access-rule tests on every push that touches the site (`.github/workflows/web-checks.yml`). The first run passed. A change that breaks a security rule shows as a red cross on GitHub.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
