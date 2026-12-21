@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { Sparkles, Send, ScrollText } from "lucide-react";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+import { plain } from "@/lib/astro/plain";
+
 
 type Turn = { q: string; a: string; done: boolean; error?: boolean };
 const QUESTIONS: Key[] = ["bb.q1", "bb.q2", "bb.q3", "bb.q4", "bb.q5", "bb.q6"];
@@ -83,7 +85,7 @@ export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading 
       <div className="card p-5 grid gap-3 bg-gradient-to-br from-surface to-marigold-soft/50">
         <h2 id="reading-h" className="text-xl font-semibold flex items-center gap-2"><ScrollText size={20} className="text-saffron-ink" aria-hidden="true" />{t("bb.reading")}</h2>
         {reading ? (
-          <div className="whitespace-pre-line leading-relaxed [&::first-line]:font-semibold" aria-live="polite">{reading}</div>
+          <div className="whitespace-pre-line leading-relaxed [&::first-line]:font-semibold" aria-live="polite">{plain(reading)}</div>
         ) : readingBusy ? (
           <p className="text-muted flex items-center gap-2" role="status"><span className="size-2 rounded-full bg-saffron animate-ping" aria-hidden="true" />{t("bb.writing")}</p>
         ) : (
@@ -110,7 +112,7 @@ export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading 
                 <p className="justify-self-end max-w-[85%] rounded-2xl rounded-br-md bg-rose-soft text-rose-ink px-4 py-2.5"><span className="sr-only">{t("bb.you")}: </span>{x.q}</p>
                 <div className={`max-w-[92%] rounded-2xl rounded-bl-md px-4 py-3 whitespace-pre-line leading-relaxed ${x.error ? "bg-sunken text-muted" : "bg-marigold-soft/60"}`}>
                   <span className="sr-only">{t("bb.baba")}: </span>
-                  {x.a || <span className="text-muted" role="status">{t("bb.writing")}</span>}
+                  {x.a ? plain(x.a) : <span className="text-muted" role="status">{t("bb.writing")}</span>}
                 </div>
               </li>
             ))}

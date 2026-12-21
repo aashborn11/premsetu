@@ -1947,3 +1947,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The sample portrait with a headscarf gets shaded fabric that frames the face (no ears showing through, no seam), matching the painted style of the others.
 
 - On phones that offer it (Android Chrome and similar), My PremSetu shows a small card: Add PremSetu to your phone, an icon on the home screen with no app store. One tap opens the phone's own prompt; closing it hides the card for good on that phone.
+
+- If the AI slips in **bold**, # headings or - lists despite being asked for plain text, the page shows them as plain words and • bullets. Answers are still shown as text only, never as HTML. Unit-tested.

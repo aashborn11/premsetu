@@ -75,3 +75,9 @@ test("free calculator: Indian time to UTC, and the Moon matches the chart's Moon
   const utc = istToUtc("1990-04-19", "05:30");
   near(siderealMoon("1990-04-19", "05:30"), chart(utc, 28.61, 77.21, true).lon.moon, 0.0001, "Moon");
 });
+
+test("stray formatting from the AI is shown cleanly", async () => {
+  const { plain } = await import("../../lib/astro/plain.ts");
+  assert.equal(plain("## Your marriage\n**Good time:** 2027\n- Be patient\n* Talk openly"), "Your marriage\nGood time: 2027\n• Be patient\n• Talk openly");
+  assert.equal(plain("2 * 3 is not a list"), "2 * 3 is not a list");
+});
