@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { ArrowRight, MessageCircleHeart, ScrollText, Sparkles } from "lucide-react";
 import type { T } from "@/lib/i18n-dict";
+import { bodyShort } from "@/lib/astro/names";
 
 /** Home: a small, picture-first invitation to the kundali, Guna Milan and Jyotish Baba. */
-export function KundaliTeaser({ t, href, babaSoon = false }: { t: T; href: string; babaSoon?: boolean }) {
+export function KundaliTeaser({ t, href, babaSoon = false, lang = "en" }: { t: T; href: string; babaSoon?: boolean; lang?: string }) {
+  // The drawing uses the same marks as the real chart: "Ve", "Mo" in English, "शु", "चं" in Hindi.
+  const s = (b: Parameters<typeof bodyShort>[0]) => bodyShort(b, lang);
   const chips = [
     { icon: ScrollText, text: t("hk.c1") },
     { icon: Sparkles, text: t("hk.c2") },
@@ -35,8 +38,8 @@ export function KundaliTeaser({ t, href, babaSoon = false }: { t: T; href: strin
             <path d="M20 20 L200 200 M200 20 L20 200 M110 20 L200 110 L110 200 L20 110 Z" />
           </g>
           <g fill="#fff" fontSize="11" fontWeight="700" textAnchor="middle" opacity="0.9">
-            <text x="110" y="70">Asc</text><text x="65" y="45">Ve</text><text x="155" y="45">Mo</text><text x="65" y="115">Ju</text>
-            <text x="155" y="115">Su</text><text x="110" y="160">Ma</text>
+            <text x="110" y="70">{lang === "hi" ? "लग्न" : "Asc"}</text><text x="65" y="45">{s("venus")}</text><text x="155" y="45">{s("moon")}</text><text x="65" y="115">{s("jupiter")}</text>
+            <text x="155" y="115">{s("sun")}</text><text x="110" y="160">{s("mars")}</text>
           </g>
           <circle cx="172" cy="172" r="36" fill="#3a1b22" stroke="#e3a23a" strokeWidth="6" strokeDasharray={`${(28 / 36) * 226} 226`} transform="rotate(-90 172 172)" />
           <text x="172" y="170" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="700">28</text>

@@ -2179,3 +2179,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Preferences has a "Community" box (e.g. Agarwal). It narrows Suggested for you and the live "N people fit" count, travels with the "My preferences" chip on Browse, and shows in "how this profile fits" on a profile (members only, like the other extra preferences). The one-tap preference actions keep it as saved.
 - New column partner_prefs.community (migration ...017). Unit 70, DB 140, e2e 58, axe clean.
+
+- On the Hindi home page the small kundali drawing now uses the same Hindi marks as the real chart (लग्न, शु, चं, गु, सू, मं) instead of Asc, Ve, Mo.

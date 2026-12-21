@@ -4,7 +4,7 @@ import { babaReady } from "@/lib/astro/baba";
 import { redirect } from "next/navigation";
 import { ArrowRight, BadgeCheck, Flower2, HeartHandshake, Lock, Search, UserPlus, Users, Heart } from "lucide-react";
 import { currentViewer } from "@/lib/session";
-import { getT } from "@/lib/i18n";
+import { getT, getLang } from "@/lib/i18n";
 import { relLabel } from "@/lib/i18n-dict";
 import { RELIGIONS } from "@/lib/fields";
 import { Toran, Rangoli, Diya } from "@/components/festive";
@@ -129,7 +129,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
       </section>
 
-      <KundaliTeaser t={t} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaSoon={!babaReady()} />
+      <KundaliTeaser t={t} lang={await getLang()} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaSoon={!babaReady()} />
 
       <Rangoli />
 
