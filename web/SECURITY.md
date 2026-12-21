@@ -133,3 +133,6 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
 - Inline styles are still allowed (`style-src 'unsafe-inline'`); styles cannot run code, so this is low risk.
 - In demo mode only, sign-up still says when an email already has an account. With Supabase (and its "Confirm email" setting on, which is the default), the page gives the same answer for a taken email as for a new one (round 296).
+- **When the Supabase project is set up:** apply every file in `supabase/migrations` in order. Ten new ones came on Dec 21 (`20261231000004` to `20261231000010`), and four of them close real holes in the Supabase API (rounds 307, 309, 310, 313). Then run `npm run test:db` locally; it checks the same rules.
+- Members can still read a few harmless columns of other live profiles through the API that the site does not show: whether they are a member, since when, and when the profile was made. Low risk (no contact details, no birth date); closing it would need the same column work as round 313.
+- The privacy policy and terms were updated for the kundali, Jyotish Baba (with Anthropic as a processor) and photo marks. They still need a lawyer's review before launch.
