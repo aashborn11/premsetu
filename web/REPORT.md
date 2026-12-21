@@ -1925,3 +1925,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - State pickers (browse, edit profile, preferences) and the state chips show Hindi names in Hindi; the stored value stays the same.
 - The contact page's complaint section (IT Rules and data protection) is now in Hindi too.
+
+- The free Guna Milan result has Share with family (the phone's share sheet, or copy plus WhatsApp on a computer). It shares only the score and the page link, never the birth dates.

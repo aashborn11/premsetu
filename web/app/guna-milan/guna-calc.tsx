@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, TriangleAlert } from "lucide-react";
 import { translator, type Lang } from "@/lib/i18n-dict";
+import { ShareButton } from "@/components/share-button";
 import { siderealMoon } from "@/lib/astro/moon";
 import { gunaMilan } from "@/lib/astro/koota";
 import { nakshatraOf, signOf } from "@/lib/astro/ephem";
@@ -93,6 +94,8 @@ export function GunaCalc({ lang }: { lang: Lang }) {
                 ))}
               </ul>
             </details>
+            <ShareButton path="/guna-milan" label={t("share.btn")} copied={t("share.copied")} wa={t("share.wa")}
+              text={t("gc.shareText", { n: r.total % 1 ? r.total.toFixed(1) : r.total })} className="btn btn-secondary w-full" />
           </>
         )}
       </section>
