@@ -1912,3 +1912,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - The plan-ending reminder on /me now works out the days in a helper, which fixes the lint error from round 254.
 - Admin tiles now show members right now and money paid in the last 30 days.
+
+- Passwords like Password1, India@123 or Krishna2001 are refused at sign-up, reset and change, with a plain message in English and Hindi. Unit-tested.

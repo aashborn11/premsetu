@@ -80,3 +80,15 @@ test("placeText: city and state, once when they share a name", () => {
   assert.equal(placeText(null, "Kerala"), "Kerala");
   assert.equal(placeText("", ""), "");
 });
+
+test("easy passwords are refused even when they pass the letter and number rules", async () => {
+  const { isCommonPassword, password: pw } = await import("../../lib/validation.ts");
+  for (const bad of ["Password1", "Password123", "India@123", "Krishna2001", "Qwerty12", "Iloveyou1", "Premsetu@1", "Welcome@2026"]) {
+    assert.equal(isCommonPassword(bad), true, bad);
+    assert.equal(pw.safeParse(bad).success, false, bad);
+  }
+  for (const ok of ["Neem7Tree", "Chai4Monsoon", "Password1Banana", "Ganga9Ghat"]) {
+    assert.equal(isCommonPassword(ok), false, ok);
+    assert.equal(pw.safeParse(ok).success, true, ok);
+  }
+});

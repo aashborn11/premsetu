@@ -10,6 +10,8 @@ import { RELIGIONS } from "@/lib/fields";
 import { Toran, Rangoli, Diya } from "@/components/festive";
 import { HeroArt } from "@/components/hero-art";
 import Image from "next/image";
+import { pricePaise } from "@/lib/plans";
+import { rupees } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +57,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
               <Link href="/browse" className="btn btn-secondary btn-lg">{t("home.ctaLook")}</Link>
             </div>
+            <Link href="/membership" className="text-sm text-muted underline decoration-gold/70 underline-offset-4 hover:text-brand-ink">
+              {t("home.priceLine", { reg: rupees(pricePaise("registration")), from: rupees(pricePaise("silver")) })}
+            </Link>
           </div>
           <HeroArt />
         </div>

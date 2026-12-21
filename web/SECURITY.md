@@ -66,6 +66,10 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 253: checks on every push**
   - GitHub now runs types, lint, the unit tests and the database access-rule tests on every push that touches the site (`.github/workflows/web-checks.yml`). The first run passed. A change that breaks a security rule shows as a red cross on GitHub.
 
+- **Round 256: easy passwords refused**
+  - Sign-up, password reset and password change now refuse passwords that pass the letter-and-number rules but are among the first ones an attacker tries: a common word or name with a short number or year after it ("Password1", "India@123", "Krishna2001", "Premsetu@1"). The message asks for a few words the person will remember instead (English and Hindi). Tested.
+  - Note: in local mode, sign-up says when an email already has an account. That lets someone check whether an email is registered, so it is rate-limited by network address (20 an hour). Live sign-up through Supabase does not say this.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

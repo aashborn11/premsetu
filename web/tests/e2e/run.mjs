@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const BASE = process.env.BASE ?? 'http://localhost:3000';
-const PW = 'PremSetu@123';
+const PW = 'PremSetu@123'; // the seeded sample accounts' password (login only checks it is filled)
 const ROHAN = '00000000-0000-4000-8000-000000001001';
 const ARJUN = '00000000-0000-4000-8000-000000001002';
 const AXE = await readFile(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
@@ -125,7 +125,8 @@ await check('home page tells the story; Browse shows approved profiles', async (
   const t = await text(anon);
   assert(t.includes('Two families. One bridge of love.'), 'headline missing');
   for (const s of ['Checked by a person', 'Number stays private', 'Families meet first', 'Every community']) assert(t.includes(s), 'home story missing: ' + s);
-  assert(!/Rohan|Aditi|₹/.test(t), 'home page shows member details or a price');
+  assert(!/Rohan|Aditi/.test(t), 'home page shows member details');
+  assert(/Register for ₹99/.test(t), 'home page does not say what registering costs');
   await anon.screenshot({ path: 'shots/01-home.png', fullPage: true });
   for (const [path, s] of [['/how-it-works', 'Three ways to register'], ['/verified', 'A live photo, matched to the ID']]) {
     await go(anon, path);
