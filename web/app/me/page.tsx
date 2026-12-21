@@ -1,4 +1,4 @@
-import { myBirth } from "@/lib/astro/store";
+import { gunaScores, myBirth } from "@/lib/astro/store";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { countForPrefs, getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
@@ -98,6 +98,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const [p, ints, prefs, birth] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id), myBirth(v.id)]);
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
+  // Members with birth details see the Guna Milan score on each suggestion too.
+  const gunas = v.isMember && birth?.place ? await gunaScores(v.id, suggested.map((c) => c.id)) : new Map<string, number>();
   // Few suggestions: find the one loosened choice that adds the most people, and offer it as one tap.
   let loosen: { kind: (typeof WIDEN_KINDS)[number]; more: number; a: number; b: number } | null = null;
   if (prefs && suggested.length < 3) {
@@ -467,7 +469,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </EmptyState>
             ) : (
               <ul id="suggest-list" className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
-                {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} />)}
+                {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} guna={gunas.get(c.id)} />)}
                 {loosen && (
                   <li className="snap-start">
                     <form action={widenPrefsAction} className="h-full">

@@ -1886,3 +1886,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - On phones the plans are no longer a sideways swipe (easy to miss): three big buttons (Silver, Gold, Setu Sathi with prices) show one plan at a time. Gold is shown first, or your own plan if you have one. Side by side on wider screens, as before.
 - Works without JavaScript; older browsers simply show all three. axe clean in light and dark.
+
+- Members with birth details now see each person's Guna Milan score on My PremSetu's suggestions and on the shortlist too (cards and the ideas under it), not only on Browse.
