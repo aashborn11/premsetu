@@ -34,3 +34,11 @@ test("anything else is refused before any AI call", () => {
   no("Write a poem for my wife on our anniversary");
   no("marriage " + "a".repeat(50));
 });
+
+test("every ready-made question passes the filter, in both languages", async () => {
+  const { translator } = await import("../../lib/i18n-dict.ts");
+  for (const lang of ["en", "hi"] as const) {
+    const t = translator(lang) as (k: string) => string;
+    for (let i = 1; i <= 6; i++) ok(t(`bb.q${i}`));
+  }
+});

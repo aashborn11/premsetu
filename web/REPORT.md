@@ -1939,3 +1939,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Photo uploads read width and height from the file header and refuse anything over 10,000 px a side or 50 million pixels. Unit-tested; browser test 49/49.
 
 - Four off-topic tricks slipped past the rule-based filter (maths, a Hindi essay, a 2000-word story, share tips). Now refused before any AI call; ordinary love and marriage questions still pass. Unit-tested.
+
+- A unit test now checks every ready-made Jyotish Baba question passes the filter, in English and Hindi.
