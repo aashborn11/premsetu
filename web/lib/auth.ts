@@ -115,8 +115,10 @@ export async function requireUser(next = "/me"): Promise<SessionUser> {
 }
 
 export type AuthResult = { ok: true; userId: string; needsEmailConfirm?: boolean } | { ok: false; error: string };
+/** Sign-up also says when the email already had an account (Supabase answers like a new sign-up, with no identities). */
+export type SignUpResult = AuthResult | { ok: true; existing: true };
 
-export async function signUp(email: string, password: string): Promise<AuthResult> {
+export async function signUp(email: string, password: string): Promise<SignUpResult> {
   const mail = email.trim().toLowerCase();
   if (env().PREMSETU_MODE === "supabase") {
     const { data, error } = await (await supabase()).auth.signUp({
@@ -125,6 +127,8 @@ export async function signUp(email: string, password: string): Promise<AuthResul
       options: { emailRedirectTo: `${env().SITE_URL.replace(/\/$/, "")}/auth/confirm?next=/me` },
     });
     if (error || !data.user) return { ok: false, error: error?.message ?? "Could not create the account." };
+    // With email confirmation on, Supabase hides that the email is taken: the user comes back with no identities.
+    if (Array.isArray(data.user.identities) && data.user.identities.length === 0) return { ok: true, existing: true };
     return { ok: true, userId: data.user.id, needsEmailConfirm: !data.session };
   }
   const existing = await asOwner((q) => q("select 1 from auth.users where lower(email) = $1", [mail]));

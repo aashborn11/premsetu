@@ -2003,3 +2003,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - The live "Show 12 people" counts on browse and preferences now have a generous limit per network or member (240 every 10 minutes), so a script cannot hammer the database through them.
 - Bad filter input to the browse count no longer causes a server error; the button just keeps its last number.
+
+- With Supabase, a sign-up for an email that already has an account now gets the same answer as a new one ("We sent a link"), no profile is made for the fake id Supabase returns (this used to fail), and the real owner gets a short English and Hindi email with links to log in or choose a new password.
+- Demo mode keeps its plain message, since it sends no email.
+- Unit test for the new email (59 pass). Sign-up and payment flow checked again.

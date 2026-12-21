@@ -85,3 +85,18 @@ ${button(link, "Choose a new password")}
 <div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
   return { to, subject: "Reset your PremSetu password", text, html };
 }
+
+/** Sent when someone signs up with an email that already has an account, so the page never says so. */
+export function buildExistingAccountMail(to: string, site: string): Mail {
+  const root = site.replace(/\/$/, "");
+  const login = `${root}/login`;
+  const forgot = `${root}/forgot`;
+  const en = ["Someone (we hope you) tried to register on PremSetu with this email.", "You already have an account, so nothing new was made. Log in, or choose a new password if you forgot it.", "If it wasn't you, ignore this email: your account is safe."];
+  const hi = ["किसी ने (उम्मीद है आपने) इस ईमेल से PremSetu पर रजिस्टर करने की कोशिश की।", "आपका खाता पहले से है, इसलिए कोई नया खाता नहीं बना। लॉग इन करें, या पासवर्ड भूल गए हों तो नया चुनें।", "अगर यह आप नहीं थे, तो इस ईमेल को अनदेखा करें: आपका खाता सुरक्षित है।"];
+  const text = [...en, login, forgot, "", ...hi].join("\n");
+  const html = shell(`${en.map((l) => para(l)).join("\n")}
+${button(login, "Log in")}
+<p style="margin:0 0 16px"><a href="${esc(forgot)}" style="color:#9b2d40">Forgot your password?</a></p>
+<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
+  return { to, subject: "You already have a PremSetu account", text, html };
+}

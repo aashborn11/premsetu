@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildMail, who } from "../../lib/mail-text.ts";
+import { buildExistingAccountMail, buildMail, who } from "../../lib/mail-text.ts";
 
 const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
 
@@ -27,4 +27,12 @@ test("names cannot inject HTML into the email", () => {
   const m = buildMail("interest", "a@b.test", { firstName: '<img src=x onerror="alert(1)">', age: 30, city: "<b>X</b>" }, "https://x.test");
   assert.ok(!m.html.includes("<img src=x"), "raw HTML from a name reached the email");
   assert.ok(!m.html.includes("<b>X</b>"));
+});
+
+test("taken-email note points to log in and a new password, in both languages", () => {
+  const m = buildExistingAccountMail("kavya@example.test", "https://premsetu.example/");
+  assert.equal(m.subject, "You already have a PremSetu account");
+  assert.ok(m.text.includes("https://premsetu.example/login"));
+  assert.ok(m.text.includes("https://premsetu.example/forgot"));
+  assert.ok(m.html.includes('lang="hi"'));
 });

@@ -97,8 +97,14 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 289: big or odd requests to Jyotish Baba**
   - A 1 MB request is now refused (413) before it is read; broken JSON gets 400; extra fields such as "model" or "system" are ignored, so nobody can pick the AI model or change its instructions from the browser. Tested on a local copy.
 
+- **Round 295: live filter counts**
+  - The "Show 12 people" counts that update while filters change now have a generous limit (240 every 10 minutes per network, or per member on preferences), and bad input gives no server error.
+
+- **Round 296: sign-up no longer tells strangers an email is registered (Supabase mode)**
+  - Supabase answers a sign-up for a taken email as if it were new. PremSetu now treats that the same way: the page says "We sent a link", no profile is made, and the real owner gets an email saying someone tried to register with their address, with links to log in or choose a new password.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
 - Inline styles are still allowed (`style-src 'unsafe-inline'`); styles cannot run code, so this is low risk.
-- Sign-up says when an email already has an account (helps people, but tells others that email is registered).
+- In demo mode only, sign-up still says when an email already has an account. With Supabase (and its "Confirm email" setting on, which is the default), the page gives the same answer for a taken email as for a new one (round 296).

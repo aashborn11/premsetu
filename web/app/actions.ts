@@ -13,7 +13,7 @@ import { WIDEN_KINDS, widen, type WidenKind } from "@/lib/widen";
 import { z } from "zod";
 import { changePassword, deleteAccount, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
-import { buildResetMail } from "@/lib/mail-text";
+import { buildExistingAccountMail, buildResetMail } from "@/lib/mail-text";
 import {
   adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, getPrefs, countForPrefs, browse, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
@@ -61,10 +61,15 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
   if (!(await takeRate("signupIp", await clientIp()))) return out({ errors: { form: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const res = await signUp(d.email, d.password);
   if (!res.ok) return out({ errors: { email: res.error }, values: values(fd) });
-  await createProfile(res.userId, d);
-  if (res.needsEmailConfirm) {
-    return out({ ok: true, message: `We sent a link to ${d.email}. Open it to confirm your email, then log in.` });
+  const sent = `We sent a link to ${d.email}. Open it to confirm your email, then log in.`;
+  if ("existing" in res) {
+    // Same answer as a new sign-up, so the page never tells anyone that this email is registered.
+    // The real owner gets a note by email instead.
+    after(() => sendMail(buildExistingAccountMail(d.email, env().SITE_URL)).catch((e) => console.error("existing-account mail failed", e)));
+    return out({ ok: true, message: sent });
   }
+  await createProfile(res.userId, d);
+  if (res.needsEmailConfirm) return out({ ok: true, message: sent });
   redirect("/me/edit?welcome=1");
 }
 
