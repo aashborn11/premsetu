@@ -2066,3 +2066,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Under "Send interest", a member with 5 or fewer left today now sees "You can send 3 more today." (आज आप 3 और भेज सकते हैं।), or that today's limit is reached, instead of finding out after tapping. Counts come from the same database rule that enforces the limit (20 a day, 40 on Gold and Setu Sathi).
 
 - Until Jyotish Baba is switched on (ANTHROPIC_API_KEY in Vercel), the Baba line on the registration card and the three plans now ends with "(coming soon)" (जल्द आ रहा है), so nobody pays expecting it today. With the key added, the lines read as before, with no code change.
+
+- robots.txt now also tells search engines to skip /id (the open-by-PremSetu-ID address), like profile pages, so no profile is reached through search.
