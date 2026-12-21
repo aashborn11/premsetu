@@ -2036,3 +2036,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - When a member opens someone's photo (on the profile page or full screen), a faint repeated "PremSetu · PS10045" with their own ID lies across it, so a screenshot shared outside PremSetu shows whose screen it came from. Long-press save and drag are off on those photos.
 - Drawn as a tiny SVG tile in the page (no extra request, allowed by the content security policy); text is escaped, unit-tested.
 - Privacy policy and SECURITY.md explain it.
+
+- Security: listing every owner-rights database function that anyone may call showed that is_matched, is_blocked, is_member, is_registered, is_admin, interest_limit and interests_sent_today would answer about any profile id. Through Supabase's public API a visitor could learn who matched or blocked whom, who pays and on which plan, and how many interests someone sent today.
+- Fix (migration 20261231000005_private_helpers.sql): each helper now answers only about the caller, or a pair the caller is part of; the server and admins still get every answer, so all rules work as before.
+- Database tests 77 pass (3 new), browser checks 55 pass, admin counts still right.
