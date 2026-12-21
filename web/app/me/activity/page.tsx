@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { ConfirmButton } from "@/components/confirm-button";
 import { EmptyState } from "@/components/empty-state";
 import { Toran } from "@/components/festive";
+import { gunaScores } from "@/lib/astro/store";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -45,7 +46,7 @@ function bucket(iso: string): "today" | "week" | "earlier" {
   return now.getTime() - d.getTime() < 7 * 864e5 ? "week" : "earlier";
 }
 
-function Item({ r, t }: { r: ActivityRow; t: T }) {
+function Item({ r, t, guna }: { r: ActivityRow; t: T; guna?: number }) {
   const { kind, at } = kindOf(r);
   const { icon: Icon, tone } = LOOK[kind];
   const quiet = kind === "theyNo" || kind === "youNo";
@@ -62,6 +63,11 @@ function Item({ r, t }: { r: ActivityRow; t: T }) {
           {t(`ev.${kind}`, { name: r.name })}
         </Link>
         <span className="text-sm text-muted">{[`${r.age}`, r.city, ago(t, at), kind === "sent" ? t("ev.waiting") : null].filter(Boolean).join(" · ")}</span>
+        {kind === "got" && guna !== undefined && (
+          <span className="mt-1 w-fit rounded-full bg-marigold-soft px-2.5 py-0.5 text-xs font-bold text-saffron-ink">
+            {t("sc.guna", { n: guna % 1 ? guna.toFixed(1) : guna })}
+          </span>
+        )}
       </div>
       {kind === "got" && (
         <div className="col-start-2 grid gap-2">
@@ -86,6 +92,10 @@ export default async function ActivityPage() {
   const v = await requireViewer();
   const t = await getT();
   const rows = v.hasProfile ? await myActivity(v.id) : [];
+  // Members with birth details see the Guna Milan score on interest they received, where they decide.
+  const gunas = v.isMember
+    ? await gunaScores(v.id, rows.filter((r) => kindOf(r).kind === "got").map((r) => r.other_id))
+    : new Map<string, number>();
   const groups = (["today", "week", "earlier"] as const)
     .map((b) => ({ b, rows: rows.filter((r) => bucket(kindOf(r).at) === b) }))
     .filter((g) => g.rows.length > 0);
@@ -111,7 +121,7 @@ export default async function ActivityPage() {
           <section key={g.b} aria-labelledby={`ev-${g.b}`} className="card px-5 py-2">
             <h2 id={`ev-${g.b}`} className="pt-3 text-xs font-bold uppercase tracking-[0.14em] text-muted font-sans">{t(`ev.${g.b}`)}</h2>
             <ul className="divide-y divide-line">
-              {g.rows.map((r) => <Item key={r.id} r={r} t={t} />)}
+              {g.rows.map((r) => <Item key={r.id} r={r} t={t} guna={gunas.get(r.other_id)} />)}
             </ul>
           </section>
         ))}
