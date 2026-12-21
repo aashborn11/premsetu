@@ -122,7 +122,7 @@ export default async function ProfilePage({ params, searchParams }: {
 
   if (view.kind === "card") {
     const c = view.card;
-    const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), t("p.l5")];
+    const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), t("p.l6"), t("p.l5")];
     // Visitors and non-members can keep going too (the same list they can browse).
     const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id) : null;
     return (
