@@ -799,6 +799,15 @@ export async function adminOverview(uid: string) {
   });
 }
 
+/** Jyotish Baba questions asked today (India time), and by how many people: numbers only, to keep an eye on AI cost.
+ *  The members' own counts are private to them, so this reads with the service role; call it only after requireAdmin. */
+export async function adminBabaToday(): Promise<{ asked: number; people: number }> {
+  const [r] = await asService((q) => q<{ asked: number; people: number }>(
+    `select coalesce(sum(asked), 0)::int as asked, count(*)::int as people from public.astro_usage
+      where day = (now() at time zone 'Asia/Kolkata')::date and asked > 0`));
+  return r ?? { asked: 0, people: 0 };
+}
+
 export type AdminHit = {
   id: string; full_name: string; gender: "male" | "female"; age: number; city: string | null; state: string | null;
   status: Status; is_member: boolean; phone: string | null; reports: number;

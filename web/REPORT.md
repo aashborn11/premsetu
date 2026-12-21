@@ -1998,3 +1998,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - When family runs the profile, the edit page reads Edit Aditi's profile and the About section About Aditi.
 
 - Under the kundali facts, a folded What do these mean? gives one plain line each for Moon sign, Nakshatra, Lagna, Mangal dosha and the current period (English and Hindi).
+
+- Admin page has a tile with today's Jyotish Baba questions and how many people asked, so AI cost can be watched once the key is added. Counts only, no questions shown.

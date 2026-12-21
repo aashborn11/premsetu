@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
+import { adminBabaToday, adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
 import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
 import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees } from "@/lib/fields";
@@ -26,7 +26,7 @@ const PRODUCT_NAME: Record<string, string> = { registration: "Registration", sil
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
-  const [queue, o, mfa, hits, upi, sathi] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id), adminSathiFamilies(v.id)]);
+  const [queue, o, mfa, hits, upi, sathi, baba] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id), adminSathiFamilies(v.id), adminBabaToday()]);
   const extras = new Map(await Promise.all(queue.map(async (p) => [p.id, await extraPhotos(v.id, p.id)] as const)));
 
   return (
@@ -42,7 +42,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {/* Counts; the ones that need doing jump to their list and light up when not zero. */}
       <dl className="grid gap-2 sm:gap-3 grid-cols-3 md:grid-cols-6">
         {([["To review", o.counts.pending, "#queue"], ["UPI to check", o.counts.upi, "#upi"], ["Open reports", o.counts.reports, "#reports"],
-          ["Live profiles", o.counts.approved, null], ["All profiles", o.counts.profiles, null], ["Members now", o.counts.members, null], ["Paid, last 30 days", rupees(o.counts.paid30), null]] as const).map(([k, n, href]) => {
+          ["Live profiles", o.counts.approved, null], ["All profiles", o.counts.profiles, null], ["Members now", o.counts.members, null], ["Paid, last 30 days", rupees(o.counts.paid30), null], [`Baba questions today (${baba.people} ${baba.people === 1 ? "person" : "people"})`, baba.asked, null]] as const).map(([k, n, href]) => {
           const hot = !!href && Number(n) > 0;
           return (
             <div key={k} className={`card relative p-3 sm:p-4 grid content-start gap-0.5 ${hot ? "!border-rose bg-rose-soft" : ""} ${href ? "card-hover" : ""}`}>
