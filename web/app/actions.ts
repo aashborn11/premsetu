@@ -29,6 +29,7 @@ import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
 import { localise } from "@/lib/i18n-dict";
 import { browseSchema, fieldErrors, interestNoteSchema, loginSchema, password, prefsSchema, profileSchema, promptsSchema, registerSchema, reportSchema } from "@/lib/validation";
+import { safePath } from "@/lib/safe-path";
 
 // Every action: validate with Zod, take the user id from the session (never from
 // the form), and let the database's own rules have the final say.
@@ -49,8 +50,7 @@ const values = (fd: FormData) =>
 
 /** Only same-site paths, so ?next= can never send someone to another website. */
 function safeNext(raw: FormDataEntryValue | null, fallback: string) {
-  const s = typeof raw === "string" ? raw : "";
-  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : fallback;
+  return safePath(raw, fallback);
 }
 
 // ── Accounts ────────────────────────────────────────────────────────────────

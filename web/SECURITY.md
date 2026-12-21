@@ -74,6 +74,10 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Contact details are shared only after a match, so the check that stops phone numbers and handles in "About me", prompts and interest notes now also catches numbers in Hindi digits (९८७६…), numbers broken up with _ / * #, spelled-out numbers ("nine eight seven…", "नौ आठ सात…"), web and chat links (www., https://, wa.me, t.me and similar) and Facebook or Signal mentions.
   - The same check now runs on the short public fields too: name, community, mother tongue, city, education and job title. Tested, including ordinary text with years that must still pass.
 
+- **Round 266: a hidden way to send people to another website, closed**
+  - Found by testing: the language switch (and in the same way the login "next" address) accepted `/<tab>/evil.com`. Browsers drop the tab and read it as `//evil.com`, another website, so a crafted link could bounce someone from PremSetu to a look-alike login page.
+  - Now one strict check (`lib/safe-path.ts`) is used for every return address: login, the language switch, email confirmation and the login page. It refuses tabs, line breaks, spaces, backslashes and anything that resolves to another site. Tested with these tricks and on the running site.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

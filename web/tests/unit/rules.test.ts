@@ -107,3 +107,12 @@ test("contact details cannot hide in Hindi digits, links, spelled-out numbers or
   assert.ok(!paths({ profession: "Teacher" }).includes("profession"));
   assert.ok(!paths({}).includes("fullName"));
 });
+
+test("return addresses stay on this site, even with hidden tabs or backslashes", async () => {
+  const { safePath } = await import("../../lib/safe-path.ts");
+  for (const bad of ["//evil.com", "/\\evil.com", "/\t/evil.com", "/\n/evil.com", "/ /evil.com", "https://evil.com", "evil.com", "", "/\u0000x"])
+    assert.equal(safePath(bad, "/me"), "/me", JSON.stringify(bad));
+  assert.equal(safePath("/browse?seek=female#top", "/me"), "/browse?seek=female#top");
+  assert.equal(safePath("/p/../me/edit", "/"), "/me/edit");
+  assert.equal(safePath(undefined, "/"), "/");
+});

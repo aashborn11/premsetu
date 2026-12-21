@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { safePath } from "@/lib/safe-path";
 
 /** Only same-site paths, so `back` can never send someone to another website. */
 function safeBack(raw: FormDataEntryValue | null) {
-  const s = typeof raw === "string" ? raw : "";
-  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : "/";
+  return safePath(raw, "/");
 }
 
 /**

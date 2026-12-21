@@ -10,6 +10,7 @@ import { DemoAccounts } from "./demo-accounts";
 import { AuthShell } from "@/components/auth-shell";
 import { AuthSync } from "@/components/auth-sync";
 import { hasStaleSession } from "@/lib/auth";
+import { safePath } from "@/lib/safe-path";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; switch?: string }> }) {
   const { next, switch: sw } = await searchParams;
-  const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/me";
+  const safe = safePath(next, "/me");
   const v = await currentViewer();
   // Demo only: the banner's "Try a sample account" also works when signed in, so people can switch person in one tap.
   if (v && isDemo() && sw === "1") {

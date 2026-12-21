@@ -1933,3 +1933,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - On Activity, interest you received shows the Guna Milan score next to Accept and Decline (members with birth details).
 
 - A new member's next steps now include Register for ₹99 (paid once; then the profile can go live and accept interest), with a tap to see what it gives. Browser test 49/49.
+
+- Security test found that /<tab>/evil.com slipped past the return-address check on the language switch and login. One strict check (lib/safe-path.ts) now guards every return address. Unit-tested and tried on the running site.
