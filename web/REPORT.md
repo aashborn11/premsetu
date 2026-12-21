@@ -1916,3 +1916,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Passwords like Password1, India@123 or Krishna2001 are refused at sign-up, reset and change, with a plain message in English and Hindi. Unit-tested.
 
 - A short tappable line under the home buttons: Register for ₹99 · plans from ₹499 (prices come from the plan settings). Browser test updated; 49/49 pass.
+
+- The kundali page's coming-soon box now offers two taps: Find matches and Match two kundalis (free Guna Milan), so the page never ends in a dead end.

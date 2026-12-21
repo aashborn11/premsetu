@@ -69,6 +69,10 @@ export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading 
       <section className="card p-5 grid gap-2 text-center justify-items-center bg-marigold-soft/60">
         <Sparkles size={26} className="text-saffron-ink" aria-hidden="true" />
         <p className="font-semibold">{t("bb.soon")}</p>
+        <div className="flex flex-wrap justify-center gap-2 pt-1">
+          <Link href="/browse" className="btn btn-secondary btn-sm">{t("bb.soonBrowse")}</Link>
+          <Link href="/guna-milan" className="btn btn-secondary btn-sm">{t("bb.soonCalc")}</Link>
+        </div>
       </section>
     );
   }
