@@ -1,0 +1,121 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Bell, HeartHandshake, Inbox, Send, Heart, CircleSlash, ChevronRight } from "lucide-react";
+import { myActivity, type ActivityRow } from "@/lib/data";
+import { requireViewer } from "@/lib/session";
+import { answerInterestAction } from "@/app/actions";
+import { getT } from "@/lib/i18n";
+import type { T } from "@/lib/i18n-dict";
+import { ago } from "@/lib/ago";
+import { Avatar } from "@/components/avatar";
+import { SubmitButton } from "@/components/submit-button";
+import { ConfirmButton } from "@/components/confirm-button";
+import { EmptyState } from "@/components/empty-state";
+import { Toran } from "@/components/festive";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("ev.title"), robots: { index: false } };
+}
+export const dynamic = "force-dynamic";
+
+type Kind = "got" | "sent" | "theyYes" | "youYes" | "theyNo" | "youNo";
+
+/** What one interest row means for you right now, and when that last changed. */
+function kindOf(r: ActivityRow): { kind: Kind; at: string } {
+  if (r.status === "pending") return { kind: r.mine ? "sent" : "got", at: r.created_at };
+  const at = r.responded_at ?? r.created_at;
+  if (r.status === "accepted") return { kind: r.mine ? "theyYes" : "youYes", at };
+  return { kind: r.mine ? "theyNo" : "youNo", at };
+}
+
+const LOOK: Record<Kind, { icon: typeof Bell; tone: string }> = {
+  got: { icon: Inbox, tone: "bg-rose text-white" },
+  sent: { icon: Send, tone: "bg-marigold-soft text-saffron-ink" },
+  theyYes: { icon: HeartHandshake, tone: "bg-leaf-soft text-ok" },
+  youYes: { icon: HeartHandshake, tone: "bg-leaf-soft text-ok" },
+  theyNo: { icon: CircleSlash, tone: "bg-sunken text-muted" },
+  youNo: { icon: CircleSlash, tone: "bg-sunken text-muted" },
+};
+
+function bucket(iso: string): "today" | "week" | "earlier" {
+  const d = new Date(iso);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return "today";
+  return now.getTime() - d.getTime() < 7 * 864e5 ? "week" : "earlier";
+}
+
+function Item({ r, t }: { r: ActivityRow; t: T }) {
+  const { kind, at } = kindOf(r);
+  const { icon: Icon, tone } = LOOK[kind];
+  const quiet = kind === "theyNo" || kind === "youNo";
+  return (
+    <li className={`relative grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 py-4 ${quiet ? "opacity-75" : ""}`}>
+      <Link href={`/p/${r.other_id}`} className="relative rounded-full no-underline" tabIndex={-1} aria-hidden="true">
+        <Avatar id={r.other_id} name={r.name} showPhoto={r.photo_shown} size={52} alt="" />
+        <span className={`absolute -bottom-1 -right-1 grid place-items-center size-6 rounded-full ring-2 ring-surface ${tone}`}>
+          <Icon size={13} strokeWidth={2.4} />
+        </span>
+      </Link>
+      <div className="grid min-w-0 content-center">
+        <Link href={`/p/${r.other_id}`} className="font-semibold text-ink no-underline hover:underline leading-snug">
+          {t(`ev.${kind}`, { name: r.name })}
+        </Link>
+        <span className="text-sm text-muted">{[`${r.age}`, r.city, ago(t, at), kind === "sent" ? t("ev.waiting") : null].filter(Boolean).join(" · ")}</span>
+      </div>
+      {kind === "got" && (
+        <div className="col-start-2 grid gap-2">
+          {r.note && <blockquote className="quote">{r.note}</blockquote>}
+          <form action={answerInterestAction} className="grid grid-cols-2 gap-2 max-w-sm">
+            <input type="hidden" name="id" value={r.id} />
+            <SubmitButton name="answer" value="accept" className="btn btn-primary btn-sm"><Heart size={15} aria-hidden="true" />{t("common.accept")}</SubmitButton>
+            <ConfirmButton name="answer" value="decline" className="btn btn-secondary btn-sm" confirm={t("common.declineSure")} pending={t("common.sending")}>{t("common.decline")}</ConfirmButton>
+          </form>
+        </div>
+      )}
+      {(kind === "theyYes" || kind === "youYes") && (
+        <Link href={`/p/${r.other_id}#matched-h`} className="col-start-2 btn btn-secondary btn-sm justify-self-start">
+          {t("ev.call")}<ChevronRight size={15} aria-hidden="true" />
+        </Link>
+      )}
+    </li>
+  );
+}
+
+export default async function ActivityPage() {
+  const v = await requireViewer();
+  const t = await getT();
+  const rows = v.hasProfile ? await myActivity(v.id) : [];
+  const groups = (["today", "week", "earlier"] as const)
+    .map((b) => ({ b, rows: rows.filter((r) => bucket(kindOf(r).at) === b) }))
+    .filter((g) => g.rows.length > 0);
+
+  return (
+    <div className="bg-glow min-h-[60vh]">
+      <Toran id="act-toran" className="opacity-80" />
+      <div className="container-page max-w-2xl py-6 md:py-10 grid gap-5">
+        <div className="grid gap-1">
+          <Link href="/me" className="text-sm">{t("common.back")}</Link>
+          <h1 className="text-3xl md:text-4xl font-semibold flex items-center gap-2.5">
+            <Bell size={26} className="text-saffron" aria-hidden="true" />{t("ev.title")}
+          </h1>
+        </div>
+        {groups.length === 0 ? (
+          <div className="card p-5">
+            <EmptyState icon={Bell} title={t("ev.empty")}
+              actions={<Link href="/browse" className="btn btn-primary">{t("nav.browse")}</Link>}>
+              {t("ev.emptyBody")}
+            </EmptyState>
+          </div>
+        ) : groups.map((g) => (
+          <section key={g.b} aria-labelledby={`ev-${g.b}`} className="card px-5 py-2">
+            <h2 id={`ev-${g.b}`} className="pt-3 text-xs font-bold uppercase tracking-[0.14em] text-muted font-sans">{t(`ev.${g.b}`)}</h2>
+            <ul className="divide-y divide-line">
+              {g.rows.map((r) => <Item key={r.id} r={r} t={t} />)}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

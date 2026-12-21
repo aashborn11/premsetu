@@ -1,7 +1,7 @@
 import { MenuCloser } from "./menu-closer";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Bell, Menu } from "lucide-react";
 import { Logo } from "./logo";
 import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
@@ -64,6 +64,13 @@ export async function SiteHeader() {
       <LangSwitch lang={lang} />
     </Suspense>
   );
+  // Activity: everything that happened with your interests. A dot when someone is waiting for your answer.
+  const bell = v?.hasProfile ? (
+    <Link href="/me/activity" className="btn btn-quiet relative px-2.5! text-ink" aria-label={waiting > 0 ? `${t("ev.open")}, ${t("ev.new", { n: waiting })}` : t("ev.open")}>
+      <Bell size={20} aria-hidden="true" />
+      {waiting > 0 && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-rose ring-2 ring-surface" aria-hidden="true" />}
+    </Link>
+  ) : null;
   const themer = (
     <>
       <TextSizeToggle initial={bigText} label={t("ts.bigger")} />
@@ -80,9 +87,10 @@ export async function SiteHeader() {
         <nav aria-label={t("a11y.main")} className="hidden lg:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
           {links}
         </nav>
-        <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{account}</div>
+        <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{bell}{account}</div>
         <div className="ml-auto flex items-center gap-1 lg:hidden">
           {switcher}
+          {bell}
           <MenuCloser />
           <details data-menu className="relative group">
             <summary className="btn btn-secondary list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>

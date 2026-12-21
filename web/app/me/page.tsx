@@ -13,13 +13,14 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { MeTabs } from "@/components/me-tabs";
-import { Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bell, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
 import { Toran, Diya } from "@/components/festive";
+import { ago } from "@/lib/ago";
 
 // One-tap age ranges for a first preference (the same as the quick ranges on the preferences page).
 const QUICK_AGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
@@ -44,16 +45,6 @@ async function Person({ r, children, when }: { r: InterestRow; children?: React.
       {children}
     </li>
   );
-}
-
-/** How long ago, in plain words: "5 hours ago", "2 days ago". */
-function ago(t: T, iso: string) {
-  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (mins < 60) return t("ago.now");
-  const h = Math.round(mins / 60);
-  if (h < 24) return h === 1 ? t("ago.hour") : t("ago.hours", { n: h });
-  const d = Math.round(h / 24);
-  return d === 1 ? t("ago.day") : t("ago.days", { n: d });
 }
 
 /** Someone who sent you interest: photo-first, their note as a speech bubble, two big answers (like Hinge's Likes). */
@@ -366,7 +357,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                   <span className="text-sm text-muted">{t("me.completePct", { n: percent })}</span>
                 </div>
               </div>
-              <div className="flex gap-2 w-full sm:w-auto [&>a]:flex-1 sm:[&>a]:flex-none">
+              <div className="grid grid-cols-3 gap-2 w-full sm:flex sm:w-auto [&>a]:px-2 sm:[&>a]:px-4 [&_svg]:shrink-0">
                 <Link href="/me/edit" className="btn btn-secondary"><Pencil size={16} aria-hidden="true" />{t("me.edit")}</Link>
                 <Link href={`/p/${p.id}`} className="btn btn-secondary"><Eye size={17} aria-hidden="true" />{t("me.view")}</Link>
                 <Link href="/me/biodata" className="btn btn-secondary"><FileText size={16} aria-hidden="true" />{t("me.bio")}</Link>
@@ -498,6 +489,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               <p className="text-muted truncate">{v.email}</p>
             </div>
             {[
+              { href: "/me/activity", label: t("ev.title"), Icon: Bell },
               { href: "/me/saved", label: t("me.shortlist"), Icon: Heart },
               { href: "/me/account", label: t("me.account"), Icon: UserCog },
               { href: "/safety", label: t("me.safety"), Icon: Shield },

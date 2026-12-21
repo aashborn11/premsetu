@@ -602,6 +602,22 @@ export async function myInterests(uid: string) {
   });
 }
 
+export type ActivityRow = InterestRow & { mine: boolean; responded_at: string | null };
+
+/** Everything that happened between you and others, newest first: interest sent and received,
+ *  answers, matches. The Activity page turns these into a short timeline. */
+export async function myActivity(uid: string): Promise<ActivityRow[]> {
+  return asUser(uid, (q) => q<ActivityRow>(
+    `select i.id, c.id as other_id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, i.status::text as status,
+            i.created_at::text, i.responded_at::text, i.note, (i.from_id = auth.uid()) as mine,
+            (c.has_photo and public.photo_visible(c.id)) as photo_shown
+       from public.interests i
+       join public.profile_cards c on c.id = case when i.from_id = auth.uid() then i.to_id else i.from_id end
+      where i.from_id = auth.uid() or i.to_id = auth.uid()
+      order by coalesce(i.responded_at, i.created_at) desc
+      limit 60`));
+}
+
 /** Phone numbers for these people that the viewer may see (RLS on profile_contacts: owner, admins,
  *  and matched members); anyone else is simply missing from the map. */
 export async function visiblePhones(uid: string, ids: string[]): Promise<Map<string, string>> {

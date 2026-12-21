@@ -1788,3 +1788,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 217: "Your steps together" (family feature)
 - On a matched profile: five tappable steps two families usually take (first call, families talk, biodata swap, meet for tea, rishta) with a progress bar. Saved on that phone only; nothing is sent or shared.
 - Speed check: pages load in well under a second locally; no large images; nothing to fix.
+
+## Round 218: Activity (notifications)
+- New Activity page (/me/activity), opened from a bell in the header (red dot when someone is waiting for your answer) and from the list on My PremSetu.
+- A short timeline, grouped Today / This week / Earlier: interest you got (with Accept and Decline right there), interest you sent, yes and not-now answers, and matches (with a button to call or message).
+- My PremSetu: Edit / View / Biodata buttons fit on small phones (they spilled off the right edge).
