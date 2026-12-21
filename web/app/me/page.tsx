@@ -1,4 +1,5 @@
 import { gunaScores, myBirth } from "@/lib/astro/store";
+import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { countForPrefs, getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
@@ -501,6 +502,18 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         </div>
 
         <aside className="grid gap-4 lg:col-start-2">
+          {/* Setu Sathi: the plan comes with a person from our team, one tap away. */}
+          {v.isMember && v.plan === "setu_sathi" && (
+            <div className="card p-5 grid gap-3 bg-marigold-soft/60 !border-gold/60">
+              <h2 className="font-sans tracking-normal font-bold flex items-center gap-2"><HeartHandshake size={18} className="text-saffron-ink" aria-hidden="true" />{t("ss.title")}</h2>
+              <p className="text-muted">{t("ss.body")}</p>
+              <div className="flex flex-wrap gap-2">
+                <a href={`tel:${BUSINESS.phone.replace(/\s/g, "")}`} className="btn btn-secondary btn-sm"><Phone size={16} aria-hidden="true" />{t("ss.call")}</a>
+                <a href={`https://wa.me/${BUSINESS.phone.replace(/\D/g, "")}?text=${encodeURIComponent(t("ss.wa", { name: p.full_name.trim().split(/\s+/)[0] ?? "" }))}`}
+                  className="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" />{t("ss.whatsapp")}</a>
+              </div>
+            </div>
+          )}
           {!v.isMember && (
             <div className="card p-5 grid gap-3 bg-blush !border-rose/30">
               <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>

@@ -1895,3 +1895,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Visitors (and signed-in people without a profile) find Guna Milan in the header and phone menu.
 - Admin: UPI payments waiting for a check, and the payments table, now say what each payment is for (Registration, Silver, Gold, Setu Sathi), so the team knows which plan to expect.
+
+- Setu Sathi members see a "Your Setu Sathi" card on My PremSetu with Call and WhatsApp buttons to the PremSetu team (the business number on the Contact page), with a ready Namaste message. The helper itself is a person on the team.
