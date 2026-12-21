@@ -2123,3 +2123,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - e2e updated to open it first; axe clean; e2e 55.
 
 - On Membership, the button on your own plan said "Add Gold", which reads like buying it again. It now says how much time it adds: "Add 6 more months" / "6 महीने और जोड़ें".
+
+- Activity now shows "Viewed your profile": members see who (last 30 days, newest first, with photo and age); others see "N people viewed your profile this week" with a See who button.
+- Account: "Let people see that I viewed their profile" switch. Off: your visits are not noted, past ones are removed, and you don't see who viewed you either.
+- Silver plan lists it. Privacy page explains it. Data download includes the profiles you viewed, this setting and call-back requests.
+- Database: server-only table and checked functions; blocks hide views both ways; team visits never noted; 90-day clean-up. DB tests 99, unit 64, e2e 55, axe clean light and dark.

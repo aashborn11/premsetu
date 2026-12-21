@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const FEATURES: Record<PlanId, Key[]> = {
-  silver: ["pl.s1", "pl.s2", "pl.s3", "pl.s4", "pl.s5"],
+  silver: ["pl.s1", "pl.s2", "pl.s6", "pl.s3", "pl.s4", "pl.s5"],
   gold: ["pl.g0", "pl.g1", "pl.g2", "pl.g3"],
   setu_sathi: ["pl.t0", "pl.t1", "pl.t2"],
 };

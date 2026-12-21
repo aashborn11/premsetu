@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, HeartHandshake, Inbox, Send, Heart, CircleSlash, ChevronRight } from "lucide-react";
-import { myActivity, type ActivityRow } from "@/lib/data";
+import { Bell, HeartHandshake, Inbox, Send, Heart, CircleSlash, ChevronRight, Eye } from "lucide-react";
+import { myActivity, myViewCount, myViewers, type ActivityRow } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { answerInterestAction, withdrawInterestAction } from "@/app/actions";
 import { getT } from "@/lib/i18n";
@@ -98,7 +98,9 @@ function Item({ r, t, guna }: { r: ActivityRow; t: T; guna?: number }) {
 export default async function ActivityPage() {
   const v = await requireViewer();
   const t = await getT();
-  const rows = v.hasProfile ? await myActivity(v.id) : [];
+  const [rows, viewers, viewCount] = v.hasProfile
+    ? await Promise.all([myActivity(v.id), v.isMember ? myViewers(v.id) : Promise.resolve([]), v.isMember ? Promise.resolve(0) : myViewCount(v.id)])
+    : [[], [], 0];
   // Members with birth details see the Guna Milan score on interest they received, where they decide.
   const gunas = v.isMember
     ? await gunaScores(v.id, rows.filter((r) => kindOf(r).kind === "got").map((r) => r.other_id))
@@ -117,6 +119,32 @@ export default async function ActivityPage() {
             <Bell size={26} className="text-saffron" aria-hidden="true" />{t("ev.title")}
           </h1>
         </div>
+        {/* Who viewed my profile: members see who (last 30 days); others see how many this week. */}
+        {viewers.length > 0 ? (
+          <section className="card p-5 grid gap-3" aria-labelledby="views-h">
+            <h2 id="views-h" className="font-sans tracking-normal font-bold text-base flex items-center gap-2">
+              <Eye size={18} className="text-rose" aria-hidden="true" />{t("pvw.who")}
+            </h2>
+            <ul className="-mx-5 px-5 flex gap-3 overflow-x-auto no-scrollbar pb-1">
+              {viewers.map((c) => (
+                <li key={c.id} className="shrink-0 w-24">
+                  <Link href={`/p/${c.id}`} className="grid justify-items-center gap-1 text-center no-underline text-ink">
+                    <Avatar id={c.id} name={c.name} showPhoto={!!c.photo_shown} size={64} alt="" />
+                    <span className="text-sm font-semibold leading-tight">{c.name}, {c.age}</span>
+                    <span className="text-xs text-muted">{ago(t, c.viewed_at)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : viewCount > 0 ? (
+          <section className="card p-4 flex flex-wrap items-center justify-between gap-3" aria-label={t("pvw.who")}>
+            <p className="flex items-center gap-2 font-semibold">
+              <Eye size={18} className="text-rose shrink-0" aria-hidden="true" />{viewCount === 1 ? t("pvw.count1") : t("pvw.count", { n: viewCount })}
+            </p>
+            <Link href="/membership" className="btn btn-secondary btn-sm min-h-11">{t("pvw.see")}</Link>
+          </section>
+        ) : null}
         {groups.length === 0 ? (
           <div className="card p-5">
             <EmptyState icon={Bell} title={t("ev.empty")}

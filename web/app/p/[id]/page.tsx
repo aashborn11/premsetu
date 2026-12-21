@@ -1,4 +1,5 @@
 import { pricePaise } from "@/lib/plans";
+import { after } from "next/server";
 import { NOTE_KEYS, WA_OPENER_KEYS } from "@/lib/i18n-keys";
 import { PhotoMark } from "@/components/photo-mark";
 import { markText } from "@/lib/watermark";
@@ -10,7 +11,7 @@ import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
-import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft } from "@/lib/data";
+import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { phoneLabel, placeText, rupees, stateLabel } from "@/lib/fields";
 import { ListenButton } from "@/components/listen-button";
@@ -123,6 +124,8 @@ export default async function ProfilePage({ params, searchParams }: {
   const viewer = await currentViewer();
   const view = await viewProfile(viewer, id);
   if (!view) notFound();
+  // "Who viewed my profile": noted after the page is sent; the database decides whether it counts.
+  if (viewer?.hasProfile && viewer.id !== id) after(() => recordView(viewer.id, id));
   const t = await getT();
 
   if (view.kind === "card") {

@@ -3,10 +3,10 @@ import { Ban, ChevronDown, Download, Eye, EyeOff, Globe, HeartHandshake, KeyRoun
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getEmailPrefs, getMyProfile, myBlocks } from "@/lib/data";
+import { getEmailPrefs, getHideViews, getMyProfile, myBlocks } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { AutoSave } from "@/components/auto-save";
-import { emailPrefsAction, photoVisibilityAction, unblockAction } from "@/app/actions";
+import { emailPrefsAction, photoVisibilityAction, unblockAction, viewPrefsAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
 import { PasswordForm } from "./password-form";
@@ -21,9 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("me.account"), robots: { index: false } };
 }
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ photo?: string; email?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ photo?: string; email?: string; views?: string }> }) {
   const v = await requireViewer("/me/account");
-  const [{ photo, email }, blocks, me, mail] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id), getEmailPrefs(v.id)]);
+  const [{ photo, email, views }, blocks, me, mail, hideViews] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id), getEmailPrefs(v.id), getHideViews(v.id)]);
   const vis = me?.photo_visibility ?? "members";
   const [t, lang] = [await getT(), await getLang()];
   const theme = themeFromCookie((await cookies()).get("theme")?.value);
@@ -68,6 +68,23 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <span className="text-sm text-muted">{t("em.onInterestD", { email: v.email })}</span>
               </span>
               <input type="checkbox" role="switch" name="on_interest" defaultChecked={mail.on_interest} className="switch mt-0.5" />
+            </label>
+            <AutoSave label={t("pv.save")} saving={t("common.saving")} />
+          </form>
+        </section>
+      )}
+
+      {me && (
+        <section className="card p-6 grid gap-3" aria-labelledby="views">
+          <h2 id="views" className="font-semibold text-lg scroll-mt-12">{t("pvw.title")}</h2>
+          {views === "saved" && <p className="notice notice-ok" role="status">{t("pv.saved")}</p>}
+          <form action={viewPrefsAction} className="grid gap-3">
+            <label className="flex gap-4 items-start justify-between cursor-pointer rounded-2xl bg-page p-4">
+              <span className="grid gap-0.5 order-first">
+                <span className="font-semibold">{t("pvw.show")}</span>
+                <span className="text-sm text-muted">{t("pvw.showD")}</span>
+              </span>
+              <input type="checkbox" role="switch" name="show_views" defaultChecked={!hideViews} className="switch mt-0.5" />
             </label>
             <AutoSave label={t("pv.save")} saving={t("common.saving")} />
           </form>

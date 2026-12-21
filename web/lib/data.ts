@@ -944,6 +944,11 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
           from public.astro_usage where user_id = auth.uid() order by day`),
       kundali_readings: await many(`select jsonb_build_object('language', lang, 'written', created_at, 'text', body) as j
           from public.astro_readings where user_id = auth.uid() order by created_at`),
+      profiles_you_viewed: await many(`select jsonb_build_object('profile', v.viewed_id, 'first_name', ${first.replace("%s", "v.viewed_id")},
+          'last_viewed', v.last_at) as j from public.my_views_made() v`),
+      seen_by_others_setting: await one(`select jsonb_build_object('hide_my_views', public.my_hide_views()) as j`),
+      call_back_requests: await many(`select jsonb_build_object('asked', created_at, 'done', done_at) as j
+          from public.callback_requests where user_id = auth.uid() order by created_at`),
       not_included: "Reports you filed are kept by our team for safety and are not in this file. Ask us for them at the contact page.",
     };
   });
@@ -982,4 +987,41 @@ export async function adminCallbacks(uid: string): Promise<CallbackRow[]> {
 
 export async function adminCallbackDone(uid: string, id: string) {
   await asUser(uid, (q) => q(`select public.admin_callback_done($1)`, [id]));
+}
+
+// ── Who viewed my profile ───────────────────────────────────────────────────
+/** Notes that `viewer` opened `viewed`'s profile. The database decides whether it counts (live profiles,
+ *  no block, not the team, not someone who turned it off). Never throws: a page view must not fail on it. */
+export async function recordView(viewer: string, viewed: string) {
+  try {
+    await asService((q) => q(`select public.record_view($1, $2)`, [viewer, viewed]));
+  } catch (e) {
+    console.error("[views] could not record:", (e as Error).message);
+  }
+}
+
+export type ViewerCard = Card & { viewed_at: string };
+
+/** Members: who viewed me in the last 30 days, as cards, newest first. Empty for others. */
+export async function myViewers(uid: string): Promise<ViewerCard[]> {
+  return asUser(uid, (q) => q<ViewerCard>(
+    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
+            c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown, v.last_at::text as viewed_at
+       from public.my_viewers() v join public.profile_cards c on c.id = v.viewer_id
+      order by v.last_at desc`));
+}
+
+/** How many people viewed me this week. */
+export async function myViewCount(uid: string): Promise<number> {
+  const [r] = await asUser(uid, (q) => q<{ n: number }>(`select public.my_view_count() as n`));
+  return r?.n ?? 0;
+}
+
+export async function getHideViews(uid: string): Promise<boolean> {
+  const [r] = await asUser(uid, (q) => q<{ h: boolean }>(`select public.my_hide_views() as h`));
+  return r?.h ?? false;
+}
+
+export async function setHideViews(uid: string, hide: boolean) {
+  await asUser(uid, (q) => q(`select public.set_hide_views($1)`, [hide]));
 }

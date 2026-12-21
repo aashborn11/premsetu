@@ -135,6 +135,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 329 (table rights).** Supabase gives the API roles every right on new tables by default and relies on row security alone. Now visitors have rights only on the public cards view; nobody can TRUNCATE (which skips row security), add triggers or foreign keys; members cannot write the admin list, the audit log or payments at all. New tables start without TRUNCATE/TRIGGER/REFERENCES too. Tests in `tests/db/round329.test.mjs`.
 
+- **Round 334 (who viewed my profile).** Views live in a table nobody can read or write through the API. Only the server records them, and the database checks both profiles are live, there is no block either way, the viewer is not on the team and has not turned views off. Members read who viewed them (30 days) through a checked function; others get only a weekly count. Turning it off deletes the person's past visits and hides their own list. Rows older than 90 days are removed. Included in the data download. Tests in `tests/db/round334.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

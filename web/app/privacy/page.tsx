@@ -93,6 +93,9 @@ export default function Page() {
             week, or in the last two weeks).</li>
           <li><strong>Photo marks:</strong> when a member opens someone&apos;s photo, their own PremSetu ID (for example
             PS10234) shows faintly across it. If a screenshot turns up outside PremSetu, we can see whose screen it came from.</li>
+          <li><strong>Profile views:</strong> when you open a live profile, members can see that you looked, for 30 days
+            (others see only how many people looked). You can turn this off in Account; then your visits are not noted and
+            the ones already noted are removed, and you will not see who viewed you either. Our team&apos;s visits are never noted.</li>
           <li><strong>Your phone number</strong> is shown only to someone you have matched with (both of you said yes).</li>
           <li><strong>Your email address, date of birth, preferences, shortlist, blocks and reports</strong> are never
             shown to other users.</li>

@@ -15,7 +15,7 @@ import { changePassword, deleteAccount, demoSignIn, requestPasswordReset, resetP
 import { sendMail } from "@/lib/mail";
 import { buildExistingAccountMail, buildResetMail } from "@/lib/mail-text";
 import {
-  addCallback, adminCallbackDone, adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
+  addCallback, adminCallbackDone, setHideViews, adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, getPrefs, countForPrefs, browse, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
@@ -253,6 +253,14 @@ export async function emailPrefsAction(form: FormData) {
   await setEmailPrefs(v.id, form.get("on_interest") === "on");
   revalidatePath("/me/account");
   redirect("/me/account?email=saved#email");
+}
+
+/** "Let people see that I viewed their profile" on or off. Off also removes the visits already noted. */
+export async function viewPrefsAction(form: FormData) {
+  const v = await requireViewer();
+  await setHideViews(v.id, form.get("show_views") !== "on");
+  revalidatePath("/me/account");
+  redirect("/me/account?views=saved#views");
 }
 
 export async function hideProfileAction() {
