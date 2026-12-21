@@ -1968,3 +1968,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The sign-up and password checklists gain a fifth line, Not an easy one like Password1, which ticks only when the password would pass the server's easy-password check. Same list on both sides (lib/common-password.ts).
 
 - When a parent, sibling, relative or friend runs the profile, My PremSetu says Namaste ji and Looking after Aditi's profile, instead of greeting them by the bride's or groom's name. Browser test 49/49.
+
+- When family runs the profile, the kundali page asks When and where was Aditi born? and is titled Aditi's kundali.

@@ -36,7 +36,10 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
   const reading = k && birth && v.isRegistered && ready ? await savedReading(v.id, readingKey(birth.dob, birth.time, birth.place), lang) : null;
   const left = Math.max(0, dailyLimit(v) - (v.isRegistered ? await askedToday(v.id) : 0));
   let place = birth?.place ?? "";
-  if (!place) place = guessCity((await getMyProfile(v.id))?.city)?.id ?? "";
+  const me = await getMyProfile(v.id);
+  if (!place) place = guessCity(me?.city)?.id ?? "";
+  // A parent or relative running the profile is asked about the bride or groom, not about themselves.
+  const forName = me && me.managed_by !== "self" ? me.full_name.split(" ")[0]! : null;
 
   const dasha = k && birth ? runningDasha(birthUtc(birth.dob, birth.time), k.chart.lon.moon, new Date()) : null;
   const month = (d: Date) => d.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -65,7 +68,7 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
       <div className="container-page max-w-3xl py-6 md:py-10 grid gap-6">
         <div className="grid gap-1">
           <Link href="/me" className="text-sm">{t("common.back")}</Link>
-          <h1 className="text-3xl md:text-4xl font-semibold">{showForm ? t("kd.birthTitle") : t("kd.title")}</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold">{showForm ? (forName ? t("kd.birthTitleFor", { name: forName }) : t("kd.birthTitle")) : forName ? t("kd.titleFor", { name: forName }) : t("kd.title")}</h1>
         </div>
 
         {showForm ? (
