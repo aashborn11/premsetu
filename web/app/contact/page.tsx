@@ -36,7 +36,7 @@ export default async function ContactPage() {
         <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="card p-5 grid gap-1 no-underline text-ink hover:border-rose">
           <span id="c-phone" className="font-semibold flex gap-2 items-center"><Phone size={18} aria-hidden="true" /> {t("ct.phone")}</span>
           <span className="font-medium text-rose">{PHONE}</span>
-          <span className="text-sm text-muted">{BUSINESS.hours}.</span>
+          <span className="text-sm text-muted">{t("reg.helpHours")}.</span>
         </a>
         <section className="card p-5 grid gap-1 sm:col-span-2" aria-labelledby="c-addr">
           <h2 id="c-addr" className="font-semibold flex gap-2 items-center"><MapPin size={18} aria-hidden="true" /> {t("ct.address")}</h2>

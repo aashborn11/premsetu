@@ -2092,3 +2092,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Unit test for the new fit parts (62 pass). Accessibility clean.
 
 - On Activity, interest you sent that has had no answer for 7 days now says "No answer for a week. You can take it back and try others." with a Withdraw button, so it does not use up a slot in silence. Hindi included. Checked with the limit set to 0 (shown, button works), then set back to 7.
+
+- The owner line on About ("PremSetu is run by … sole proprietor, trading as …"), the Email and Phone words, and the office hours on About and Contact now read in Hindi on Hindi pages. The owner's name, address, phone and email stay exactly as they were.

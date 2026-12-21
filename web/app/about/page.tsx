@@ -62,11 +62,11 @@ export default async function AboutPage() {
       <section className="card p-6 grid gap-2" aria-labelledby="who">
         <h2 id="who" className="text-xl font-semibold">{t("ab.who")}</h2>
         <p>
-          PremSetu is run by <strong>{BUSINESS.owner}</strong>, sole proprietor, trading as {BUSINESS.trade}, from{" "}
+          {t("ab.runBy1")} <strong>{BUSINESS.owner}</strong>{t("ab.runBy2", { trade: BUSINESS.trade })}{" "}
           {BUSINESS.address}.
         </p>
         <p>
-          Email <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> · Phone {BUSINESS.phone} ({BUSINESS.hours})
+          {t("ab.email")} <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> · {t("ab.phone")} {BUSINESS.phone} ({t("reg.helpHours")})
         </p>
       </section>
 
