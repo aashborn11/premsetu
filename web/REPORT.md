@@ -2173,3 +2173,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Checked: no raw keys on 52 page views (visitor and member, English and Hindi, folds open); e2e 56; unit 69.
 
 - New e2e check: 11 main pages in English and Hindi, folds open, must show no raw key like "ed.save". e2e 57/57.
+
+- New "Community" box in Browse's More filters (members only, as the community is not on the public card): type part of it, e.g. "Agarwal" or "brah". Case doesn't matter; % and _ are taken literally. Chip, summary and the "Any community (n)" way out of an empty result work like the other filters.
+- Visitors don't see it and it does nothing for them. e2e 58 (new check), axe clean.

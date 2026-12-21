@@ -1071,6 +1071,18 @@ await check('a member sees who viewed their profile; a non-member sees how many;
   for (const p of [priya, r2, a]) await p.browserContext().close();
 });
 
+await check('members can filter by community; visitors cannot see or use it', async () => {
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  const count = async (path) => { await go(p, path); return Number((await text(p)).match(/(\d+) (people|person)/)?.[1] ?? 0); };
+  const all = await count('/browse');
+  const some = await count('/browse?community=brah');
+  assert(some >= 1 && some < all, `community filter: ${some} of ${all}`);
+  await go(anon, '/browse?community=brah');
+  assert(!(await anon.$('#community')), 'visitors must not see the community filter');
+  await p.browserContext().close();
+});
+
 await check('no raw translation keys show on main pages, in English or Hindi', async () => {
   const dict = await readFile(new URL('../../lib/i18n-dict.ts', import.meta.url), 'utf8');
   const keys = [...new Set([...dict.matchAll(/^  "([a-zA-Z0-9_]+\.[a-zA-Z0-9_.]+)":/gm)].map((m) => m[1]))];
