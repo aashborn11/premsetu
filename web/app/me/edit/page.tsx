@@ -39,7 +39,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
     <div className="container-narrow max-w-3xl py-8 md:py-10 grid gap-6">
       <div className="grid gap-2">
         <Link href="/me" className="text-sm">{t("common.back")}</Link>
-        <h1 className="text-4xl font-semibold">{welcome ? t("ed.welcome") : t("ed.title")}</h1>
+        <h1 className="text-4xl font-semibold">{welcome ? t("ed.welcome") : p.managed_by !== "self" ? t("ed.titleFor", { name: p.full_name.split(" ")[0]! }) : t("ed.title")}</h1>
         {p.status === "approved" && (
           <p className="text-muted">{t("ed.live")}</p>
         )}

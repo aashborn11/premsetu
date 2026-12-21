@@ -127,8 +127,8 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
         {text("annualIncomeLakh", t("ed.income"), { mode: "numeric", ph: "8", hint: t("ed.incomeHint") })}
       </Section>
 
-      <Section title={t("ed.aboutYou")} empty={t("ed.notSet")} summary={v.about ?? ""} open={openIf(["about"])}>
-        <label htmlFor="about" className="sr-only">{t("ed.aboutYou")}</label>
+      <Section title={self ? t("ed.aboutYou") : t("ed.aboutFor", { name: (v.fullName ?? "").split(" ")[0] ?? "" })} empty={t("ed.notSet")} summary={v.about ?? ""} open={openIf(["about"])}>
+        <label htmlFor="about" className="sr-only">{self ? t("ed.aboutYou") : t("ed.aboutFor", { name: (v.fullName ?? "").split(" ")[0] ?? "" })}</label>
         <textarea id="about" name="about" className="input" maxLength={1200} defaultValue={v.about ?? ""} {...inv("about")}
           placeholder={t("ed.aboutPh")} onInput={(e) => checkAbout(e.currentTarget.value)} />
         {/* Tap to start a sentence: a blank box is the hardest part for many people. */}

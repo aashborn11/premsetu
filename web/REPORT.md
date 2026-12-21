@@ -1994,3 +1994,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The payment webhook refuses bodies over 64 KB before reading them.
 
 - The About box offers four sentence starters to tap (I live with…, At work I…, On weekends I like to…, I am looking for someone who…); when family runs the profile they read Our family is…, At work, they…, and so on. Hindi starters are gender-neutral. A tap counts as typing, so the unsaved-changes warning and the contact check still work.
+
+- When family runs the profile, the edit page reads Edit Aditi's profile and the About section About Aditi.
