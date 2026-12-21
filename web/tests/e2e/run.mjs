@@ -259,6 +259,16 @@ await check('prompts: contact details refused; an answer shows on the profile', 
   assert(cards[0].includes('Morning chai') && !cards[1].includes('Morning chai'), 'preview shows the prompt to the wrong people');
   assert(t.includes('once the team approves'), 'draft preview does not say it is not in lists yet');
 });
+await check('registration fee (₹99, test gateway) comes before review', async () => {
+  await go(kavya, '/me');
+  assert((await text(kavya)).includes('Pay ₹99 once to go live'), 'no registration step');
+  await go(kavya, '/membership');
+  await clickButton(kavya, 'Pay ₹99 and register');
+  await until(kavya, () => location.pathname.startsWith('/pay/mock/'), { timeout: 15000 });
+  await clickButton(kavya, 'Pay (test)');
+  await until(kavya, () => location.pathname === '/me', { timeout: 15000 });
+  assert((await text(kavya)).includes('Registration done'), 'registration not confirmed');
+});
 await check('profile goes to review', async () => {
   await go(kavya, '/me');
   await clickButton(kavya, 'Send for review').catch(async (e) => {
@@ -367,11 +377,12 @@ await check('"only my matches": the photo disappears for other members, the prof
 await check('pay with the test gateway → member', async () => {
   await go(kavya, '/membership');
   await kavya.screenshot({ path: 'shots/05-membership.png', fullPage: true });
-  await clickButton(kavya, 'Pay ₹499 and become a member');
+  await clickButton(kavya, 'Choose Silver');
   await until(kavya, () => location.pathname.startsWith('/pay/mock/'), { timeout: 15000 });
   await clickButton(kavya, 'Pay (test)');
   await until(kavya, () => location.pathname === '/me', { timeout: 15000 });
-  assert((await text(kavya)).includes('Membership never expires'), 'not a member');
+  await go(kavya, '/membership');
+  assert((await text(kavya)).includes('Silver until'), 'not a member');
 });
 
 // ── Interest → match → phone numbers ──────────────────────────────────────

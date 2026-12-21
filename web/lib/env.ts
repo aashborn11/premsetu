@@ -15,6 +15,15 @@ const schema = z.object({
   // "none": no gateway; members pay by UPI directly (UPI_ID must be set).
   PAYMENT_PROVIDER: z.enum(["mock", "cashfree", "none"]).default("mock"),
   MEMBERSHIP_PRICE_PAISE: z.coerce.number().int().positive().default(49900),
+  // Registration fee and plan prices, in paise. Registration ₹99 is the owner's figure; the three plan
+  // prices are placeholders until the owner sets them here (Silver reuses the old membership price).
+  REGISTRATION_PRICE_PAISE: z.coerce.number().int().positive().default(9900),
+  SILVER_PRICE_PAISE: z.coerce.number().int().positive().default(49900),
+  GOLD_PRICE_PAISE: z.coerce.number().int().positive().default(99900),
+  SETU_SATHI_PRICE_PAISE: z.coerce.number().int().positive().default(249900),
+  // The astrology guide (AI baba). Without a key the page shows "coming soon" and no request leaves the server.
+  ANTHROPIC_API_KEY: z.string().optional(),
+  ASTRO_MODEL: z.string().optional(),
   CASHFREE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   CASHFREE_APP_ID: z.string().optional(),
   CASHFREE_SECRET_KEY: z.string().optional(),

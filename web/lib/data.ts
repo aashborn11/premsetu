@@ -21,6 +21,11 @@ export type Viewer = {
   firstName: string | null;
   /** Their own main photo's address (through /api/photo), or null when they have none. */
   photo: string | null;
+  /** Paid the registration fee (or joined before it existed). */
+  isRegistered: boolean;
+  /** Current plan and when it ends; null for no plan or membership from before plans. */
+  plan: "silver" | "gold" | "setu_sathi" | null;
+  planUntil: string | null;
 };
 
 export type Profile = {
@@ -84,6 +89,8 @@ export type Card = {
   rel?: "sent" | "received" | "matched" | null;
   /** Their pending interest to the viewer, so a card can answer it in one tap (Browse and the shortlist). */
   rcv_id?: string | null;
+  /** On Gold or Setu Sathi: shown first, with a small mark. */
+  featured?: boolean;
 };
 
 const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth,
@@ -91,9 +98,13 @@ const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, 
 
 export async function getViewer(user: { id: string; email: string }): Promise<Viewer> {
   return asUser(user.id, async (q) => {
-    const [row] = await q<{ is_member: boolean; seeking: Gender; status: Status; full_name: string; admin: boolean; photo_path: string | null; updated_at: Date | string }>(
-      `select p.is_member, p.seeking, p.status, p.full_name, p.photo_path, p.updated_at, public.is_admin() as admin
-         from public.profiles p where p.id = auth.uid()`,
+    const [row] = await q<{ is_member: boolean; seeking: Gender; status: Status; full_name: string; admin: boolean; photo_path: string | null; updated_at: Date | string;
+      registered: boolean; plan: Viewer["plan"]; plan_until: string | null }>(
+      `select public.is_member() as is_member, p.seeking, p.status, p.full_name, p.photo_path, p.updated_at, public.is_admin() as admin,
+              public.is_registered() as registered,
+              case when m.plan_until > now() then m.plan end as plan,
+              case when m.plan_until > now() then m.plan_until::text end as plan_until
+         from public.profiles p left join public.memberships m on m.user_id = p.id where p.id = auth.uid()`,
     );
     const [adm] = row ? [{ admin: row.admin }] : await q<{ admin: boolean }>("select public.is_admin() as admin");
     if (row) await q("select public.touch_active()"); // date only, at most one write a day
@@ -107,6 +118,9 @@ export async function getViewer(user: { id: string; email: string }): Promise<Vi
       status: row?.status ?? null,
       firstName: row ? row.full_name.split(" ")[0]! : null,
       photo: row?.photo_path ? `/api/photo/${user.id}?v=${new Date(row.updated_at).getTime() || 0}` : null,
+      isRegistered: row?.registered ?? false,
+      plan: row?.plan ?? null,
+      planUntil: row?.plan_until ?? null,
     };
   });
 }
@@ -281,8 +295,8 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     ? (f.sort === "age" ? `p.date_of_birth desc, p.id`
       // Most recently active first (members only: active_days is null for anyone else, and older than 14 days).
       : f.sort === "active" ? `public.active_days(p.id) asc nulls last, p.updated_at desc, p.id`
-      : `p.updated_at desc, p.id`)
-    : (f.sort === "age" ? `c.age, c.id` : `c.id`);
+      : `public.is_featured(p.id) desc, p.updated_at desc, p.id`)
+    : (f.sort === "age" ? `c.age, c.id` : `public.is_featured(c.id) desc, c.id`);
   params.push(PAGE_SIZE, (f.page - 1) * PAGE_SIZE);
   const lim = `limit $${params.length - 1} offset $${params.length}`;
 
@@ -291,7 +305,7 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
               p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
-              public.active_days(p.id) as active_days, p.prompts -> 0 as quote,
+              public.active_days(p.id) as active_days, p.prompts -> 0 as quote, public.is_featured(p.id) as featured,
               (select case when i.status = 'accepted' then 'matched'
                       when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
                       when i.status = 'pending' then 'received' end
@@ -303,7 +317,7 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
         order by ${order} ${lim}`
-    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches,
+    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches, public.is_featured(c.id) as featured,
               ${viewer ? `(select case when i.status = 'accepted' then 'matched'
                       when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
                       when i.status = 'pending' then 'received' end
@@ -635,17 +649,17 @@ export async function reportProfile(uid: string, reportedId: string, reason: str
 }
 
 // ── Payments (server only) ──────────────────────────────────────────────────
-export async function recordOrder(uid: string, provider: string, orderId: string, amountPaise: number) {
+export async function recordOrder(uid: string, provider: string, orderId: string, amountPaise: number, product: string) {
   await asService((q) =>
-    q(`insert into public.payments (user_id, provider, provider_order_id, amount_paise) values ($1, $2, $3, $4)`,
-      [uid, provider, orderId, amountPaise]),
+    q(`insert into public.payments (user_id, provider, provider_order_id, amount_paise, product) values ($1, $2, $3, $4, $5)`,
+      [uid, provider, orderId, amountPaise, product]),
   );
 }
 
 export async function getOrder(orderId: string) {
   return asService(async (q) => {
-    const [o] = await q<{ user_id: string | null; amount_paise: number; status: string; provider: string }>(
-      `select user_id, amount_paise, status, provider from public.payments where provider_order_id = $1`, [orderId]);
+    const [o] = await q<{ user_id: string | null; amount_paise: number; status: string; provider: string; product: string }>(
+      `select user_id, amount_paise, status, provider, product from public.payments where provider_order_id = $1`, [orderId]);
     return o ?? null;
   });
 }
@@ -674,14 +688,16 @@ export async function myUpiClaim(uid: string): Promise<UpiClaim | null> {
  * Records "I paid, here is my UTR". Server-written, like every payment row; the amount is the
  * server's price, never the browser's. Grants nothing: an admin confirms it after checking the bank.
  */
-export async function recordUpiClaim(uid: string, orderId: string, amountPaise: number, utr: string):
+export async function recordUpiClaim(uid: string, orderId: string, amountPaise: number, utr: string, product: string):
   Promise<"ok" | "used" | "waiting" | "member"> {
   return asService(async (q) => {
-    const [p] = await q<{ is_member: boolean }>(`select is_member from public.profiles where id = $1`, [uid]);
-    if (!p || p.is_member) return "member";
+    const [p] = await q<{ ok: boolean; registered: boolean }>(
+      `select true as ok, public.is_registered($1) as registered from public.profiles where id = $1`, [uid]);
+    // Nothing to pay for: no profile, or the registration fee again.
+    if (!p || (product === "registration" && p.registered)) return "member";
     try {
-      await q(`insert into public.payments (user_id, provider, provider_order_id, amount_paise, utr, claimed_at)
-               values ($1, 'upi', $2, $3, $4, now())`, [uid, orderId, amountPaise, utr]);
+      await q(`insert into public.payments (user_id, provider, provider_order_id, amount_paise, utr, claimed_at, product)
+               values ($1, 'upi', $2, $3, $4, now(), $5)`, [uid, orderId, amountPaise, utr, product]);
       return "ok";
     } catch (e) {
       const c = (e as { constraint?: string }).constraint;

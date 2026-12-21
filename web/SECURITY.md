@@ -32,6 +32,11 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Payment webhook checks the gateway signature on the raw body with a constant-time compare.
   - The repository is public, so the demo's fallback login secret is public too. On the demo this changes nothing (anyone can already tap a sample account, including the sample admin), and real mode refuses to start without its own SESSION_SECRET.
 
+- **Round 224: registration fee and plans**
+  - Prices are decided on the server from the product name; the browser never sends an amount. A gateway result grants anything only when its signature checks out and the amount matches the order.
+  - What a payment bought is recorded by the server and granted only inside the database (`complete_payment`). Members cannot write their own plan, end date or registration (tested). A repeated webhook grants nothing twice (tested).
+  - A draft cannot be sent for review before the registration fee, even by calling the database directly (tested). Plans run out on their end date (tested); interest a day follows the plan (20 or 40), enforced by the database.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

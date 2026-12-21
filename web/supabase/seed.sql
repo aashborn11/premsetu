@@ -91,3 +91,8 @@ update public.profiles set prompts = '[{"q":"values","a":"Honesty, patience, and
   where id = '00000000-0000-4000-8000-000000001001';
 update public.profiles set prompts = '[{"q":"family","a":"A big joint family in Jaipur. Festivals at our house mean thirty people and one kitchen."}]'::jsonb
   where id = '00000000-0000-4000-8000-000000001002';
+
+-- Plans (Dec 21): every sample profile has paid the registration fee.
+insert into public.memberships (user_id, registered_at)
+select id, now() from public.profiles
+on conflict (user_id) do update set registered_at = coalesce(public.memberships.registered_at, excluded.registered_at);

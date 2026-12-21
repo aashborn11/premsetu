@@ -9,7 +9,8 @@ export const BUSINESS = {
   hours: "Monday to Saturday, 10 am to 6 pm",
   site: "premsetu.ulki.in",
   courts: "Meerut, Uttar Pradesh",
-  /** Shown in the legal pages; the live price comes from MEMBERSHIP_PRICE_PAISE. Keep the two the same. */
+  /** Shown in the legal pages; the live prices come from REGISTRATION_PRICE_PAISE and the plan prices. Keep them the same. */
   price: "₹499",
-  legalUpdated: "17 December 2026",
+  registration: "₹99",
+  legalUpdated: "21 December 2026",
 } as const;

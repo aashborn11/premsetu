@@ -58,8 +58,8 @@ const button = (href: string, label: string) =>
 /** To the member, when their payment is confirmed (UPI after the team's check). Always sent: it is about their purchase. */
 export function buildMemberMail(to: string, site: string): Mail {
   const link = `${site.replace(/\/$/, "")}/browse`;
-  const en = ["Your PremSetu membership is now on.", "You can see full profiles and photos, send interest, and see the phone number of anyone you match with. It never expires."];
-  const hi = ["आपकी PremSetu सदस्यता अब चालू है।", "अब आप पूरी प्रोफ़ाइल और फ़ोटो देख सकते हैं, रुचि भेज सकते हैं, और जिनसे मैच हो उनका फ़ोन नंबर देख सकते हैं। यह कभी ख़त्म नहीं होती।"];
+  const en = ["Your PremSetu membership is now on.", "You can see full profiles and photos, send interest, and see the phone number of anyone you match with, until your plan ends."];
+  const hi = ["आपकी PremSetu सदस्यता अब चालू है।", "अब आप पूरी प्रोफ़ाइल और फ़ोटो देख सकते हैं, रुचि भेज सकते हैं, और जिनसे मैच हो उनका फ़ोन नंबर देख सकते हैं, जब तक आपका प्लान चलता है।"];
   const text = [...en, link, "", ...hi].join("\n");
   const html = shell(`${en.map((l) => para(l)).join("\n")}
 ${button(link, "Browse profiles")}

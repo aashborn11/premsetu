@@ -21,6 +21,8 @@ import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
 import { Toran, Diya } from "@/components/festive";
 import { ago } from "@/lib/ago";
+import { pricePaise } from "@/lib/plans";
+import { rupees } from "@/lib/fields";
 
 // One-tap age ranges for a first preference (the same as the quick ranges on the preferences page).
 const QUICK_AGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
@@ -90,8 +92,8 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
   );
 }
 
-export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string }> }) {
-  const [{ paid, blocked, reset }, v] = await Promise.all([searchParams, requireViewer()]);
+export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string }> }) {
+  const [{ paid, blocked, reset, registered }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
@@ -128,6 +130,11 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       : promptCount < 3 ? [{ href: "/me/edit#prompts-h", icon: MessageSquareQuote, text: t("tip.morePrompts") }] : []),
     ...(p.photo_path && extraPaths.length === 0 ? [{ href: "/me/edit#more-h", icon: Camera, text: t("tip.photos") }] : []),
   ];
+
+  // Going live: the one-time registration fee first, then "send for review".
+  const review = v.isRegistered
+    ? <form action={submitForReviewAction}><SubmitButton pending={t("common.sending")}>{t("me.send")}</SubmitButton></form>
+    : <Link href="/membership#registration" className="btn btn-primary btn-wrap">{t("me.regNeeded", { price: rupees(pricePaise("registration")) })}</Link>;
 
   const status = {
     draft: missing.length
@@ -171,7 +178,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       body: p.status !== "draft" ? t("nx.profileDone") : missing.length ? t("nx.profileLeft", { n: TOTAL_FIELDS - missing.length, total: TOTAL_FIELDS }) : t("me.st.readyBody"),
       action: p.status === "draft" ? (missing.length
         ? <Link href="/me/edit" className="btn btn-primary btn-wrap">{t("me.completeCta")}</Link>
-        : <form action={submitForReviewAction}><SubmitButton pending={t("common.sending")}>{t("me.send")}</SubmitButton></form>) : undefined,
+        : review) : undefined,
     },
     {
       title: t("nx.prefs"),
@@ -318,7 +325,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         <Diya size={34} />
         <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
       </div>
-      {paid && p.is_member && (
+      {registered && v.isRegistered && <p className="notice notice-ok" role="status">{t("me.registered")}</p>}
+      {paid && v.isMember && (
         <p className="notice notice-ok" role="status">
           {t("me.paid")}{" "}
           <Link href="/browse" className="font-semibold">{t("me.startBrowsing")}</Link>
@@ -390,7 +398,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             )}
             <div className="flex flex-wrap gap-2">
               {p.status === "draft" && missing.length === 0 && !fresh && (
-                <form action={submitForReviewAction}><SubmitButton pending={t("common.sending")}>{t("me.send")}</SubmitButton></form>
+                review
               )}
               {p.status === "draft" && missing.length > 0 && !fresh && (
                 <Link href="/me/edit" className="btn btn-primary">{t("me.completeCta")}</Link>
@@ -469,7 +477,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         </div>
 
         <aside className="grid gap-4 lg:col-start-2">
-          {!p.is_member && (
+          {!v.isMember && (
             <div className="card p-5 grid gap-3 bg-blush !border-rose/30">
               <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
               <p className="text-muted">{t("me.memberPitch")}</p>
@@ -480,9 +488,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             <div className="px-3 pt-3 pb-2">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-sans tracking-normal font-bold text-base">{t("me.accountBox")}</h2>
-                {p.is_member && (
-                  <span className="badge badge-ok" title={t("me.since", { date: new Date(p.member_since!).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" }) })}>
-                    {t("me.member")}
+                {v.isMember && (
+                  <span className="badge badge-ok" title={p.member_since ? t("me.since", { date: new Date(p.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" }) }) : undefined}>
+                    {v.plan ? t(`pl.${v.plan}`) : t("me.member")}
                   </span>
                 )}
               </div>

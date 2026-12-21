@@ -21,6 +21,7 @@ import {
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { clientIp, takeRate } from "@/lib/rate";
+import { isProduct, pricePaise } from "@/lib/plans";
 import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
@@ -218,6 +219,8 @@ export async function removePhotoAction() {
 
 export async function submitForReviewAction() {
   const v = await requireViewer();
+  // The registration fee comes first (the database refuses the review otherwise).
+  if (!v.isRegistered) redirect("/membership#registration");
   const p = await getMyProfile(v.id);
   if (!p || missingFields(p).length) redirect("/me/edit?incomplete=1");
   await setMyStatus(v.id, "pending_review");
@@ -391,14 +394,16 @@ export async function reportAction(_: FormState, fd: FormData): Promise<FormStat
 }
 
 // ── Membership ──────────────────────────────────────────────────────────────
-export async function startCheckoutAction() {
+export async function startCheckoutAction(fd: FormData) {
   const v = await currentViewer();
   if (!v) redirect("/login?next=/membership");
-  if (v.isMember) redirect("/me");
-  if (!gatewayEnabled()) redirect("/membership");
+  const product = fd.get("product");
+  if (!isProduct(product)) redirect("/membership");
+  if (product === "registration" && v.isRegistered) redirect("/me");
+  if (!gatewayEnabled()) redirect(`/membership?pick=${product}#upi`);
   const p = await getMyProfile(v.id);
-  if (!p?.phone) redirect("/me/edit");
-  const url = await startMembershipCheckout({ id: v.id, name: p.full_name, email: v.email, phone: p.phone });
+  if (!p?.phone) redirect("/me/edit?need=phone#phone");
+  const url = await startMembershipCheckout({ id: v.id, name: p.full_name, email: v.email, phone: p.phone }, product);
   redirect(url);
 }
 
@@ -407,12 +412,13 @@ export async function claimUpiAction(_: FormState, fd: FormData): Promise<FormSt
   const v = await currentViewer();
   if (!v) redirect("/login?next=/membership");
   if (!env().UPI_ID) return out({ errors: { utr: "Something went wrong. Reload the page." } });
-  if (v.isMember) return out({ errors: { utr: "You are already a member." } });
+  const product = fd.get("product");
+  if (!isProduct(product)) return out({ errors: { utr: "Something went wrong. Reload the page." } });
   if (!(await takeRate("upiClaim", v.id))) return out({ errors: { utr: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const utr = cleanUtr(String(fd.get("utr") ?? ""));
   if (!utr) return out({ errors: { utr: "The UTR is the 12-digit number in your UPI app (UTR or UPI Ref No.)." }, values: values(fd) });
-  const amount = env().MEMBERSHIP_PRICE_PAISE;
-  const r = await recordUpiClaim(v.id, `ps_${randomUUID().replace(/-/g, "")}`, amount, utr);
+  const amount = pricePaise(product);
+  const r = await recordUpiClaim(v.id, `ps_${randomUUID().replace(/-/g, "")}`, amount, utr, product);
   if (r === "used") return out({ errors: { utr: "This UTR has already been sent. If you think that is wrong, write to us." }, values: values(fd) });
   if (r === "waiting") return out({ errors: { utr: "Your earlier payment is still being checked. Please wait for it." } });
   if (r === "member") return out({ errors: { utr: "You are already a member." } });

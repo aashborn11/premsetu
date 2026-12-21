@@ -87,12 +87,14 @@ export default function Page() {
 
       <PolicySection title="5. Membership and payment">
         <ul>
-          <li>Creating a profile, browsing cards and answering interest are free. Membership is a <strong>one-time
-            payment</strong> (currently {BUSINESS.price}, inclusive of applicable taxes) shown on the{" "}
-            <Link href="/membership">Membership</Link> page at the time of purchase. There is no subscription and no
-            automatic renewal.</li>
-          <li>Membership lasts for as long as your account exists and PremSetu operates. It is personal to the profile
-            it was bought for and cannot be transferred.</li>
+          <li>Creating a draft profile and browsing cards are free. A profile goes live after a one-time{" "}
+            <strong>registration fee</strong> (currently {BUSINESS.registration}) and our check. Membership comes with a{" "}
+            <strong>plan</strong>: Silver (3 months), Gold (6 months) or Setu Sathi (12 months), at the prices shown on the{" "}
+            <Link href="/membership">Membership</Link> page at the time of purchase, inclusive of applicable taxes.
+            Nothing renews automatically.</li>
+          <li>A plan lasts until the end date shown on the Membership page; buying again adds the time to what is left.
+            Members who paid before plans existed keep their membership. Membership is personal to the profile it was
+            bought for and cannot be transferred.</li>
           <li><strong>Paying through the payment gateway.</strong> Payments by UPI, card or net banking on the gateway
             page are processed by Cashfree Payments India Private Limited, a payment aggregator authorised by the Reserve
             Bank of India. We never see or store your card, UPI PIN or bank login. Membership starts when the gateway

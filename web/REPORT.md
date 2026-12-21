@@ -1814,3 +1814,10 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 223: security, part 2
 - Tested every private page and route signed out, as a non-member and as a member (see SECURITY.md). No leaks found.
 - Noted: add SESSION_SECRET in Vercel before real members.
+
+## Round 224: registration fee and plans
+- Registration ₹99 (one time) before a profile can go for review. My PremSetu shows "Pay ₹99 once to go live".
+- Three plans on the membership page, swipeable on phones: Silver (3 months), Gold (6 months, shown first with a Featured mark, 40 interests a day), Setu Sathi (12 months, a helper from the team). Prices are placeholders the owner sets in Vercel: SILVER_PRICE_PAISE, GOLD_PRICE_PAISE, SETU_SATHI_PRICE_PAISE (now ₹499, ₹999, ₹2,499).
+- Database: memberships table, plan end dates, registration gate, plan-aware interest limit; 3 new database tests. UPI payments carry which product they are for.
+- Wording: "free profile" and "never expires" removed everywhere, including terms, refund policy and the member email.
+- Phone header fits 360px screens again (the new bell pushed the menu off).

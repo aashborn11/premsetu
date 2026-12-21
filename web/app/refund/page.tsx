@@ -15,10 +15,12 @@ export default function Page() {
     >
       <PolicySection title="1. What you buy">
         <p>
-          PremSetu membership is a <strong>one-time payment</strong> (currently {BUSINESS.price}, inclusive of applicable
-          taxes; the amount shown on the <Link href="/membership">Membership</Link> page at the time of payment applies).
-          It lets you see full approved profiles and photos, send interest, and see the phone number of anyone you match
-          with. It never expires and never renews. There is no subscription.
+          There are two kinds of payment, each paid once. The <strong>registration fee</strong> (currently {BUSINESS.registration})
+          lets your profile go live after our check. A <strong>plan</strong> (Silver for 3 months, Gold for 6 months or Setu Sathi
+          for 12 months) lets you see full approved profiles and photos, send interest, and see the phone number of anyone you
+          match with, until the plan ends. Prices include applicable taxes; the amount shown on the
+          <Link href="/membership"> Membership</Link> page at the time of payment applies. Plans never renew by themselves:
+          nothing is charged again unless you choose to buy again.
         </p>
         <p>You can pay in either of two ways:</p>
         <ul>
@@ -83,7 +85,7 @@ export default function Page() {
 
       <PolicySection title="6. Cancellation">
         <p>
-          There is nothing to cancel: membership is a single payment and never renews. You can hide your profile or delete
+          There is nothing to cancel: each payment is made once and nothing renews by itself. You can hide your profile or delete
           your account at any time under <strong>My PremSetu → Account and privacy</strong>. Deleting your account does
           not by itself give a refund (see section 3).
         </p>

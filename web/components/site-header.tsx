@@ -66,7 +66,7 @@ export async function SiteHeader() {
   );
   // Activity: everything that happened with your interests. A dot when someone is waiting for your answer.
   const bell = v?.hasProfile ? (
-    <Link href="/me/activity" className="btn btn-quiet relative px-2.5! text-ink" aria-label={waiting > 0 ? `${t("ev.open")}, ${t("ev.new", { n: waiting })}` : t("ev.open")}>
+    <Link href="/me/activity" className="btn btn-quiet relative px-2! text-ink" aria-label={waiting > 0 ? `${t("ev.open")}, ${t("ev.new", { n: waiting })}` : t("ev.open")}>
       <Bell size={20} aria-hidden="true" />
       {waiting > 0 && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-rose ring-2 ring-surface" aria-hidden="true" />}
     </Link>
@@ -80,7 +80,7 @@ export async function SiteHeader() {
 
   return (
     <header data-signed-in={v ? "1" : "0"} style={{ viewTransitionName: "site-header" }} className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
-      <div className="container-page flex h-[4.25rem] items-center gap-4">
+      <div className="container-page flex h-[4.25rem] items-center gap-2 sm:gap-4">
         <Link href="/" aria-label={t("a11y.home")} className="no-underline text-ink shrink-0">
           <Logo />
         </Link>
@@ -93,7 +93,7 @@ export async function SiteHeader() {
           {bell}
           <MenuCloser />
           <details data-menu className="relative group">
-            <summary className="btn btn-secondary list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
+            <summary className="btn btn-secondary px-3.5 list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
               <Menu size={20} aria-hidden="true" />
             </summary>
             <div className="absolute right-0 mt-2 w-72 card p-3 grid gap-2 shadow-[var(--shadow-lift)] animate-rise [&_a]:no-underline">

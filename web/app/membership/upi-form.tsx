@@ -5,12 +5,13 @@ import { claimUpiAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { translator, type Lang } from "@/lib/i18n-dict";
 
-export function UpiForm({ lang }: { lang: Lang }) {
+export function UpiForm({ lang, product }: { lang: Lang; product: string }) {
   const t = translator(lang);
   const [s, action] = useActionState<FormState, FormData>(claimUpiAction, {});
   if (s.ok) return <p className="notice notice-ok" role="status">{s.message}</p>;
   return (
     <form action={action} className="grid gap-3">
+      <input type="hidden" name="product" value={product} />
       <div className="field">
         <label htmlFor="utr">{t("mem.utr")}</label>
         <input

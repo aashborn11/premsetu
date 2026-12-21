@@ -7,6 +7,7 @@ import { completeOrder, getOrder, markOrderFailed, recordOrder } from "../data";
 import { createCashfreeProvider } from "./cashfree";
 import { createMockProvider } from "./mock";
 import type { PaymentProvider, VerifiedPayment } from "./types";
+import { pricePaise, type Product } from "../plans";
 
 const g = globalThis as unknown as { __psPay?: PaymentProvider };
 
@@ -40,11 +41,11 @@ export function cashfree() {
   return p.name === "cashfree" ? (p as ReturnType<typeof createCashfreeProvider>) : null;
 }
 
-/** The price is decided here, on the server. The browser never sends an amount. */
-export async function startMembershipCheckout(customer: { id: string; name: string; email: string; phone: string }) {
-  const amountPaise = env().MEMBERSHIP_PRICE_PAISE;
+/** The price is decided here, on the server, from the product. The browser never sends an amount. */
+export async function startMembershipCheckout(customer: { id: string; name: string; email: string; phone: string }, product: Product) {
+  const amountPaise = pricePaise(product);
   const orderId = `ps_${randomUUID().replace(/-/g, "")}`;
-  await recordOrder(customer.id, payments().name, orderId, amountPaise);
+  await recordOrder(customer.id, payments().name, orderId, amountPaise, product);
   const { checkoutUrl } = await payments().createOrder({ orderId, amountPaise, customer });
   return checkoutUrl;
 }
@@ -64,6 +65,7 @@ export async function applyVerifiedPayment(v: VerifiedPayment): Promise<string |
   if (v.status !== "paid") return null;
   if (v.amountPaise !== order.amount_paise || v.currency !== "INR") return null;
   const uid = await completeOrder(v.orderId);
-  if (uid) after(() => notifyMemberSafely(uid));
+  // The "you are a member" mail is for plans; the registration fee only lets the profile go for review.
+  if (uid && order.product !== "registration") after(() => notifyMemberSafely(uid));
   return uid;
 }

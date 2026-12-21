@@ -32,14 +32,14 @@ export default async function MockPayPage({ params }: { params: Promise<{ orderI
     const verified = payments().verifyWebhook(body, headers);
     if (!verified) throw new Error("The test webhook was rejected.");
     await applyVerifiedPayment(verified);
-    redirect(result === "paid" ? "/me?paid=1" : "/membership?status=failed");
+    redirect(result === "paid" ? (order!.product === "registration" ? "/me?registered=1" : "/me?paid=1") : "/membership?status=failed");
   }
 
   return (
     <div className="container-narrow max-w-md py-14 grid gap-6">
       <p className="notice notice-warn">Test payment page. No money moves. In production this is Cashfree&apos;s page.</p>
       <div className="card p-6 grid gap-4 text-center">
-        <p className="text-muted">PremSetu membership</p>
+        <p className="text-muted">PremSetu · {({ registration: "Registration", silver: "Silver plan", gold: "Gold plan", setu_sathi: "Setu Sathi plan" } as Record<string, string>)[order.product] ?? "Membership"}</p>
         <p className="text-5xl font-bold">{rupees(order.amount_paise)}</p>
         <form action={finish} className="grid gap-2">
           <SubmitButton name="result" value="paid" pending="Paying…">Pay (test)</SubmitButton>

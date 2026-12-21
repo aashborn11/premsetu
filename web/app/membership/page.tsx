@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Toran } from "@/components/festive";
 import Link from "next/link";
-import { BadgeCheck, Check, ChevronDown, Lock, ReceiptText, RefreshCcwDot, ShieldCheck, X } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Crown, Gem, HandHeart, ReceiptText, ShieldCheck, Sparkles, X } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { env } from "@/lib/env";
 import { rupees } from "@/lib/fields";
@@ -10,8 +10,10 @@ import { startCheckoutAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { getLang, getT } from "@/lib/i18n";
 import { gatewayEnabled } from "@/lib/payments";
-import { getMyProfile, myUpiClaim } from "@/lib/data";
+import { myUpiClaim } from "@/lib/data";
 import { upiLink, upiNote } from "@/lib/upi";
+import { PLANS, PLAN_IDS, isProduct, pricePaise, type PlanId, type Product } from "@/lib/plans";
+import type { Key, T } from "@/lib/i18n-dict";
 import QRCode from "qrcode";
 import { UpiForm } from "./upi-form";
 
@@ -21,55 +23,61 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
+const FEATURES: Record<PlanId, Key[]> = {
+  silver: ["pl.s1", "pl.s2", "pl.s3", "pl.s4", "pl.s5"],
+  gold: ["pl.g0", "pl.g1", "pl.g2", "pl.g3"],
+  setu_sathi: ["pl.t0", "pl.t1", "pl.t2"],
+};
+const ICON = { silver: Gem, gold: Crown, setu_sathi: HandHeart } as const;
+// Silver, gold and a warm maroon: each card has its own colour so the three read apart at a glance.
+const TONE: Record<PlanId, { ring: string; chip: string; head: string }> = {
+  silver: { ring: "border-line-strong", chip: "bg-surface text-ink", head: "bg-gradient-to-br from-[#eef0f3] to-[#dfe3e8] dark:from-[#2c2a2a] dark:to-[#222]" },
+  gold: { ring: "border-saffron", chip: "bg-surface text-saffron-ink", head: "bg-gradient-to-br from-[#fcefd6] to-[#f3d79f] dark:from-[#3a2c17] dark:to-[#2b2112]" },
+  setu_sathi: { ring: "border-rose", chip: "bg-surface text-rose-ink", head: "bg-gradient-to-br from-[#f9e6e3] to-[#efc6c4] dark:from-[#3a1f22] dark:to-[#2a1719]" },
+};
 
-export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const [{ status }, v, t, lang] = await Promise.all([searchParams, currentViewer(), getT(), getLang()]);
-  const ROWS: [string, boolean][] = [[t("mem.m1"), false], [t("mem.m2"), false], [t("mem.m3"), false], [t("mem.f1"), true], [t("mem.f3"), true]];
-  const MEMBER = [t("mem.m1"), t("mem.m2"), t("mem.m3")];
-  const price = rupees(env().MEMBERSHIP_PRICE_PAISE);
+function Tick({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex gap-2.5 items-start">
+      <span className="grid place-items-center size-5 mt-0.5 shrink-0 rounded-full bg-ok text-white" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>
+      <span>{children}</span>
+    </li>
+  );
+}
+
+function PayButton({ product, label, primary, gateway, signedIn }: { product: Product; label: string; primary: boolean; gateway: boolean; signedIn: boolean }) {
+  const cls = `btn ${primary ? "btn-primary" : "btn-secondary"} btn-lg btn-wrap w-full`;
+  if (!signedIn) return <Link href="/register" className={cls}>{label}</Link>;
+  if (!gateway) return <Link href={`/membership?pick=${product}#upi`} className={cls}>{label}</Link>;
+  return (
+    <form action={startCheckoutAction}>
+      <input type="hidden" name="product" value={product} />
+      <SubmitButton className={cls}>{label}</SubmitButton>
+    </form>
+  );
+}
+
+function when(iso: string, lang: string) {
+  return new Date(iso).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ status?: string; pick?: string }> }) {
+  const [{ status, pick: rawPick }, v, t, lang] = await Promise.all([searchParams, currentViewer(), getT(), getLang()]);
   const mock = env().PAYMENT_PROVIDER === "mock";
   const gateway = gatewayEnabled();
+  const registered = !!v?.isRegistered;
+  const signedIn = !!v?.hasProfile;
+  // What the UPI section is for: the plan they tapped, else registration first, else Gold.
+  const pick: Product = isProduct(rawPick) && !(rawPick === "registration" && registered) ? rawPick : registered ? "gold" : "registration";
   const upiId = env().UPI_ID;
-  const showUpi = !!upiId && !!v && !v.isMember;
-  const claim = showUpi ? await myUpiClaim(v.id) : null;
-  const link = showUpi ? upiLink({ upiId: upiId!, payee: env().UPI_PAYEE, amountPaise: env().MEMBERSHIP_PRICE_PAISE, note: upiNote(v.id) }) : "";
+  const showUpi = !!upiId && signedIn;
+  const claim = showUpi ? await myUpiClaim(v!.id) : null;
+  const price = (p: Product) => rupees(pricePaise(p));
+  const link = showUpi ? upiLink({ upiId: upiId!, payee: env().UPI_PAYEE, amountPaise: pricePaise(pick), note: upiNote(v!.id) }) : "";
   const qr = showUpi
     ? `data:image/svg+xml;base64,${Buffer.from(await QRCode.toString(link, { type: "svg", margin: 2, errorCorrectionLevel: "M" })).toString("base64")}`
     : "";
-
-  // Members get a confirmation, not a sales page: when it started, what it gives, where to go next.
-  if (v?.isMember) {
-    const me = v.hasProfile ? await getMyProfile(v.id) : null;
-    const since = me?.member_since
-      ? new Date(me.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" })
-      : null;
-    return (
-      <div className="bg-glow">
-        <div className="container-narrow max-w-xl py-12 md:py-16 grid gap-6 justify-items-center text-center">
-          <span className="grid place-items-center size-20 rounded-full bg-brand text-white shadow-glow motion-safe:animate-rise">
-            <BadgeCheck size={40} aria-hidden="true" />
-          </span>
-          <div className="grid gap-2">
-            <p className="eyebrow">{t("mem.eyebrow")}</p>
-            <h1 className="text-4xl md:text-5xl font-semibold">{t("mem.youAre")}</h1>
-            {since && <p className="text-lg text-muted">{t("me.since", { date: since })}</p>}
-          </div>
-          <ul className="card p-5 sm:p-6 grid gap-3 w-full text-left">
-            {MEMBER.map((x) => (
-              <li key={x} className="flex gap-3 items-center">
-                <span className="grid place-items-center size-7 shrink-0 rounded-full bg-rose-soft text-rose"><Check size={15} aria-hidden="true" /></span>{x}
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/browse" className="btn btn-primary btn-lg">{t("nav.browse")}</Link>
-            <Link href="/me#matches-h" className="btn btn-secondary btn-lg">{t("mem.toMatches")}</Link>
-          </div>
-          <p className="text-sm text-muted"><Link href="/refund">{t("footer.refund")}</Link></p>
-        </div>
-      </div>
-    );
-  }
+  const planName = (p: PlanId) => t(`pl.${p}` as Key);
 
   const upiBody = showUpi && (
     <>
@@ -82,16 +90,24 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
               {t("mem.upiRefused", { utr: claim.utr, note: claim.review_note ? `${claim.review_note.replace(/[.\s]*$/, "")}.` : t("mem.upiRefusedDefault") })}
             </p>
           )}
+          {/* Which payment this is: a tap switches the amount and the code. */}
+          <nav aria-label={t("pl.payFor")} className="flex flex-wrap gap-2">
+            {(registered ? PLAN_IDS : (["registration", ...PLAN_IDS] as Product[])).map((p) => (
+              <Link key={p} href={`/membership?pick=${p}#upi`} scroll={false} aria-current={p === pick ? "true" : undefined}
+                className={`chip no-underline ${p === pick ? "!border-rose bg-rose-soft text-rose-ink" : "text-ink"}`}>
+                {p === "registration" ? t("pl.regTitle") : planName(p)} · {price(p)}
+              </Link>
+            ))}
+          </nav>
           <div className="grid gap-5 sm:grid-cols-[auto_1fr] items-start">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qr} alt={t("mem.upiQrAlt", { price, upi: upiId! })} width={200} height={200} className="rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)] justify-self-center" />
+            <img src={qr} alt={t("mem.upiQrAlt", { price: price(pick), upi: upiId! })} width={200} height={200} className="rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)] justify-self-center" />
             <div className="grid gap-3 content-start">
-              <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">1</span><span className="min-w-0 [overflow-wrap:anywhere]">{t("mem.upiStep1", { price, upi: upiId! })}</span></p>
-              {/* Label above value: a long UPI ID gets the full width instead of breaking into pieces. */}
+              <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">1</span><span className="min-w-0 [overflow-wrap:anywhere]">{t("mem.upiStep1", { price: price(pick), upi: upiId! })}</span></p>
               <dl className="grid gap-3 rounded-2xl bg-sunken p-4">
                 <div className="grid gap-1">
                   <dt className="text-sm text-muted">{t("mem.upiId")}</dt>
-                  <dd className="flex flex-wrap items-center gap-x-3 gap-y-2"><span className="min-w-0 font-bold select-all [overflow-wrap:anywhere]">{upiId!.split("@")[0]}<wbr />{upiId!.includes("@") ? "@" + upiId!.split("@").slice(1).join("@") : ""}</span><span className="shrink-0"><CopyButton text={upiId!} label={t("common.copy")} done={t("common.copied")} /></span></dd>
+                  <dd className="flex flex-wrap items-center gap-x-3 gap-y-2"><span className="min-w-0 font-bold select-all [overflow-wrap:anywhere]">{upiId}</span><span className="shrink-0"><CopyButton text={upiId!} label={t("common.copy")} done={t("common.copied")} /></span></dd>
                 </div>
                 <div className="grid gap-1">
                   <dt className="text-sm text-muted">{t("mem.upiPayee")}</dt>
@@ -103,7 +119,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
           </div>
           <div className="grid gap-2">
             <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">2</span><span>{t("mem.upiStep2")}</span></p>
-            <UpiForm lang={lang} />
+            <UpiForm lang={lang} product={pick} />
           </div>
         </>
       )}
@@ -113,130 +129,128 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
 
   return (
     <div className="bg-glow">
-    <Toran id="mem-toran" className="opacity-80" />
-    <div className="container-page pt-6 pb-10 md:pt-8 md:pb-14 grid gap-10">
-      <div className="grid gap-4 max-w-2xl mx-auto text-center justify-items-center">
-        <p className="eyebrow">{t("mem.eyebrow")}</p>
-        <h1 className="text-4xl md:text-5xl font-semibold">{t("mem.title", { price })}</h1>
-        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
-          <li className="flex items-center gap-1.5"><RefreshCcwDot size={16} className="text-rose" aria-hidden="true" />{t("mem.m4")}</li>
-          <li className="flex items-center gap-1.5"><ShieldCheck size={16} className="text-rose" aria-hidden="true" />{t("mem.trust2")}</li>
-          <li><a href="#how-pay" className="flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 hover:decoration-rose"><ReceiptText size={16} className="text-rose" aria-hidden="true" />{t("mem.trust3")}</a></li>
-        </ul>
-      </div>
-
-      {status === "failed" && <p className="notice notice-bad" role="alert">{t("mem.failed")}</p>}
-      {status === "pending" && <p className="notice notice-warn" role="status">{t("mem.pending")}</p>}
-
-      <div className="grid gap-6 md:grid-cols-2 items-stretch max-w-4xl w-full mx-auto">
-        {/* Free or member, side by side: what you can do now, and what a member adds (a lock instead of a list to read). */}
-        <section className="card p-5 md:p-6 grid gap-3 content-start" aria-labelledby="free">
-          <h2 id="free" className="text-xl font-semibold">{t("mem.compare")}</h2>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left">
-                <th scope="col"><span className="sr-only">{t("mem.compare")}</span></th>
-                <th scope="col" className="w-16 pb-2 text-center font-semibold text-muted">{t("mem.free")}<span className="block font-display text-base text-ink">₹0</span></th>
-                <th scope="col" className="w-20 pb-2 text-center font-semibold text-rose">{t("mem.member")}<span className="block font-display text-base">{price}</span></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line border-t border-line">
-              {ROWS.map(([label, free]) => (
-                <tr key={label}>
-                  <th scope="row" className="py-3 pr-2 text-left font-medium text-ink">{label}</th>
-                  <td className="text-center">
-                    {free
-                      ? <span className="inline-grid place-items-center size-7 rounded-full bg-sunken text-ink"><Check size={15} strokeWidth={3} aria-hidden="true" /><span className="sr-only">{t("mem.included")}</span></span>
-                      : <span className="inline-grid place-items-center size-7 rounded-full text-muted/70"><Lock size={15} aria-hidden="true" /><span className="sr-only">{t("mem.locked")}</span></span>}
-                  </td>
-                  <td className="text-center">
-                    <span className="inline-grid place-items-center size-7 rounded-full bg-rose text-white"><Check size={15} strokeWidth={3} aria-hidden="true" /><span className="sr-only">{t("mem.included")}</span></span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-        {/* Phones: the paid plan (and its pay button) comes first; side by side from tablet up. */}
-        <div className="rounded-[22px] border-2 border-rose shadow-[var(--shadow-lift)] order-first md:order-none">
-        <section className="h-full rounded-[20px] bg-surface p-7 grid gap-5 content-start" aria-labelledby="member">
-          <div className="grid gap-1">
-            <h2 id="member" className="text-2xl font-semibold flex items-center gap-2">{t("mem.member")}<BadgeCheck size={22} className="text-rose" aria-hidden="true" /></h2>
-            <p><span className="font-display text-4xl font-semibold">{price}</span> <span className="text-muted font-semibold">{t("home.once")}</span></p>
-          </div>
-          <ul className="grid gap-3">
-            {MEMBER.map((t) => <li key={t} className="flex gap-3 items-center font-medium"><span className="grid place-items-center size-6 shrink-0 rounded-full bg-rose-soft text-rose" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>{t}</li>)}
-          </ul>
-          {v?.isMember ? (
-            <p className="notice notice-ok">{t("mem.youAre")} <Link href="/browse">{t("nav.browse")}</Link></p>
-          ) : v && gateway ? (
-            <form action={startCheckoutAction} className="grid gap-2">
-              <SubmitButton className="btn btn-primary btn-lg btn-wrap w-full" pending={t("mem.opening")}>{t("mem.pay", { price })}</SubmitButton>
-              <p className="hint">
-                {mock
-                  ? t("mem.test")
-                  : `${t("mem.cashfree")} ${t("mem.instant")}`}
-              </p>
-            </form>
-          ) : v ? (
-            <a href="#upi" className="btn btn-primary btn-lg btn-wrap w-full">{t("mem.upiTitle")}</a>
-          ) : (
-            <div className="grid gap-2">
-              <Link href="/register" className="btn btn-primary btn-lg btn-wrap w-full">{t("mem.createFirst")}</Link>
-              <p className="hint">{t("mem.haveOne")} <Link href="/login?next=/membership">{t("nav.login")}</Link></p>
-            </div>
+      <Toran id="mem-toran" className="opacity-80" />
+      <div className="container-page pt-6 pb-10 md:pt-8 md:pb-14 grid gap-8">
+        <div className="grid gap-3 max-w-2xl mx-auto text-center justify-items-center">
+          <p className="eyebrow">{t("mem.eyebrow")}</p>
+          <h1 className="text-4xl md:text-5xl font-semibold">{t("pl.title")}</h1>
+          {v?.isMember && (
+            <p className="badge badge-ok text-sm">
+              <BadgeCheck size={15} aria-hidden="true" />
+              {v.plan && v.planUntil ? t("pl.current", { plan: planName(v.plan), date: when(v.planUntil, lang) }) : t("pl.currentOld")}
+            </p>
           )}
-        </section>
+          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
+            <li className="flex items-center gap-1.5"><ShieldCheck size={16} className="text-rose" aria-hidden="true" />{t("mem.trust2")}</li>
+            <li><a href="#how-pay" className="flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 hover:decoration-rose"><ReceiptText size={16} className="text-rose" aria-hidden="true" />{t("mem.trust3")}</a></li>
+          </ul>
         </div>
-      </div>
 
-      {showUpi && (gateway && !claim ? (
-        // With a card or UPI checkout above, paying by hand is the rare path: folded, so the page is one card and one button.
-        // Same shape as the "how paying works" fold below it, so the two read as a pair.
-        <details id="upi" className="max-w-2xl w-full mx-auto scroll-mt-2 group rounded-2xl border border-line bg-surface">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-            <span id="upi-title">{t("mem.upiOr")}</span>
-            <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <div className="grid gap-6 px-5 pb-5">
-            {upiBody}
-          </div>
-        </details>
-      ) : (
-        <section id="upi" className="card p-6 md:p-8 grid gap-6 max-w-4xl w-full mx-auto scroll-mt-2" aria-labelledby="upi-title">
-          <h2 id="upi-title" className="text-2xl font-semibold">{gateway ? t("mem.upiOr") : t("mem.upiTitle")}</h2>
-          {upiBody}
-        </section>
-      ))}
+        {status === "failed" && <p className="notice notice-bad max-w-2xl mx-auto" role="alert">{t("mem.failed")}</p>}
+        {status === "pending" && <p className="notice notice-warn max-w-2xl mx-auto" role="status">{t("mem.pending")}</p>}
 
-      <details id="how-pay" className="max-w-2xl w-full mx-auto scroll-mt-28 group rounded-2xl border border-line bg-surface text-sm">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 font-semibold [&::-webkit-details-marker]:hidden">
-          {t("mem.aboutTitle")}
-          <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
-        </summary>
-        <div className="grid gap-4 px-5 pb-4 text-muted">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {([["mem.refYes", ["mem.refYes1", "mem.refYes2", "mem.refYes3", "mem.refYes4"], true], ["mem.refNo", ["mem.refNo1", "mem.refNo2", "mem.refNo3"], false]] as const).map(([head, items, yes]) => (
-              <div key={head} className="grid gap-2 content-start">
-                <p className="font-semibold text-ink">{t(head)}</p>
-                <ul className="grid gap-1.5">
-                  {items.map((k) => (
-                    <li key={k} className="flex gap-2 items-start">
-                      <span className={`grid place-items-center size-5 shrink-0 rounded-full mt-px ${yes ? "bg-ok text-white" : "bg-sunken text-muted"}`} aria-hidden="true">
-                        {yes ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}
-                      </span>
-                      <span className="text-ink">{t(k)}</span>
-                    </li>
-                  ))}
-                </ul>
+        {/* Step 1: the one-time registration fee. Once paid it shrinks to a tick. */}
+        {registered ? (
+          <p id="registration" className="flex items-center justify-center gap-2 font-semibold text-ok"><BadgeCheck size={18} aria-hidden="true" />{t("pl.regDone")}</p>
+        ) : (
+          <section id="registration" aria-labelledby="reg-h" className="scroll-mt-24 max-w-xl w-full mx-auto rounded-[22px] border-2 border-rose bg-surface p-6 shadow-[var(--shadow-lift)] grid gap-4">
+            <div className="flex items-end justify-between gap-3">
+              <div className="grid gap-0.5">
+                <p className="text-sm font-bold text-rose-ink">{t("pl.regFirst", { price: price("registration") })}</p>
+                <h2 id="reg-h" className="text-2xl font-semibold">{t("pl.regTitle")}</h2>
               </div>
-            ))}
-          </div>
-          <p>{t("mem.about1")}</p>
-          <p>{t("mem.about2a")} <Link href="/refund">{t("mem.about2b")}</Link> {t("mem.about2c")}</p>
+              <p className="text-right leading-none"><span className="font-display text-4xl font-semibold">{price("registration")}</span><br /><span className="text-sm text-muted">{t("pl.regOnce")}</span></p>
+            </div>
+            <ul className="grid gap-2">
+              {(["pl.reg1", "pl.reg2", "pl.reg3", "pl.reg4"] as Key[]).map((k) => <Tick key={k}>{t(k)}</Tick>)}
+            </ul>
+            <PayButton product="registration" label={signedIn ? t("pl.payReg", { price: price("registration") }) : t("nav.create")} primary gateway={gateway} signedIn={signedIn} />
+          </section>
+        )}
+
+        {/* The three plans: one swipe row on phones, side by side on wider screens. */}
+        <ul className="snap-row [grid-auto-columns:84%] md:grid md:grid-cols-3 md:overflow-visible md:[grid-auto-flow:row] gap-4 max-w-5xl w-full mx-auto pb-2">
+          {PLAN_IDS.map((id) => {
+            const Icon = ICON[id];
+            const tone = TONE[id];
+            const top = id === "gold";
+            const mine = v?.plan === id;
+            return (
+              <li key={id} className={`snap-center rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid content-start ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
+                <div className={`${tone.head} px-5 pt-5 pb-4 grid gap-1 relative`}>
+                  {top && <span className="absolute top-4 right-4 badge bg-saffron-ink text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
+                  <span className={`grid place-items-center size-11 rounded-full ${tone.chip}`}><Icon size={22} aria-hidden="true" /></span>
+                  <h2 className="text-2xl font-semibold mt-1">{planName(id)}</h2>
+                  <p><span className="font-display text-4xl font-semibold">{price(id)}</span> <span className="text-muted font-semibold">/ {t("pl.months", { n: PLANS[id].months })}</span></p>
+                </div>
+                <div className="p-5 grid gap-4 content-start">
+                  <ul className="grid gap-2 text-[0.95rem]">
+                    {FEATURES[id].map((k) => <Tick key={k}>{t(k)}</Tick>)}
+                  </ul>
+                  {!registered && signedIn ? (
+                    <a href="#registration" className="btn btn-secondary btn-lg w-full">{t("pl.needReg")}</a>
+                  ) : (
+                    <PayButton product={id} label={mine ? t("pl.renew", { plan: planName(id) }) : t("pl.choose", { plan: planName(id) })}
+                      primary={top} gateway={gateway} signedIn={signedIn} />
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-center text-sm text-muted -mt-4 max-w-2xl mx-auto">
+          {t("pl.planNote")} {gateway && (mock ? t("mem.test") : t("mem.cashfree"))}
+        </p>
+
+        {showUpi && (gateway && !claim ? (
+          <details id="upi" open={!!rawPick} className="max-w-2xl w-full mx-auto scroll-mt-24 group rounded-2xl border border-line bg-surface">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              <span id="upi-title">{t("mem.upiOr")}</span>
+              <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="grid gap-6 px-5 pb-5">{upiBody}</div>
+          </details>
+        ) : (
+          <section id="upi" className="card p-6 md:p-8 grid gap-6 max-w-3xl w-full mx-auto scroll-mt-24" aria-labelledby="upi-title">
+            <h2 id="upi-title" className="text-2xl font-semibold">{gateway ? t("mem.upiOr") : t("mem.upiTitle")}</h2>
+            {upiBody}
+          </section>
+        ))}
+
+        <RefundFold t={t} />
+      </div>
+    </div>
+  );
+}
+
+function RefundFold({ t }: { t: T }) {
+  return (
+    <details id="how-pay" className="max-w-2xl w-full mx-auto scroll-mt-28 group rounded-2xl border border-line bg-surface text-sm">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 font-semibold [&::-webkit-details-marker]:hidden">
+        {t("mem.aboutTitle")}
+        <ChevronDown size={18} className="text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="grid gap-4 px-5 pb-4 text-muted">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {([["mem.refYes", ["mem.refYes1", "mem.refYes2", "mem.refYes3", "mem.refYes4"], true], ["mem.refNo", ["mem.refNo1", "mem.refNo2", "mem.refNo3"], false]] as const).map(([head, items, yes]) => (
+            <div key={head} className="grid gap-2 content-start">
+              <p className="font-semibold text-ink">{t(head)}</p>
+              <ul className="grid gap-1.5">
+                {items.map((k) => (
+                  <li key={k} className="flex gap-2 items-start">
+                    <span className={`grid place-items-center size-5 shrink-0 rounded-full mt-px ${yes ? "bg-ok text-white" : "bg-sunken text-muted"}`} aria-hidden="true">
+                      {yes ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}
+                    </span>
+                    <span className="text-ink">{t(k)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-      </details>
-    </div>
-    </div>
+        <p>{t("mem.about1")}</p>
+        <p>{t("mem.about2a")} <Link href="/refund">{t("mem.about2b")}</Link> {t("mem.about2c")}</p>
+      </div>
+    </details>
   );
 }
