@@ -142,13 +142,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       // Browse's manglik filter shows only "not manglik", a little narrower than the saved "leave out manglik".
       manglik: viewer?.isMember && prefs.no_manglik ? "no" : "",
       minHeight: viewer?.isMember && prefs.min_height ? String(prefs.min_height) : "",
+      community: viewer?.isMember && prefs.community ? prefs.community : "",
     };
     const q = new URLSearchParams();
     for (const [k, val] of Object.entries({ ...raw, ...set })) if (val && k !== "page") q.set(k, val);
     const href = `/browse?${q}`;
     const same = f.minAge === prefs.age_min && f.maxAge === prefs.age_max && (f.religion ?? "") === set.religion &&
       (f.state ?? "") === set.state && (!viewer?.isMember || ((f.marital ?? "") === set.marital &&
-        (f.manglik ?? "") === set.manglik && (f.minHeight ? String(f.minHeight) : "") === set.minHeight));
+        (f.manglik ?? "") === set.manglik && (f.minHeight ? String(f.minHeight) : "") === set.minHeight && (f.community ?? "") === set.community));
     if (!same) quick.push({ label: t("browse.qPrefs"), href, prefs: true });
   }
   if (myState && !f.state) quick.push({ label: t("browse.qState", { s: stateLabel(lang, myState) }), href: add({ state: myState }) });

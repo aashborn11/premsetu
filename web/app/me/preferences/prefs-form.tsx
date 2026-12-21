@@ -15,7 +15,7 @@ const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 const PRESETS: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 
 export type PrefsDefaults = { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[];
-  noManglik: boolean; minHeight: number | null };
+  noManglik: boolean; minHeight: number | null; community: string };
 
 export function PrefsForm({ d, fit, isMember, lang, strings }: { d: PrefsDefaults; fit: number; isMember: boolean; lang: Lang; strings: Partial<Record<Key, string>> }) {
   const t = trKeys<Key>(strings);
@@ -148,6 +148,10 @@ export function PrefsForm({ d, fit, isMember, lang, strings }: { d: PrefsDefault
             <option value="">{t("browse.any")}</option>
             {[150, 155, 160, 165, 170, 175, 180].map((h) => <option key={h} value={h}>{heightText(t, h, false)}</option>)}
           </select>
+        </div>
+        <div className="field max-w-xs">
+          <label htmlFor="community">{t("browse.community")}</label>
+          <input id="community" name="community" className="input" defaultValue={d.community} placeholder={t("browse.communityPh")} maxLength={40} autoComplete="off" />
         </div>
       </fieldset>
 

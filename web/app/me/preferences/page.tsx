@@ -19,10 +19,10 @@ export default async function PreferencesPage() {
   const d = {
     ageMin: p?.age_min ?? 21, ageMax: p?.age_max ?? 35,
     religions: p?.religions ?? [], states: p?.states ?? [], marital: p?.marital ?? [],
-    noManglik: p?.no_manglik ?? false, minHeight: p?.min_height ?? null,
+    noManglik: p?.no_manglik ?? false, minHeight: p?.min_height ?? null, community: p?.community ?? "",
   };
   const fit = await countForPrefs(v, { age_min: d.ageMin, age_max: d.ageMax, religions: d.religions, states: d.states, marital: d.marital,
-    no_manglik: d.noManglik, min_height: d.minHeight });
+    no_manglik: d.noManglik, min_height: d.minHeight, community: d.community || null });
   return (
     <div className="container-narrow max-w-3xl py-10 grid gap-6">
       <div className="grid gap-2">

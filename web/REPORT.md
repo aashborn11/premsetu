@@ -2176,3 +2176,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - New "Community" box in Browse's More filters (members only, as the community is not on the public card): type part of it, e.g. "Agarwal" or "brah". Case doesn't matter; % and _ are taken literally. Chip, summary and the "Any community (n)" way out of an empty result work like the other filters.
 - Visitors don't see it and it does nothing for them. e2e 58 (new check), axe clean.
+
+- Preferences has a "Community" box (e.g. Agarwal). It narrows Suggested for you and the live "N people fit" count, travels with the "My preferences" chip on Browse, and shows in "how this profile fits" on a profile (members only, like the other extra preferences). The one-tap preference actions keep it as saved.
+- New column partner_prefs.community (migration ...017). Unit 70, DB 140, e2e 58, axe clean.

@@ -311,7 +311,7 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     if (f.diet) { params.push(f.diet); where.push(`p.diet = $${params.length}::public.diet`); }
     if (f.tongue) { params.push(f.tongue); where.push(`lower(p.mother_tongue) = lower($${params.length})`); }
     // Community is free text ("Agarwal", "Agrawal Baniya"): a part of it matches; % and _ are taken literally.
-    if (f.community) { params.push(`%${f.community.replace(/[\\%_]/g, (m) => `\\${m}`)}%`); where.push(`p.community ilike $${params.length}`); }
+    if (f.community) { params.push(likePart(f.community)); where.push(`p.community ilike $${params.length}`); }
     if (f.manglik) { params.push(f.manglik); where.push(`p.manglik = $${params.length}::public.manglik`); }
     if (f.minHeight) { params.push(f.minHeight); where.push(`p.height_cm >= $${params.length}`); }
   }
@@ -379,34 +379,44 @@ export type Prefs = { age_min: number; age_max: number; religions: string[]; sta
   /** Leave out profiles marked manglik (members only: the public card has no such field). */
   no_manglik?: boolean;
   /** Shortest height wanted, in cm (members only). */
-  min_height?: number | null };
+  min_height?: number | null;
+  /** Part of a community name, e.g. "Agarwal" (members only). */
+  community?: string | null };
 
 export async function getPrefs(uid: string): Promise<Prefs | null> {
   return asUser(uid, async (q) => {
     const [p] = await q<Prefs>(
-      `select age_min, age_max, religions, states, marital::text[] as marital, no_manglik, min_height from public.partner_prefs where id = auth.uid()`);
+      `select age_min, age_max, religions, states, marital::text[] as marital, no_manglik, min_height, community from public.partner_prefs where id = auth.uid()`);
     return p ?? null;
   });
 }
 
 /** Saves preferences. noManglik and minHeight are only changed when given (the one-tap actions leave them as they are). */
 export async function savePrefs(uid: string, p: { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[];
-  noManglik?: boolean; minHeight?: number | null }) {
+  noManglik?: boolean; minHeight?: number | null; community?: string | null }) {
   const setExtras = p.noManglik !== undefined;
   await asUser(uid, (q) => q(
-    `insert into public.partner_prefs (id, age_min, age_max, religions, states, marital, no_manglik, min_height)
-     values (auth.uid(), $1, $2, $3, $4, $5::public.marital_status[], coalesce($6::boolean, false), $7::smallint)
+    `insert into public.partner_prefs (id, age_min, age_max, religions, states, marital, no_manglik, min_height, community)
+     values (auth.uid(), $1, $2, $3, $4, $5::public.marital_status[], coalesce($6::boolean, false), $7::smallint, $9)
      on conflict (id) do update set age_min = excluded.age_min, age_max = excluded.age_max,
        religions = excluded.religions, states = excluded.states, marital = excluded.marital,
        no_manglik = case when $8 then excluded.no_manglik else public.partner_prefs.no_manglik end,
-       min_height = case when $8 then excluded.min_height else public.partner_prefs.min_height end`,
-    [p.ageMin, p.ageMax, p.religions, p.states, p.marital, setExtras ? !!p.noManglik : null, setExtras ? (p.minHeight ?? null) : null, setExtras]));
+       min_height = case when $8 then excluded.min_height else public.partner_prefs.min_height end,
+       community = case when $8 then excluded.community else public.partner_prefs.community end`,
+    [p.ageMin, p.ageMax, p.religions, p.states, p.marital, setExtras ? !!p.noManglik : null, setExtras ? (p.minHeight ?? null) : null, setExtras,
+     setExtras ? (p.community || null) : null]));
 }
 
 /** The member-only preference rules (manglik, height) as SQL, added to `where`. */
 function memberPrefRules(prefs: Prefs, params: unknown[], where: string[]) {
   if (prefs.no_manglik) where.push(`p.manglik is distinct from 'yes'`);
   if (prefs.min_height) { params.push(prefs.min_height); where.push(`p.height_cm >= $${params.length}`); }
+  if (prefs.community) { params.push(likePart(prefs.community)); where.push(`p.community ilike $${params.length}`); }
+}
+
+/** "%text%" for ILIKE, with %, _ and backslash taken literally. */
+function likePart(s: string) {
+  return `%${s.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 }
 
 /** Up to six people who fit my preferences and with whom I have no interest yet. */

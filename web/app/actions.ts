@@ -298,7 +298,7 @@ export async function savePrefsAction(_: FormState, fd: FormData): Promise<FormS
   const parsed = prefsSchema.safeParse({
     ageMin: fd.get("ageMin"), ageMax: fd.get("ageMax"),
     religions: fd.getAll("religions"), states: fd.getAll("states"), marital: fd.getAll("marital"),
-    noManglik: fd.get("noManglik") ?? "0", minHeight: fd.get("minHeight") ?? "",
+    noManglik: fd.get("noManglik") ?? "0", minHeight: fd.get("minHeight") ?? "", community: fd.get("community") ?? "",
   });
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error) });
   await savePrefs(v.id, parsed.data);
@@ -338,12 +338,12 @@ export async function prefsCountAction(fd: FormData): Promise<number | null> {
   const parsed = prefsSchema.safeParse({
     ageMin: fd.get("ageMin"), ageMax: fd.get("ageMax"),
     religions: fd.getAll("religions"), states: fd.getAll("states"), marital: fd.getAll("marital"),
-    noManglik: fd.get("noManglik") ?? "0", minHeight: fd.get("minHeight") ?? "",
+    noManglik: fd.get("noManglik") ?? "0", minHeight: fd.get("minHeight") ?? "", community: fd.get("community") ?? "",
   });
   if (!parsed.success) return null;
   const d = parsed.data;
   return countForPrefs(v, { age_min: d.ageMin, age_max: d.ageMax, religions: d.religions, states: d.states, marital: d.marital,
-    no_manglik: d.noManglik, min_height: d.minHeight });
+    no_manglik: d.noManglik, min_height: d.minHeight, community: d.community });
 }
 
 /** Live result count for the browse filters (signed in or not; RLS bounds it). Read-only. Null keeps the old count. */

@@ -36,3 +36,12 @@ test("preference fit covers manglik and height when the viewer set them", () => 
   assert.deepEqual(prefFit(prefs, them), [{ kind: "age", ok: true }, { kind: "manglik", ok: false }, { kind: "height", ok: false }]);
   assert.deepEqual(prefFit(prefs, { ...them, manglik: "dont_know", height_cm: 165 }).map((f) => f.ok), [true, true, true]);
 });
+
+test("a community preference matches part of the community, any case", () => {
+  const p = { age_min: 20, age_max: 40, religions: [], states: [], marital: [], community: "agar" };
+  const base = { age: 30, religion: "Hindu", state: "Delhi", marital_status: "never_married" };
+  assert.deepEqual(prefFit(p, { ...base, community: "Agarwal Baniya" }).find((f) => f.kind === "community"), { kind: "community", ok: true });
+  assert.deepEqual(prefFit(p, { ...base, community: "Rajput" }).find((f) => f.kind === "community"), { kind: "community", ok: false });
+  assert.deepEqual(prefFit(p, { ...base, community: null }).find((f) => f.kind === "community"), { kind: "community", ok: false });
+  assert.equal(prefFit({ ...p, community: null }, base).some((f) => f.kind === "community"), false);
+});
