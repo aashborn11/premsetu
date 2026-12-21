@@ -112,6 +112,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 307: database helpers no longer answer questions about other people**
   - Found by listing every owner-rights function anyone may call: with Supabase's public API, a visitor could ask "are these two matched?", "did one block the other?", "is this person a paying member, on Gold?", "how many interests did they send today?" about any two profile ids. Now these helpers answer only about the caller (or a pair the caller is in); the server and the PremSetu team still get full answers, so every rule keeps working. New migration 20261231000005_private_helpers.sql, with database tests (77 pass) and all 55 browser checks passing.
 
+- **Round 308: "active this week" stays within what you may see**
+  - The activity helper answered for any profile id, including people who had blocked the asker and profiles not live yet. It now answers only for yourself or a live profile with no block between you (migration 20261231000006). Also fixed a database test that could not have failed (its change was rolled back before the check).
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

@@ -2040,3 +2040,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Security: listing every owner-rights database function that anyone may call showed that is_matched, is_blocked, is_member, is_registered, is_admin, interest_limit and interests_sent_today would answer about any profile id. Through Supabase's public API a visitor could learn who matched or blocked whom, who pays and on which plan, and how many interests someone sent today.
 - Fix (migration 20261231000005_private_helpers.sql): each helper now answers only about the caller, or a pair the caller is part of; the server and admins still get every answer, so all rules work as before.
 - Database tests 77 pass (3 new), browser checks 55 pass, admin counts still right.
+
+- "Active today / this week" could be read for any profile id, even someone who had blocked you or a profile not live yet. Now only for yourself, or a live profile with no block between you (migration 20261231000006_active_days_scope.sql).
+- Fixed the round 302 test for PremSetu IDs: its change was rolled back before the check, so it could not fail. The try and the check now run together.
+- Database tests 78 pass, browser checks 55 pass.

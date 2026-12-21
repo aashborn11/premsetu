@@ -35,3 +35,13 @@ test('the other side of a pair can ask about it too', async () => {
   assert.equal(r.matched, true);
   assert.equal(r.member, false, 'Aditi must not learn Rohan\'s membership');
 });
+
+test('activity is not shown across a block', async () => {
+  // Set-up as the database owner (outside a role, so it is kept between steps).
+  await c.query(`insert into public.activity (id, last_active) values ($1, current_date) on conflict (id) do update set last_active = current_date`, [ADITI]);
+  const seen = await as(c, ROHAN, async () => (await c.query('select public.active_days($1) as d', [ADITI])).rows[0].d);
+  assert.equal(seen, 0);
+  await c.query('insert into public.blocks (blocker_id, blocked_id) values ($1, $2)', [ADITI, ROHAN]);
+  const after = await as(c, ROHAN, async () => (await c.query('select public.active_days($1) as d', [ADITI])).rows[0].d);
+  assert.equal(after, null);
+});

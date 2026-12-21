@@ -21,10 +21,12 @@ test('every profile has its own ID', async () => {
 
 test('a member cannot change their ID, and trying does not send the profile back to review', async () => {
   const before = await as(c, 'service', () => refOf(ROHAN));
-  await as(c, ROHAN, async () => {
-    await c.query('update public.profiles set ref = 77 where id = $1', [ROHAN]);
+  // Each `as` step is rolled back at its end, so the try and the check share one step.
+  const now = await as(c, ROHAN, async () => {
+    const r = await c.query('update public.profiles set ref = 77 where id = $1', [ROHAN]);
+    assert.equal(r.affectedRows ?? r.rowCount ?? 1, 1, 'the update did not reach the row');
+    return refOf(ROHAN);
   });
-  const now = await as(c, 'service', () => refOf(ROHAN));
   assert.equal(now.ref, before.ref);
   assert.equal(now.status, before.status);
 });
