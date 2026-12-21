@@ -1843,3 +1843,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Probed Jyotish Baba from outside the site (other origin, no origin, wrong type, signed out, GET): all refused.
 - A smaller plan can't be bought while a bigger one is running; the page shows "You have {plan}" instead of a button, and the database keeps the bigger plan if an old order is paid later (DB test added).
 - SECURITY.md updated.
+
+- The 12 sample people are redrawn in a painted style: light from one side, soft shading on face, hair and clothes, open almond eyes with a catch-light, full lips and warmer smiles, a blurred background with soft lights.
+- Still illustrations on purpose (the sample people are fictional). Photo-realistic pictures still need an image service: Vercel AI Gateway refused again today (401, nothing billed).
+- Home, login and share-card copies refreshed.
