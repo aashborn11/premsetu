@@ -102,7 +102,11 @@ export type Card = {
 
 // Every column but date_of_birth, which members may not read (see migration 20261231000010): age comes from
 // age_of(), and the exact date from dob_of(), which answers only for yourself (empty for anyone else).
-const PLAIN_COLS = `p.id, p.full_name, p.gender, p.seeking, p.religion, p.community, p.mother_tongue, p.city, p.state, p.education, p.profession, p.annual_income_lakh, p.height_cm, p.marital_status, p.diet, p.family_type, p.manglik, p.about, p.photo_path, p.status, p.is_member, p.member_since, p.consent_at, p.created_at, p.updated_at, p.managed_by, p.photo_visibility, p.prompts, p.ref`;
+const PLAIN_COLS = `p.id, p.full_name, p.gender, p.seeking, p.religion, p.community, p.mother_tongue, p.city, p.state, p.education, p.profession, p.annual_income_lakh, p.height_cm, p.marital_status, p.diet, p.family_type, p.manglik, p.about, p.photo_path, p.status, p.updated_at, p.managed_by, p.photo_visibility, p.prompts, p.ref,
+  coalesce((public.profile_meta(p.id) ->> 'is_member')::boolean, false) as is_member,
+  public.profile_meta(p.id) ->> 'member_since' as member_since,
+  public.profile_meta(p.id) ->> 'consent_at' as consent_at,
+  public.profile_meta(p.id) ->> 'created_at' as created_at`;
 const PROFILE_COLS = `${PLAIN_COLS},
   public.age_of(p.id) as age, coalesce(public.dob_of(p.id)::text, '') as date_of_birth,
   public.photo_visible(p.id) as photo_ok, public.active_days(p.id) as active_days`;
@@ -871,7 +875,7 @@ export async function adminSearch(uid: string, term: string): Promise<AdminHit[]
   return asUser(uid, (q) =>
     q<AdminHit>(
       `select p.id, p.ref, p.full_name, p.gender, public.age_of(p.id) as age, p.city, p.state, p.status,
-              p.is_member, c.phone,
+              public.is_member(p.id) as is_member, c.phone,
               (select count(*)::int from public.reports r where r.reported_id = p.id and r.resolved_at is null) as reports
          from public.profiles p left join public.profile_contacts c on c.id = p.id
         where p.full_name ilike $1 or p.city ilike $1

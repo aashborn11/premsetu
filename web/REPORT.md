@@ -2094,3 +2094,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - On Activity, interest you sent that has had no answer for 7 days now says "No answer for a week. You can take it back and try others." with a Withdraw button, so it does not use up a slot in silence. Hindi included. Checked with the limit set to 0 (shown, button works), then set back to 7.
 
 - The owner line on About ("PremSetu is run by … sole proprietor, trading as …"), the Email and Phone words, and the office hours on About and Contact now read in Hindi on Hindi pages. The owner's name, address, phone and email stay exactly as they were.
+
+- Security and privacy: members could still read whether any live profile is a paying member, since when, and when they joined, straight from the profiles columns through the API (round 307 had only closed the helper function).
+- Fix (migration 20261231000012_profile_meta_private.sql): those four columns are no longer readable by members; profile_meta() gives them to yourself, the server and the team. The site switched to it: dashboard "Member since", admin search "Member" badge and "Download my data" checked and still right.
+- Database tests 87 pass (2 updated to read through the helper, 1 new), browser checks 55 pass. The matching "still open" item in SECURITY.md is closed.

@@ -65,3 +65,16 @@ test('members see age but never the exact date of birth of others; owners still 
     assert.ok(r.age >= 18, 'age of a live profile is public, as on the cards');
   });
 });
+
+test('members cannot read who pays, since when, or when others joined', async () => {
+  for (const col of ['is_member', 'member_since', 'consent_at', 'created_at']) {
+    await as(c, ROHAN, async () => {
+      await assert.rejects(c.query(`select ${col} from public.profiles where id = '00000000-0000-4000-8000-000000002001'`), /permission denied/, col);
+    });
+  }
+  await as(c, ROHAN, async () => {
+    const r = (await c.query(`select public.profile_meta('00000000-0000-4000-8000-000000002001') as other, public.profile_meta($1) ->> 'is_member' as mine`, [ROHAN])).rows[0];
+    assert.equal(r.other, null);
+    assert.equal(r.mine, 'true');
+  });
+});

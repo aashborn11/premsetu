@@ -72,7 +72,9 @@ test('users cannot make themselves members, approve themselves, or change consen
   await as(c, ARJUN, async () => {
     await c.query(`update profiles set is_member = true, member_since = now(), status = 'approved',
                    consent_at = '2000-01-01' where id = $1`, [ARJUN]);
-    const [p] = await rows('select is_member, member_since, status, consent_at from profiles where id = $1', [ARJUN]);
+    // Membership flags and dates are read through profile_meta() (round 326), as the site does.
+    const [p] = await rows(`select (m ->> 'is_member')::boolean as is_member, m ->> 'member_since' as member_since, status, m ->> 'consent_at' as consent_at
+                              from (select status, public.profile_meta(id) as m from profiles where id = $1) x`, [ARJUN]);
     assert.equal(p.is_member, false);
     assert.equal(p.member_since, null);
     assert.equal(p.status, 'approved', 'stays approved (no self-promotion beyond it)');
@@ -132,7 +134,7 @@ test('a new profile always starts as a draft non-member', async () => {
         `insert into profiles (id, full_name, gender, seeking, date_of_birth, status, is_member, consent_at)
          values ('00000000-0000-4000-8000-000000009003', 'New Person', 'female', 'male', '1995-01-01',
                  'approved', true, now())`);
-      const [p] = await rows('select status, is_member from profiles where id = auth.uid()');
+      const [p] = await rows(`select status, (public.profile_meta(id) ->> 'is_member')::boolean as is_member from profiles where id = auth.uid()`);
       assert.equal(p.status, 'draft');
       assert.equal(p.is_member, false);
     });

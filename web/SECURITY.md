@@ -128,11 +128,13 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 313: exact dates of birth are private, as the privacy policy says**
   - Members could read every live profile's exact date of birth through the API (the members' rule returns whole rows). Now no visitor or member can read the date_of_birth column; ages come from a small database helper, and the exact date only for yourself and the team (migration 20261231000010). The site's pages, sort by age, kundali, Guna Milan and "Download my data" all still work. Visitors can no longer read the profiles table at all (they only ever had the public cards). Database tests 86 pass, browser checks 55 pass.
 
+- **Round 326: who pays, and since when, is private**
+  - Round 307 made the is_member() helper private, but members could still read the is_member, member_since, consent_at and created_at columns of every live profile through the API. These columns are now readable only through profile_meta(), which answers for yourself, the server and the team (migration 20261231000012). Dashboard "Member since", admin search, and "Download my data" still show them to the right people. Database tests 87 pass, browser checks 55 pass.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
 - Inline styles are still allowed (`style-src 'unsafe-inline'`); styles cannot run code, so this is low risk.
 - In demo mode only, sign-up still says when an email already has an account. With Supabase (and its "Confirm email" setting on, which is the default), the page gives the same answer for a taken email as for a new one (round 296).
 - **When the Supabase project is set up:** apply every file in `supabase/migrations` in order. Several new ones came on Dec 21 (all named `20261231…`), and four of them close real holes in the Supabase API (rounds 307, 309, 310, 313). Then run `npm run test:db` locally; it checks the same rules.
-- Members can still read a few harmless columns of other live profiles through the API that the site does not show: whether they are a member, since when, and when the profile was made. Low risk (no contact details, no birth date); closing it would need the same column work as round 313.
 - The privacy policy and terms were updated for the kundali, Jyotish Baba (with Anthropic as a processor) and photo marks. They still need a lawyer's review before launch.
