@@ -2195,3 +2195,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Until the AI key is set, the card says this is coming soon.
 - Only the other person's Moon sign, nakshatra, Mangal dosha and the score go to the AI; privacy notice updated.
 - Unit 75, browser checks 60 pass.
+
+- New test lists all 11 route handlers with what guards them; a new route must be added with its reason.
+- Rate limits on biodata and kundali pictures, the payment return check and Open a PremSetu ID.
+- The Guna card button now reads Ask Baba about this match, on one line.
+- Unit 77, browser checks 60 pass.

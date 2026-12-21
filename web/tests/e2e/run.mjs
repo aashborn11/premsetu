@@ -1132,7 +1132,7 @@ await check('Guna Milan card: Baba on this match says coming soon until the AI k
   await go(p, `/p/${ADITI}`);
   const card = await p.$eval('section[aria-labelledby=guna-h]', (e) => e.innerText);
   assert(card.includes('36') && card.includes('coming soon'), 'Guna card should show the score and the coming-soon line');
-  assert(!card.includes('Ask Jyotish Baba'), 'no Baba button without the key');
+  assert(!card.includes('Ask Baba'), 'no Baba button without the key');
   await p.browserContext().close();
 });
 

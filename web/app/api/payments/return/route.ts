@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { applyVerifiedPayment, gatewayEnabled, payments } from "@/lib/payments";
 import { ORDER_ID } from "@/lib/payments/types";
 import { getUser } from "@/lib/auth";
+import { takeRate } from "@/lib/rate";
 
 // Where the gateway sends the browser back. The URL itself proves nothing (anyone
 // can type it), so we ask the gateway directly, with our secret, what happened.
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
   if (order.status === "paid") return NextResponse.redirect(done);
   if (!gatewayEnabled() || order.provider === "upi") return NextResponse.redirect(`${site}/membership`);
 
+  if (!(await takeRate("payReturn", user.id))) return NextResponse.redirect(`${site}/membership?status=pending`);
   let result;
   try {
     result = await payments().fetchOrder(orderId);

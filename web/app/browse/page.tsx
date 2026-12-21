@@ -208,7 +208,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             <button type="submit" className="btn btn-secondary btn-sm min-h-11">{t("ref.go")}</button>
           </form>
         </details>
-        {noid && <p className="notice notice-warn" role="status">{t(noid === "bad" ? "ref.bad" : "ref.none")}</p>}
+        {noid && <p className="notice notice-warn" role="status">{t(noid === "bad" ? "ref.bad" : noid === "busy" ? "err.busy" : "ref.none")}</p>}
         {viewer && !viewer.isMember && (
           <p className="notice notice-info">
             {t("browse.memberA")} <Link href="/membership" className="font-semibold">{t("browse.memberB", { price: rupees(pricePaise("silver")) })}</Link>

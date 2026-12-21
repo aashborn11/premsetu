@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { ImageResponse } from "next/og";
 import { currentViewer } from "@/lib/session";
+import { takeRate } from "@/lib/rate";
 import { getMyProfile } from "@/lib/data";
 import { birthUtc, kundaliFor, myBirth } from "@/lib/astro/store";
 import { runningDasha } from "@/lib/astro/dasha";
@@ -28,6 +29,7 @@ export async function GET() {
   const v = await currentViewer();
   if (!v) return new NextResponse(null, { status: 401 });
   if (!v.hasProfile || !v.isRegistered) return new NextResponse(null, { status: 403 });
+  if (!(await takeRate("imageDraw", v.id))) return new NextResponse(null, { status: 429, headers: { "retry-after": "600" } });
   const [birth, p] = await Promise.all([myBirth(v.id), getMyProfile(v.id)]);
   const k = birth?.place ? kundaliFor(birth.dob, birth) : null;
   if (!birth || !k || !p) return new NextResponse(null, { status: 404 });

@@ -153,6 +153,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 356 (Baba on a match).** The new "Ask Baba about this match" uses the same server checks as the Guna Milan card (members only, live profile, both birth details) plus Baba's own (same site, rate limit, daily allowance). The AI gets only the other person's Moon sign, nakshatra, Mangal dosha and the score, never their name, birth date, time or place (unit test `tests/unit/match-facts.test.ts`). Readings are saved per pair, so asking again is free. Tested with a dummy key: wrong or own ids get 403, a failed AI call gives the question back.
 
+- **Round 357 (route guard).** Same idea as round 355 for the 11 route handlers: each is listed with its guard (session, rate limit, secret or signature) and a new route fails the test until listed. Limits added where a route costs server work: biodata and kundali pictures (60 an hour per person), the payment return check (20 an hour per person, it asks the gateway) and "Open a PremSetu ID" (per network, like the live counts). `tests/unit/routes-guard.test.ts`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

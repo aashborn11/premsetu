@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { ImageResponse } from "next/og";
 import { getUser } from "@/lib/auth";
+import { takeRate } from "@/lib/rate";
 import { getMyProfile } from "@/lib/data";
 import { readPhoto } from "@/lib/photos";
 import { phoneLabel, placeText } from "@/lib/fields";
@@ -31,6 +32,7 @@ const rs = (s: string) => s.replace(/₹\s?/g, "Rs ");
 export async function GET(req: Request) {
   const user = await getUser();
   if (!user) return new NextResponse(null, { status: 401 });
+  if (!(await takeRate("imageDraw", user.id))) return new NextResponse(null, { status: 429, headers: { "retry-after": "600" } });
   const p = await getMyProfile(user.id);
   if (!p) return new NextResponse(null, { status: 404 });
   const t = translator("en");
