@@ -172,6 +172,25 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   );
 
   // New here (profile not live yet, nothing sent or received): one checklist instead of a wall of empty boxes.
+  // A plan that ends within a week, or has ended: one line and one tap to renew.
+  const DAY = 86_400_000;
+  const until = v.plan && v.planUntil ? new Date(v.planUntil) : null;
+  const daysLeft = until ? Math.ceil((until.getTime() - Date.now()) / DAY) : null;
+  const untilText = until?.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+  const planLabel = v.plan ? t(`pl.${v.plan}` as Parameters<typeof t>[0]) : "";
+  const planNotice = daysLeft === null ? null
+    : v.isMember && daysLeft <= 7 ? (
+      <p className="notice notice-warn flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
+        {t(daysLeft <= 0 ? "me.planEndsToday" : daysLeft === 1 ? "me.planEnds1" : "me.planEnds", { plan: planLabel, n: daysLeft, date: untilText ?? "" })}
+        <Link href={`/membership?pick=${v.plan}`} className="font-bold">{t("me.renew")}</Link>
+      </p>)
+    : !v.isMember && daysLeft <= 0 ? (
+      <p className="notice notice-info flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
+        {t("me.planEnded", { plan: planLabel, date: untilText ?? "" })}
+        <Link href={`/membership?pick=${v.plan}`} className="font-bold">{t("me.renew")}</Link>
+      </p>)
+    : null;
+
   const fresh = (p.status === "draft" || p.status === "pending_review")
     && ints.matches.length === 0 && ints.received.length === 0 && ints.sent.length === 0;
   type Step = { title: string; body: string; done: boolean; action?: React.ReactNode };
@@ -351,6 +370,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         ))}
       </nav>
       {registered && v.isRegistered && <p className="notice notice-ok" role="status">{t("me.registered")}</p>}
+      {planNotice}
       {paid && v.isMember && (
         <p className="notice notice-ok" role="status">
           {t("me.paid")}{" "}

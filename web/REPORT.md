@@ -1907,3 +1907,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - When both people have Mangal dosha, the Guna Milan card says it is usually seen as balanced, as families are told by their pandit, instead of leaving it as a worry.
 
 - Every push to the site now runs types, lint, unit tests and the database access-rule tests on GitHub (first run passed). Noted in SECURITY.md.
+
+- My PremSetu shows one line when a plan ends within 7 days ("Your Gold plan ends in 3 days (24 December)", or tomorrow, or today), and once it has ended, each with a Renew link that opens that plan on the payment page. Nothing is charged by itself. Hindi too.
