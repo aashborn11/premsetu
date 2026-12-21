@@ -2057,3 +2057,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Database test covers four ways of writing a number or link, and that ordinary text with years and heights still saves. 85 pass.
 
 - The database check against phone numbers, emails and links now covers prompt answers too (same migration, not yet applied anywhere). The old prompt-shape test accepts either refusal for its "extra phone key" case. Database tests 85 pass, browser checks 55 pass.
+
+- Security and privacy: the privacy policy says nobody else sees your date of birth, but members could read every live profile's exact birth date through the API, because the members' rule returns whole rows.
+- Fix (migration 20261231000010_dob_private.sql): the date_of_birth column is no longer readable by visitors or members. Ages come from age_of() (live profiles, yourself, the team); the exact date from dob_of() only for yourself and the team. Visitors have no read access to the profiles table at all (they only ever had the public cards).
+- App queries switched to the helpers (profile pages, browse filters and age sort, admin search, kundali, data export). Checked: export includes your own date, kundali works, age sort orders 28, 29, 30, 31.
+- Database tests 86 pass (one new, two updated for the stricter rule), browser checks 55 pass.

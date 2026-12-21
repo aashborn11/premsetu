@@ -48,3 +48,20 @@ test('the database refuses phone numbers, emails and links in "about", even thro
     await assert.rejects(c.query(`update public.profiles set prompts = $1::jsonb where id = $2`, [prompts, ARJUN]), /check constraint/);
   });
 });
+
+test('members see age but never the exact date of birth of others; owners still see their own', async () => {
+  await as(c, ROHAN, async () => {
+    await assert.rejects(c.query(`select date_of_birth from public.profiles where id = '00000000-0000-4000-8000-000000002001'`), /permission denied/);
+  });
+  await as(c, ROHAN, async () => {
+    const r = (await c.query(`select public.age_of('00000000-0000-4000-8000-000000002001') as age, public.dob_of('00000000-0000-4000-8000-000000002001') as dob,
+                                     public.dob_of($1)::text as mine`, [ROHAN])).rows[0];
+    assert.ok(r.age >= 18);
+    assert.equal(r.dob, null);
+    assert.match(r.mine, /^\d{4}-\d{2}-\d{2}$/);
+  });
+  await as(c, 'anon', async () => {
+    const r = (await c.query(`select public.age_of('00000000-0000-4000-8000-000000002001') as age`)).rows[0];
+    assert.ok(r.age >= 18, 'age of a live profile is public, as on the cards');
+  });
+});

@@ -43,7 +43,7 @@ export function kundaliFor(dob: string, birth: Birth): Kundali | null {
 /** Your own birth details (read as you: the database lets only you see them). */
 export async function myBirth(uid: string): Promise<(Birth & { dob: string; gender: "male" | "female" }) | null> {
   const [r] = await asUser(uid, (q) => q<{ time: string | null; place: string | null; dob: string; gender: "male" | "female" }>(
-    `select to_char(b.birth_time, 'HH24:MI') as time, b.birth_place as place, p.date_of_birth::text as dob, p.gender
+    `select to_char(b.birth_time, 'HH24:MI') as time, b.birth_place as place, public.dob_of(p.id)::text as dob, p.gender
        from public.profiles p left join public.birth_details b on b.user_id = p.id where p.id = auth.uid()`));
   if (!r) return null;
   return { time: r.time, place: r.place ?? "", dob: r.dob, gender: r.gender };

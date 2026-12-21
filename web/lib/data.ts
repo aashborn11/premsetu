@@ -100,7 +100,11 @@ export type Card = {
   featured?: boolean;
 };
 
-const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, p.date_of_birth::text as date_of_birth,
+// Every column but date_of_birth, which members may not read (see migration 20261231000010): age comes from
+// age_of(), and the exact date from dob_of(), which answers only for yourself (empty for anyone else).
+const PLAIN_COLS = `p.id, p.full_name, p.gender, p.seeking, p.religion, p.community, p.mother_tongue, p.city, p.state, p.education, p.profession, p.annual_income_lakh, p.height_cm, p.marital_status, p.diet, p.family_type, p.manglik, p.about, p.photo_path, p.status, p.is_member, p.member_since, p.consent_at, p.created_at, p.updated_at, p.managed_by, p.photo_visibility, p.prompts, p.ref`;
+const PROFILE_COLS = `${PLAIN_COLS},
+  public.age_of(p.id) as age, coalesce(public.dob_of(p.id)::text, '') as date_of_birth,
   public.photo_visible(p.id) as photo_ok, public.active_days(p.id) as active_days`;
 
 export async function getViewer(user: { id: string; email: string }): Promise<Viewer> {
@@ -287,7 +291,7 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
   // Age filters on whole years, done in the database.
   if (viewer?.isMember) {
     where.push(`p.status = 'approved'`, `p.id <> auth.uid()`,
-      `date_part('year', age(p.date_of_birth)) between $1 and $2`);
+      `public.age_of(p.id) between $1 and $2`);
   } else {
     where.push(`c.age between $1 and $2`);
   }
@@ -310,7 +314,7 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     return runBrowse(viewer, where, params, `array_position($${n}::uuid[], p.id)`, 1);
   }
   const order = viewer?.isMember
-    ? (f.sort === "age" ? `p.date_of_birth desc, p.id`
+    ? (f.sort === "age" ? `public.age_of(p.id) asc, p.id`
       // Most recently active first (members only: active_days is null for anyone else, and older than 14 days).
       : f.sort === "active" ? `public.active_days(p.id) asc nulls last, p.updated_at desc, p.id`
       : `public.is_featured(p.id) desc, p.updated_at desc, p.id`)
@@ -329,7 +333,7 @@ async function runBrowse(viewer: Viewer | null, where: string[], params: unknown
   const lim = `limit $${params.length - 1} offset $${params.length}`;
 
   const sql = viewer?.isMember
-    ? `select p.id, p.full_name as name, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state,
+    ? `select p.id, p.full_name as name, public.age_of(p.id) as age, p.city, p.state,
               p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
@@ -390,7 +394,7 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
   const where = [`${t}.gender = $1`, `${t}.id <> auth.uid()`,
     `not exists (select 1 from public.interests i where (i.from_id = auth.uid() and i.to_id = ${t}.id)
                                                   or (i.to_id = auth.uid() and i.from_id = ${t}.id))`];
-  where.push(viewer.isMember ? `date_part('year', age(p.date_of_birth)) between $2 and $3` : `c.age between $2 and $3`);
+  where.push(viewer.isMember ? `public.age_of(p.id) between $2 and $3` : `c.age between $2 and $3`);
   if (prefs.religions.length) { params.push(prefs.religions); where.push(`${t}.religion = any($${params.length})`); }
   if (prefs.states.length) { params.push(prefs.states); where.push(`${t}.state = any($${params.length})`); }
   if (viewer.isMember) {
@@ -398,7 +402,7 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
     if (prefs.marital.length) { params.push(prefs.marital); where.push(`p.marital_status = any($${params.length}::public.marital_status[])`); }
   }
   const sql = viewer.isMember
-    ? `select p.id, p.full_name as name, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state, p.religion,
+    ? `select p.id, p.full_name as name, public.age_of(p.id) as age, p.city, p.state, p.religion,
               p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
@@ -418,7 +422,7 @@ export async function countForPrefs(viewer: Viewer, prefs: Prefs): Promise<numbe
   const params: unknown[] = [viewer.seeking, prefs.age_min, prefs.age_max];
   const t = viewer.isMember ? "p" : "c";
   const where = [`${t}.gender = $1`, `${t}.id <> auth.uid()`,
-    viewer.isMember ? `date_part('year', age(p.date_of_birth)) between $2 and $3` : `c.age between $2 and $3`];
+    viewer.isMember ? `public.age_of(p.id) between $2 and $3` : `c.age between $2 and $3`];
   if (prefs.religions.length) { params.push(prefs.religions); where.push(`${t}.religion = any($${params.length})`); }
   if (prefs.states.length) { params.push(prefs.states); where.push(`${t}.state = any($${params.length})`); }
   if (viewer.isMember) {
@@ -841,7 +845,7 @@ export async function adminSearch(uid: string, term: string): Promise<AdminHit[]
   const digits = raw.replace(/\D/g, "");
   return asUser(uid, (q) =>
     q<AdminHit>(
-      `select p.id, p.ref, p.full_name, p.gender, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state, p.status,
+      `select p.id, p.ref, p.full_name, p.gender, public.age_of(p.id) as age, p.city, p.state, p.status,
               p.is_member, c.phone,
               (select count(*)::int from public.reports r where r.reported_id = p.id and r.resolved_at is null) as reports
          from public.profiles p left join public.profile_contacts c on c.id = p.id
@@ -882,7 +886,8 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
     return {
       exported_at: new Date().toISOString(),
       account: { id: uid, email },
-      profile: await one(`select to_jsonb(p) as j from public.profiles p where p.id = auth.uid()`),
+      profile: await one(`select to_jsonb(x) || jsonb_build_object('date_of_birth', public.dob_of(x.id)) as j
+        from (select ${PLAIN_COLS} from public.profiles p where p.id = auth.uid()) x`),
       phone: await one(`select to_jsonb(c) as j from public.profile_contacts c where c.id = auth.uid()`),
       photos: {
         main: await one(`select to_jsonb(photo_path) as j from public.profiles where id = auth.uid()`),

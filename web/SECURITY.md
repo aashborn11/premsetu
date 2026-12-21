@@ -125,6 +125,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 311: the database also refuses phone numbers and links in "about" and interest notes**
   - The app already blocks them; someone calling the API directly skipped the app. The database now refuses 10+ digits in a row (spaces, dashes and Hindi digits handled), email addresses and links in those fields and in prompt answers (migration 20261231000009). Numbers spelled out in words are still caught by the app only.
 
+- **Round 313: exact dates of birth are private, as the privacy policy says**
+  - Members could read every live profile's exact date of birth through the API (the members' rule returns whole rows). Now no visitor or member can read the date_of_birth column; ages come from a small database helper, and the exact date only for yourself and the team (migration 20261231000010). The site's pages, sort by age, kundali, Guna Milan and "Download my data" all still work. Visitors can no longer read the profiles table at all (they only ever had the public cards). Database tests 86 pass, browser checks 55 pass.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

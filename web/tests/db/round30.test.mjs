@@ -50,7 +50,6 @@ test('members read prompts; the public card has no prompts column', async () => 
     await assert.rejects(c.query(`select prompts from profile_cards where id = $1`, [ADITI]), /column "prompts" does not exist/);
   });
   await as(c, 'anon', async () => {
-    const r = (await c.query(`select id from profiles where id = $1`, [ADITI])).rows;
-    assert.equal(r.length, 0, 'anon can read profiles');
+    await assert.rejects(c.query(`select id from profiles where id = $1`, [ADITI]), /permission denied/, 'anon can read profiles');
   });
 });

@@ -32,8 +32,10 @@ test('signed-out visitors see only public cards of approved profiles', async () 
     const keys = Object.keys(cards[0]);
     for (const hidden of ['full_name', 'date_of_birth', 'about', 'phone', 'photo_path', 'community'])
       assert.ok(!keys.includes(hidden), `card must not expose ${hidden}`);
-    assert.equal((await rows('select * from profiles')).length, 0, 'full profiles hidden');
     assert.equal((await rows('select * from profile_contacts')).length, 0, 'contacts hidden');
+  });
+  await as(c, 'anon', async () => {
+    await assert.rejects(c.query('select id from profiles'), /permission denied/, 'full profiles hidden');
   });
 });
 
