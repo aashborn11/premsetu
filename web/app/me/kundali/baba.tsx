@@ -1,0 +1,138 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { Sparkles, Send, ScrollText } from "lucide-react";
+import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+
+type Turn = { q: string; a: string; done: boolean; error?: boolean };
+const QUESTIONS: Key[] = ["bb.q1", "bb.q2", "bb.q3", "bb.q4", "bb.q5", "bb.q6"];
+
+/** Reads a streamed plain-text answer, piece by piece. Returns an error code instead when the server refused. */
+async function ask(payload: object, onText: (s: string) => void): Promise<string | null> {
+  const res = await fetch("/api/astro", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+  if (!res.ok) {
+    const j = (await res.json().catch(() => ({}))) as { error?: string };
+    return j.error ?? "error";
+  }
+  const reader = res.body!.getReader();
+  const dec = new TextDecoder();
+  let text = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    text += dec.decode(value, { stream: true });
+    if (text.startsWith("\u0000error")) return "error";
+    onText(text);
+  }
+  return null;
+}
+
+export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading }: { lang: Lang; ready: boolean; left: number; reading: string | null }) {
+  const t = translator(lang);
+  const [reading, setReading] = useState(savedReading ?? "");
+  const [readingBusy, setReadingBusy] = useState(false);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [left, setLeft] = useState(startLeft);
+  const [note, setNote] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const busy = readingBusy || turns.some((x) => !x.done);
+  const bottom = useRef<HTMLDivElement>(null);
+
+  const message = (code: string) => {
+    const k: Record<string, Key> = { topic: "bb.offTopic", long: "bb.long", daily: "bb.daily", slow: "bb.slow", soon: "bb.soon", empty: "bb.offTopic" };
+    return t(k[code] ?? "bb.error");
+  };
+
+  async function getReading() {
+    setNote(null);
+    setReadingBusy(true);
+    const err = await ask({ kind: "reading" }, setReading);
+    setReadingBusy(false);
+    if (err) { setNote(message(err)); setReading(""); } else setLeft((n) => Math.max(0, n - (savedReading ? 0 : 1)));
+  }
+
+  async function question(q: string) {
+    if (busy || !q.trim()) return;
+    setNote(null);
+    setText("");
+    const i = turns.length;
+    setTurns((xs) => [...xs, { q, a: "", done: false }]);
+    setTimeout(() => bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
+    const err = await ask({ kind: "ask", question: q }, (a) => setTurns((xs) => xs.map((x, j) => (j === i ? { ...x, a } : x))));
+    setTurns((xs) => xs.map((x, j) => (j === i ? { ...x, done: true, error: !!err, a: err ? message(err) : x.a } : x)));
+    if (!err) setLeft((n) => Math.max(0, n - 1));
+  }
+
+  if (!ready) {
+    return (
+      <section className="card p-5 grid gap-2 text-center justify-items-center bg-marigold-soft/60">
+        <Sparkles size={26} className="text-saffron-ink" aria-hidden="true" />
+        <p className="font-semibold">{t("bb.soon")}</p>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="baba-h" className="grid gap-4">
+      {/* The reading: one tap, then kept. */}
+      <div className="card p-5 grid gap-3 bg-gradient-to-br from-surface to-marigold-soft/50">
+        <h2 id="reading-h" className="text-xl font-semibold flex items-center gap-2"><ScrollText size={20} className="text-saffron-ink" aria-hidden="true" />{t("bb.reading")}</h2>
+        {reading ? (
+          <div className="whitespace-pre-line leading-relaxed [&::first-line]:font-semibold" aria-live="polite">{reading}</div>
+        ) : readingBusy ? (
+          <p className="text-muted flex items-center gap-2" role="status"><span className="size-2 rounded-full bg-saffron animate-ping" aria-hidden="true" />{t("bb.writing")}</p>
+        ) : (
+          <button type="button" className="btn btn-primary btn-lg justify-self-start" onClick={getReading} disabled={left <= 0}>
+            <Sparkles size={18} aria-hidden="true" />{t("bb.getReading")}
+          </button>
+        )}
+      </div>
+
+      {/* Questions: tap one, or type a short one. */}
+      <div className="card p-5 grid gap-4">
+        <div className="flex items-end justify-between gap-3 flex-wrap">
+          <div>
+            <h2 id="baba-h" className="text-xl font-semibold">{t("bb.title")}</h2>
+            <p className="text-sm text-muted">{t("bb.sub")}</p>
+          </div>
+          <span className="badge bg-marigold-soft text-saffron-ink">{t("bb.left", { n: left })}</span>
+        </div>
+
+        {turns.length > 0 && (
+          <ol className="grid gap-3" aria-live="polite">
+            {turns.map((x, i) => (
+              <li key={i} className="grid gap-2">
+                <p className="justify-self-end max-w-[85%] rounded-2xl rounded-br-md bg-rose-soft text-rose-ink px-4 py-2.5"><span className="sr-only">{t("bb.you")}: </span>{x.q}</p>
+                <div className={`max-w-[92%] rounded-2xl rounded-bl-md px-4 py-3 whitespace-pre-line leading-relaxed ${x.error ? "bg-sunken text-muted" : "bg-marigold-soft/60"}`}>
+                  <span className="sr-only">{t("bb.baba")}: </span>
+                  {x.a || <span className="text-muted" role="status">{t("bb.writing")}</span>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <div className="grid gap-2">
+          <p className="text-sm font-semibold text-muted">{t("bb.tap")}</p>
+          <div className="flex flex-wrap gap-2">
+            {QUESTIONS.map((k) => (
+              <button key={k} type="button" className="chip text-left" disabled={busy || left <= 0} onClick={() => question(t(k))}>{t(k)}</button>
+            ))}
+          </div>
+        </div>
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); question(text); }}>
+          <label htmlFor="baba-q" className="sr-only">{t("bb.placeholder")}</label>
+          <input id="baba-q" className="input flex-1 min-w-0" maxLength={300} value={text} onChange={(e) => setText(e.target.value)}
+            placeholder={t("bb.placeholder")} disabled={busy || left <= 0} autoComplete="off" />
+          <button type="submit" className="btn btn-primary px-4" disabled={busy || left <= 0 || !text.trim()} aria-label={t("bb.send")}>
+            <Send size={18} aria-hidden="true" />
+          </button>
+        </form>
+        {note && <p className="notice notice-warn" role="status">{note}</p>}
+        {left <= 0 && <p className="text-sm text-muted">{t("bb.daily")} <Link href="/membership">{t("nav.membership")}</Link></p>}
+        <div ref={bottom} />
+      </div>
+    </section>
+  );
+}

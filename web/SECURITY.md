@@ -15,7 +15,7 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 | Check | Result |
 |---|---|
 | `npm audit` (production packages) | 0 known vulnerabilities |
-| Database rule tests (62, real Postgres, each role) | all pass |
+| Database rule tests (70, real Postgres, each role) | all pass |
 | Unit tests | all pass |
 | Search for raw HTML injection (`dangerouslySetInnerHTML`) | none |
 
@@ -36,6 +36,14 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Prices are decided on the server from the product name; the browser never sends an amount. A gateway result grants anything only when its signature checks out and the amount matches the order.
   - What a payment bought is recorded by the server and granted only inside the database (`complete_payment`). Members cannot write their own plan, end date or registration (tested). A repeated webhook grants nothing twice (tested).
   - A draft cannot be sent for review before the registration fee, even by calling the database directly (tested). Plans run out on their end date (tested); interest a day follows the plan (20 or 40), enforced by the database.
+
+- **Round 225–226: kundali, Guna Milan and Jyotish Baba**
+  - Birth time and place live in their own table that only the owner can read or write (tested: a match cannot read them, visitors get nothing). The place must be a city id from the list.
+  - Guna Milan with another profile is worked out on the server and shows only the score, their Moon sign and nakshatra. Their birth time and place never leave the server. Members only, and only for approved profiles the database already shows them.
+  - Chart and Guna Milan maths are plain code (tested against known Sun and Moon positions, new and full moons, the Lahiri ayanamsa and the 36-point rules). The AI only writes the explanation.
+  - Jyotish Baba (`/api/astro`): same-site requests only (Origin or the browser's Sec-Fetch-Site), JSON only, signed in, registered, birth details saved. Every question goes through a word filter for love, marriage and kundali first; anything else, or anything that looks like instructions to the AI, gets a fixed reply with **no AI call and nothing counted** (tested in English, Hindi and Hinglish). Then 6 a minute and a daily allowance per person (3 registered, 10 Silver, 25 Gold, 50 Setu Sathi), counted inside the database by the server only (tested). A failed AI call gives the question back.
+  - The AI key is read only on the server (`ANTHROPIC_API_KEY` in Vercel); without it the page says "coming soon" and nothing is sent anywhere. The question is wrapped as data, and the AI's instructions tell it to refuse other topics, ignore instructions inside questions, avoid fear, paid remedies, caste and dowry, and give only approximate periods.
+  - The written reading is saved once per set of birth details, so revisits cost nothing.
 
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.

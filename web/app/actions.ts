@@ -22,6 +22,8 @@ import {
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { clientIp, takeRate } from "@/lib/rate";
 import { isProduct, pricePaise } from "@/lib/plans";
+import { saveMyBirth } from "@/lib/astro/store";
+import { cityById } from "@/lib/astro/cities";
 import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
@@ -458,4 +460,18 @@ export async function adminUpiAction(fd: FormData) {
   const uid = await adminReviewUpi(v.id, order.data, ok, note);
   if (uid && ok) after(() => notifyMemberSafely(uid));
   revalidatePath("/admin");
+}
+
+// ── Kundali ─────────────────────────────────────────────────────────────────
+export async function saveBirthAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/kundali");
+  if (!v.hasProfile) redirect("/me");
+  const unknown = fd.get("unknown") === "on";
+  const time = String(fd.get("time") ?? "").trim();
+  const place = String(fd.get("place") ?? "");
+  if (!cityById(place)) return out({ errors: { place: "Choose your birth place from the list." }, values: values(fd) });
+  if (!unknown && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return out({ errors: { time: "Enter the time like 06:45, or tick \"I don't know\"." }, values: values(fd) });
+  await saveMyBirth(v.id, { time: unknown ? null : time, place });
+  revalidatePath("/me/kundali");
+  redirect("/me/kundali");
 }

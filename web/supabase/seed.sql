@@ -96,3 +96,10 @@ update public.profiles set prompts = '[{"q":"family","a":"A big joint family in 
 insert into public.memberships (user_id, registered_at)
 select id, now() from public.profiles
 on conflict (user_id) do update set registered_at = coalesce(public.memberships.registered_at, excluded.registered_at);
+
+-- Kundali (Dec 21): made-up birth details for the sample people.
+insert into public.birth_details (user_id, birth_time, birth_place)
+select id, time '06:40' + (row_number() over (order by id)) * interval '97 minutes',
+       (array['jaipur','delhi','lucknow','meerut','pune','kochi','chandigarh','hyderabad','kolkata','mumbai','bengaluru','chennai'])[1 + (row_number() over (order by id))::int % 12]
+  from public.profiles
+on conflict (user_id) do nothing;

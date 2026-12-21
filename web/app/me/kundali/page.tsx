@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock } from "lucide-react";
+import { requireViewer } from "@/lib/session";
+import { getLang, getT } from "@/lib/i18n";
+import { myBirth, kundaliFor } from "@/lib/astro/store";
+import { guessCity } from "@/lib/astro/cities";
+import { BODIES, signOf } from "@/lib/astro/ephem";
+import { bodyName, nakshatraName, signName } from "@/lib/astro/names";
+import { getMyProfile } from "@/lib/data";
+import { pricePaise } from "@/lib/plans";
+import { rupees } from "@/lib/fields";
+import type { Lang } from "@/lib/i18n-dict";
+import { KundaliChart } from "@/components/kundali-chart";
+import { Toran } from "@/components/festive";
+import { BirthForm } from "./birth-form";
+import { BabaPanel } from "./baba";
+import { askedToday, babaReady, dailyLimit, readingKey, savedReading } from "@/lib/astro/baba";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("kd.title"), robots: { index: false } };
+}
+export const dynamic = "force-dynamic";
+
+export default async function KundaliPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+  const [{ edit }, v] = await Promise.all([searchParams, requireViewer("/me/kundali")]);
+  if (!v.hasProfile) redirect("/me");
+  const [t, lang, birth] = await Promise.all([getT(), getLang(), myBirth(v.id)]);
+  const k = birth?.place ? kundaliFor(birth.dob, birth) : null;
+  const showForm = !k || edit === "1";
+  const ready = babaReady();
+  const reading = k && birth && v.isRegistered && ready ? await savedReading(v.id, readingKey(birth.dob, birth.time, birth.place), lang) : null;
+  const left = Math.max(0, dailyLimit(v) - (v.isRegistered ? await askedToday(v.id) : 0));
+  let place = birth?.place ?? "";
+  if (!place) place = guessCity((await getMyProfile(v.id))?.city)?.id ?? "";
+
+  const facts = k && [
+    { icon: Moon, label: t("kd.rashi"), value: signName(k.moonSign, lang) },
+    { icon: Star, label: t("kd.nakshatra"), value: `${nakshatraName(k.nakshatra, lang)}, ${t("kd.pada", { n: k.pada })}` },
+    ...(k.lagna !== null ? [{ icon: Sunrise, label: t("kd.lagna"), value: signName(k.lagna, lang) }] : []),
+    { icon: Sun, label: t("kd.sun"), value: signName(k.sunSign, lang) },
+    {
+      icon: Flame, label: t("kd.manglik"),
+      value: k.manglikLagna === null ? `${k.manglikMoon ? t("kd.yes") : t("kd.no")} (${t("kd.fromMoon")})`
+        : `${k.manglikLagna ? t("kd.yes") : t("kd.no")} (${t("kd.fromLagna")}) · ${k.manglikMoon ? t("kd.yes") : t("kd.no")} (${t("kd.fromMoon")})`,
+    },
+  ];
+
+  return (
+    <div className="bg-glow min-h-[60vh]">
+      <Toran id="kd-toran" className="opacity-80" />
+      <div className="container-page max-w-3xl py-6 md:py-10 grid gap-6">
+        <div className="grid gap-1">
+          <Link href="/me" className="text-sm">{t("common.back")}</Link>
+          <h1 className="text-3xl md:text-4xl font-semibold">{showForm ? t("kd.birthTitle") : t("kd.title")}</h1>
+        </div>
+
+        {showForm ? (
+          <div className="card p-5 md:p-7">
+            <BirthForm lang={lang as Lang} time={birth?.time ?? null} place={place} />
+          </div>
+        ) : !v.isRegistered ? (
+          <div className="card p-6 grid gap-4 justify-items-center text-center">
+            <span className="grid place-items-center size-14 rounded-full bg-marigold-soft text-saffron-ink"><Lock size={24} aria-hidden="true" /></span>
+            <p className="text-lg font-semibold">{t("kd.locked", { price: rupees(pricePaise("registration")) })}</p>
+            <Link href="/membership#registration" className="btn btn-primary btn-lg">{t("pl.payReg", { price: rupees(pricePaise("registration")) })}</Link>
+          </div>
+        ) : k && (
+          <>
+            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {facts!.map((f) => (
+                <li key={f.label} className="card p-3.5 grid gap-1 last:col-span-2 sm:last:col-span-1">
+                  <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-muted"><f.icon size={14} className="text-saffron" aria-hidden="true" />{f.label}</span>
+                  <span className="font-semibold leading-snug">{f.value}</span>
+                </li>
+              ))}
+            </ul>
+
+            <section className="card p-5 grid gap-4" aria-labelledby="chart-h">
+              <h2 id="chart-h" className="sr-only">{t("kd.chartLabel")}</h2>
+              <KundaliChart chart={k.chart} lang={lang} title={t("kd.chartLabel")} />
+              {!k.timeKnown && <p className="text-sm text-muted text-center">{t("kd.noTime")}</p>}
+              <details className="group">
+                <summary className="cursor-pointer text-sm font-semibold text-rose-ink">{t("kd.planets")}</summary>
+                <ul className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-sm">
+                  {BODIES.map((b) => (
+                    <li key={b} className="flex justify-between gap-2 border-b border-line/60 py-1">
+                      <span className="text-muted">{bodyName(b, lang)}</span>
+                      <span className="font-medium">{signName(signOf(k.chart.lon[b]), lang).split(" (")[0]} {Math.floor(k.chart.lon[b] % 30)}°</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              <Link href="/me/kundali?edit=1" className="btn btn-quiet btn-sm justify-self-start"><Pencil size={14} aria-hidden="true" />{t("kd.edit")}</Link>
+            </section>
+
+            <BabaPanel lang={lang as Lang} ready={ready} left={left} reading={reading} />
+
+            <p className="text-sm text-muted text-center">{t("kd.guidance")}</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

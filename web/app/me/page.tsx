@@ -498,6 +498,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             </div>
             {[
               { href: "/me/activity", label: t("ev.title"), Icon: Bell },
+              { href: "/me/kundali", label: t("kd.title"), Icon: Sparkles },
               { href: "/me/saved", label: t("me.shortlist"), Icon: Heart },
               { href: "/me/account", label: t("me.account"), Icon: UserCog },
               { href: "/safety", label: t("me.safety"), Icon: Shield },

@@ -30,6 +30,7 @@ import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
 import { RecordView } from "@/components/recently-viewed";
 import { OpenOnWide } from "@/components/open-on-wide";
+import { GunaCard } from "@/components/guna-card";
 import { RishtaSteps } from "@/components/rishta-steps";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -394,6 +395,7 @@ export default async function ProfilePage({ params, searchParams }: {
             )}
           </section>
         )}
+        {viewer && !own && <GunaCard viewer={viewer} otherId={p.id} name={first ?? p.full_name} t={t} lang={await getLang()} />}
         {(p.prompts ?? []).length > 0 && (
           <section className="grid gap-3" aria-labelledby="prompts">
             <h2 id="prompts" className="sr-only">{t("pq.title")}</h2>

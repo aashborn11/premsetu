@@ -1821,3 +1821,13 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Database: memberships table, plan end dates, registration gate, plan-aware interest limit; 3 new database tests. UPI payments carry which product they are for.
 - Wording: "free profile" and "never expires" removed everywhere, including terms, refund policy and the member email.
 - Phone header fits 360px screens again (the new bell pushed the menu off).
+
+## Round 225: kundali and Guna Milan
+- New page My PremSetu → Kundali: birth time (or "I don't know") and birth place from 79 Indian towns, then Moon sign, nakshatra and pada, lagna, Sun sign, Mangal dosha, a North Indian chart and where each planet is. Worked out in code (Schlyter orbital elements, Lahiri ayanamsa), tested against known positions.
+- Registered members see their kundali; it is locked behind the ₹99 registration otherwise.
+- Member profiles show Guna Milan with that person: score out of 36 in a ring, the eight checks as bars, Nadi and Bhakoot dosha, Mangal dosha from the Moon. Non-members see a locked card.
+
+## Round 226: Jyotish Baba (AI, love and marriage only)
+- One tap writes a love and marriage reading from the chart (saved, so it is written once). Six ready questions to tap, or type a short one.
+- Topic lock before any AI call; daily limits by plan; refund on failure; strongest model by default (ASTRO_MODEL to change). Needs ANTHROPIC_API_KEY in Vercel; until then it says "coming soon".
+- 5 new database tests, 2 new unit test files.

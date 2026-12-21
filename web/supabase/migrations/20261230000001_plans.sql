@@ -15,6 +15,7 @@ alter table public.memberships enable row level security;
 create policy memberships_owner_read on public.memberships
   for select to authenticated using (user_id = auth.uid() or public.is_admin());
 revoke insert, update, delete on public.memberships from anon, authenticated;
+revoke all on public.memberships from anon;
 
 -- Everyone already here counts as registered (they joined before the fee).
 insert into public.memberships (user_id, registered_at)
