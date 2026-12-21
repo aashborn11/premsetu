@@ -1981,3 +1981,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Off-topic and trick questions refused with no AI call; an on-topic question reached the AI service (refused for the dummy key), showed the error, and the day's count was given back. Recorded in SECURITY.md.
 
 - In Compare side by side, the highest Guna Milan score is marked in green (and read out as highest), unless everyone has the same.
+
+- Setu Sathi is help the team gives by phone, so the admin page now lists the families with a running Setu Sathi plan: name, city, who runs the profile, matches so far, end date, and a Call button. Read through the database's admin check.

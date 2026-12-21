@@ -825,6 +825,19 @@ export async function adminSearch(uid: string, term: string): Promise<AdminHit[]
   );
 }
 
+export type SathiFamily = { id: string; full_name: string; managed_by: string; city: string | null; phone: string | null; until: string; matches: number };
+
+/** Setu Sathi plans that are running, so the team knows whom to help, newest first. Admin only (the database checks). */
+export async function adminSathiFamilies(uid: string): Promise<SathiFamily[]> {
+  return asUser(uid, (q) => q<SathiFamily>(
+    `select p.id, p.full_name, p.managed_by::text as managed_by, p.city, c.phone, m.plan_until::text as until,
+            (select count(*)::int from public.interests i where i.status = 'accepted' and (i.from_id = p.id or i.to_id = p.id)) as matches
+       from public.memberships m join public.profiles p on p.id = m.user_id
+       left join public.profile_contacts c on c.id = p.id
+      where public.is_admin() and m.plan = 'setu_sathi' and m.plan_until > now()
+      order by m.plan_until desc limit 50`));
+}
+
 // ── Your data (DPDP Act: right to access) ─────────────────────────────────
 /**
  * Everything PremSetu keeps about this person, as one JSON object. Every query runs as the

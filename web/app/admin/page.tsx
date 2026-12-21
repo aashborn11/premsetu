@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { adminOverview, adminQueue, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
+import { adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
 import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
 import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees } from "@/lib/fields";
@@ -26,7 +26,7 @@ const PRODUCT_NAME: Record<string, string> = { registration: "Registration", sil
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
-  const [queue, o, mfa, hits, upi] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id)]);
+  const [queue, o, mfa, hits, upi, sathi] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id), adminSathiFamilies(v.id)]);
   const extras = new Map(await Promise.all(queue.map(async (p) => [p.id, await extraPhotos(v.id, p.id)] as const)));
 
   return (
@@ -154,6 +154,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </form>
           </article>
         ))}
+      </section>
+
+      {/* Setu Sathi is a service people do: the families on it, with a number to call. */}
+      <section className="grid gap-3" aria-labelledby="sathi">
+        <h2 id="sathi" className="text-xl font-semibold scroll-mt-2">Setu Sathi families ({sathi.length})</h2>
+        {sathi.length === 0 ? <p className="text-muted">No running Setu Sathi plans.</p> : (
+          <ul className="card divide-y divide-line">
+            {sathi.map((f) => (
+              <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
+                <Link href={`/p/${f.id}`} className="font-semibold">{f.full_name}</Link>
+                <span className="text-sm text-muted">{[f.city, f.managed_by !== "self" ? `run by ${f.managed_by}` : null, `${f.matches} match${f.matches === 1 ? "" : "es"}`, `until ${new Date(f.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}`].filter(Boolean).join(" · ")}</span>
+                {f.phone && <a href={`tel:${f.phone}`} className="btn btn-secondary btn-sm ml-auto">Call {phoneLabel(f.phone)}</a>}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="grid gap-3" aria-labelledby="reports">
