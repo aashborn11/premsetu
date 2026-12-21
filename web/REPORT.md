@@ -1856,3 +1856,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - New people's "Your next steps" gains "See your kundali" (add birth time and place), so the kundali is found right after sign-up. 5 steps now.
 - The draft line on My PremSetu says "9 things left to fill before it can go live" instead of listing every field (the edit page lists them as chips).
+
+- Baba now gets the 7th house (sign, its lord and where it sits, planets in it) and the full navamsa (D9) chart, worked out in code, not by the AI. Its instructions say to read marriage from these and name the placement in plain words.
+- Navamsa maths unit-tested (50 unit tests pass).

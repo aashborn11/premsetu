@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
 import { env } from "../env";
 import { asService, asUser } from "../db";
-import { BODIES, signOf } from "./ephem";
+import { BODIES, SIGN_LORD, navamsaOf, signOf } from "./ephem";
 import { NAK_EN, SIGN_EN } from "./names";
 import { runningDasha } from "./dasha";
 import { birthUtc, type Kundali } from "./store";
@@ -43,12 +43,23 @@ export function chartFacts(k: Kundali, dob: string, time: string | null, gender:
     return `- ${b}: ${SIGN_EN[signOf(c.lon[b])]} ${(c.lon[b] % 30).toFixed(1)}°${h ? `, house ${h}` : ""}`;
   });
   const d = runningDasha(birthUtc(dob, time), c.lon.moon, new Date());
+  // Marriage pointers worked out here, so the AI does not have to: the 7th house and its lord,
+  // planets sitting in it, and the navamsa (D9) chart, which is read for married life.
+  const marriage: string[] = [];
+  if (c.asc !== null) {
+    const seventh = (signOf(c.asc) + 6) % 12;
+    const lord = SIGN_LORD[seventh]!;
+    const inSeventh = BODIES.filter((b) => house(c.lon[b]) === 7);
+    marriage.push(`7th house (marriage): ${SIGN_EN[seventh]}; its lord ${lord} sits in house ${house(c.lon[lord])}; planets in the 7th: ${inSeventh.length ? inSeventh.join(", ") : "none"}.`);
+  }
+  marriage.push(`Navamsa (D9): ${c.asc !== null ? `lagna ${SIGN_EN[navamsaOf(c.asc)]}; ` : ""}${BODIES.map((b) => `${b} ${SIGN_EN[navamsaOf(c.lon[b])]}`).join(", ")}.`);
   return [
     `Gender: ${gender}. Birth date: ${dob}. Birth time: ${time ?? "not known (no ascendant or houses)"}. Place: ${k.city.name}, India.`,
     `Lagna (ascendant): ${k.lagna === null ? "unknown" : SIGN_EN[k.lagna]}.`,
     `Moon sign: ${SIGN_EN[k.moonSign]}. Nakshatra: ${NAK_EN[k.nakshatra]}, pada ${k.pada}. Sun sign: ${SIGN_EN[k.sunSign]}.`,
     `Mangal dosha: from lagna ${k.manglikLagna === null ? "unknown" : k.manglikLagna ? "yes" : "no"}; from Moon ${k.manglikMoon ? "yes" : "no"}.`,
     `Planets (sidereal, Lahiri):`, ...lines,
+    ...marriage,
     d ? `Vimshottari dasha now: ${d.maha.lord} mahadasha (${fmt(d.maha.from)} to ${fmt(d.maha.to)}), ${d.antar.lord} antardasha (to ${fmt(d.antar.to)}). Next antardashas: ${d.next.map((p) => `${p.lord} from ${fmt(p.from)}`).join(", ")}.` : "",
     `Today: ${new Date().toISOString().slice(0, 10)}.`,
   ].filter(Boolean).join("\n");
@@ -64,6 +75,7 @@ Rules that always hold:
 - Astrology is guidance, not a guarantee. Never predict death, illness, divorce or disaster, and never say a marriage is doomed. Speak of tendencies and gentle advice.
 - No paid remedies: do not recommend buying gemstones, yantras, or paid pujas. Simple free suggestions (patience, honest talks with family, a calm mind, prayer in one's own faith) are fine.
 - Do not judge by caste, religion, skin colour or dowry. Never mention dowry except to say it is wrong and illegal.
+- For marriage, read the 7th house and its lord, the planets in it, Venus, Jupiter, the navamsa (D9) and the running dasha, as given in the facts. Name the placement you are reading from in plain words, so the answer feels personal.
 - For dates, give approximate periods (seasons or years) from the dasha given, never an exact day.
 - Write in simple words a first-time phone user understands. Plain text only: no markdown, no headings with #, no tables. Short paragraphs; you may use "•" for a short list.`;
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tropical, lahiri, chart, nakshatraOf, padaOf, signOf } from "../../lib/astro/ephem.ts";
+import { tropical, lahiri, chart, nakshatraOf, padaOf, signOf, navamsaOf, SIGN_LORD } from "../../lib/astro/ephem.ts";
 import { gunaMilan, manglik } from "../../lib/astro/koota.ts";
 
 const near = (a: number, b: number, tol: number, what: string) =>
@@ -57,4 +57,13 @@ test("Manglik: Mars in the 7th from the ascendant", () => {
   assert.equal(manglik(185, 5), true);
   assert.equal(manglik(35, 5), false);
   assert.equal(manglik(35, null), null);
+});
+
+test("navamsa: each sign split in nine, counted on from Aries", () => {
+  assert.equal(navamsaOf(0), 0); // Aries 0° -> Aries
+  assert.equal(navamsaOf(29.9), 8); // Aries end -> Sagittarius
+  assert.equal(navamsaOf(30), 9); // Taurus starts at Capricorn
+  assert.equal(navamsaOf(120), 0); // Leo starts at Aries (fire signs start at Aries)
+  assert.equal(navamsaOf(359.9), 11); // Pisces end -> Pisces
+  assert.equal(SIGN_LORD[6], "venus"); // Libra
 });

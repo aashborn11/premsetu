@@ -135,3 +135,11 @@ export function chart(utc: Date, lat: number, lon: number, timeKnown: boolean): 
 export const signOf = (lon: number) => Math.floor(norm(lon) / 30);
 export const nakshatraOf = (lon: number) => Math.floor(norm(lon) / (360 / 27));
 export const padaOf = (lon: number) => Math.floor((norm(lon) % (360 / 27)) / (360 / 108)) + 1;
+
+/** Navamsa (D9) sign of a sidereal longitude: each sign split in nine, counted on from Aries. */
+export function navamsaOf(lon: number): number {
+  return Math.floor((((lon % 360) + 360) % 360) / (30 / 9)) % 12;
+}
+
+/** The planet that rules each sign (traditional rulers), Aries first. */
+export const SIGN_LORD: Body[] = ["mars", "venus", "mercury", "moon", "sun", "mercury", "venus", "mars", "jupiter", "saturn", "saturn", "jupiter"];
