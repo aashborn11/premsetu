@@ -15,6 +15,7 @@ export async function GET() {
       "content-disposition": `attachment; filename="premsetu-my-data-${day}.json"`,
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
+      "cross-origin-resource-policy": "same-origin",
     },
   });
 }

@@ -1879,3 +1879,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - New page /guna-milan: two birth dates (and times, if known) in, the 36-guna score at once, with any dosha and the 8 parts in a fold. It works on the phone itself, so nothing is sent or saved, and it needs no account. Hindi too.
 - Linked from the home kundali block ("Try Guna Milan free") and the footer; in the sitemap.
 - Unit test: the calculator's Moon equals the kundali's Moon (51 unit tests pass); axe clean in light and dark.
+
+- Member photos, the biodata picture and the data download send Cross-Origin-Resource-Policy: same-origin, a second lock on top of SameSite login cookies. Checked: photos still show on the site, no console errors.

@@ -58,6 +58,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Many phones in India share one network address. The login limit per address now counts only wrong passwords (checked before, counted after a failure), so good logins never use it up; sign-up allows 20 an hour per address and password-reset requests 10 per 15 minutes. One account still locks after 5 wrong passwords.
   - The full browser journey test (49 checks: sign-up, age rules, photos, prompts, registration fee, review, admin, plans, interest, matches, UPI, blocking, Hindi, dark mode, password change, account deletion, accessibility) passes again. Three things it flagged looked like leaks but were test mistakes (a hidden profile answers "Page not found" with status 200 because pages stream; it shows nothing of the person).
 
+- **Round 241: private files stay on this site**
+  - Member photos, the biodata picture and "Download my data" now carry `Cross-Origin-Resource-Policy: same-origin`, so another website cannot even show them inside its own page. (Login cookies are already SameSite=Lax, so this is a second lock.)
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

@@ -114,7 +114,7 @@ export async function GET(req: Request) {
         { name: "Noto Sans", data: l4, weight: 400, style: "normal" },
         { name: "Noto Sans", data: l7, weight: 700, style: "normal" },
       ],
-      headers: { "cache-control": "private, no-store", "x-robots-tag": "noindex" },
+      headers: { "cache-control": "private, no-store", "x-robots-tag": "noindex", "cross-origin-resource-policy": "same-origin" },
     },
   );
 }

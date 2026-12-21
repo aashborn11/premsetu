@@ -18,7 +18,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!path || !path.startsWith(`${id}/`)) return new NextResponse(null, { status: 404 });
   const photo = await readPhoto(path);
   if (!photo) return new NextResponse(null, { status: 404 });
-  const headers = { "cache-control": "private, max-age=300", "x-content-type-options": "nosniff" };
+  // Same-origin only: another site cannot show a member's photo, even inside an <img>.
+  const headers = { "cache-control": "private, max-age=300", "x-content-type-options": "nosniff", "cross-origin-resource-policy": "same-origin" };
   if ("url" in photo) return NextResponse.redirect(photo.url, { headers });
   return new NextResponse(new Uint8Array(photo.bytes), { headers: { ...headers, "content-type": photo.type } });
 }
