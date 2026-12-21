@@ -27,6 +27,8 @@ export type Viewer = {
   /** Current plan and when it ends; null for no plan or membership from before plans. */
   plan: "silver" | "gold" | "setu_sathi" | null;
   planUntil: string | null;
+  /** Their own PremSetu ID number (null without a profile). Marked faintly on photos they open. */
+  ref: number | null;
 };
 
 export type Profile = {
@@ -104,8 +106,8 @@ const PROFILE_COLS = `p.*, date_part('year', age(p.date_of_birth))::int as age, 
 export async function getViewer(user: { id: string; email: string }): Promise<Viewer> {
   return asUser(user.id, async (q) => {
     const [row] = await q<{ is_member: boolean; seeking: Gender; status: Status; full_name: string; admin: boolean; photo_path: string | null; updated_at: Date | string;
-      registered: boolean; plan: Viewer["plan"]; plan_until: string | null }>(
-      `select public.is_member() as is_member, p.seeking, p.status, p.full_name, p.photo_path, p.updated_at, public.is_admin() as admin,
+      registered: boolean; plan: Viewer["plan"]; plan_until: string | null; ref: number }>(
+      `select public.is_member() as is_member, p.ref, p.seeking, p.status, p.full_name, p.photo_path, p.updated_at, public.is_admin() as admin,
               public.is_registered() as registered,
               case when m.plan_until > now() then m.plan end as plan,
               case when m.plan_until > now() then m.plan_until::text end as plan_until
@@ -126,6 +128,7 @@ export async function getViewer(user: { id: string; email: string }): Promise<Vi
       isRegistered: row?.registered ?? false,
       plan: row?.plan ?? null,
       planUntil: row?.plan_until ?? null,
+      ref: row?.ref ?? null,
     };
   });
 }

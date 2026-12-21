@@ -1,4 +1,6 @@
 import { pricePaise } from "@/lib/plans";
+import { PhotoMark } from "@/components/photo-mark";
+import { markText } from "@/lib/watermark";
 import { refText } from "@/lib/ref";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -298,7 +300,7 @@ export default async function ProfilePage({ params, searchParams }: {
           </p>
         )}
         <div className="card p-2 sm:p-3 grid gap-5 sm:grid-cols-[17rem_1fr] md:grid-cols-[19rem_1fr] items-start">
-          <Lightbox labels={{ close: t("lb.close"), prev: t("lb.prev"), next: t("lb.next"), of: t("lb.of") }}>
+          <Lightbox labels={{ close: t("lb.close"), prev: t("lb.prev"), next: t("lb.next"), of: t("lb.of") }} mark={markText(viewer?.ref)}>
           <div className="grid gap-2">
             <ViewTransition name={`ph-${p.id}`} share="morph" default="none">
             <div className="relative aspect-square sm:aspect-[4/5] rounded-t-[999px] rounded-b-[14px] overflow-hidden bg-sunken outline outline-1 outline-offset-[3px] outline-gold">
@@ -310,8 +312,10 @@ export default async function ProfilePage({ params, searchParams }: {
                   <img
                     src={`/api/photo/${p.id}?v=${new Date(p.updated_at).getTime()}`}
                     alt={t("sc.photoOf", { name: p.full_name })}
-                    className="absolute inset-0 size-full object-cover"
+                    className="absolute inset-0 size-full object-cover select-none [-webkit-touch-callout:none]"
+                    draggable={false}
                   />
+                  <PhotoMark text={markText(viewer?.ref)} />
                 </a>
                 </>
               ) : (

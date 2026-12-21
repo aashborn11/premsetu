@@ -2032,3 +2032,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Admin search now takes a PremSetu ID (PS10234), and that profile comes first. The ID shows in search results and in the Setu Sathi families list, so when a family calls and reads out their ID, the team finds them at once.
 
 - New browser check: a visitor reads the ID on a profile, types it on Browse in lower case with a space, lands on that profile; a bad ID goes back to Browse with a note. All 55 browser checks pass.
+
+- When a member opens someone's photo (on the profile page or full screen), a faint repeated "PremSetu · PS10045" with their own ID lies across it, so a screenshot shared outside PremSetu shows whose screen it came from. Long-press save and drag are off on those photos.
+- Drawn as a tiny SVG tile in the page (no extra request, allowed by the content security policy); text is escaped, unit-tested.
+- Privacy policy and SECURITY.md explain it.

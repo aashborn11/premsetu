@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoMark } from "./photo-mark";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
@@ -10,9 +11,11 @@ type Shot = { src: string; alt: string };
  * big image, its <img alt> the caption). Without JavaScript the links still open the photo.
  * Native <dialog>: Escape closes, focus returns to the photo that opened it. Arrow keys and swipe move.
  */
-export function Lightbox({ children, labels }: {
+export function Lightbox({ children, labels, mark = "" }: {
   children: React.ReactNode;
   labels: { close: string; prev: string; next: string; of: string };
+  /** Faint repeated text over the big photo (the viewer's PremSetu ID), see lib/watermark. */
+  mark?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const dlg = useRef<HTMLDialogElement>(null);
@@ -61,7 +64,10 @@ export function Lightbox({ children, labels }: {
         {shot && (
           <div className="relative size-full grid place-items-center p-4 sm:p-10" onClick={(e) => { if (e.target === e.currentTarget) dlg.current?.close(); }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image */}
-            <img key={shot.src} src={shot.src} alt={shot.alt} className="w-[min(92vw,56rem)] h-[80dvh] object-contain drop-shadow-2xl motion-safe:animate-rise" />
+            <span className="relative w-[min(92vw,56rem)] h-[80dvh] motion-safe:animate-rise">
+              <img key={shot.src} src={shot.src} alt={shot.alt} draggable={false} className="size-full object-contain drop-shadow-2xl select-none [-webkit-touch-callout:none]" />
+              <PhotoMark text={mark} />
+            </span>
             <button type="button" autoFocus onClick={() => dlg.current?.close()} aria-label={labels.close}
               className="absolute top-4 right-4 grid place-items-center size-11 rounded-full bg-white/15 text-white hover:bg-white/25">
               <X size={22} aria-hidden="true" />

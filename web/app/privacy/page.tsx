@@ -91,6 +91,8 @@ export default function Page() {
           <li><strong>Members</strong> see your full approved profile and, depending on your setting, your photos (all
             members, or only people you match with). Members also see roughly how recently you were active (today, this
             week, or in the last two weeks).</li>
+          <li><strong>Photo marks:</strong> when a member opens someone&apos;s photo, their own PremSetu ID (for example
+            PS10234) shows faintly across it. If a screenshot turns up outside PremSetu, we can see whose screen it came from.</li>
           <li><strong>Your phone number</strong> is shown only to someone you have matched with (both of you said yes).</li>
           <li><strong>Your email address, date of birth, preferences, shortlist, blocks and reports</strong> are never
             shown to other users.</li>
