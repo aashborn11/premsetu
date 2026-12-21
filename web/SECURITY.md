@@ -137,6 +137,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 334 (who viewed my profile).** Views live in a table nobody can read or write through the API. Only the server records them, and the database checks both profiles are live, there is no block either way, the viewer is not on the team and has not turned views off. Members read who viewed them (30 days) through a checked function; others get only a weekly count. Turning it off deletes the person's past visits and hides their own list. Rows older than 90 days are removed. Included in the data download. Tests in `tests/db/round334.test.mjs`.
 
+- **Round 339 (row sweep).** A test now walks every table a signed-in person can read and checks that a member and a non-member see only their own rows, or the few the rules share on purpose (a match's phone number, allowed photos). It fails if a new readable table is added without a line in the sweep. All 33 checks pass. `tests/db/round339.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

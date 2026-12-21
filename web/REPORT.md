@@ -2140,3 +2140,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Privacy policy now lists the two new kinds of data: which profiles you opened (removed after 90 days, or at once if you turn it off) and Setu Sathi call-back requests.
 - The database now removes views older than 90 days for everyone, not only for the profile just viewed, so the notice holds. Test added (DB round 334: 7 tests).
+
+- New database test walks all 17 tables a signed-in person can read and checks, for a member and a non-member, that they see only their own rows (or what the rules share on purpose). It also fails if someone adds a readable table without adding it to the sweep. 33 checks pass; DB tests now 133.
