@@ -1892,3 +1892,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Compare side by side (shortlist) now starts with a Guna Milan row ("29.5/36" next to "25/36") for members who added birth details.
 
 - When birth details are saved, the biodata (page and shareable picture) gets a Kundali part with Moon sign (rashi) and nakshatra, as family biodatas usually have. Never the birth time or place.
+
+- Visitors (and signed-in people without a profile) find Guna Milan in the header and phone menu.
+- Admin: UPI payments waiting for a check, and the payments table, now say what each payment is for (Registration, Silver, Gold, Setu Sathi), so the team knows which plan to expect.

@@ -21,6 +21,9 @@ const STATUS: Record<string, [string, string]> = {
   draft: ["Draft", "badge-muted"], pending_review: ["To review", "badge-warn"], approved: ["Live", "badge-ok"], hidden: ["Hidden", "badge-muted"],
 };
 
+/** What a payment was for, as the team reads it. */
+const PRODUCT_NAME: Record<string, string> = { registration: "Registration", silver: "Silver", gold: "Gold", setu_sathi: "Setu Sathi", member: "Membership (old)" };
+
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
   const [queue, o, mfa, hits, upi] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id)]);
@@ -63,6 +66,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <p>
                     {y.user_id ? <Link href={`/p/${y.user_id}`} className="font-semibold">{y.name}</Link> : <span className="text-muted">Deleted account</span>}
                     {" "}<span className="font-semibold">{rupees(y.amount_paise)}</span>
+                    {" "}<span className="badge badge-muted">{PRODUCT_NAME[y.product] ?? y.product}</span>
                   </p>
                   <p className="text-sm">UTR <span className="font-mono font-semibold select-all">{y.utr}</span></p>
                   <p className="text-sm text-muted">{[when(y.claimed_at), phoneLabel(y.phone)].filter(Boolean).join(" · ")}</p>
@@ -184,17 +188,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <h2 id="payments" className="text-xl font-semibold">Recent payments</h2>
           <div className="card overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-muted border-b border-line"><th className="p-3">When</th><th className="p-3">Who</th><th className="p-3">Amount</th><th className="p-3">Status</th></tr></thead>
+              <thead><tr className="text-left text-muted border-b border-line"><th className="p-3">When</th><th className="p-3">Who</th><th className="p-3">Amount</th><th className="p-3">For</th><th className="p-3">Status</th></tr></thead>
               <tbody>
                 {o.payments.map((y) => (
                   <tr key={y.provider_order_id} className="border-b border-line last:border-0">
                     <td className="p-3 whitespace-nowrap">{when(y.created_at)}</td>
                     <td className="p-3">{y.name ?? <span className="text-muted">Deleted account</span>}</td>
                     <td className="p-3">{rupees(y.amount_paise)}</td>
+                    <td className="p-3">{PRODUCT_NAME[y.product] ?? y.product}</td>
                     <td className="p-3"><span className={`badge ${y.status === "paid" ? "badge-ok" : y.status === "failed" ? "badge-muted" : "badge-warn"}`}>{y.status}</span></td>
                   </tr>
                 ))}
-                {o.payments.length === 0 && <tr><td colSpan={4} className="p-3 text-muted">No payments yet.</td></tr>}
+                {o.payments.length === 0 && <tr><td colSpan={5} className="p-3 text-muted">No payments yet.</td></tr>}
               </tbody>
             </table>
           </div>

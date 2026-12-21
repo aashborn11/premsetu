@@ -23,6 +23,8 @@ export async function SiteHeader() {
     <>
       <Link href="/browse" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.browse")}</Link>
       {!v && <Link href="/how-it-works" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.how")}</Link>}
+      {/* Signed in with a profile: the kundali (and Guna Milan) are on My PremSetu. */}
+      {!v?.hasProfile && <Link href="/guna-milan" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("gm.title")}</Link>}
       {/* Same as the phone tab bar's "Saved": desktop has no tab bar. */}
       {v?.hasProfile && <Link href="/me/saved" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("tab.saved")}</Link>}
       {!v?.isMember && !(v?.isAdmin && !v.hasProfile) && <Link href="/membership" className="rounded-full px-3 py-1.5 hover:bg-sunken">{t("nav.membership")}</Link>}

@@ -708,11 +708,11 @@ export async function recordUpiClaim(uid: string, orderId: string, amountPaise: 
   });
 }
 
-export type UpiToCheck = { order: string; user_id: string | null; name: string | null; phone: string | null; amount_paise: number; utr: string; claimed_at: string };
+export type UpiToCheck = { order: string; user_id: string | null; name: string | null; phone: string | null; amount_paise: number; utr: string; claimed_at: string; product: string };
 
 export async function adminUpiQueue(uid: string): Promise<UpiToCheck[]> {
   return asUser(uid, (q) => q<UpiToCheck>(
-    `select y.provider_order_id as order, y.user_id, p.full_name as name, c.phone, y.amount_paise, y.utr, y.claimed_at::text
+    `select y.provider_order_id as order, y.user_id, p.full_name as name, c.phone, y.amount_paise, y.utr, y.claimed_at::text, y.product
        from public.payments y
        left join public.profiles p on p.id = y.user_id
        left join public.profile_contacts c on c.id = y.user_id
@@ -766,8 +766,8 @@ export async function adminOverview(uid: string) {
          from public.reports r join public.profiles p on p.id = r.reported_id
         where r.resolved_at is null order by r.created_at desc limit 50`,
     );
-    const payments = await q<{ provider_order_id: string; name: string | null; amount_paise: number; status: string; created_at: string }>(
-      `select y.provider_order_id, p.full_name as name, y.amount_paise, y.status, y.created_at::text
+    const payments = await q<{ provider_order_id: string; name: string | null; amount_paise: number; status: string; created_at: string; product: string }>(
+      `select y.provider_order_id, p.full_name as name, y.amount_paise, y.status, y.created_at::text, y.product
          from public.payments y left join public.profiles p on p.id = y.user_id
         order by y.created_at desc limit 50`,
     );
