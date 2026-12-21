@@ -81,8 +81,10 @@ export async function SiteHeader() {
   return (
     <header data-signed-in={v ? "1" : "0"} style={{ viewTransitionName: "site-header" }} className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
       <div className="container-page flex h-[4.25rem] items-center gap-2 sm:gap-4">
-        <Link href="/" aria-label={t("a11y.home")} className="no-underline text-ink shrink-0">
+        {/* The name is the logo's own words plus "home", so voice control users can say what they see. */}
+        <Link href="/" className="no-underline text-ink shrink-0">
           <Logo />
+          <span className="sr-only">{t("a11y.home")}</span>
         </Link>
         <nav aria-label={t("a11y.main")} className="hidden lg:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
           {links}

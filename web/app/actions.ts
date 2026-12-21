@@ -20,7 +20,7 @@ import {
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
-import { clientIp, takeRate } from "@/lib/rate";
+import { clientIp, peekRate, takeRate } from "@/lib/rate";
 import { isProduct, isLowerPlan, pricePaise } from "@/lib/plans";
 import { saveMyBirth } from "@/lib/astro/store";
 import { cityById } from "@/lib/astro/cities";
@@ -71,10 +71,15 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
-  // Many emails tried from one network (password spraying) is stopped here; one email is locked in signIn.
-  if (!(await takeRate("loginIp", await clientIp()))) return out({ errors: { form: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
+  // Many wrong passwords from one network (password spraying) is stopped here; one email is locked in signIn.
+  // Only failed logins count, so people sharing a mobile network address don't block each other.
+  const ip = await clientIp();
+  if (!(await peekRate("loginIp", ip))) return out({ errors: { form: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const res = await signIn(parsed.data.email, parsed.data.password);
-  if (!res.ok) return out({ errors: { form: res.error }, values: values(fd) });
+  if (!res.ok) {
+    await takeRate("loginIp", ip);
+    return out({ errors: { form: res.error }, values: values(fd) });
+  }
   redirect(safeNext(fd.get("next"), "/me"));
 }
 

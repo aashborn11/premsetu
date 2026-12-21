@@ -440,7 +440,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 <section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="suggested-h" className="text-[1.4rem] font-semibold flex items-center gap-2.5 scroll-mt-2">{t("me.suggested")}</h2>
-              {prefs && <Link href="/me/preferences" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors" aria-label={t("me.changePrefs")}>
+              {prefs && <Link href="/me/preferences" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors">
                 <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" />{t("browse.qPrefs")}
               </Link>}
             </div>
@@ -450,7 +450,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 actions={<>
                   <form action={quickPrefsAction} className="flex flex-wrap gap-2" aria-label={t("me.prefsQuick")}>
                     {QUICK_AGES.map(([a, b]) => (
-                      <button key={a} type="submit" name="range" value={`${a}-${b}`} className="chip hover:border-rose hover:text-rose-ink" aria-label={t("me.ageRange", { a, b })}>{a}–{b}</button>
+                      <button key={a} type="submit" name="range" value={`${a}-${b}`} className="chip hover:border-rose hover:text-rose-ink">{a}–{b}</button>
                     ))}
                   </form>
                   <Link href="/me/preferences" className="btn btn-quiet btn-sm">{t("me.prefsMore")}</Link>

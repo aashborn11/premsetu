@@ -10,10 +10,12 @@ export async function clientIp(): Promise<string> {
 }
 
 /** Limits per action. Windows are in seconds. */
+// Network limits are set for shared mobile networks: in India many phones can share one address.
 export const LIMITS = {
-  signupIp: { max: 5, window: 60 * 60 },
+  signupIp: { max: 20, window: 60 * 60 },
+  /** Failed logins only (see peekRate): good logins never use this up. */
   loginIp: { max: 30, window: 15 * 60 },
-  forgotIp: { max: 5, window: 15 * 60 },
+  forgotIp: { max: 10, window: 15 * 60 },
   report: { max: 10, window: 24 * 60 * 60 },
   interest: { max: 40, window: 24 * 60 * 60 },
   upiClaim: { max: 5, window: 60 * 60 },
@@ -30,6 +32,19 @@ export async function takeRate(kind: LimitKind, who: string): Promise<boolean> {
   const key = createHash("sha256").update(`${kind}:${who}`).digest("hex");
   try {
     const [row] = await asService((q) => q<{ ok: boolean }>("select public.rate_take($1, $2, make_interval(secs => $3)) as ok", [key, max, window]));
+    return row?.ok ?? true;
+  } catch (e) {
+    console.error("rate limit check failed", e);
+    return true;
+  }
+}
+
+/** Whether `who` is still under the limit, without counting a try. Pair with takeRate after a failure. */
+export async function peekRate(kind: LimitKind, who: string): Promise<boolean> {
+  const { max, window } = LIMITS[kind];
+  const key = createHash("sha256").update(`${kind}:${who}`).digest("hex");
+  try {
+    const [row] = await asService((q) => q<{ ok: boolean }>("select public.rate_peek($1, $2, make_interval(secs => $3)) as ok", [key, max, window]));
     return row?.ok ?? true;
   } catch (e) {
     console.error("rate limit check failed", e);

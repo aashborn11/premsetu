@@ -1871,3 +1871,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Members who added their birth details see each card's Guna Milan score ("25/36 gunas") on the photo, so they can compare at a glance without opening every profile.
 - Only the number is shown; the other person's birth details never leave the server. Worked out in one database read for the whole page.
+
+- Login limit per network address counts only wrong passwords, so people on a shared mobile network never block each other; sign-up and reset limits loosened for the same reason (new rate_peek, DB-tested).
+- The browser journey test is brought up to date: 49 of 49 pass (was 17). It found and I fixed three small accessibility issues: the logo link's spoken name, the age chips and the contact cards now say what they show; one portrait colour pair raised to 5.3:1 contrast.
+- Hidden profiles: checked they show "Page not found" with nothing of the person (status is 200 because pages stream).

@@ -8,7 +8,7 @@ const PALETTE = [
   ["#eadfd2", "#f4ece2", "#7a5a44"],
   ["#e7d6d6", "#f2e6e5", "#7d4552"],
   ["#dde2d3", "#ebeee3", "#53613f"],
-  ["#e9dcc0", "#f3ead6", "#7b6230"],
+  ["#e9dcc0", "#f3ead6", "#6b5326"],
   ["#d9e0e3", "#e9eef0", "#445a66"],
   ["#e6d9e2", "#f1e8ee", "#6c4a62"],
 ] as const;

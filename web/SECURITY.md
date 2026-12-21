@@ -15,7 +15,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 | Check | Result |
 |---|---|
 | `npm audit` (production packages) | 0 known vulnerabilities |
-| Database rule tests (70, real Postgres, each role) | all pass |
+| Database rule tests (71, real Postgres, each role) | all pass |
+| Browser journey test (49 checks, headless Chrome) | all pass |
 | Unit tests | all pass |
 | Search for raw HTML injection (`dangerouslySetInnerHTML`) | none |
 
@@ -52,6 +53,10 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 237: scripts need a per-visit key**
   - The Content-Security-Policy no longer allows any inline script. Each page visit gets a fresh random nonce; only scripts from this site and scripts carrying that nonce run. Tested in a browser: an injected `<script>` and an `onerror=` handler both stay blocked, and every page still works (sign-up, payment test, client navigation; no console errors).
+
+- **Round 239: limits that suit shared mobile networks, and the full browser test**
+  - Many phones in India share one network address. The login limit per address now counts only wrong passwords (checked before, counted after a failure), so good logins never use it up; sign-up allows 20 an hour per address and password-reset requests 10 per 15 minutes. One account still locks after 5 wrong passwords.
+  - The full browser journey test (49 checks: sign-up, age rules, photos, prompts, registration fee, review, admin, plans, interest, matches, UPI, blocking, Hindi, dark mode, password change, account deletion, accessibility) passes again. Three things it flagged looked like leaks but were test mistakes (a hidden profile answers "Page not found" with status 200 because pages stream; it shows nothing of the person).
 
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.

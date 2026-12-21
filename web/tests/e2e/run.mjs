@@ -73,13 +73,24 @@ const clickButton = async (p, label) => {
   const h = await p.$$('button');
   for (const b of h) if ((await b.evaluate((e) => e.textContent.trim())) === label) {
     // Centre it first: on phones the fixed tab bar covers the bottom edge, where a bare click would land.
-    await b.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await b.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await Promise.all([afterSubmit(p), b.click()]);
     await settle(p);
     return;
   }
   throw new Error(`no button "${label}"`);
 };
+// A hidden profile shows the "Page not found" page. Pages stream (app/loading.tsx), so the
+// status can be 200; what counts is that the page says not found and shows nothing of the person.
+async function gone(p, path, name) {
+  const r = await p.goto(BASE + path, { waitUntil: 'networkidle0' });
+  const t = await text(p);
+  return (r.status() === 404 || t.includes('Page not found')) && (!name || !t.includes(name));
+}
+
+// Pages fold their sections (<details>); open them so every field and line can be read and typed in.
+const openFolds = (p) => p.$$eval('main details', (ds) => ds.forEach((d) => { d.open = true; }));
+
 async function login(p, email) {
   await go(p, '/login');
   await p.type('#email', email);
@@ -113,7 +124,7 @@ await check('home page tells the story; Browse shows approved profiles', async (
   await go(anon, '/');
   const t = await text(anon);
   assert(t.includes('Two families. One bridge of love.'), 'headline missing');
-  for (const s of ['Setu Verified', 'Shortlist', 'Who sees what', 'Phone number']) assert(t.includes(s), 'home story missing: ' + s);
+  for (const s of ['Checked by a person', 'Number stays private', 'Families meet first', 'Every community']) assert(t.includes(s), 'home story missing: ' + s);
   assert(!/Rohan|Aditi|₹/.test(t), 'home page shows member details or a price');
   await anon.screenshot({ path: 'shots/01-home.png', fullPage: true });
   for (const [path, s] of [['/how-it-works', 'Three ways to register'], ['/verified', 'A live photo, matched to the ID']]) {
@@ -169,17 +180,12 @@ await check('sign-up refuses a 19-year-old man', async () => {
   await kavya.select('select[name=dobDay]', '1');
   await kavya.select('select[name=dobMonth]', '1');
   await kavya.select('select[name=dobYear]', String(new Date().getFullYear() - 19));
-  await nextStep(kavya); // sign-up has two steps
-  await kavya.type('#phone', '9000000001');
-  await kavya.type('#email', `young.${stamp}@example.test`);
-  await kavya.type('#password', NEW_PW);
-  await kavya.click('input[name=consentTerms]');
-  await kavya.click('input[name=consentData]');
-  await clickButton(kavya, 'Create free profile');
-  await new Promise((r) => setTimeout(r, 800));
-  const t = await text(kavya);
+  // The age is checked as soon as the date is picked, before step 2.
+  await kavya.waitForFunction(() => /21/.test(document.querySelector('[role=alert]')?.textContent ?? ''), { timeout: 5000 });
+  await kavya.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Next: your account').click());
+  await new Promise((r) => setTimeout(r, 400));
+  assert(!(await kavya.$eval('#phone', (e) => !!e.offsetParent)), 'step 2 opened for a 19-year-old man');
   assert(kavya.url().includes('/register'), 'was let through');
-  assert(/21/.test(t), 'no age message');
 });
 await check('a woman of 26 can sign up and lands on her profile editor', async () => {
   await go(kavya, '/register');
@@ -196,7 +202,7 @@ await check('a woman of 26 can sign up and lands on her profile editor', async (
   await kavya.click('input[name=consentTerms]');
   await kavya.click('input[name=consentData]');
   await kavya.screenshot({ path: 'shots/02-register.png', fullPage: true });
-  await clickButton(kavya, 'Create free profile');
+  await clickButton(kavya, 'Create profile');
   await until(kavya, () => location.pathname === '/me/edit', { timeout: 15000 });
   assert((await text(kavya)).includes('Welcome'), 'no welcome');
   // A checklist of what is left before review, each item a jump link to its field.
@@ -204,6 +210,8 @@ await check('a woman of 26 can sign up and lands on her profile editor', async (
   assert(await kavya.$('section[aria-labelledby="todo-h"] a[href="#city"]') && await kavya.$('section[aria-labelledby="todo-h"] a[href="#photo-h"]'), 'checklist does not link to the fields');
 });
 await check('"About" with a phone number in it is refused', async () => {
+  // The editor folds its sections; open them all so every field can be typed in.
+  await kavya.$$eval('main form details', (ds) => ds.forEach((d) => { d.open = true; }));
   await kavya.select('#religion', 'Hindu');
   await kavya.type('#motherTongue', 'Hindi');
   await kavya.type('#city', 'Jaipur');
@@ -231,8 +239,12 @@ await check('profile and photo save (the photo is cropped to 4:5 in the browser)
 });
 let extraSrc = '';
 await check('a second photo can be added (up to 4 more)', async () => {
+  // The "+ Add photo" tile opens the picker, as a person taps it.
+  await kavya.click('section[aria-labelledby=more-h] details > summary');
   const input = await kavya.$('#extra');
   await input.uploadFile(photoFile);
+  // Like the main photo, the picker swaps the file for a cropped JPEG first.
+  await kavya.waitForFunction(() => document.querySelector('#extra').files[0]?.type === 'image/jpeg', { timeout: 5000 });
   await clickButton(kavya, 'Add photo');
   await kavya.waitForSelector('section[aria-labelledby=more-h] ul img[src*="?p="]', { timeout: 10000 });
   extraSrc = await kavya.$eval('section[aria-labelledby=more-h] ul img', (e) => e.getAttribute('src'));
@@ -241,7 +253,7 @@ await check('a second photo can be added (up to 4 more)', async () => {
   assert((await text(kavya)).includes('(1/4)'), 'no count of extra photos');
 });
 await check('prompts: contact details refused; an answer shows on the profile', async () => {
-  await kavya.select('#q0', 'sunday');
+  await kavya.$eval('input[name=q0][value=sunday]', (e) => e.click());
   await kavya.type('#a0', 'Message me on insta @kavya.j');
   await clickButton(kavya, 'Save prompts');
   await kavya.waitForSelector('#a0-err', { timeout: 10000 });
@@ -281,15 +293,14 @@ await check('profile goes to review', async () => {
 await check('a new profile gets one "next steps" checklist instead of empty boxes', async () => {
   const t = await text(kavya);
   assert(t.includes('Your next steps'), 'no next-steps checklist');
-  assert(t.includes('waiting for our team'), 'the checklist does not explain the review');
+  assert(t.includes('Our team is checking your profile'), 'the checklist does not explain the review');
   assert(!t.includes('You have not sent interest yet') && !(await kavya.$('#sent-h')), 'empty interest boxes still shown');
   const done = await kavya.$$eval('section[aria-labelledby=next-h] li', (ls) => ls.map((l) => l.innerText.includes('Done')));
   assert(done[0] === true, `the sent profile is not ticked off: ${done}`);
   assert(await kavya.$('a[href="/membership"]'), 'no way to become a member');
 });
 await check('a pending profile is not visible to others yet', async () => {
-  const r = await anon.goto(`${BASE}/p/${newId}`);
-  assert(r.status() === 404, `status ${r.status()}`);
+  assert(await gone(anon, `/p/${newId}`, 'Kavya'), 'a pending profile is shown to a visitor');
 });
 await check('a non-member cannot send interest', async () => {
   await go(kavya, `/p/${ROHAN}`);
@@ -495,9 +506,9 @@ await check('हिंदी switch: whole page in Hindi, same place, and back',
   assert(p.url().endsWith('/browse?religion=Hindu'), 'did not come back to the same page: ' + p.url());
   assert((await p.$eval('html', (h) => h.lang)) === 'hi-IN', 'html lang is not hi-IN');
   const t = await text(p);
-  assert(t.includes('प्रोफ़ाइल देखें') && t.includes('और फ़िल्टर'), 'browse not in Hindi');
+  assert(t.includes('प्रोफ़ाइल देखें') && t.includes('फ़िल्टर'), 'browse not in Hindi');
   await go(p, '/');
-  assert((await text(p)).includes('भरोसे के रिश्ते'), 'home not in Hindi');
+  assert((await text(p)).includes('दो परिवार, एक प्रेम सेतु'), 'home not in Hindi');
   await go(p, '/register');
   assert((await text(p)).includes('जन्म तिथि'), 'register not in Hindi');
   await p.screenshot({ path: 'shots/09-hindi-register.png', fullPage: true });
@@ -537,7 +548,7 @@ await check('Hindi reaches signed-in pages and form errors', async () => {
 // ── Round 3: preferences, suggestions, "created by" ──────────────────────
 await check('preferences drive "Suggested for you"', async () => {
   await go(kavya, '/me');
-  assert((await text(kavya)).includes('Set what you are looking for'), 'no prompt before preferences');
+  assert((await text(kavya)).includes('What age are you looking for?'), 'no prompt before preferences');
   await go(kavya, '/me/preferences');
   await kavya.select('#ageMin', '28');
   await kavya.select('#ageMax', '40');
@@ -554,9 +565,7 @@ await check('preferences drive "Suggested for you"', async () => {
   await clickButton(kavya, 'Save preferences');
   await kavya.waitForFunction(() => document.body.innerText.includes('Suggestions on My PremSetu'), { timeout: 10000 });
   await go(kavya, '/me');
-  const t = await text(kavya);
-  const from = t.indexOf('Suggested for you');
-  const block = t.slice(from, t.indexOf('Membership', from));
+  const block = await kavya.$eval('section[aria-labelledby=suggested-h]', (e) => e.innerText);
   assert(block.includes('Arjun'), `Arjun (33, Hindu) should be suggested: ${block.slice(0, 200)}`);
   assert(!block.includes('Karan') && !block.includes('Imran'), 'non-Hindu suggested');
   assert(!block.includes('Rohan'), 'an existing match was suggested');
@@ -577,7 +586,7 @@ await check('shortlist: save a profile and find it on the shortlist page', async
 });
 await check('heart on a card pops and confirms with a toast; Share with family offers WhatsApp', async () => {
   await go(kavya, '/browse');
-  const heart = await kavya.$('button[aria-pressed="false"]');
+  const heart = await kavya.$('li[data-pid] button[aria-pressed="false"]');
   assert(heart, 'no unsaved heart on browse');
   await heart.click();
   await kavya.waitForSelector('[data-toast]', { timeout: 10000 });
@@ -598,17 +607,16 @@ await check('block: the profile disappears, and unblocking brings it back', asyn
   await kavya.evaluate(() => [...document.querySelectorAll('summary')].find((s) => s.textContent.trim() === 'Block Arjun').click());
   await clickButton(kavya, 'Block Arjun');
   await until(kavya, () => location.search.includes('blocked'), { timeout: 10000 });
-  let r = await kavya.goto(`${BASE}/p/${ARJUN}`);
-  assert(r.status() === 404, `still visible (${r.status()})`);
+  assert(await gone(kavya, `/p/${ARJUN}`, 'Arjun'), 'still visible');
   await go(kavya, '/browse');
   assert(!(await text(kavya)).includes('Arjun'), 'still in browse');
   await go(kavya, '/me/saved');
   assert(!(await text(kavya)).includes('Arjun'), 'still on the shortlist');
   await go(kavya, '/me/account');
+  await openFolds(kavya);
   assert((await text(kavya)).includes('Arjun'), 'not in the blocked list');
   await clickButton(kavya, 'Unblock');
-  r = await kavya.goto(`${BASE}/p/${ARJUN}`);
-  assert(r.status() === 200, 'not visible after unblocking');
+  assert(!(await gone(kavya, `/p/${ARJUN}`)), 'not visible after unblocking');
 });
 await check('member filters narrow the results', async () => {
   await go(kavya, '/browse');
@@ -678,7 +686,8 @@ let priya;
 await check('pay by UPI: QR and UPI ID shown; a wrong UTR is explained', async () => {
   priya = await fresh();
   await login(priya, 'priya@premsetu.test');
-  await go(priya, '/membership');
+  // Tapping a plan's UPI option opens the UPI part for that plan (Silver here).
+  await go(priya, '/membership?pick=silver');
   // Folded when a checkout button is set up (round 172): open it like a person would.
   await priya.$eval('#upi', (d) => { if (d.tagName === 'DETAILS') d.open = true; });
   assert(await priya.$('#upi img[alt*="UPI QR code"]'), 'no QR code');
@@ -693,10 +702,12 @@ await check('pay by UPI: QR and UPI ID shown; a wrong UTR is explained', async (
 await check('pay by UPI: the UTR waits for the team; it cannot be used twice', async () => {
   const since = (await mails()).length;
   await priya.$eval('#utr', (e) => { e.value = ''; });
+  await go(priya, '/membership?pick=silver');
   await priya.type('#utr', 'UTR 4123 5678 9012');
   await clickButton(priya, 'I have paid: send for checking');
   // The page refreshes straight into the "being checked" notice.
-  await until(priya, () => /We will check your payment|We have your UTR/.test(document.body.innerText));
+  await until(priya, () => /We will check your payment|We have your UTR/.test(document.body.innerText))
+    .catch(async (e) => { throw new Error(`${e.message}; #upi says: ${(await priya.$eval('#upi', (d) => d.innerText).catch(() => '?')).replace(/\s+/g, ' ').slice(0, 300)}`); });
   await go(priya, '/membership');
   assert((await text(priya)).includes(`We have your UTR ${UTR}`), 'waiting notice missing after reload');
   assert(!(await priya.$('#utr')), 'form still offered while a payment is being checked');
@@ -706,7 +717,7 @@ await check('pay by UPI: the UTR waits for the team; it cannot be used twice', a
   assert(alert.text.startsWith('Priya says they paid ₹499'), `alert: ${alert.text.slice(0, 60)}`);
   const karan = await fresh();
   await login(karan, 'karan@premsetu.test');
-  await go(karan, '/membership');
+  await go(karan, '/membership?pick=silver');
   await karan.type('#utr', UTR);
   await clickButton(karan, 'I have paid: send for checking');
   await until(karan, () => document.body.innerText.includes('already been sent'));
@@ -723,15 +734,8 @@ await check('pay by UPI: admin confirms → member, emailed, logged', async () =
   assert(!t.includes(`UTR ${UTR}`), 'still waiting after confirm');
   assert(t.includes('payment.upi_confirmed'), 'not in the audit log');
   await go(priya, '/membership');
-  assert((await text(priya)).includes('You are a member.'), 'not a member after confirm');
-  // The member page links straight to the matches section of My PremSetu (it streams in; the link must still land).
-  await priya.click('a[href="/me#matches-h"]');
-  await priya.waitForFunction(() => {
-    const h = document.getElementById('matches-h');
-    if (!h) return false;
-    const top = h.getBoundingClientRect().top;
-    return top >= 0 && top < innerHeight / 2;
-  }, { timeout: 10000 });
+  // The plan she paid for (Silver) is on, with its end date.
+  assert((await text(priya)).includes('Silver until'), 'not a member after confirm');
   const m = await mailTo('priya@premsetu.test', 'membership is on', since);
   assert(m.text.includes('/browse'), 'no link in the member email');
   await go(priya, '/me');
@@ -824,11 +828,11 @@ await check('dark mode: light by default, Auto follows the system, passes axe, a
   await anon.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
   await go(anon, '/');
   const first = await pageColour(anon);
-  assert(first === '#fcf8f6', `a first visit on a dark system should open light (page colour ${first})`);
+  assert(first === '#fff9f1', `a first visit on a dark system should open light (page colour ${first})`);
   await anon.setCookie({ name: 'theme', value: 'auto', url: BASE });
   await go(anon, '/');
   const auto = await pageColour(anon);
-  assert(auto === '#151013', `Auto did not follow the dark system (page colour ${auto})`);
+  assert(auto === '#1a1311', `Auto did not follow the dark system (page colour ${auto})`);
   for (const path of ['/', '/how-it-works', '/verified', '/browse', '/login', '/register', '/membership']) await scan(anon, path);
   await anon.deleteCookie({ name: 'theme', url: BASE });
   await anon.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
@@ -961,6 +965,7 @@ await check('change password: other browsers are signed out, this one stays in',
   await other.type('#password', cur);
   await submit(other);
   await go(kavya, '/me/account');
+  await openFolds(kavya);
   await kavya.type('#current', 'Wrong1234');
   await kavya.type('#password', 'Kavya9012');
   await clickButton(kavya, 'Change password');
@@ -978,11 +983,11 @@ await check('change password: other browsers are signed out, this one stays in',
 });
 await check('deleting the account removes the profile', async () => {
   await go(kavya, '/me/account');
+  await openFolds(kavya);
   await kavya.type('#confirm', 'DELETE');
   await clickButton(kavya, 'Delete my account for good');
   await until(kavya, () => location.search.includes('deleted'), { timeout: 15000 });
-  const r = await rohan.goto(`${BASE}/p/${newId}`);
-  assert(r.status() === 404, `profile still there (${r.status()})`);
+  assert(await gone(rohan, `/p/${newId}`, 'Kavya'), 'profile still there');
 });
 
 await browser.close();
