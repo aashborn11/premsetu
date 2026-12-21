@@ -93,6 +93,18 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
                 </li>
               ))}
             </ul>
+            {/* One plain line per word, for anyone new to kundalis. Folded: most people know them. */}
+            <details className="group -mt-3">
+              <summary className="cursor-pointer text-sm font-semibold text-rose-ink w-fit">{t("kd.meansQ")}</summary>
+              <dl className="mt-2 grid gap-1.5 text-sm">
+                {(["rashi", "nakshatra", "lagna", "manglik", "dasha"] as const).map((w) => (
+                  <div key={w} className="grid grid-cols-[7.5rem_1fr] gap-2">
+                    <dt className="font-semibold">{t(`kd.${w}` as Parameters<typeof t>[0])}</dt>
+                    <dd className="text-muted">{t(`kd.m.${w}` as Parameters<typeof t>[0])}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
 
             <section className="card p-5 grid gap-4" aria-labelledby="chart-h">
               <h2 id="chart-h" className="sr-only">{t("kd.chartLabel")}</h2>
