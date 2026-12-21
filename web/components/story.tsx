@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Camera, Check, FileLock2, Globe, Heart, HeartHandshake, House, IdCard, Laptop, Landmark, PhoneCall, Plus, ShieldBan, Store, Tent, UserPlus, UsersRound, X } from "lucide-react";
 import { Diya } from "@/components/festive";
 import type { T } from "@/lib/i18n-dict";
+import { pricePaise } from "@/lib/plans";
+import { rupees } from "@/lib/fields";
 import { WhoSees } from "@/components/who-sees";
 
 // The PremSetu story, told in blocks shared by the home page, /how-it-works and /verified.
@@ -114,7 +116,7 @@ const STEP_ICONS = [UserPlus, BadgeCheck, Heart, UsersRound, HeartHandshake] as 
 export function StepsSection({ t, title, signedIn = false }: { t: T; title: string; signedIn?: boolean }) {
   const steps = ([1, 2, 3, 4, 5] as const).map((n, i) => ({
     title: t(`st.s${n}t`),
-    body: t(`st.s${n}b`),
+    body: n === 1 ? `${t("st.s1b")} ${t("st.s1fee", { price: rupees(pricePaise("registration")) })}` : t(`st.s${n}b`),
     cta: signedIn && n === 1 ? t("st.s1cMember") : signedIn && n === 5 ? t("st.s5cMember") : t(`st.s${n}c`),
     href: signedIn && n === 1 ? "/me/edit" : signedIn && n === 5 ? "/me" : STEP_LINKS[i]!,
   }));

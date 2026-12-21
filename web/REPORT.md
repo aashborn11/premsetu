@@ -1955,3 +1955,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Checks: no console errors or hydration problems, injected scripts still blocked, accessibility clean, browser test 49/49.
 
 - The safety quiz gets a sixth case: someone demanding money for a special puja over a dosha. The answer explains that Guna Milan is guidance, not a bill (English and Hindi).
+
+- How it works (and the home steps) now say the ₹99 one-time fee in the Register step, from the plan settings.
