@@ -1883,3 +1883,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Member photos, the biodata picture and the data download send Cross-Origin-Resource-Policy: same-origin, a second lock on top of SameSite login cookies. Checked: photos still show on the site, no console errors.
 
 - The home kundali block reads "Jyotish Baba, coming soon" while no AI key is set, so nobody expects a feature that isn't on yet. It changes by itself once ANTHROPIC_API_KEY is added.
+
+- On phones the plans are no longer a sideways swipe (easy to miss): three big buttons (Silver, Gold, Setu Sathi with prices) show one plan at a time. Gold is shown first, or your own plan if you have one. Side by side on wider screens, as before.
+- Works without JavaScript; older browsers simply show all three. axe clean in light and dark.

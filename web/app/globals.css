@@ -500,3 +500,13 @@ html[data-text="lg"] { font-size: 112.5%; }
 /* Letter-spacing breaks the joined top line of Devanagari, so Hindi text keeps normal spacing.
    (The logo lettering is marked lang="en" and keeps its own.) */
 :lang(hi) [class*="tracking-"] { letter-spacing: normal; }
+
+/* Membership plans on phones: the three big buttons show one plan at a time. */
+.plan-tab:has(input:checked) { background: var(--color-action); border-color: var(--color-action); color: #fff; }
+.plan-tab:has(input:focus-visible) { outline: 3px solid var(--color-saffron); outline-offset: 2px; }
+@media (max-width: 47.99rem) {
+  .plans:has(input[name="pv"]) > ul > li { display: none; }
+  .plans:has(input[name="pv"][value="silver"]:checked) > ul > li[data-plan="silver"],
+  .plans:has(input[name="pv"][value="gold"]:checked) > ul > li[data-plan="gold"],
+  .plans:has(input[name="pv"][value="setu_sathi"]:checked) > ul > li[data-plan="setu_sathi"] { display: grid; }
+}

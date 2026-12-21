@@ -168,8 +168,19 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
           </section>
         )}
 
-        {/* The three plans: one swipe row on phones, side by side on wider screens. */}
-        <ul className="snap-row [grid-auto-columns:84%] md:grid md:grid-cols-3 md:overflow-visible md:[grid-auto-flow:row] gap-4 max-w-5xl w-full mx-auto pb-2">
+        {/* The three plans. Phones: three big buttons, one plan shown at a time (nothing hidden off to the side).
+            Wider screens: side by side. Without :has() support, all three simply show. */}
+        <div className="plans grid gap-4 max-w-5xl w-full mx-auto">
+        <div role="radiogroup" aria-label={t("pl.pick")} className="md:hidden grid grid-cols-3 gap-2">
+          {PLAN_IDS.map((id) => (
+            <label key={id} className="plan-tab grid justify-items-center gap-0.5 rounded-2xl border-2 border-line bg-surface px-2 py-2.5 text-center cursor-pointer">
+              <input type="radio" name="pv" value={id} defaultChecked={id === (v?.isMember && v.plan ? v.plan : "gold")} className="sr-only" />
+              <span className="font-bold leading-tight">{planName(id)}</span>
+              <span className="text-sm font-semibold opacity-80">{price(id)}</span>
+            </label>
+          ))}
+        </div>
+        <ul className="grid md:grid-cols-3 gap-4 pb-2">
           {PLAN_IDS.map((id) => {
             const Icon = ICON[id];
             const tone = TONE[id];
@@ -177,7 +188,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             const mine = !!v?.isMember && v.plan === id;
             const lower = isLowerPlan(v?.plan, !!v?.isMember, id);
             return (
-              <li key={id} className={`snap-center rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid content-start ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
+              <li key={id} data-plan={id} className={`rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid content-start ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
                 <div className={`${tone.head} px-5 pt-5 pb-4 grid gap-1 relative`}>
                   {top && <span className="absolute top-4 right-4 badge bg-[#7a4a08] text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
                   <span className={`grid place-items-center size-11 rounded-full ${tone.chip}`}><Icon size={22} aria-hidden="true" /></span>
@@ -201,6 +212,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             );
           })}
         </ul>
+        </div>
         <p className="text-center text-sm text-muted -mt-4 max-w-2xl mx-auto">
           {t("pl.planNote")} {gateway && (mock ? t("mem.test") : t("mem.cashfree"))}
         </p>
