@@ -9,3 +9,8 @@ export function ago(t: T, iso: string) {
   const d = Math.round(h / 24);
   return d === 1 ? t("ago.day") : t("ago.days", { n: d });
 }
+
+/** Whole days from now until a date (0 or less once it has passed). */
+export function daysUntil(iso: string) {
+  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
+}

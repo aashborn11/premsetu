@@ -1909,3 +1909,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Every push to the site now runs types, lint, unit tests and the database access-rule tests on GitHub (first run passed). Noted in SECURITY.md.
 
 - My PremSetu shows one line when a plan ends within 7 days ("Your Gold plan ends in 3 days (24 December)", or tomorrow, or today), and once it has ended, each with a Renew link that opens that plan on the payment page. Nothing is charged by itself. Hindi too.
+
+- The plan-ending reminder on /me now works out the days in a helper, which fixes the lint error from round 254.
+- Admin tiles now show members right now and money paid in the last 30 days.

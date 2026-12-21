@@ -22,7 +22,7 @@ import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
 import { Toran, Diya } from "@/components/festive";
-import { ago } from "@/lib/ago";
+import { ago, daysUntil } from "@/lib/ago";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
 
@@ -173,9 +173,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
   // New here (profile not live yet, nothing sent or received): one checklist instead of a wall of empty boxes.
   // A plan that ends within a week, or has ended: one line and one tap to renew.
-  const DAY = 86_400_000;
   const until = v.plan && v.planUntil ? new Date(v.planUntil) : null;
-  const daysLeft = until ? Math.ceil((until.getTime() - Date.now()) / DAY) : null;
+  const daysLeft = v.plan && v.planUntil ? daysUntil(v.planUntil) : null;
   const untilText = until?.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
   const planLabel = v.plan ? t(`pl.${v.plan}` as Parameters<typeof t>[0]) : "";
   const planNotice = daysLeft === null ? null

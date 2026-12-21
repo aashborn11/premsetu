@@ -751,11 +751,12 @@ export async function adminResolveReport(uid: string, id: string, hide: boolean,
 
 export async function adminOverview(uid: string) {
   return asUser(uid, async (q) => {
-    const [counts] = await q<{ profiles: number; approved: number; pending: number; members: number; reports: number; upi: number }>(
+    const [counts] = await q<{ profiles: number; approved: number; pending: number; members: number; reports: number; upi: number; paid30: number }>(
       `select count(*)::int as profiles,
               count(*) filter (where status = 'approved')::int as approved,
               count(*) filter (where status = 'pending_review')::int as pending,
-              count(*) filter (where is_member)::int as members,
+              count(*) filter (where public.is_member(id))::int as members,
+              (select coalesce(sum(amount_paise), 0)::int from public.payments where status = 'paid' and paid_at > now() - interval '30 days') as paid30,
               (select count(*)::int from public.reports where resolved_at is null) as reports,
               (select count(*)::int from public.payments where provider = 'upi' and status = 'created') as upi
          from public.profiles`,

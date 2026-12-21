@@ -42,7 +42,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {/* Counts; the ones that need doing jump to their list and light up when not zero. */}
       <dl className="grid gap-2 sm:gap-3 grid-cols-3 md:grid-cols-6">
         {([["To review", o.counts.pending, "#queue"], ["UPI to check", o.counts.upi, "#upi"], ["Open reports", o.counts.reports, "#reports"],
-          ["Live profiles", o.counts.approved, null], ["All profiles", o.counts.profiles, null], ["Members", o.counts.members, null]] as const).map(([k, n, href]) => {
+          ["Live profiles", o.counts.approved, null], ["All profiles", o.counts.profiles, null], ["Members now", o.counts.members, null], ["Paid, last 30 days", rupees(o.counts.paid30), null]] as const).map(([k, n, href]) => {
           const hot = !!href && Number(n) > 0;
           return (
             <div key={k} className={`card relative p-3 sm:p-4 grid content-start gap-0.5 ${hot ? "!border-rose bg-rose-soft" : ""} ${href ? "card-hover" : ""}`}>
