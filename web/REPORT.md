@@ -2098,3 +2098,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Security and privacy: members could still read whether any live profile is a paying member, since when, and when they joined, straight from the profiles columns through the API (round 307 had only closed the helper function).
 - Fix (migration 20261231000012_profile_meta_private.sql): those four columns are no longer readable by members; profile_meta() gives them to yourself, the server and the team. The site switched to it: dashboard "Member since", admin search "Member" badge and "Download my data" checked and still right.
 - Database tests 87 pass (2 updated to read through the helper, 1 new), browser checks 55 pass. The matching "still open" item in SECURITY.md is closed.
+
+- Sharing the free Guna Milan page on WhatsApp now shows its own picture: a 36-guna ring, "Guna Milan, free." and "Two dates of birth, one tap. Worked out on your phone.", with the PremSetu logo, instead of the general site picture. English only, because the picture renderer cannot shape Hindi letters correctly.
