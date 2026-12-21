@@ -73,3 +73,10 @@ test('the off switch stops new views being recorded', async () => {
   const { rows } = await c.query(`select 1 from public.profile_views where viewer_id = $1`, [KARAN]);
   assert.equal(rows.length, 0);
 });
+
+test('views older than 90 days are removed for everyone when any new view is noted', async () => {
+  await c.query(`update public.profile_views set last_at = now() - interval '100 days' where viewer_id = $1`, [ADITI]);
+  await c.query(`select public.record_view($1, $2)`, [ROHAN, SNEHA]);
+  const { rows } = await c.query(`select 1 from public.profile_views where viewer_id = $1`, [ADITI]);
+  assert.equal(rows.length, 0);
+});

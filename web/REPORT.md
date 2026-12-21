@@ -2137,3 +2137,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - When a member opens the profile of someone who looked at theirs, a small chip under the name says "Viewed your profile 2 days ago" (Hindi too). Same rules as the Activity list (members only, blocks and the off switch respected).
 - axe clean light and dark, e2e 56.
+
+- Privacy policy now lists the two new kinds of data: which profiles you opened (removed after 90 days, or at once if you turn it off) and Setu Sathi call-back requests.
+- The database now removes views older than 90 days for everyone, not only for the profile just viewed, so the notice holds. Test added (DB round 334: 7 tests).

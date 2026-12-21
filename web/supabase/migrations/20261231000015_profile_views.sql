@@ -13,6 +13,7 @@ create table public.profile_views (
   check (viewer_id <> viewed_id)
 );
 create index profile_views_viewed_idx on public.profile_views (viewed_id, last_at desc);
+create index profile_views_age_idx on public.profile_views (last_at);
 alter table public.profile_views enable row level security;
 revoke all on public.profile_views from public, anon, authenticated;
 
@@ -44,7 +45,8 @@ begin
   end if;
   insert into public.profile_views (viewer_id, viewed_id) values (p_viewer, p_viewed)
     on conflict (viewer_id, viewed_id) do update set last_at = now();
-  delete from public.profile_views where viewed_id = p_viewed and last_at < now() - interval '90 days';
+  -- Keep the promise in the privacy notice: nothing older than 90 days, for anyone.
+  delete from public.profile_views where last_at < now() - interval '90 days';
 end $$;
 revoke all on function public.record_view(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.record_view(uuid, uuid) to service_role;

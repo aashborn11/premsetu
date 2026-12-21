@@ -49,6 +49,9 @@ export default function Page() {
           <li>Your shortlist, the people you blocked, and reports you file.</li>
           <li>The <strong>date</strong> you were last active (never the time).</li>
           <li>Your email setting (whether you want interest and match emails).</li>
+          <li>Which live profiles you opened and when (one line per profile, removed after 90 days), unless you turn
+            &quot;Let people see that I viewed their profile&quot; off in Account. Your setting for this is kept too.</li>
+          <li>For Setu Sathi members: when you asked us to call you back, and when we did.</li>
           <li>Your language choice, kept in a cookie in your browser.</li>
           <li><strong>Jyotish Baba</strong> (when it is switched on): the questions you ask, how many you asked each day,
             and your written kundali reading, saved so you can read it again without asking twice.</li>
@@ -134,6 +137,7 @@ export default function Page() {
             Any backup copies held by our database provider are overwritten in the normal course within about 7 days.</li>
           <li><strong>Payment records</strong> (amount, date, order number, UTR) are kept, without your profile attached,
             for as long as Indian tax and accounting law requires (up to 8 years).</li>
+          <li><strong>Profile views</strong> are removed after 90 days, or at once if you turn them off.</li>
           <li><strong>The team&apos;s action log</strong> keeps an account number and what was done (for example
             &quot;profile approved&quot;), never the profile itself, to deal with fraud and lawful requests.</li>
         </ul>
