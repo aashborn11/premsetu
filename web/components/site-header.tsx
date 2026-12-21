@@ -95,7 +95,7 @@ export async function SiteHeader() {
           {links}
         </nav>
         <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{bell}{account}</div>
-        <div className="ml-auto flex items-center gap-0.5 lg:hidden">
+        <div className="hdr-tight ml-auto flex items-center gap-0.5 lg:hidden">
           <Suspense fallback={null}>
             <LangSwitch lang={lang} s={langS} className="btn btn-quiet px-2!" />
           </Suspense>

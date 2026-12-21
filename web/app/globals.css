@@ -106,6 +106,9 @@ a.card:active, a.chip:active, label.chip:active, .card-hover:active { transform:
     -webkit-text-size-adjust: 100%;
   }
   body {
+    /* Decorations that bleed past the edge must never make the page slide sideways on a phone.
+       "clip" (not "hidden") keeps the sticky header working. */
+    overflow-x: clip;
     font-family: var(--font-sans);
     line-height: 1.55;
     min-height: 100dvh;
@@ -522,3 +525,9 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
 }
 @keyframes guna-fill { from { --gp: 0; } to { --gp: var(--g); } }
 @media (prefers-reduced-motion: reduce) { .guna-ring { animation: none; --gp: var(--g); } }
+
+/* Larger text on a small phone: the header's three buttons lose a little padding so nothing is pushed off screen. */
+@media (max-width: 400px) {
+  html[data-text="lg"] .hdr-tight { gap: 0; }
+  html[data-text="lg"] .hdr-tight .btn { padding-inline: 0.4rem !important; }
+}

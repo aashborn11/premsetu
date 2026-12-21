@@ -122,7 +122,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <section className="container-page pb-12 md:pb-16 grid justify-items-center gap-4" aria-label={t("home.p4")}>
         <div aria-hidden="true" className="flex -space-x-4 sm:-space-x-5">
           {["rohan", "sneha", "karan", "aditi", "joseph", "arjun"].map((a, i) => (
-            <span key={a} className={`relative size-16 sm:size-20 overflow-hidden rounded-full border-4 border-surface shadow-[var(--shadow-card)] ${i % 2 ? "translate-y-2" : ""}`}>
+            <span key={a} className={`relative size-[min(4rem,15vw)] sm:size-20 overflow-hidden rounded-full border-4 border-surface shadow-[var(--shadow-card)] ${i % 2 ? "translate-y-2" : ""}`}>
               <Image src={`/art/${a}.webp`} alt="" fill sizes="5rem" className="object-cover object-top scale-125 origin-top" />
             </span>
           ))}

@@ -2130,3 +2130,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Database: server-only table and checked functions; blocks hide views both ways; team visits never noted; 90-day clean-up. DB tests 99, unit 64, e2e 55, axe clean light and dark.
 
 - New e2e check: a non-member sees only the count, a member sees who by name, and the off switch removes the person from the list. e2e 56/56.
+
+- With Larger text on, in Hindi, on a 360 px phone the header's menu button was pushed 15 px off screen on every page. The header buttons now lose a little padding in that case only.
+- Home's row of faces now sizes by screen width, so the page never slides sideways at 320–360 px, larger text or not.
+- Page-level guard against sideways sliding (overflow-x: clip); sticky header checked. e2e 56, hydration clean.
