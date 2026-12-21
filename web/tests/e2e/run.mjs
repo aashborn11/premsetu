@@ -1071,6 +1071,27 @@ await check('a member sees who viewed their profile; a non-member sees how many;
   for (const p of [priya, r2, a]) await p.browserContext().close();
 });
 
+await check('no raw translation keys show on main pages, in English or Hindi', async () => {
+  const dict = await readFile(new URL('../../lib/i18n-dict.ts', import.meta.url), 'utf8');
+  const keys = [...new Set([...dict.matchAll(/^  "([a-zA-Z0-9_]+\.[a-zA-Z0-9_.]+)":/gm)].map((m) => m[1]))];
+  const res = keys.map((k) => [k, new RegExp(`(^|[^\\w.])${k.replace(/\./g, '\\.')}($|[^\\w.])`)]);
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  const leaks = [];
+  for (const lang of ['en', 'hi']) {
+    await p.setCookie({ name: 'lang', value: lang, url: BASE });
+    for (const path of ['/', '/browse', '/guna-milan', '/membership', '/me', '/me/kundali', '/me/activity', '/me/edit', '/me/preferences', '/me/account', `/p/${ARJUN}`]) {
+      await go(p, path);
+      await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+      const bits = await p.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('[aria-label],[placeholder],option')]
+        .map((e) => `${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('placeholder') ?? ''} ${e.textContent ?? ''}`)].join('\n'));
+      for (const [k, re] of res) if (re.test(bits)) leaks.push(`${lang} ${path} ${k}`);
+    }
+  }
+  await p.browserContext().close();
+  assert(leaks.length === 0, `raw keys on screen: ${leaks.slice(0, 8).join(', ')}`);
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);
