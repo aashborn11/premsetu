@@ -19,6 +19,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 | Browser journey test (49 checks, headless Chrome) | all pass |
 | Unit tests | all pass |
 | Search for raw HTML injection (`dangerouslySetInnerHTML`) | none |
+| Review of every database query for values pasted into SQL (injection) | none: every value is a `$n` parameter; only fixed column names and sort orders are built in code |
+| Review of every server action for a login check | all member actions call `requireViewer`, admin actions `requireAdmin`; the public ones (sign-up, login, reset) are rate-limited or need a one-time token |
 
 ## Fixed on Dec 21
 - **Round 222**

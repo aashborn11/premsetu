@@ -1899,3 +1899,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Setu Sathi members see a "Your Setu Sathi" card on My PremSetu with Call and WhatsApp buttons to the PremSetu team (the business number on the Contact page), with a ready Namaste message. The helper itself is a person on the team.
 
 - Under the sign-up form: "Need help filling this in? Call us" with the business number (tap to call) and its hours, for people new to forms on a phone. Hindi too.
+
+- Reviewed every database query (all values are parameters, no SQL built from user input) and every server action (each checks the login or admin; public ones are rate-limited or token-based). Recorded in SECURITY.md.
