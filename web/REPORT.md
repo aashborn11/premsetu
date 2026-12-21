@@ -2068,3 +2068,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Until Jyotish Baba is switched on (ANTHROPIC_API_KEY in Vercel), the Baba line on the registration card and the three plans now ends with "(coming soon)" (जल्द आ रहा है), so nobody pays expecting it today. With the key added, the lines read as before, with no code change.
 
 - robots.txt now also tells search engines to skip /id (the open-by-PremSetu-ID address), like profile pages, so no profile is reached through search.
+
+- Under the home search, a small "Have a PremSetu ID?" link opens a box to type an ID (PS10234) and go straight to that profile, for families who got the ID by phone or on a printed biodata. Closed by default, so the home page stays as simple as before. Accessibility checks clean in light and dark.

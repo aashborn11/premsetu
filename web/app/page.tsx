@@ -90,6 +90,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </div>
             <button type="submit" className="btn btn-primary btn-lg w-full md:w-auto"><Search size={18} aria-hidden="true" />{t("home.qs.go")}</button>
           </form>
+          {/* Families often pass on a PremSetu ID (PS10234) by phone or on a printed biodata. */}
+          <details className="mt-3 text-center group">
+            <summary className="inline-flex min-h-11 items-center cursor-pointer text-sm font-semibold text-rose-ink underline underline-offset-4 decoration-rose/40 list-none [&::-webkit-details-marker]:hidden">{t("ref.find")}</summary>
+            <form action="/id" method="get" className="mt-2 inline-flex gap-2">
+              <label htmlFor="home-ref" className="sr-only">{t("ref.line")}</label>
+              <input id="home-ref" name="q" className="input !min-h-11 !py-1.5 w-36 uppercase tracking-wide" placeholder={t("ref.ph")}
+                     autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={14} required />
+              <button type="submit" className="btn btn-secondary btn-sm min-h-11">{t("ref.go")}</button>
+            </form>
+          </details>
         </div>
       </section>
 
