@@ -25,6 +25,7 @@ import { Toran, Diya } from "@/components/festive";
 import { ago, daysUntil } from "@/lib/ago";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
+import { InstallApp } from "@/components/install-app";
 
 // One-tap age ranges for a first preference (the same as the quick ranges on the preferences page).
 const QUICK_AGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
@@ -377,6 +378,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       </nav>
       {registered && v.isRegistered && <p className="notice notice-ok" role="status">{t("me.registered")}</p>}
       {planNotice}
+      <InstallApp title={t("app.title")} body={t("app.body")} add={t("app.add")} close={t("app.close")} />
       {paid && v.isMember && (
         <p className="notice notice-ok" role="status">
           {t("me.paid")}{" "}
