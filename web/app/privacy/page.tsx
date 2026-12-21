@@ -39,6 +39,8 @@ export default function Page() {
             income, height, marital status, diet, family type, manglik status, and the &quot;About&quot; text.</li>
           <li><strong>Photos:</strong> one main photo and up to four more, and your choice of who may see them.</li>
           <li><strong>Partner preferences:</strong> age range, religions, marital status and states you are looking for.</li>
+          <li><strong>Kundali (optional):</strong> your birth time (or that you don&apos;t know it) and your birth place,
+            chosen from our list of cities. With your date of birth, we use them to work out your kundali and Guna Milan.</li>
           <li><strong>Consent record:</strong> the date and time you agreed to these terms.</li>
         </ul>
         <p><strong>When you use PremSetu:</strong></p>
@@ -48,6 +50,8 @@ export default function Page() {
           <li>The <strong>date</strong> you were last active (never the time).</li>
           <li>Your email setting (whether you want interest and match emails).</li>
           <li>Your language choice, kept in a cookie in your browser.</li>
+          <li><strong>Jyotish Baba</strong> (when it is switched on): the questions you ask, how many you asked each day,
+            and your written kundali reading, saved so you can read it again without asking twice.</li>
           <li>For security: a one-way fingerprint of an email address after wrong passwords (to stop password guessing),
             kept for 15 minutes; and, by our hosting providers, routine server logs such as IP address and browser type.</li>
         </ul>
@@ -58,8 +62,8 @@ export default function Page() {
           <li>We never receive or store your card number, UPI PIN or bank login.</li>
         </ul>
         <p>
-          We do <strong>not</strong> collect identity documents (Aadhaar, PAN, passport), horoscope details or chat
-          messages; PremSetu has no chat.
+          We do <strong>not</strong> collect identity documents (Aadhaar, PAN, passport) or chat messages between members;
+          PremSetu has no chat between members.
         </p>
       </PolicySection>
 
@@ -90,6 +94,8 @@ export default function Page() {
           <li><strong>Your phone number</strong> is shown only to someone you have matched with (both of you said yes).</li>
           <li><strong>Your email address, date of birth, preferences, shortlist, blocks and reports</strong> are never
             shown to other users.</li>
+          <li><strong>Your birth time and place</strong> are never shown to anyone else. Members see only the Guna Milan
+            score with you, and your Moon sign and nakshatra, worked out on our server.</li>
           <li><strong>Our team</strong> (the proprietor and anyone he authorises) can see profiles, phone numbers and
             reports to review and keep the Platform safe. Every action they take is recorded in a log that cannot be
             changed.</li>
@@ -103,6 +109,9 @@ export default function Page() {
           <li><strong>Supabase</strong>: database, login and private photo storage, in its Mumbai (India) region.</li>
           <li><strong>Vercel</strong>: hosting of the website; requests may pass through its servers in India and abroad.</li>
           <li><strong>Resend</strong>: sending our emails (your email address and the email text).</li>
+          <li><strong>Anthropic</strong> (only when Jyotish Baba is switched on): writes the kundali reading and the
+            answers. It receives your gender, date, time and city of birth, the chart worked out by us, and your
+            question; never your name, photos, phone number or email address.</li>
           <li><strong>Cashfree Payments</strong>: card, UPI and net banking payments on its own page, under its own
             privacy policy. It is a payment aggregator authorised by the Reserve Bank of India.</li>
         </ul>

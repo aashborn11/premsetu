@@ -1957,3 +1957,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The safety quiz gets a sixth case: someone demanding money for a special puja over a dosha. The answer explains that Guna Milan is guidance, not a bill (English and Hindi).
 
 - How it works (and the home steps) now say the ₹99 one-time fee in the Register step, from the plan settings.
+
+- Download my data includes birth details, Baba question counts and saved readings.
+- Privacy policy: kundali birth details, Jyotish Baba data, who sees what, Anthropic as the AI provider. Terms: plan interest limits, kundali for guidance only.

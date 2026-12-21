@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyShell, PolicySection } from "@/components/policy-shell";
 import { BUSINESS } from "@/lib/business";
+import { PLANS } from "@/lib/plans";
 
 // Binding text: English only, formal. Keep it in step with how the app actually works
 // (review, payments, what members see). Any change goes past the owner's lawyer.
@@ -80,9 +81,12 @@ export default function Page() {
             state, religion and work). Members see full approved profiles and photos, subject to each person&apos;s photo
             setting. A phone number is shown only when both people have accepted each other&apos;s interest (a
             &quot;match&quot;).</li>
-          <li><strong>Interest.</strong> Members may send interest, with an optional short note, to up to 20 profiles a
-            day. Anyone may accept or decline interest they receive. Either person may block the other at any time.</li>
-          <li>There is no chat, horoscope matching or guaranteed introduction on the Platform.</li>
+          <li><strong>Interest.</strong> Members may send interest, with an optional short note, to up to{" "}
+            {PLANS.silver.interestsPerDay} profiles a day on Silver and {PLANS.gold.interestsPerDay} on Gold and Setu Sathi. Anyone may accept or decline interest they receive. Either person may block the other at any time.</li>
+          <li>There is no chat between members and no guaranteed introduction on the Platform.</li>
+          <li><strong>Kundali, Guna Milan and Jyotish Baba</strong> are worked out from the birth details you give and are
+            for guidance only. They are not a promise about anyone&apos;s future, health or marriage, and we never ask you
+            to pay for remedies or pujas.</li>
           <li>We do not promise that you will find a match, meet anyone, or marry.</li>
         </ul>
       </PolicySection>

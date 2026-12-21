@@ -861,6 +861,12 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
         from public.blocks b where b.blocker_id = auth.uid() order by b.created_at`),
       payments: await many(`select jsonb_build_object('order', provider_order_id, 'provider', provider, 'amount_rupees', amount_paise / 100.0,
           'status', status, 'created', created_at, 'paid', paid_at, 'utr', utr, 'review_note', review_note) as j from public.payments where user_id = auth.uid() order by created_at`),
+      birth_details: await one(`select jsonb_build_object('time', to_char(birth_time, 'HH24:MI'), 'place', birth_place, 'updated', updated_at) as j
+          from public.birth_details where user_id = auth.uid()`),
+      jyotish_baba_questions_per_day: await many(`select jsonb_build_object('day', day, 'asked', asked) as j
+          from public.astro_usage where user_id = auth.uid() order by day`),
+      kundali_readings: await many(`select jsonb_build_object('language', lang, 'written', created_at, 'text', body) as j
+          from public.astro_readings where user_id = auth.uid() order by created_at`),
       not_included: "Reports you filed are kept by our team for safety and are not in this file. Ask us for them at the contact page.",
     };
   });

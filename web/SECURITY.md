@@ -87,6 +87,10 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 269: kundali picture**
   - The new "Send kundali as a picture" (`/me/kundali/image`) shows birth date, time and place, so it is only for the signed-in person's own kundali, only after registration, never cached, and cannot be shown inside another site. Tested: visitor 401, own account 200.
 
+- **Round 276: privacy promises match what the site does**
+  - "Download my data" now also includes your birth time and place, how many Jyotish Baba questions you asked each day, and your saved readings.
+  - The privacy policy said PremSetu collects no horoscope details; that stopped being true with the kundali. It now lists birth time and place (optional), Jyotish Baba questions and readings, says birth details are never shown to anyone else, and names Anthropic as the provider that writes Baba's answers (it receives birth date, time, city, gender, the chart and the question, never name, photos, phone or email). The terms now give the plan's interest limits and say kundali and Guna Milan are guidance only, with no paid remedies. These pages still need a lawyer's review.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
