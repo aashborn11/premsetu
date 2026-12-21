@@ -1,7 +1,8 @@
 import { MenuCloser } from "./menu-closer";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Bell, Menu } from "lucide-react";
+import { Bell, Menu, Phone } from "lucide-react";
+import { BUSINESS } from "@/lib/business";
 import { Logo } from "./logo";
 import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
@@ -109,6 +110,9 @@ export async function SiteHeader() {
                 <ThemeToggle darkLabel={t("theme.toDark")} lightLabel={t("theme.toLight")} wide={{ dark: t("theme.dark"), light: t("theme.light") }} />
                 {account}
               </div>
+              <a href={`tel:${BUSINESS.phone.replace(/[^\d+]/g, "")}`} className="flex items-center justify-center gap-1.5 border-t border-line pt-3 text-sm font-semibold text-ink">
+                <Phone size={15} className="text-rose" aria-hidden="true" />{t("nav.help")} {BUSINESS.phone}
+              </a>
             </div>
           </details>
         </div>

@@ -1985,3 +1985,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Setu Sathi is help the team gives by phone, so the admin page now lists the families with a running Setu Sathi plan: name, city, who runs the profile, matches so far, end date, and a Call button. Read through the database's admin check.
 
 - Five new browser checks: the Guna Milan example, the kundali picture's access rule, Most gunas first ordering, the parent greeting and kundali wording, and the redirect tricks. 54/54 pass.
+
+- The phone menu ends with Help: and the business number as a tap-to-call link, for anyone who gets stuck.
