@@ -195,14 +195,16 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             ))}
           </nav>
         )}
-        <form action="/id" method="get" className="flex flex-wrap items-center gap-2 text-sm">
-          <label htmlFor="ref-q" className="font-semibold text-muted">{t("ref.find")}</label>
-          <span className="inline-flex gap-1.5">
-            <input id="ref-q" name="q" className="input !min-h-11 !py-1.5 w-32 uppercase tracking-wide" placeholder={t("ref.ph")} inputMode="text"
+        {/* Most people browse; the few with an ID from a relative open this small box. Open when the last ID was wrong. */}
+        <details className="text-sm" open={!!noid}>
+          <summary className="inline-flex min-h-11 items-center cursor-pointer font-semibold text-rose-ink underline underline-offset-4 decoration-rose/40 list-none [&::-webkit-details-marker]:hidden">{t("ref.find")}</summary>
+          <form action="/id" method="get" className="mt-1 inline-flex gap-1.5">
+            <label htmlFor="ref-q" className="sr-only">{t("ref.line")}</label>
+            <input id="ref-q" name="q" className="input !min-h-11 !py-1.5 w-36 uppercase tracking-wide" placeholder={t("ref.ph")} inputMode="text"
                    autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={14} required />
             <button type="submit" className="btn btn-secondary btn-sm min-h-11">{t("ref.go")}</button>
-          </span>
-        </form>
+          </form>
+        </details>
         {noid && <p className="notice notice-warn" role="status">{t(noid === "bad" ? "ref.bad" : "ref.none")}</p>}
         {viewer && !viewer.isMember && (
           <p className="notice notice-info">

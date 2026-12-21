@@ -1033,6 +1033,7 @@ await check('a PremSetu ID opens the profile; a wrong one says so', async () => 
   const id = (await text(anon)).match(/PremSetu ID\s*(PS\d+)/)?.[1];
   assert(id, 'no PremSetu ID on the profile');
   await go(anon, '/browse');
+  await anon.click('details:has(#ref-q) > summary');
   await anon.type('#ref-q', id.toLowerCase().replace('ps', 'ps '));
   await Promise.all([anon.waitForNavigation(), anon.click('form[action="/id"] button')]);
   assert(anon.url().endsWith(`/p/${ROHAN}`), `went to ${anon.url()}`);

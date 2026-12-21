@@ -2118,3 +2118,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Sign-up, login, forgot and reset password, and the free Guna Milan calculator now get only their own strings from the server instead of the whole two-language dictionary.
 - Sign-up page script: about 680 KB down to about 510 KB; Guna Milan and login about 500 KB.
 - Checked: sign-up and payment flow, Guna Milan result in English and Hindi, Hindi sweep clean, e2e 55.
+
+- "Have a PremSetu ID?" on Browse is now a small link that opens the box, as on Home. It opens by itself when the last ID was wrong.
+- e2e updated to open it first; axe clean; e2e 55.
