@@ -2090,3 +2090,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - On a profile, "Your preferences" now also ticks or crosses "Not manglik" and the height when the member set those preferences (for example "2 of 3 fit", with 5 ft 4 in crossed). The state there now shows in Hindi too.
 - Unit test for the new fit parts (62 pass). Accessibility clean.
+
+- On Activity, interest you sent that has had no answer for 7 days now says "No answer for a week. You can take it back and try others." with a Withdraw button, so it does not use up a slot in silence. Hindi included. Checked with the limit set to 0 (shown, button works), then set back to 7.

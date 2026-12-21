@@ -3,10 +3,10 @@ import Link from "next/link";
 import { Bell, HeartHandshake, Inbox, Send, Heart, CircleSlash, ChevronRight } from "lucide-react";
 import { myActivity, type ActivityRow } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
-import { answerInterestAction } from "@/app/actions";
+import { answerInterestAction, withdrawInterestAction } from "@/app/actions";
 import { getT } from "@/lib/i18n";
 import type { T } from "@/lib/i18n-dict";
-import { ago } from "@/lib/ago";
+import { ago, daysSince } from "@/lib/ago";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -78,6 +78,13 @@ function Item({ r, t, guna }: { r: ActivityRow; t: T; guna?: number }) {
             <ConfirmButton name="answer" value="decline" className="btn btn-secondary btn-sm" confirm={t("common.declineSure")} pending={t("common.sending")}>{t("common.decline")}</ConfirmButton>
           </form>
         </div>
+      )}
+      {kind === "sent" && daysSince(at) >= 7 && (
+        <form action={withdrawInterestAction} className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <input type="hidden" name="id" value={r.id} />
+          <span className="text-sm text-muted">{t("ev.stale")}</span>
+          <SubmitButton className="btn btn-secondary btn-sm" pending={t("p.withdrawing")}>{t("me.withdraw")}</SubmitButton>
+        </form>
       )}
       {(kind === "theyYes" || kind === "youYes") && (
         <Link href={`/p/${r.other_id}#matched-h`} className="col-start-2 btn btn-secondary btn-sm justify-self-start">
