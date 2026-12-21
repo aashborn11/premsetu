@@ -50,8 +50,11 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Test payment page: only for the order's own owner, only with the test gateway, and paying twice grants nothing twice.
   - A smaller plan cannot be bought over a bigger one that is still running (the page shows "You have Gold" and the server refuses it), and if an older order for a smaller plan is paid later, the database keeps the bigger plan (tested).
 
+- **Round 237: scripts need a per-visit key**
+  - The Content-Security-Policy no longer allows any inline script. Each page visit gets a fresh random nonce; only scripts from this site and scripts carrying that nonce run. Tested in a browser: an injected `<script>` and an `onerror=` handler both stay blocked, and every page still works (sign-up, payment test, client navigation; no console errors).
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
-- `script-src 'unsafe-inline'` stays in the CSP because Next.js needs inline scripts; a nonce-based CSP is possible later.
+- Inline styles are still allowed (`style-src 'unsafe-inline'`); styles cannot run code, so this is low risk.
 - Sign-up says when an email already has an account (helps people, but tells others that email is registered).

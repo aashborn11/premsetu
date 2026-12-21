@@ -1865,3 +1865,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Your kundali shows the period running now (mahadasha and antardasha, and until when), worked out in code. Hindi too.
 - Tiles lay out without a lonely tile on phones; on wide screens the four signs sit in one row.
+
+- The security policy now gives every page visit a fresh random nonce. Only this site's scripts and scripts carrying that nonce run, so an injected script or onerror= handler is blocked (tested). 'unsafe-inline' for scripts is gone.
+- Checked: sign-up and test payment flow, client navigation, 8 signed-in pages with no console errors.
