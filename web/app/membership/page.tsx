@@ -12,7 +12,7 @@ import { getLang, getT } from "@/lib/i18n";
 import { gatewayEnabled } from "@/lib/payments";
 import { myUpiClaim } from "@/lib/data";
 import { upiLink, upiNote } from "@/lib/upi";
-import { PLANS, PLAN_IDS, isProduct, pricePaise, type PlanId, type Product } from "@/lib/plans";
+import { PLANS, PLAN_IDS, isLowerPlan, isProduct, pricePaise, type PlanId, type Product } from "@/lib/plans";
 import type { Key, T } from "@/lib/i18n-dict";
 import QRCode from "qrcode";
 import { UpiForm } from "./upi-form";
@@ -174,7 +174,8 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             const Icon = ICON[id];
             const tone = TONE[id];
             const top = id === "gold";
-            const mine = v?.plan === id;
+            const mine = !!v?.isMember && v.plan === id;
+            const lower = isLowerPlan(v?.plan, !!v?.isMember, id);
             return (
               <li key={id} className={`snap-center rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid content-start ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
                 <div className={`${tone.head} px-5 pt-5 pb-4 grid gap-1 relative`}>
@@ -187,7 +188,9 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                   <ul className="grid gap-2 text-[0.95rem]">
                     {FEATURES[id].map((k) => <Tick key={k}>{t(k)}</Tick>)}
                   </ul>
-                  {!registered && signedIn ? (
+                  {lower ? (
+                    <p className="btn btn-secondary btn-lg w-full pointer-events-none opacity-70">{t("pl.have", { plan: planName(v!.plan!) })}</p>
+                  ) : !registered && signedIn ? (
                     <a href="#registration" className="btn btn-secondary btn-lg w-full">{t("pl.needReg")}</a>
                   ) : (
                     <PayButton product={id} label={mine ? t("pl.renew", { plan: planName(id) }) : t("pl.choose", { plan: planName(id) })}

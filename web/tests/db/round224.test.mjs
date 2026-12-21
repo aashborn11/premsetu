@@ -54,6 +54,10 @@ test('a plan makes you a member until it runs out, and buying again adds time', 
     await c.query(`select public.complete_payment('ps_g1')`);
     m = await one(`select plan, plan_until > now() + interval '8 months' as long, public.interest_limit($1) as lim from public.memberships where user_id = $1`, [ARJUN]);
     assert.deepEqual([m.plan, m.long, m.lim], ['gold', true, 40]);
+    await c.query(`insert into public.payments (user_id, provider, provider_order_id, amount_paise, product) values ($1, 'mock', 'ps_s2', 49900, 'silver')`, [ARJUN]);
+    await c.query(`select public.complete_payment('ps_s2')`);
+    m = await one(`select plan, public.interest_limit($1) as lim from public.memberships where user_id = $1`, [ARJUN]);
+    assert.deepEqual([m.plan, m.lim], ['gold', 40], 'a smaller plan paid later never takes Gold away');
     await c.query(`update public.memberships set plan_until = now() - interval '1 day' where user_id = $1`, [ARJUN]);
     assert.equal((await one('select public.is_member($1) as m', [ARJUN])).m, false, 'expired plan: no longer a member');
     assert.equal((await one('select public.is_member($1) as m', [ROHAN])).m, true, 'members from before plans keep membership');

@@ -29,3 +29,11 @@ export function pricePaise(p: Product): number {
 export function isProduct(x: unknown): x is Product {
   return typeof x === "string" && (PRODUCTS as string[]).includes(x);
 }
+
+const RANK: Record<PlanId, number> = { silver: 1, gold: 2, setu_sathi: 3 };
+
+/** True when this product is a smaller plan than the one they have now. Buying it would only cut their features, so it is not sold. */
+export function isLowerPlan(current: PlanId | null | undefined, active: boolean, product: Product): boolean {
+  if (!active || !current || product === "registration") return false;
+  return RANK[product] < RANK[current];
+}

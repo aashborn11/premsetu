@@ -1839,3 +1839,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Tailwind `dark:` classes now follow the site's theme switch (Dark, and Auto on a dark phone). Before this, the kundali chart and the plan card tops stayed light in dark mode with unreadable text.
 - Gold's Recommended badge uses a darker gold so its text passes contrast in both themes.
 - Checked: axe clean in dark on /me, /me/kundali, /membership.
+
+- Probed Jyotish Baba from outside the site (other origin, no origin, wrong type, signed out, GET): all refused.
+- A smaller plan can't be bought while a bigger one is running; the page shows "You have {plan}" instead of a button, and the database keeps the bigger plan if an old order is paid later (DB test added).
+- SECURITY.md updated.

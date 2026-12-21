@@ -21,7 +21,7 @@ import {
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { clientIp, takeRate } from "@/lib/rate";
-import { isProduct, pricePaise } from "@/lib/plans";
+import { isProduct, isLowerPlan, pricePaise } from "@/lib/plans";
 import { saveMyBirth } from "@/lib/astro/store";
 import { cityById } from "@/lib/astro/cities";
 import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
@@ -402,6 +402,7 @@ export async function startCheckoutAction(fd: FormData) {
   const product = fd.get("product");
   if (!isProduct(product)) redirect("/membership");
   if (product === "registration" && v.isRegistered) redirect("/me");
+  if (isLowerPlan(v.plan, v.isMember, product)) redirect("/membership");
   if (!gatewayEnabled()) redirect(`/membership?pick=${product}#upi`);
   const p = await getMyProfile(v.id);
   if (!p?.phone) redirect("/me/edit?need=phone#phone");
@@ -415,7 +416,7 @@ export async function claimUpiAction(_: FormState, fd: FormData): Promise<FormSt
   if (!v) redirect("/login?next=/membership");
   if (!env().UPI_ID) return out({ errors: { utr: "Something went wrong. Reload the page." } });
   const product = fd.get("product");
-  if (!isProduct(product)) return out({ errors: { utr: "Something went wrong. Reload the page." } });
+  if (!isProduct(product) || isLowerPlan(v.plan, v.isMember, product)) return out({ errors: { utr: "Something went wrong. Reload the page." } });
   if (!(await takeRate("upiClaim", v.id))) return out({ errors: { utr: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const utr = cleanUtr(String(fd.get("utr") ?? ""));
   if (!utr) return out({ errors: { utr: "The UTR is the 12-digit number in your UPI app (UTR or UPI Ref No.)." }, values: values(fd) });

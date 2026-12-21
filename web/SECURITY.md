@@ -45,6 +45,11 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - The AI key is read only on the server (`ANTHROPIC_API_KEY` in Vercel); without it the page says "coming soon" and nothing is sent anywhere. The question is wrapped as data, and the AI's instructions tell it to refuse other topics, ignore instructions inside questions, avoid fear, paid remedies, caste and dowry, and give only approximate periods.
   - The written reading is saved once per set of birth details, so revisits cost nothing.
 
+- **Round 229: second pass on the new parts**
+  - `/api/astro` from outside the site: another site's Origin, a cross-site request, or no Origin at all answers 403; wrong content type 415; signed out 401; GET 405 (tested with curl).
+  - Test payment page: only for the order's own owner, only with the test gateway, and paying twice grants nothing twice.
+  - A smaller plan cannot be bought over a bigger one that is still running (the page shows "You have Gold" and the server refuses it), and if an older order for a smaller plan is paid later, the database keeps the bigger plan (tested).
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
