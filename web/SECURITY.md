@@ -103,6 +103,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 296: sign-up no longer tells strangers an email is registered (Supabase mode)**
   - Supabase answers a sign-up for a taken email as if it were new. PremSetu now treats that the same way: the page says "We sent a link", no profile is made, and the real owner gets an email saying someone tried to register with their address, with links to log in or choose a new password.
 
+- **Round 301: PremSetu IDs**
+  - Each profile's short ID (PS10234) is given by the database; a trigger ignores any try to set or change it. Opening a profile by ID follows the same rules as Browse (only live, unblocked profiles, or your own). Database tests cover this (round 302).
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
