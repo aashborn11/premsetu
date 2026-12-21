@@ -1802,3 +1802,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The biodata sheet now looks like one families pass around: a marigold toran across the top, a thin gold inner frame, section heads with a small marigold diamond, and the Hindi tagline at the foot.
 - Phones: "Send as a picture" full width, the other two buttons side by side with their icons kept.
 - Printing: old purple ink in the print styles changed to the maroon of the new palette; colours print as shown.
+
+## Round 221: browse with no results
+- When no one matches, the button now says "Clear filters and see 5" with a few faces of who is waiting, instead of "Clear all filters (5)", which read like five filters.

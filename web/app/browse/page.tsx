@@ -9,6 +9,7 @@ import { ProfileCard } from "@/components/profile-card";
 import { HiddenBar, HideButton } from "@/components/hide-person";
 import { ViewToggle } from "@/components/view-toggle";
 import { EmptyState } from "@/components/empty-state";
+import { Avatar } from "@/components/avatar";
 import { FilterToggle } from "@/components/filter-toggle";
 import { LiveShowButton } from "@/components/live-show-button";
 import { ChevronDown, FileSearch, HeartHandshake, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
@@ -51,6 +52,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   // Nothing found on page 1: work out which single filter, taken away, would show people.
   const relax: { key: Key; href: string; n: number }[] = [];
   let everyone = 0;
+  let faces: { id: string; name: string; photo: boolean }[] = [];
   const DEFAULT_AGE = { minAge: 18, maxAge: 60 };
   const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue ||
     f.minAge !== DEFAULT_AGE.minAge || f.maxAge !== DEFAULT_AGE.maxAge);
@@ -73,7 +75,11 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       if ("minAge" in change) { q.set("minAge", "18"); q.set("maxAge", "80"); }
       relax.push({ key, href: `/browse?${q}`, n: counts[i]! });
     });
-    if (relax.length === 0) everyone = (await browse(viewer, { minAge: 18, maxAge: 80, page: 1, seek: f.seek })).total;
+    if (relax.length === 0) {
+      const all = await browse(viewer, { minAge: 18, maxAge: 80, page: 1, seek: f.seek });
+      everyone = all.total;
+      faces = all.cards.slice(0, 4).map((c) => ({ id: c.id, name: c.name, photo: !!c.photo_shown }));
+    }
   }
   // The filters in use, each as a chip that removes just that one.
   const without = (...keys: string[]) => {
@@ -298,8 +304,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             <EmptyState icon={SearchX} title={t("empty.browseTitle")}
               actions={<>
                 {relax.map((r) => <Link key={r.key} href={r.href} className="btn btn-secondary">{t(r.key, { n: r.n })}</Link>)}
-                <Link href={relax.length ? "/browse" : "/browse?minAge=18&maxAge=80"} className={relax.length ? "btn btn-quiet" : "btn btn-secondary"}>
-                  {relax.length || !everyone ? t("empty.clearAll") : t("empty.clearAllN", { n: everyone })}
+                <Link href={relax.length ? "/browse" : "/browse?minAge=18&maxAge=80"} className={relax.length ? "btn btn-quiet" : "btn btn-primary btn-wrap"}>
+                  {/* Who is waiting past the filters: a few faces, so clearing them feels worth it. */}
+                  {!relax.length && faces.length > 0 && (
+                    <span className="flex -space-x-2 shrink-0" aria-hidden="true">
+                      {faces.map((x) => <span key={x.id} className="rounded-full ring-2 ring-action"><Avatar id={x.id} name={x.name} showPhoto={x.photo} size={26} alt="" /></span>)}
+                    </span>
+                  )}
+                  {relax.length || !everyone ? t("empty.clearAll") : t("empty.seeAll", { n: everyone })}
                 </Link>
               </>}>
               {relax.length > 0 ? t("empty.browseBody") : t("empty.browseBodyAll")}
