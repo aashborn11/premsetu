@@ -2009,3 +2009,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Unit test for the new email (59 pass). Sign-up and payment flow checked again.
 
 - In Hindi, the state on profile cards, profile pages, the biodata and the shortlist compare now shows in Hindi (उत्तर प्रदेश), as the filters already did. City names stay as people typed them. The shared biodata picture stays in English.
+
+- A "Listen" button (सुनें in Hindi) next to a profile's About text, under Jyotish Baba's reading and under each answer reads it aloud with the phone's own voice, for people who find long text hard to read. Nothing leaves the phone.
+- Hindi text uses a Hindi voice; the button only shows when the phone has a voice for that language, so nobody hears Hindi read in an English voice. Tap again to stop.
+- Checked in a browser with a stand-in voice: it reads sentence by sentence and turns back to Listen at the end.

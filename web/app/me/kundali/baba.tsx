@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Sparkles, Send, ScrollText } from "lucide-react";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 import { plain } from "@/lib/astro/plain";
+import { ListenButton } from "@/components/listen-button";
 import type { Asker } from "@/lib/astro/baba";
 
 
@@ -89,13 +90,17 @@ export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading,
     );
   }
 
+  const listen = { listen: t("ls.listen"), stop: t("ls.stop") };
   return (
     <section aria-labelledby="baba-h" className="grid gap-4">
       {/* The reading: one tap, then kept. */}
       <div className="card p-5 grid gap-3 bg-gradient-to-br from-surface to-marigold-soft/50">
         <h2 id="reading-h" className="text-xl font-semibold flex items-center gap-2"><ScrollText size={20} className="text-saffron-ink" aria-hidden="true" />{asker && name ? t("bb.readingFor", { name }) : t("bb.reading")}</h2>
         {reading ? (
-          <div className="whitespace-pre-line leading-relaxed [&::first-line]:font-semibold" aria-live="polite">{plain(reading)}</div>
+          <>
+            <div className="whitespace-pre-line leading-relaxed [&::first-line]:font-semibold" aria-live="polite">{plain(reading)}</div>
+            {!readingBusy && <ListenButton text={plain(reading)} labels={listen} className="btn btn-secondary btn-sm min-h-11 gap-1.5 justify-self-start" />}
+          </>
         ) : readingBusy ? (
           <p className="text-muted flex items-center gap-2" role="status"><span className="size-2 rounded-full bg-saffron animate-ping" aria-hidden="true" />{t("bb.writing")}</p>
         ) : (
@@ -124,6 +129,7 @@ export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading,
                   <span className="sr-only">{t("bb.baba")}: </span>
                   {x.a ? plain(x.a) : <span className="text-muted" role="status">{t("bb.writing")}</span>}
                 </div>
+                {x.done && !x.error && x.a && <ListenButton text={plain(x.a)} labels={listen} className="btn btn-secondary btn-sm min-h-11 gap-1.5 justify-self-start" />}
               </li>
             ))}
           </ol>

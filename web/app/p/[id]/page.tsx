@@ -9,6 +9,7 @@ import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { phoneLabel, placeText, rupees } from "@/lib/fields";
+import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
 import { PrivateNote } from "@/components/private-note";
@@ -352,7 +353,10 @@ export default async function ProfilePage({ params, searchParams }: {
             </div>
             {p.about && (
               <section className="grid gap-2 mt-1" aria-labelledby="about">
-                <h2 id="about" className="eyebrow font-sans tracking-[0.08em]">{t("p.about")}</h2>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="about" className="eyebrow font-sans tracking-[0.08em]">{t("p.about")}</h2>
+                  <ListenButton text={p.about} labels={{ listen: t("ls.listen"), stop: t("ls.stop") }} />
+                </div>
                 <p className="whitespace-pre-line font-display text-xl leading-relaxed">{p.about}</p>
               </section>
             )}
