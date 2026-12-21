@@ -1881,3 +1881,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Unit test: the calculator's Moon equals the kundali's Moon (51 unit tests pass); axe clean in light and dark.
 
 - Member photos, the biodata picture and the data download send Cross-Origin-Resource-Policy: same-origin, a second lock on top of SameSite login cookies. Checked: photos still show on the site, no console errors.
+
+- The home kundali block reads "Jyotish Baba, coming soon" while no AI key is set, so nobody expects a feature that isn't on yet. It changes by itself once ANTHROPIC_API_KEY is added.

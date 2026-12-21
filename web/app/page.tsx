@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { KundaliTeaser } from "@/components/kundali-teaser";
+import { babaReady } from "@/lib/astro/baba";
 import { redirect } from "next/navigation";
 import { ArrowRight, BadgeCheck, Flower2, HeartHandshake, Lock, Search, UserPlus, Users, Heart } from "lucide-react";
 import { currentViewer } from "@/lib/session";
@@ -113,7 +114,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
       </section>
 
-      <KundaliTeaser t={t} href={viewer?.hasProfile ? "/me/kundali" : "/register"} />
+      <KundaliTeaser t={t} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaSoon={!babaReady()} />
 
       <Rangoli />
 
