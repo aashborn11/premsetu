@@ -1964,3 +1964,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The service delivery policy now describes what is actually sold: the one-time registration and the three plans, with Setu Sathi's phone help from the team.
 
 - A visitor's view of a profile now lists Guna Milan with you among what members see.
+
+- The sign-up and password checklists gain a fifth line, Not an easy one like Password1, which ticks only when the password would pass the server's easy-password check. Same list on both sides (lib/common-password.ts).

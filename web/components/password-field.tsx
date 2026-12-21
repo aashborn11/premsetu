@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Eye, EyeOff } from "lucide-react";
 import { translator, type Lang } from "@/lib/i18n-dict";
+import { isCommonPassword } from "@/lib/common-password";
 
 /** Password input with a show/hide button and (sign-up) a live checklist of the rules. */
 export function PasswordField({ lang, autoComplete, rules = false, invalid, describedBy, id = "password", name = "password" }: {
@@ -23,6 +24,7 @@ export function PasswordField({ lang, autoComplete, rules = false, invalid, desc
     { ok: /[A-Z]/.test(value), label: t("pw.upper") },
     { ok: /[a-z]/.test(value), label: t("pw.lower") },
     { ok: /\d/.test(value), label: t("pw.digit") },
+    { ok: value.length >= 8 && !isCommonPassword(value), label: t("pw.notCommon") },
   ];
   return (
     <>
