@@ -1875,3 +1875,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Login limit per network address counts only wrong passwords, so people on a shared mobile network never block each other; sign-up and reset limits loosened for the same reason (new rate_peek, DB-tested).
 - The browser journey test is brought up to date: 49 of 49 pass (was 17). It found and I fixed three small accessibility issues: the logo link's spoken name, the age chips and the contact cards now say what they show; one portrait colour pair raised to 5.3:1 contrast.
 - Hidden profiles: checked they show "Page not found" with nothing of the person (status is 200 because pages stream).
+
+- New page /guna-milan: two birth dates (and times, if known) in, the 36-guna score at once, with any dosha and the 8 parts in a fold. It works on the phone itself, so nothing is sent or saved, and it needs no account. Hindi too.
+- Linked from the home kundali block ("Try Guna Milan free") and the footer; in the sitemap.
+- Unit test: the calculator's Moon equals the kundali's Moon (51 unit tests pass); axe clean in light and dark.

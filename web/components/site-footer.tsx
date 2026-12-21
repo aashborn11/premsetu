@@ -27,6 +27,7 @@ export async function SiteFooter() {
           <h2 className={head}>{t("footer.site")}</h2>
           <Link href="/browse">{t("nav.browse")}</Link>
           <Link href="/how-it-works">{t("nav.how")}</Link>
+          <Link href="/guna-milan">{t("gc.title")}</Link>
           <Link href="/verified">{t("nav.why")}</Link>
           <Link href="/membership">{t("nav.membership")}</Link>
           <Link href="/about">{t("footer.aboutUs")}</Link>

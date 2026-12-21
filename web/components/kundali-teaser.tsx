@@ -22,7 +22,10 @@ export function KundaliTeaser({ t, href }: { t: T; href: string }) {
               </li>
             ))}
           </ul>
-          <Link href={href} className="btn btn-on-dark btn-lg mt-1">{t("hk.cta")}<ArrowRight size={18} aria-hidden="true" /></Link>
+          <div className="flex flex-wrap items-center gap-3 mt-1">
+            <Link href={href} className="btn btn-on-dark btn-lg">{t("hk.cta")}<ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/guna-milan" className="font-bold text-white underline underline-offset-4 decoration-[#f3c97a]">{t("hk.try")}</Link>
+          </div>
         </div>
         {/* A drawn kundali with a guna ring: decoration only. */}
         <svg viewBox="0 0 220 220" aria-hidden="true" className="w-56 sm:w-64 justify-self-center">

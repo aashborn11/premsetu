@@ -67,3 +67,11 @@ test("navamsa: each sign split in nine, counted on from Aries", () => {
   assert.equal(navamsaOf(359.9), 11); // Pisces end -> Pisces
   assert.equal(SIGN_LORD[6], "venus"); // Libra
 });
+
+test("free calculator: Indian time to UTC, and the Moon matches the chart's Moon", async () => {
+  const { istToUtc, siderealMoon } = await import("../../lib/astro/moon.ts");
+  assert.equal(istToUtc("1990-04-19", "05:30").toISOString(), "1990-04-19T00:00:00.000Z");
+  assert.equal(istToUtc("1990-04-19", null).toISOString(), "1990-04-19T06:30:00.000Z"); // noon IST
+  const utc = istToUtc("1990-04-19", "05:30");
+  near(siderealMoon("1990-04-19", "05:30"), chart(utc, 28.61, 77.21, true).lon.moon, 0.0001, "Moon");
+});
