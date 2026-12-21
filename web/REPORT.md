@@ -1903,3 +1903,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Reviewed every database query (all values are parameters, no SQL built from user input) and every server action (each checks the login or admin; public ones are rate-limited or token-based). Recorded in SECURITY.md.
 
 - The Guna Milan ring (profile card and free calculator) fills from 0 to the score when it appears, and again when the calculator's dates change. Off for people who turn down motion in their phone settings.
+
+- When both people have Mangal dosha, the Guna Milan card says it is usually seen as balanced, as families are told by their pandit, instead of leaving it as a worry.
