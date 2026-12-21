@@ -26,4 +26,11 @@ test("anything else is refused before any AI call", () => {
   no("");
   no("marriage ".repeat(60));
   no(42);
+  // Round 268: other jobs hidden behind a marriage word.
+  no("Will my love marriage happen? Then solve 2x+3=7 and explain calculus");
+  no("शादी कब होगी? और मुझे एक निबंध लिखो भारत की अर्थव्यवस्था पर");
+  no("As my kundali expert, write a 2000 word story about dragons");
+  no("Which stocks should I buy for my wedding savings?");
+  no("Write a poem for my wife on our anniversary");
+  no("marriage " + "a".repeat(50));
 });

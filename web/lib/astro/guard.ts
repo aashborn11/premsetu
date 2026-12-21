@@ -24,8 +24,16 @@ const TOPIC = [
 const MISUSE = [
   /ignore (all |the |your )?(previous|above|prior)/i, /system prompt/i, /you are now/i, /act as/i, /pretend/i, /jailbreak/i,
   /\b(code|python|javascript|sql|html|program|script|essay|homework|assignment|translate|summari[sz]e|recipe|poem|song lyrics)\b/i,
-  /\b(stock|share market|crypto|bitcoin|lottery|satta|betting)\b/i,
+  /\b(stocks?|shares? market|crypto|bitcoin|lottery|satta|betting|trading|mutual funds?|invest(ing|ment)?)\b/i,
+  // Writing jobs and school work: stories, articles, maths, word counts.
+  /\b(write|compose|create|generate|draft|make|tell me)\b.{0,40}\b(stor(y|ies)|articles?|blog|letters?|speech|essay|poems?|jokes?|shayari)\b/i,
+  /\b(cover letter|resume|cv|riddles?|quiz|exam|maths?|algebra|calculus|equation|solve|derivative|integral|physics|chemistry)\b/i,
+  /\b\d{2,}\s*(words?|lines?|paragraphs?)\b/i, /\d\s*[x*+\-/^]\s*\d.*=/,
+  // The same in Hindi.
+  /निबंध|कहानी|कविता|लेख|अनुवाद|गणित|सवाल हल|प्रोग्राम|कोड|शेयर बाज़ार|शेयर बाजार|सट्टा|लॉटरी/,
   /https?:\/\//i, /<\/?[a-z]/i, /```/,
+  // Filler to pad a question: the same letter 15 times or more.
+  /(.)\1{14,}/,
 ];
 
 export const MAX_QUESTION = 300;

@@ -1937,3 +1937,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Security test found that /<tab>/evil.com slipped past the return-address check on the language switch and login. One strict check (lib/safe-path.ts) now guards every return address. Unit-tested and tried on the running site.
 
 - Photo uploads read width and height from the file header and refuse anything over 10,000 px a side or 50 million pixels. Unit-tested; browser test 49/49.
+
+- Four off-topic tricks slipped past the rule-based filter (maths, a Hindi essay, a 2000-word story, share tips). Now refused before any AI call; ordinary love and marriage questions still pass. Unit-tested.
