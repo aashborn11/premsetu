@@ -1989,3 +1989,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The phone menu ends with Help: and the business number as a tap-to-call link, for anyone who gets stuck.
 
 - The Jyotish Baba route refuses requests over 4 KB before reading them (413). Tested with a 1 MB body, broken JSON and extra fields like model and system (ignored).
+
+- After paying the registration fee through the gateway, people land on the Registration done notice (it went to the member notice before, which they would not see).
+- The payment webhook refuses bodies over 64 KB before reading them.

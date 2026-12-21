@@ -15,7 +15,9 @@ export async function GET(req: Request) {
   if (!user || !ORDER_ID.test(orderId)) return NextResponse.redirect(`${site}/membership`);
   const order = await getOrder(orderId);
   if (!order || order.user_id !== user.id) return NextResponse.redirect(`${site}/membership`);
-  if (order.status === "paid") return NextResponse.redirect(`${site}/me?paid=1`);
+  // Registration lands on its own notice ("Registration done…"); a plan on "You are a member".
+  const done = `${site}/me?${order.product === "registration" ? "registered" : "paid"}=1`;
+  if (order.status === "paid") return NextResponse.redirect(done);
   if (!gatewayEnabled() || order.provider === "upi") return NextResponse.redirect(`${site}/membership`);
 
   let result;
@@ -26,6 +28,6 @@ export async function GET(req: Request) {
   }
   if (!result) return NextResponse.redirect(`${site}/membership?status=failed`);
   const became = await applyVerifiedPayment(result);
-  if (became) return NextResponse.redirect(`${site}/me?paid=1`);
+  if (became) return NextResponse.redirect(done);
   return NextResponse.redirect(`${site}/membership?status=${result.status === "failed" ? "failed" : "pending"}`);
 }
