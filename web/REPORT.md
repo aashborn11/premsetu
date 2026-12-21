@@ -2200,3 +2200,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Rate limits on biodata and kundali pictures, the payment return check and Open a PremSetu ID.
 - The Guna card button now reads Ask Baba about this match, on one line.
 - Unit 77, browser checks 60 pass.
+
+- New browser check: the session and language cookies are HttpOnly and SameSite, and page scripts cannot read them.
+- Three sample profiles on the demo now have family details, so the Family part of a profile and biodata shows.
+- Browser checks 61 pass.

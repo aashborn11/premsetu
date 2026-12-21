@@ -29,3 +29,11 @@ insert into public.interests (from_id, to_id, status, note, created_at) values
 -- same photo rules as real photos: visitors and non-members see the locked card, members see them.
 update public.profiles set photo_path = id::text || '/main-1.webp'
   where id::text like '00000000-0000-4000-8000-00000000%' and id <> '00000000-0000-4000-8000-0000000000a1';
+
+-- Family details for a few sample people (fictional), so the demo shows the Family part of a profile and biodata.
+update public.profiles set father_work = 'Retired bank officer', mother_work = 'Homemaker', brothers = 1, sisters = 0
+ where id = '00000000-0000-4000-8000-000000002001';
+update public.profiles set father_work = 'Runs a hardware shop', mother_work = 'School teacher', brothers = 0, sisters = 1
+ where id = '00000000-0000-4000-8000-000000001001';
+update public.profiles set father_work = 'Doctor', mother_work = 'Doctor', brothers = 0, sisters = 0
+ where id = '00000000-0000-4000-8000-000000002002';

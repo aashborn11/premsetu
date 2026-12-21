@@ -1136,6 +1136,22 @@ await check('Guna Milan card: Baba on this match says coming soon until the AI k
   await p.browserContext().close();
 });
 
+await check('cookies: the session and language cookies cannot be read by page scripts and stay on this site', async () => {
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  await p.setCookie({ name: 'probe', value: '1', url: BASE });
+  const r = await p.evaluate(async () => (await fetch('/api/lang', { method: 'POST', body: new URLSearchParams({ lang: 'hi', back: '/' }), redirect: 'manual' })).type);
+  const mine = (await p.cookies()).filter((c) => c.name !== 'probe');
+  assert(mine.length >= 1, 'no cookies set');
+  for (const c of mine) {
+    assert(c.httpOnly, `${c.name} must be HttpOnly`);
+    assert(c.sameSite === 'Lax' || c.sameSite === 'Strict', `${c.name} must be SameSite Lax or Strict (${c.sameSite})`);
+  }
+  assert(!(await p.evaluate(() => document.cookie)).includes('lang='), 'page scripts must not see the language cookie');
+  void r;
+  await p.browserContext().close();
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);
