@@ -1992,3 +1992,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - After paying the registration fee through the gateway, people land on the Registration done notice (it went to the member notice before, which they would not see).
 - The payment webhook refuses bodies over 64 KB before reading them.
+
+- The About box offers four sentence starters to tap (I live with…, At work I…, On weekends I like to…, I am looking for someone who…); when family runs the profile they read Our family is…, At work, they…, and so on. Hindi starters are gender-neutral. A tap counts as typing, so the unsaved-changes warning and the contact check still work.

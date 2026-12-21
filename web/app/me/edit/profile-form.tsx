@@ -28,6 +28,8 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
   }, [dirty]);
   const [aboutBad, checkAbout] = useContactCheck(s.values?.about ?? d.about ?? "");
   const v = { ...d, ...(s.values ?? {}) };
+  // Written by the person themselves, or by family about them: the sentence starters follow.
+  const self = (v.managedBy ?? "self") === "self";
   const err = (k: string) => s.errors?.[k];
   const inv = (k: string) => (err(k) ? { "aria-invalid": true as const, "aria-describedby": `${k}-err` } : {});
   // Every section folds shut once filled in. One opens when it has an error or a required field is empty.
@@ -129,6 +131,24 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
         <label htmlFor="about" className="sr-only">{t("ed.aboutYou")}</label>
         <textarea id="about" name="about" className="input" maxLength={1200} defaultValue={v.about ?? ""} {...inv("about")}
           placeholder={t("ed.aboutPh")} onInput={(e) => checkAbout(e.currentTarget.value)} />
+        {/* Tap to start a sentence: a blank box is the hardest part for many people. */}
+        <div className="flex flex-wrap gap-1.5" aria-label={t("ed.aboutStart")} role="group">
+          {(self ? ["ed.ab1", "ed.ab2", "ed.ab3", "ed.ab4"] as const : ["ed.abf1", "ed.abf2", "ed.abf3", "ed.abf4"] as const).map((k) => (
+            <button key={k} type="button" className="chip chip-sm"
+              onClick={() => {
+                const el = document.getElementById("about") as HTMLTextAreaElement | null;
+                if (!el) return;
+                const start = t(k);
+                el.value = (el.value.trim() ? `${el.value.trim()} ${start} ` : `${start} `).slice(0, 1200);
+                el.focus();
+                el.setSelectionRange(el.value.length, el.value.length);
+                // Counts as typing: the form notices the change (unsaved warning) and the contact check runs.
+                el.dispatchEvent(new Event("input", { bubbles: true }));
+              }}>
+              + {t(k)}…
+            </button>
+          ))}
+        </div>
         <p className="hint">{t("ed.aboutHint")}</p>
         <ContactWarning show={aboutBad && !err("about")} id="about-live" text={t("err.contact")} />
         <E k="about" />
