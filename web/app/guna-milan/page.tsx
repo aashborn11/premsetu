@@ -7,6 +7,7 @@ import { getLang, getT } from "@/lib/i18n";
 import { currentViewer } from "@/lib/session";
 import { Toran } from "@/components/festive";
 import { GunaCalc } from "./guna-calc";
+import { babaReady } from "@/lib/astro/baba";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -27,7 +28,7 @@ export default async function GunaMilanPage() {
         </div>
         <GunaCalc lang={lang} strings={pick(lang, GUNA_CALC_KEYS)} />
         <div className="card p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between bg-blush !border-rose/30">
-          <p className="font-semibold">{t(v ? "gc.ctaMember" : "gc.ctaVisitor")}</p>
+          <p className="font-semibold">{t(v ? (babaReady() ? "gc.ctaMember" : "gc.ctaMemberSoon") : "gc.ctaVisitor")}</p>
           <Link href={v ? "/me/kundali" : "/register"} className="btn btn-primary">{t(v ? "hk.cta" : "nav.create")}<ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
         <p className="text-xs text-muted">{t("kd.guidance")}</p>
