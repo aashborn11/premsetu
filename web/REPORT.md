@@ -2015,3 +2015,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Checked in a browser with a stand-in voice: it reads sentence by sentence and turns back to Listen at the end.
 
 - The visitor test looked for any phone link on a profile page and failed on PremSetu's own help line, added to the phone menu in round 288. It now allows that one number and still fails on any member's number or WhatsApp link. Browser tests: 54 of 54 pass.
+
+- Safety tips get a "Listen to all" button (सब सुनें) that reads the six tips aloud.
+- The kundali's "What do these mean?" box can be read aloud too.
+- Same rule as before: shown only when the phone has a voice for that language. Accessibility checks clean.

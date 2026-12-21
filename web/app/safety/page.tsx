@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ListenButton } from "@/components/listen-button";
 import { Toran } from "@/components/festive";
 import Link from "next/link";
 import { ChevronDown, Flag, Phone } from "lucide-react";
@@ -21,8 +22,10 @@ export default async function SafetyPage() {
     <>
     <Toran id="pg-toran" className="opacity-80" />
     <div className="container-narrow max-w-3xl pt-6 pb-12 md:pt-8 grid gap-8">
-      <div className="grid gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl md:text-4xl font-semibold">{t("sf.title")}</h1>
+        <ListenButton text={TIPS.map((n) => `${t(`sf.t${n}` as Key)}. ${t(`sf.b${n}` as Key)}`).join(" ")}
+          labels={{ listen: t("ls.listenAll"), stop: t("ls.stop") }} />
       </div>
       <ol className="grid gap-2">
         {TIPS.map((n) => (

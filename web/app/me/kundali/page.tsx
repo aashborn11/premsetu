@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ListenButton } from "@/components/listen-button";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock, Hourglass } from "lucide-react";
@@ -104,6 +105,9 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
                   </div>
                 ))}
               </dl>
+              <ListenButton className="btn btn-secondary btn-sm min-h-11 gap-1.5 mt-3"
+                text={(["rashi", "nakshatra", "lagna", "manglik", "dasha"] as const).map((w) => `${t(`kd.${w}` as Parameters<typeof t>[0])}: ${t(`kd.m.${w}` as Parameters<typeof t>[0])}`).join(" ")}
+                labels={{ listen: t("ls.listen"), stop: t("ls.stop") }} />
             </details>
 
             <section className="card p-5 grid gap-4" aria-labelledby="chart-h">
