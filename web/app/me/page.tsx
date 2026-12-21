@@ -1,4 +1,5 @@
 import { gunaScores, myBirth } from "@/lib/astro/store";
+import { refText } from "@/lib/ref";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -425,6 +426,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                   <span className={`badge ${status.badge}`}>{status.text}</span>
                   <span className="text-sm text-muted">{t("me.completePct", { n: percent })}</span>
                 </div>
+                <p className="text-sm text-muted">{t("ref.yours")}: <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
               </div>
               <div className="grid grid-cols-3 gap-2 w-full sm:flex sm:w-auto [&>a]:px-2 sm:[&>a]:px-4 [&_svg]:shrink-0">
                 <Link href="/me/edit" className="btn btn-secondary"><Pencil size={16} aria-hidden="true" />{t("me.edit")}</Link>

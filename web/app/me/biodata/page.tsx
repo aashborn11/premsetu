@@ -1,4 +1,5 @@
 import { bioAstro } from "./astro";
+import { refText } from "@/lib/ref";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -60,6 +61,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
             <p className="text-sm font-bold text-rose-ink">{t("bio.title")}</p>
             <h2 id="bio-name" className="text-3xl font-semibold leading-tight">{p.full_name}</h2>
             <p className="text-muted">{[`${p.age}`, placeText(p.city, p.state, await getLang())].filter(Boolean).join(" · ")}</p>
+            <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
             {showPhone && <p className="font-semibold flex items-center gap-1.5"><Phone size={15} aria-hidden="true" />{phoneLabel(p.phone)}</p>}
           </div>
         </header>

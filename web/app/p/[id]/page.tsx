@@ -1,4 +1,5 @@
 import { pricePaise } from "@/lib/plans";
+import { refText } from "@/lib/ref";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SwipeNext } from "@/components/swipe-next";
@@ -140,6 +141,7 @@ export default async function ProfilePage({ params, searchParams }: {
           <div className="grid gap-2">
             <h1 className="text-4xl font-semibold flex items-center gap-2">{c.name}, {c.age}<BadgeCheck size={24} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" /></h1>
             <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{placeText(c.city, c.state, await getLang())}</p>
+            {c.ref && <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(c.ref)}</span></p>}
             <p className="flex flex-wrap gap-2">
               {[relLabel(t, c.religion), c.profession].filter(Boolean).map((x) => <span key={x} className="badge badge-muted text-sm py-1 px-3">{x}</span>)}
             </p>
@@ -340,6 +342,7 @@ export default async function ProfilePage({ params, searchParams }: {
               </h1>
               <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {placeText(p.city, p.state, await getLang())}</p>
               {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
+              <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
             </div>
             <div className="grid gap-2">
               <p className="sr-only">{t("p.quick")}</p>

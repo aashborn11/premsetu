@@ -38,7 +38,7 @@ const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 const AGE_RANGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 
 export default async function BrowsePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const raw = await searchParams;
+  const { noid, ...raw } = await searchParams;
   // The home page's age chips send "age=21-25": turn it into the usual from/to filters.
   if (raw.age !== undefined) {
     const q = new URLSearchParams(Object.entries(raw).filter((e): e is [string, string] => typeof e[1] === "string" && e[0] !== "age"));
@@ -182,6 +182,15 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             ))}
           </nav>
         )}
+        <form action="/id" method="get" className="flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="ref-q" className="font-semibold text-muted">{t("ref.find")}</label>
+          <span className="inline-flex gap-1.5">
+            <input id="ref-q" name="q" className="input !min-h-11 !py-1.5 w-32 uppercase tracking-wide" placeholder={t("ref.ph")} inputMode="text"
+                   autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={14} required />
+            <button type="submit" className="btn btn-secondary btn-sm min-h-11">{t("ref.go")}</button>
+          </span>
+        </form>
+        {noid && <p className="notice notice-warn" role="status">{t(noid === "bad" ? "ref.bad" : "ref.none")}</p>}
         {viewer && !viewer.isMember && (
           <p className="notice notice-info">
             {t("browse.memberA")} <Link href="/membership" className="font-semibold">{t("browse.memberB", { price: rupees(pricePaise("silver")) })}</Link>

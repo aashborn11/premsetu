@@ -30,6 +30,8 @@ export type Viewer = {
 
 export type Profile = {
   id: string;
+  /** Short PremSetu ID number (shown as PS10234); given by the database. */
+  ref: number;
   full_name: string;
   gender: Gender;
   seeking: Gender;
@@ -66,6 +68,8 @@ export type Profile = {
 
 export type Card = {
   id: string;
+  /** Short PremSetu ID number, where the query asked for it. */
+  ref?: number;
   name: string;
   age: number;
   city: string | null;
@@ -430,6 +434,17 @@ export type ProfileView =
       /** Their interest in the viewer, still waiting for an answer (so it can be answered right here). */
       received: { id: string; note: string | null } | null };
 
+/** The profile behind a PremSetu ID, if this viewer may see its card (approved, not blocked), or their own. */
+export async function profileIdByRef(viewer: Viewer | null, ref: number): Promise<string | null> {
+  return asUser(viewer?.id ?? null, async (q) => {
+    const [c] = await q<{ id: string }>(`select id from public.profile_cards where ref = $1`, [ref]);
+    if (c) return c.id;
+    if (!viewer) return null;
+    const [own] = await q<{ id: string }>(`select id from public.profiles where ref = $1 and id = auth.uid()`, [ref]);
+    return own?.id ?? null;
+  });
+}
+
 export async function viewProfile(viewer: Viewer | null, id: string): Promise<ProfileView | null> {
   if (viewer) await restoreDemoShortlist(viewer.id);
   return asUser(viewer?.id ?? null, async (q) => {
@@ -452,7 +467,7 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
       }
     }
     const [card] = await q<Card>(
-      `select id, first_name as name, gender, age, city, state, religion, profession, has_photo, photo_for_matches
+      `select id, ref, first_name as name, gender, age, city, state, religion, profession, has_photo, photo_for_matches
          from public.profile_cards where id = $1`,
       [id],
     );

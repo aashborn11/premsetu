@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- next/og draws plain <img>, not next/image */
+import { refText } from "@/lib/ref";
 import { bioAstro } from "../astro";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -76,6 +77,7 @@ export async function GET(req: Request) {
             <div style={{ display: "flex", fontSize: 64, fontWeight: 700, lineHeight: 1.1 }}>{latin(p.full_name) ?? initialsOf(p.full_name)}</div>
             <div style={{ display: "flex", fontSize: 32, color: muted, marginTop: 12 }}>{[`${p.age}`, latin(place)].filter(Boolean).join(" · ")}</div>
             {withPhone && <div style={{ display: "flex", fontSize: 32, fontWeight: 700, marginTop: 12 }}>{phoneLabel(p.phone)}</div>}
+            <div style={{ display: "flex", fontSize: 26, color: muted, marginTop: 12 }}>{`PremSetu ID ${refText(p.ref)}`}</div>
           </div>
         </div>
 

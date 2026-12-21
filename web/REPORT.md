@@ -2019,3 +2019,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Safety tips get a "Listen to all" button (सब सुनें) that reads the six tips aloud.
 - The kundali's "What do these mean?" box can be read aloud too.
 - Same rule as before: shown only when the phone has a voice for that language. Accessibility checks clean.
+
+- Every profile now has a short ID like PS10234, given by the database (a member can never pick or change it; a try to change it is ignored and does not send the profile back to review).
+- The ID shows under the name on profile pages (visitors see it on the card too), on the biodata page and picture, and on the dashboard as "Your PremSetu ID", so families can say it on the phone or print it.
+- Browse has a small "Have a PremSetu ID?" box: typing PS10234, ps 10234, 10234 or Hindi digits opens that profile, with the same rules as Browse (only live, unblocked profiles, or your own). Otherwise a short note says no profile was found.
+- New migration 20261231000004_profile_ref.sql (Supabase needs it applied with the others). Unit tests 60 pass, database tests 71 pass, accessibility checks clean.
