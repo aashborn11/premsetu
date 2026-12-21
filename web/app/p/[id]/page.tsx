@@ -148,7 +148,7 @@ export default async function ProfilePage({ params, searchParams }: {
           </div>
           {viewer?.seeking && viewer.seeking === c.gender && (
             <div className="flex flex-wrap gap-2"><SaveButton id={c.id} saved={view.saved} />
-              <ShareButton path={`/p/${c.id}`} label={t("share.btn")} text={t("share.text", { name: c.name })} copied={t("share.copied")} wa={t("share.wa")} /></div>
+              <ShareButton path={`/p/${c.id}`} label={t("share.btn")} text={t("share.text", { name: c.name, id: refText(c.ref) })} copied={t("share.copied")} wa={t("share.wa")} /></div>
           )}
           {view.received && (
             <section className="card p-5 grid gap-3 border-t-4 border-t-rose" aria-labelledby="rcv-h">
@@ -561,7 +561,7 @@ export default async function ProfilePage({ params, searchParams }: {
           {viewer?.seeking === p.gender && (
             <div className="grid gap-2">
               <SaveButton id={p.id} saved={saved} className="btn btn-secondary w-full" />
-              <ShareButton path={`/p/${p.id}`} label={t("share.btn")} text={t("share.text", { name: first! })} copied={t("share.copied")} wa={t("share.wa")} className="btn btn-secondary w-full" />
+              <ShareButton path={`/p/${p.id}`} label={t("share.btn")} text={t("share.text", { name: first!, id: refText(p.ref) })} copied={t("share.copied")} wa={t("share.wa")} className="btn btn-secondary w-full" />
             </div>
           )}
           {viewer && !own && viewer.seeking === p.gender && <PrivateNote viewer={viewer.id} id={p.id} lang={await getLang()} />}

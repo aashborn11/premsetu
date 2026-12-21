@@ -2026,3 +2026,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - New migration 20261231000004_profile_ref.sql (Supabase needs it applied with the others). Unit tests 60 pass, database tests 71 pass, accessibility checks clean.
 
 - Three database tests: every profile has its own ID starting at 10001; a member who tries to change their ID keeps the old one and the profile is not sent back to review; visitors can find a live profile by its ID through the public cards only.
+
+- "Share with family" on a profile now sends "Have a look at Rohan's profile on PremSetu (PS10002):" with the link, so a parent can also find the profile by ID later.
