@@ -1970,3 +1970,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - When a parent, sibling, relative or friend runs the profile, My PremSetu says Namaste ji and Looking after Aditi's profile, instead of greeting them by the bride's or groom's name. Browser test 49/49.
 
 - When family runs the profile, the kundali page asks When and where was Aditi born? and is titled Aditi's kundali.
+
+- Looked through twelve pages in dark mode on a 360 px phone; all read well.
+- The membership trust line is shorter so it stays on one line on small phones.

@@ -739,7 +739,7 @@ const en = {
   "common.copied": "Copied",
   "mem.eyebrow": "Membership",
   "mem.trust1": "Plans never renew by themselves",
-  "mem.trust2": "Switched on only when payment is confirmed",
+  "mem.trust2": "On only after payment is confirmed",
   "mem.trust3": "Refund rules in plain words",
   "sc.save": "Save {name} to your shortlist",
   "sc.guna": "{n}/36 gunas",
