@@ -12,6 +12,7 @@ import { getLang, getT } from "@/lib/i18n";
 import { gatewayEnabled } from "@/lib/payments";
 import { myUpiClaim } from "@/lib/data";
 import { upiLink, upiNote } from "@/lib/upi";
+import { babaReady } from "@/lib/astro/baba";
 import { PLANS, PLAN_IDS, isLowerPlan, isProduct, pricePaise, type PlanId, type Product } from "@/lib/plans";
 import type { Key, T } from "@/lib/i18n-dict";
 import QRCode from "qrcode";
@@ -64,6 +65,10 @@ function when(iso: string, lang: string) {
 export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ status?: string; pick?: string }> }) {
   const [{ status, pick: rawPick }, v, t, lang] = await Promise.all([searchParams, currentViewer(), getT(), getLang()]);
   const mock = env().PAYMENT_PROVIDER === "mock";
+  // Until Jyotish Baba is switched on, its plan lines say so, so nobody pays expecting it today.
+  const BABA_LINES = new Set<Key>(["pl.reg4", "pl.s5", "pl.g3", "pl.t2"]);
+  const soon = !babaReady();
+  const line = (k: Key) => (soon && BABA_LINES.has(k) ? `${t(k)} ${t("pl.soon")}` : t(k));
   const gateway = gatewayEnabled();
   const registered = !!v?.isRegistered;
   const signedIn = !!v?.hasProfile;
@@ -162,7 +167,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
               <p className="text-right leading-none"><span className="font-display text-4xl font-semibold">{price("registration")}</span><br /><span className="text-sm text-muted">{t("pl.regOnce")}</span></p>
             </div>
             <ul className="grid gap-2">
-              {(["pl.reg1", "pl.reg2", "pl.reg3", "pl.reg4"] as Key[]).map((k) => <Tick key={k}>{t(k)}</Tick>)}
+              {(["pl.reg1", "pl.reg2", "pl.reg3", "pl.reg4"] as Key[]).map((k) => <Tick key={k}>{line(k)}</Tick>)}
             </ul>
             <PayButton product="registration" label={signedIn ? t("pl.payReg", { price: price("registration") }) : t("nav.create")} primary gateway={gateway} signedIn={signedIn} />
           </section>
@@ -197,7 +202,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                 </div>
                 <div className="p-5 grid gap-4 content-start">
                   <ul className="grid gap-2 text-[0.95rem]">
-                    {FEATURES[id].map((k) => <Tick key={k}>{t(k)}</Tick>)}
+                    {FEATURES[id].map((k) => <Tick key={k}>{line(k)}</Tick>)}
                   </ul>
                   {lower ? (
                     <p className="btn btn-secondary btn-lg w-full pointer-events-none opacity-70">{t("pl.have", { plan: planName(v!.plan!) })}</p>
