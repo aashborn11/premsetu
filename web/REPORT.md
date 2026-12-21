@@ -2161,3 +2161,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The Content-Security-Policy no longer allows inline <style> elements; only this site's style sheets or ones with the page's nonce. style="" attributes stay allowed (they can't run code). Closes CSS-injection tricks.
 - Sign-up's no-script fallback moved into the stylesheet; checked with scripts off (both steps show).
 - No violations on 24 pages or while clicking through menus, filters, lightbox, Guna Milan. e2e 56, unit 65.
+
+- "Who will win the cricket match?", "Is a premium phone worth it?", "My patient has a fever" and similar no longer get through to the AI because a topic word hid inside them. News, sport, weather, politics, medicine, business, software and travel questions are refused before any AI call.
+- Real questions in English, Hindi and Hinglish still pass (saas, patni, gunas, dosha, rashifal). Unit 67.

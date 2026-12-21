@@ -51,3 +51,30 @@ test("the family's ready-made questions pass the filter too, for every relation"
       for (let i = 1; i <= 6; i++) ok(t(`bb.f${i}`, { p: t(`bb.who.${who}`) }));
   }
 });
+
+test("words that only look like the topic do not pass (Round 347)", () => {
+  no("Who will win the cricket match today?");
+  no("Is a premium phone worth it?");
+  no("My patient has a fever, what medicine?");
+  no("Best SaaS tools for a small shop");
+  no("Trip to Milan in June, what to see?");
+  no("My business partner owes me money, what should I do?");
+  no("What is the capital of France? My wife asked.");
+  no("Who will win the election this year, tell me for my husband");
+  no("weather in Meerut tomorrow for my wedding shopping");
+});
+
+test("real questions with these words still pass", () => {
+  ok("Is our match good, he is a Leo and I am a Libra?");
+  ok("Will my prem vivah happen?");
+  ok("Kya meri patni ke saath sab theek rahega?");
+  ok("Meri saas ke saath rishta kaisa rahega?");
+  ok("When will I meet my life partner?");
+  ok("Is my kundli milan with him good?");
+  ok("Will my marriage be happy?");
+  ok("Are we compatible for marriage?");
+  ok("We have 28 gunas, is that enough?");
+  ok("Is there any dosha for me?");
+  ok("Mangalik hone se kya hota hai?");
+  ok("Meri rashifal mein vivah ka yog hai?");
+});

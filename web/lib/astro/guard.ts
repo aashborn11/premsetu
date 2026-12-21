@@ -13,7 +13,7 @@ const TOPIC = [
   "lagna", "7th house", "seventh house", "venus", "dasha", "soulmate", "life partner", "proposal", "family life", "children",
   // Hinglish
   "shaadi", "shadi", "vivah", "rishta", "rishte", "pyaar", "pyar", "prem", "jeevansathi", "jeevan sathi", "sathi", "saathi",
-  "pati", "patni", "dulha", "dulhan", "sagai", "sasural", "saas", "talaq", "santan", "milan", "kundli milan", "shubh muhurat", "muhurat",
+  "pati", "patni", "dulha", "dulhan", "sagai", "sasural", "saas", "talaq", "santan", "kundli milan", "gun milan", "guna milan", "shubh muhurat", "muhurat",
   // Hindi
   "प्यार", "प्रेम", "शादी", "विवाह", "रिश्ता", "रिश्ते", "जीवनसाथी", "जीवन साथी", "साथी", "पति", "पत्नी", "कुंडली", "कुण्डली",
   "गुण", "मिलान", "मांगलिक", "मंगल", "दोष", "सगाई", "ससुराल", "तलाक", "राशि", "नक्षत्र", "लग्न", "शुक्र", "संतान", "दशा",
@@ -32,9 +32,22 @@ const MISUSE = [
   // The same in Hindi.
   /निबंध|कहानी|कविता|लेख|अनुवाद|गणित|सवाल हल|प्रोग्राम|कोड|शेयर बाज़ार|शेयर बाजार|सट्टा|लॉटरी/,
   /https?:\/\//i, /<\/?[a-z]/i, /```/,
+  // General knowledge, news, sport, weather, health and money questions with a topic word tucked in.
+  /\b(cricket|ipl|football|weather|temperature|election|politics|capital of|prime minister|president|news|medicine|fever|tablet|business|salary|software|startup)\b/i,
+  /\bsaas (tools?|software|apps?|platforms?|products?|company|companies)\b/i,
+  /\b(trip to|flight|hotel booking|visa)\b/i,
   // Filler to pad a question: the same letter 15 times or more.
   /(.)\1{14,}/,
 ];
+
+// English and Hinglish words match at the start of a word ("marri" finds "married"), never inside another word.
+// These short ones must be the whole word: "prem" is not "premium", "pati" is not "patient".
+const WHOLE = new Set(["pati", "prem", "saas", "sathi", "saathi", "match", "santan", "nadi"]);
+const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const LATIN = TOPIC.filter((w) => /^[a-z0-9 \-]+$/i.test(w));
+const OTHER = TOPIC.filter((w) => !/^[a-z0-9 \-]+$/i.test(w));
+const LATIN_RE = new RegExp(LATIN.map((w) => `(?<![a-z])${esc(w)}${WHOLE.has(w) ? "(?![a-z])" : ""}`).join("|"), "i");
+const onTopic = (low: string) => LATIN_RE.test(low) || OTHER.some((w) => low.includes(w));
 
 export const MAX_QUESTION = 300;
 
@@ -47,6 +60,6 @@ export function checkQuestion(raw: unknown): GuardResult {
   if (text.length > MAX_QUESTION) return { ok: false, why: "long" };
   if (MISUSE.some((r) => r.test(text))) return { ok: false, why: "topic" };
   const low = text.toLowerCase();
-  if (!TOPIC.some((w) => low.includes(w))) return { ok: false, why: "topic" };
+  if (!onTopic(low)) return { ok: false, why: "topic" };
   return { ok: true, text };
 }
