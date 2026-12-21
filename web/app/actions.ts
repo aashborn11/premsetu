@@ -148,6 +148,7 @@ export async function deleteAccountAction(_: FormState, fd: FormData): Promise<F
 // ── Own profile ─────────────────────────────────────────────────────────────
 export async function saveProfileAction(_: FormState, fd: FormData): Promise<FormState> {
   const v = await requireViewer("/me/edit");
+  if (!(await takeRate("profileSave", v.id))) return out({ message: "You have saved many times in the last hour. Please wait a little and try again.", values: values(fd) });
   const parsed = profileSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
   await updateMyProfile(v.id, parsed.data);
@@ -182,6 +183,7 @@ export async function uploadPhotoAction(_: FormState, fd: FormData): Promise<For
   const v = await requireViewer("/me/edit");
   const file = fd.get("photo");
   if (!(file instanceof File) || file.size === 0) return out({ errors: { photo: "Choose a photo first." } });
+  if (!(await takeRate("photoUpload", v.id))) return out({ errors: { photo: "You have changed photos many times today. Please try again tomorrow." } });
   const saved = await savePhoto(v.id, Buffer.from(await file.arrayBuffer()));
   if (typeof saved !== "string") return out({ errors: { photo: saved.error } });
   const before = await getMyProfile(v.id);
@@ -196,6 +198,7 @@ export async function uploadExtraPhotoAction(_: FormState, fd: FormData): Promis
   const v = await requireViewer("/me/edit");
   const file = fd.get("extra");
   if (!(file instanceof File) || file.size === 0) return out({ errors: { extra: "Choose a photo first." } });
+  if (!(await takeRate("photoUpload", v.id))) return out({ errors: { extra: "You have changed photos many times today. Please try again tomorrow." } });
   if ((await extraPhotos(v.id, v.id)).length >= MAX_EXTRA_PHOTOS) {
     return out({ errors: { extra: "You already have 4 more photos. Remove one first." } });
   }

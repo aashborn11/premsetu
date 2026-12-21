@@ -2186,3 +2186,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Shown in the Family group on the profile page and the biodata; included in Download my data.
 - Database: new columns readable by signed-in people only, checked values, contact details refused, live profiles go back to review on change (migration 20261231000018).
 - Tests: database 5 new (round354), browser check 59 pass.
+
+- New test lists all 40 server actions: public ones need a reason, team ones must check for the team, and anything that costs or floods needs a rate limit.
+- Photo uploads now limited to 30 a day per person; profile saves to 60 an hour. Messages in English and Hindi.
+- Unit 74, browser checks 59 pass.

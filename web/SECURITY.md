@@ -149,6 +149,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 354 (family details).** New profile columns (parents' work, brothers and sisters) are readable only by signed-in people, column by column like the rest; the database refuses counts outside 0 to 9, empty or over-long text, and contact details; only the owner can change them, and a change to a live profile sends it back for review. `tests/db/round354.test.mjs`.
 
+- **Round 355 (server action guard).** A test reads every server action and checks who may call it and what stops it being called in a loop; a new action without a rate limit or a listed reason fails the test. Two gaps closed: photo uploads (30 a day per person, each is resized and cleaned on the server) and profile saves (60 an hour, since each change to a live profile goes back to the team). `tests/unit/actions-guard.test.ts`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

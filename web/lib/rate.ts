@@ -24,6 +24,10 @@ export const LIMITS = {
   countIp: { max: 240, window: 10 * 60 },
   /** Setu Sathi "please call me back": a few a day is plenty. */
   callback: { max: 3, window: 24 * 60 * 60 },
+  /** Photo uploads: each one is resized and cleaned on the server, so scripted uploads are stopped. */
+  photoUpload: { max: 30, window: 24 * 60 * 60 },
+  /** Profile saves: a live profile goes back to the team on each change, so endless saves would flood review. */
+  profileSave: { max: 60, window: 60 * 60 },
 } as const;
 export type LimitKind = keyof typeof LIMITS;
 
