@@ -2048,3 +2048,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Security: members could write files straight into their own folder of the Supabase photo bucket through the public API, skipping the server's checks (image type, 5 MB limit, size limits, GPS and camera data removed), then point their profile at that file.
 - Fix (migration 20261231000007_photo_storage_server_only.sql): no member access to the photo bucket at all; the server uses its own key. A profile's main photo path must be a server-named file (main-<number>.jpg/png/webp) in its own folder; extra photos already had this rule.
 - Database tests 79 pass (old storage test rewritten for the stricter rule), browser checks 55 pass.
+
+- Security, serious: Supabase grants visitors and members full rights on new views. profile_cards is owned by the database owner, so updates through it skipped the profiles rules. With the public API key anyone could have changed the city, state, religion, profession or gender on any live profile. (The live site runs in demo mode on its own database, so nothing real was exposed.)
+- Fix (migration 20261231000008_cards_read_only.sql): no insert, update or delete on the view for anyone; select only. The PremSetu ID counter is closed to callers (the trigger runs with owner rights; the column has no default).
+- New database tests: writes through the cards refused for visitors and members; every view in public stays read-only; the ID counter refuses callers. Database tests 84 pass, browser checks 55 pass.

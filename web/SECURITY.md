@@ -118,6 +118,10 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 309: photo storage is server-only**
   - Members could upload straight into their own folder of the Supabase photo bucket, skipping the server's checks (real image type, 5 MB limit, size limits, removing GPS and camera data), and point their profile at that file. Members now have no direct access to the bucket, and a profile's photo must be a server-named file in its own folder (migration 20261231000007). Database tests 79 pass, browser checks 55 pass (photo upload included).
 
+- **Round 310: the public profile cards can no longer be written to (serious)**
+  - Supabase gives visitors and members full rights on every new table and view and relies on row level security. The `profile_cards` view is owned by the database owner, so writes through it skipped the profiles table's rules: with the public API key, anyone could have changed the city, state, religion, profession or gender shown on any live profile. Found by listing every write right on every table and view. The live site still runs in demo mode on its own in-memory database, so no real data was exposed.
+  - Fix (migration 20261231000008): the view is read-only for everyone; the PremSetu ID counter is closed to callers. New database tests check every view in public stays read-only (84 pass); browser checks 55 pass, sign-up and payment flow fine.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
