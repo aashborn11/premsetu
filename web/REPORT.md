@@ -1953,3 +1953,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Hindi pages are a step larger (Hindi letters read smaller than English at the same size).
 - The phone header (logo, language, bell, menu) now fits down to 330 px wide in both languages; the logo keeps a fixed size.
 - Checks: no console errors or hydration problems, injected scripts still blocked, accessibility clean, browser test 49/49.
+
+- The safety quiz gets a sixth case: someone demanding money for a special puja over a dosha. The answer explains that Guna Milan is guidance, not a bill (English and Hindi).

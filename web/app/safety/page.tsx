@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const TIPS = [1, 2, 3, 4, 5, 6] as const;
 // Situation number and whether it is a red flag.
-const QUIZ = [[1, true], [2, false], [3, true], [4, false], [5, true]] as const;
+const QUIZ = [[1, true], [2, false], [3, true], [4, false], [5, true], [6, true]] as const;
 
 export default async function SafetyPage() {
   const t = await getT();
