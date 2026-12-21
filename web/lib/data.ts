@@ -442,6 +442,12 @@ export type ProfileView =
       /** Their interest in the viewer, still waiting for an answer (so it can be answered right here). */
       received: { id: string; note: string | null } | null };
 
+/** How many more interests this member may send today (their plan's daily limit minus the last 24 hours). */
+export async function interestsLeft(uid: string): Promise<number> {
+  const [r] = await asUser(uid, (q) => q<{ n: number }>(`select greatest(public.interest_limit() - public.interests_sent_today(), 0)::int as n`));
+  return r?.n ?? 0;
+}
+
 /** The profile behind a PremSetu ID, if this viewer may see its card (approved, not blocked), or their own. */
 export async function profileIdByRef(viewer: Viewer | null, ref: number): Promise<string | null> {
   return asUser(viewer?.id ?? null, async (q) => {

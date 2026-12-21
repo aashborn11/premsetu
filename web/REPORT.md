@@ -2062,3 +2062,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Fix (migration 20261231000010_dob_private.sql): the date_of_birth column is no longer readable by visitors or members. Ages come from age_of() (live profiles, yourself, the team); the exact date from dob_of() only for yourself and the team. Visitors have no read access to the profiles table at all (they only ever had the public cards).
 - App queries switched to the helpers (profile pages, browse filters and age sort, admin search, kundali, data export). Checked: export includes your own date, kundali works, age sort orders 28, 29, 30, 31.
 - Database tests 86 pass (one new, two updated for the stricter rule), browser checks 55 pass.
+
+- Under "Send interest", a member with 5 or fewer left today now sees "You can send 3 more today." (आज आप 3 और भेज सकते हैं।), or that today's limit is reached, instead of finding out after tapping. Counts come from the same database rule that enforces the limit (20 a day, 40 on Gold and Setu Sathi).

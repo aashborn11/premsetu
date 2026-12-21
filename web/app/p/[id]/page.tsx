@@ -9,7 +9,7 @@ import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
-import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse } from "@/lib/data";
+import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { phoneLabel, placeText, rupees } from "@/lib/fields";
 import { ListenButton } from "@/components/listen-button";
@@ -232,6 +232,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const showPhoto = !!p.photo_path && p.photo_ok;
   const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
   const shared = mine ? inCommon(mine, p) : [];
+  const left = viewer?.isMember && view.interest === "none" ? await interestsLeft(viewer.id) : 99;
   // How this person sits against the viewer's own "who I'm looking for" settings, if they set any.
   const prefs = mine ? await getPrefs(viewer!.id) : null;
   const fit = prefs ? prefFit(prefs, p) : [];
@@ -556,6 +557,7 @@ export default async function ProfilePage({ params, searchParams }: {
                       t("ns.talk"),
                     ]} />
                   <SubmitButton className="btn btn-primary w-full" pending={t("common.sending")}>{t("p.sendInterest")}</SubmitButton>
+                  {left <= 5 && <p className="text-sm text-muted text-center" role="status">{left === 0 ? t("p.leftNone") : t("p.leftToday", { n: left })}</p>}
                 </form>
               </>
             ) : (
