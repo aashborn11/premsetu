@@ -1977,3 +1977,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - When family runs the profile, the ready-made questions are about the bride or groom ("my daughter's marriage", "मेरी बेटी की शादी"; sister, brother, son, or her/his for relatives and friends), and the reading is titled with the person's name.
 - The AI is told the reader is family and to write about the bride or groom (she/he, never "you"); only the relation is sent, never a name. Saved readings are kept apart for self and family.
 - Every family question passes the topic filter (tested for all relations, both languages).
+
+- Off-topic and trick questions refused with no AI call; an on-topic question reached the AI service (refused for the dummy key), showed the error, and the day's count was given back. Recorded in SECURITY.md.

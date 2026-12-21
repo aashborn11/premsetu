@@ -91,6 +91,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - "Download my data" now also includes your birth time and place, how many Jyotish Baba questions you asked each day, and your saved readings.
   - The privacy policy said PremSetu collects no horoscope details; that stopped being true with the kundali. It now lists birth time and place (optional), Jyotish Baba questions and readings, says birth details are never shown to anyone else, and names Anthropic as the provider that writes Baba's answers (it receives birth date, time, city, gender, the chart and the question, never name, photos, phone or email). The terms now give the plan's interest limits and say kundali and Guna Milan are guidance only, with no paid remedies. These pages still need a lawyer's review.
 
+- **Round 284: Jyotish Baba tested end to end with a dummy key**
+  - On a local copy with a made-up key: off-topic and trick questions got the fixed reply with no AI call; an on-topic question reached Anthropic, was refused there for the bad key, the person saw the error message, and the question was given back (10 left before and after). So with a real key in Vercel, Baba works with no code change.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
