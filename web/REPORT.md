@@ -1797,3 +1797,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 219: membership page
 - The Free card is replaced by a Free or member table: five rows, a lock where members get more and a tick where both get it. Easier to scan than two lists.
 - Added the true trust line "Paid once. Never renews" to the top.
+
+## Round 220: biodata
+- The biodata sheet now looks like one families pass around: a marigold toran across the top, a thin gold inner frame, section heads with a small marigold diamond, and the Hindi tagline at the foot.
+- Phones: "Send as a picture" full width, the other two buttons side by side with their icons kept.
+- Printing: old purple ink in the print styles changed to the maroon of the new palette; colours print as shown.

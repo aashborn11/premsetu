@@ -11,6 +11,7 @@ import { Avatar } from "@/components/avatar";
 import { PrintButton } from "./print-button";
 import { ShareImageButton } from "./share-image";
 import { bioGroups } from "./groups";
+import { Toran } from "@/components/festive";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -19,6 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** A one-page biodata of your own profile, the way families pass them around: print it or save it as a PDF.
     Only your own details, and your phone number only when you switch it on. */
+// Section heads: a small marigold diamond and spaced capitals, like printed biodata.
+const HEAD = "flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-saffron-ink before:size-2 before:rotate-45 before:bg-saffron before:content-['']";
+
 export default async function BiodataPage({ searchParams }: { searchParams: Promise<{ phone?: string }> }) {
   const [{ phone: withPhone }, v] = await Promise.all([searchParams, requireViewer("/me/biodata")]);
   const p = await getMyProfile(v.id);
@@ -33,7 +37,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
         <Link href="/me" className="text-sm">{t("common.back")}</Link>
         <h1 className="text-3xl font-semibold">{t("bio.title")}</h1>
       </div>
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center print:hidden [&>*:first-child]:col-span-2 [&>*]:justify-center [&>*]:whitespace-normal [&>*]:text-center [&_svg]:shrink-0">
         <ShareImageButton href={`/me/biodata/image${showPhone ? "?phone=1" : ""}`} file={`biodata-${(p.full_name.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "") || "premsetu"}.png`}
           label={t("bio.image")} busy={t("bio.imageBusy")} />
         <PrintButton label={t("bio.print")} />
@@ -45,8 +49,11 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
         )}
       </div>
 
-      <article className="bio-sheet card p-6 md:p-9 grid gap-6" aria-labelledby="bio-name">
-        <header className="flex items-center gap-5 border-b border-line pb-5">
+      <article className="bio-sheet card relative overflow-hidden px-6 pb-6 pt-16 md:px-9 md:pb-9 md:pt-16 grid gap-6" aria-labelledby="bio-name">
+        {/* A thin gold inner frame and a toran across the top: it reads as a biodata families pass around, not a form. */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[16px] border border-gold/70" />
+        <Toran id="bio-toran" className="absolute inset-x-0 top-0" />
+        <header className="flex items-center gap-5 border-b border-gold/50 pb-5">
           <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={104} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
           <div className="grid gap-1 min-w-0">
             <p className="text-sm font-bold text-rose-ink">{t("bio.title")}</p>
@@ -57,13 +64,13 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
         </header>
         {p.about && (
           <section className="grid gap-1.5" aria-labelledby="bio-about">
-            <h3 id="bio-about" className="text-sm font-bold text-muted">{t("p.about")}</h3>
+            <h3 id="bio-about" className={HEAD}>{t("p.about")}</h3>
             <p className="whitespace-pre-line">{p.about}</p>
           </section>
         )}
         {groups.map(({ title, rows }) => (
             <section key={title} className="grid gap-2 break-inside-avoid">
-              <h3 className="text-sm font-bold text-muted">{title}</h3>
+              <h3 className={HEAD}>{title}</h3>
               <dl className="grid sm:grid-cols-2 print:grid-cols-2 gap-x-6 gap-y-2">
                 {rows.map(([k, val]) => (
                   <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-2 border-b border-line/60 pb-1.5">
@@ -83,7 +90,10 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
             ))}
           </section>
         )}
-        <footer className="text-xs text-muted border-t border-line pt-3">PremSetu</footer>
+        <footer className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-muted border-t border-gold/50 pt-3">
+          <span>PremSetu</span>
+          <span className="font-display text-base text-rose-ink" lang="hi">रिश्तों का प्रेम सेतु</span>
+        </footer>
       </article>
     </div>
   );

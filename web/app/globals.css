@@ -487,7 +487,8 @@ html[data-text="lg"] { font-size: 112.5%; }
     background: #fff !important; color: #111 !important;
   }
   .bio-sheet .text-muted { color: #555 !important; }
-  .bio-sheet .text-rose-ink { color: #6b2fa3 !important; }
+  .bio-sheet .text-rose-ink, .bio-sheet .text-saffron-ink { color: #6f1f2e !important; }
+  .bio-sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .bio-sheet .border-line, .bio-sheet .border-line\/60 { border-color: #ddd !important; }
 }
 
