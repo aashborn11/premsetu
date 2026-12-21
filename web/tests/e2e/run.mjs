@@ -991,6 +991,42 @@ await check('deleting the account removes the profile', async () => {
   assert(await gone(rohan, `/p/${newId}`, 'Kavya'), 'profile still there');
 });
 
+// ── Dec 21 additions: kundali, Guna Milan, family-run profiles, redirect tricks ──
+await check('free Guna Milan: one tap shows an example result', async () => {
+  await go(anon, '/guna-milan');
+  await clickButton(anon, 'Show me an example');
+  await anon.waitForFunction(() => /\d+(\.5)?\s*\/36/.test(document.querySelector('[aria-live=polite]')?.innerText ?? ''), { timeout: 5000 });
+});
+await check('kundali picture: signed in and registered only', async () => {
+  const anonStatus = await anon.evaluate(async () => (await fetch('/me/kundali/image')).status);
+  assert(anonStatus === 401, `visitor got ${anonStatus}`);
+  const own = await rohan.evaluate(async () => { const r = await fetch('/me/kundali/image'); return `${r.status} ${r.headers.get('content-type')}`; });
+  assert(own.startsWith('200 image/png'), `own kundali picture: ${own}`);
+});
+await check('members can sort Browse by most gunas first', async () => {
+  await go(rohan, '/browse?sort=guna');
+  const scores = await rohan.evaluate(() => [...document.querySelectorAll('main li')].map((li) => li.innerText.match(/([\d.]+)\/36/)?.[1]).filter(Boolean).map(Number));
+  assert(scores.length >= 2, `only ${scores.length} scores shown`);
+  assert(scores.every((x, i) => i === 0 || scores[i - 1] >= x), `not best first: ${scores.join(', ')}`);
+});
+await check('a profile run by a parent greets the parent', async () => {
+  const fam = await fresh();
+  await login(fam, 'aditi@premsetu.test');
+  await go(fam, '/me');
+  const t = await text(fam);
+  assert(t.includes('Namaste ji') && t.includes('Looking after Aditi'), 'parent greeting missing');
+  await go(fam, '/me/kundali?edit=1');
+  assert((await text(fam)).includes('When and where was Aditi born?'), 'kundali page still says "you"');
+});
+await check('return addresses with hidden tabs or backslashes stay on this site', async () => {
+  for (const back of ['/\t/evil.example', '/\\evil.example', '//evil.example']) {
+    const form = new URLSearchParams({ lang: 'en', back });
+    const res = await fetch(BASE + '/api/lang', { method: 'POST', body: form, redirect: 'manual' });
+    const to = new URL(res.headers.get('location') ?? '/', BASE);
+    assert(to.origin === new URL(BASE).origin, `${JSON.stringify(back)} went to ${to.href}`);
+  }
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);
