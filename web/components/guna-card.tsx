@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Lock, Sparkles, TriangleAlert } from "lucide-react";
+import { ChevronDown, Lock, Sparkles, TriangleAlert } from "lucide-react";
 import { matchWith } from "@/lib/astro/store";
 import { kootaMeaning, kootaName, nakshatraName, signName } from "@/lib/astro/names";
 import type { T } from "@/lib/i18n-dict";
 import type { Viewer } from "@/lib/data";
 
-/** Guna Milan with this profile: the score out of 36 as a ring, then the eight checks as bars. */
+/** Guna Milan with this profile: the score out of 36 as a ring and any dosha up front; the eight checks as bars in a fold. */
 export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Viewer; otherId: string; name: string; t: T; lang: string }) {
   if (!viewer.hasProfile || viewer.id === otherId) return null;
   if (!viewer.isMember) {
@@ -33,7 +33,6 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
   }
   const pct = r.total / 36;
   const [label, tone] = r.total >= 24 ? [t("gm.good"), "text-ok"] : r.total >= 18 ? [t("gm.ok"), "text-saffron-ink"] : [t("gm.low"), "text-rose-ink"];
-  const yn = (b: boolean) => (b ? t("kd.yes") : t("kd.no"));
   return (
     <section className="card p-5 grid gap-4" aria-labelledby="guna-h">
       <div className="flex items-center gap-4">
@@ -45,11 +44,24 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
         </span>
         <div className="grid gap-0.5">
           <h2 id="guna-h" className="font-sans tracking-normal font-bold text-lg">{t("gm.title")}</h2>
-          <p className={`font-semibold ${tone}`}>{label} · {t("gm.score", { n: r.total })}</p>
+          <p className={`font-semibold ${tone}`}>{label}<span className="sr-only"> · {t("gm.score", { n: r.total })}</span></p>
           <p className="text-sm text-muted">{t("gm.their", { name, sign: signName(r.them.moonSign, lang).split(" (")[0]!, nak: nakshatraName(r.them.nakshatra, lang) })}</p>
         </div>
       </div>
-      <ul className="grid gap-2">
+      {(r.nadiDosha || r.bhakootDosha) && (
+        <p className="flex items-start gap-2 text-sm text-rose-ink">
+          <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          {[r.nadiDosha ? t("gm.nadi") : null, r.bhakootDosha ? t("gm.bhakoot") : null].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      <p className="text-sm text-muted">{t(r.me.manglikMoon ? (r.them.manglikMoon ? "gm.mBoth" : "gm.mYou") : (r.them.manglikMoon ? "gm.mThem" : "gm.mNone"), { name })}</p>
+      {/* The eight parts are there for those who want them, folded so the card stays short. */}
+      <details className="group rounded-xl border border-line">
+        <summary className="flex items-center justify-between gap-2 px-4 py-3 cursor-pointer font-semibold text-sm list-none [&::-webkit-details-marker]:hidden">
+          {t("gm.all")}
+          <ChevronDown size={18} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+      <ul className="grid gap-2 px-4 pb-4">
         {r.kootas.map((k) => (
           <li key={k.key} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1">
             <span className="text-sm"><span className="font-semibold">{kootaName(k.key, lang)}</span> <span className="text-muted">· {kootaMeaning(k.key, lang)}</span></span>
@@ -60,13 +72,7 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
           </li>
         ))}
       </ul>
-      {(r.nadiDosha || r.bhakootDosha) && (
-        <p className="flex items-start gap-2 text-sm text-rose-ink">
-          <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {[r.nadiDosha ? t("gm.nadi") : null, r.bhakootDosha ? t("gm.bhakoot") : null].filter(Boolean).join(" · ")}
-        </p>
-      )}
-      <p className="text-sm text-muted">{t("gm.manglikBoth", { me: yn(r.me.manglikMoon), name, them: yn(r.them.manglikMoon) })}</p>
+      </details>
       <p className="text-xs text-muted">{t("kd.guidance")}</p>
     </section>
   );

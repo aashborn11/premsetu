@@ -1847,3 +1847,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The 12 sample people are redrawn in a painted style: light from one side, soft shading on face, hair and clothes, open almond eyes with a catch-light, full lips and warmer smiles, a blurred background with soft lights.
 - Still illustrations on purpose (the sample people are fictional). Photo-realistic pictures still need an image service: Vercel AI Gateway refused again today (401, nothing billed).
 - Home, login and share-card copies refreshed.
+
+- Guna Milan on a profile now shows the ring, one word (Good, Average or Low match), any dosha and one plain Mangal line ("both of you", "only you"...). The eight bars fold under "See all 8 gunas".
+- On Your kundali, Mangal dosha is one word: Yes, No, or Mild (and from which). Hindi too.

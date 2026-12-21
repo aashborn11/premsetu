@@ -43,8 +43,10 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
     { icon: Sun, label: t("kd.sun"), value: signName(k.sunSign, lang) },
     {
       icon: Flame, label: t("kd.manglik"),
-      value: k.manglikLagna === null ? `${k.manglikMoon ? t("kd.yes") : t("kd.no")} (${t("kd.fromMoon")})`
-        : `${k.manglikLagna ? t("kd.yes") : t("kd.no")} (${t("kd.fromLagna")}) · ${k.manglikMoon ? t("kd.yes") : t("kd.no")} (${t("kd.fromMoon")})`,
+      // One plain word: Yes, No, or Mild when only one of the two ways of checking finds it.
+      value: k.manglikLagna === null || k.manglikLagna === k.manglikMoon
+        ? (k.manglikMoon ? t("kd.yes") : t("kd.no"))
+        : t(k.manglikMoon ? "kd.mildMoon" : "kd.mildLagna"),
     },
   ];
 
