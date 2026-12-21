@@ -1853,3 +1853,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - "₹499 once" lines (from before plans) now say "Plans from {Silver price}" and follow the price setting, on browse, profile and My PremSetu.
 - Refund and Terms read the registration fee from the same setting as the payment page, so they can't drift. Terms says a smaller plan is not sold while a bigger one runs.
+
+- New people's "Your next steps" gains "See your kundali" (add birth time and place), so the kundali is found right after sign-up. 5 steps now.
+- The draft line on My PremSetu says "9 things left to fill before it can go live" instead of listing every field (the edit page lists them as chips).

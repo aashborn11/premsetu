@@ -1,3 +1,4 @@
+import { myBirth } from "@/lib/astro/store";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { countForPrefs, getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
@@ -94,7 +95,7 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
 
 export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string }> }) {
   const [{ paid, blocked, reset, registered }, v] = await Promise.all([searchParams, requireViewer()]);
-  const [p, ints, prefs] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id)]);
+  const [p, ints, prefs, birth] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id), myBirth(v.id)]);
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
   // Few suggestions: find the one loosened choice that adds the most people, and offer it as one tap.
@@ -138,7 +139,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 
   const status = {
     draft: missing.length
-      ? { badge: "badge-muted", text: t("me.st.draft"), body: t("me.st.draftBody", { fields: listText(t, missing) }) }
+      ? { badge: "badge-muted", text: t("me.st.draft"), body: t(missing.length === 1 ? "me.st.draftOne" : "me.st.draftLeft", { n: missing.length, field: listText(t, missing) }) }
       : { badge: "badge-warn", text: t("me.st.ready"), body: t("me.st.readyBody") },
     pending_review: { badge: "badge-warn", text: t("me.st.pending"), body: t("me.st.pendingBody") },
     approved: { badge: "badge-ok", text: t("me.st.approved"), body: "" },
@@ -185,6 +186,12 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       done: !!prefs,
       body: prefs ? t("nx.prefsDone") : t("me.prefsIntro"),
       action: prefs ? undefined : <Link href="/me/preferences" className="btn btn-secondary btn-sm btn-wrap">{t("me.prefsCta")}</Link>,
+    },
+    {
+      title: t("nx.kundali"),
+      done: !!birth?.place,
+      body: birth?.place ? t("nx.kundaliDone") : t("nx.kundaliBody"),
+      action: birth?.place ? undefined : <Link href="/me/kundali" className="btn btn-secondary btn-sm btn-wrap">{t("nx.kundaliCta")}</Link>,
     },
     {
       title: t("nx.check"),
