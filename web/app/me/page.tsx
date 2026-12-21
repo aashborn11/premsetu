@@ -359,7 +359,15 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     <div className="container-page pt-4 pb-8 md:pt-6 md:pb-10 grid gap-6 md:gap-8">
       <div className="flex items-center gap-3">
         <Diya size={34} />
-        <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
+        {/* A parent or relative running the profile is greeted as themselves, with whose profile it is. */}
+        {p.managed_by && p.managed_by !== "self" ? (
+          <div className="grid">
+            <h1 className="text-4xl md:text-5xl font-semibold">{t("me.helloFamily")}</h1>
+            <p className="text-muted">{t("me.forName", { name: p.full_name.split(" ")[0]! })}</p>
+          </div>
+        ) : (
+          <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
+        )}
       </div>
       {/* Big tap targets for the things people come back for. */}
       <nav aria-label={t("me.tiles")} className="grid grid-cols-4 gap-2 sm:gap-3 -mt-2">
