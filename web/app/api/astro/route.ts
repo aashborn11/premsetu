@@ -3,9 +3,9 @@ import { z } from "zod";
 import { getUser } from "@/lib/auth";
 import { getViewer } from "@/lib/data";
 import { getLang } from "@/lib/i18n";
-import { myBirth, kundaliFor } from "@/lib/astro/store";
+import { myBirth, kundaliFor, matchWith } from "@/lib/astro/store";
 import { checkQuestion } from "@/lib/astro/guard";
-import { askerOf, babaReady, babaStream, giveBack, chartFacts, readingKey, savedReading, saveReading, takeQuestion } from "@/lib/astro/baba";
+import { askerOf, babaReady, babaStream, giveBack, chartFacts, matchFacts, matchKey, readingKey, savedReading, saveReading, takeQuestion } from "@/lib/astro/baba";
 import { getMyProfile } from "@/lib/data";
 import { takeRate } from "@/lib/rate";
 import { env } from "@/lib/env";
@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 const body = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("reading") }),
   z.object({ kind: z.literal("ask"), question: z.string().max(2000) }),
+  z.object({ kind: z.literal("match"), other: z.string().uuid() }),
 ]);
 
 const say = (status: number, code: string) => NextResponse.json({ error: code }, { status, headers: { "cache-control": "no-store" } });
@@ -58,11 +59,21 @@ export async function POST(req: Request) {
 
   let ask: Parameters<typeof babaStream>[0];
   const asker = askerOf((await getMyProfile(v.id))?.managed_by, birth.gender);
-  const key = readingKey(birth.dob, birth.time, birth.place, asker);
-  if (parsed.kind === "reading") {
+  let key = readingKey(birth.dob, birth.time, birth.place, asker);
+  let extra = "";
+  if (parsed.kind === "match") {
+    // The same rules as the Guna Milan card: members only, a live profile, both birth details saved.
+    const r = await matchWith(v.id, parsed.other);
+    if (r === "no_access") return say(403, "member");
+    if (r === "mine_missing") return say(409, "birth");
+    if (r === "theirs_missing") return say(409, "theirs");
+    key = matchKey(key, parsed.other, r);
+    extra = `\n${matchFacts(r)}`;
+  }
+  if (parsed.kind === "reading" || parsed.kind === "match") {
     const saved = await savedReading(v.id, key, lang);
     if (saved) return new NextResponse(saved, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
-    ask = { kind: "reading" };
+    ask = { kind: parsed.kind };
   } else {
     const q = checkQuestion(parsed.question);
     // Off-topic or empty: a fixed answer, no AI call, nothing counted.
@@ -72,7 +83,7 @@ export async function POST(req: Request) {
   if (!(await takeRate("astroBurst", v.id))) return say(429, "slow");
   if (!(await takeQuestion(v))) return say(429, "daily");
 
-  const facts = chartFacts(k, birth.dob, birth.time, birth.gender);
+  const facts = chartFacts(k, birth.dob, birth.time, birth.gender) + extra;
   const enc = new TextEncoder();
   let all = "";
   const stream = new ReadableStream<Uint8Array>({
@@ -82,7 +93,7 @@ export async function POST(req: Request) {
           all += piece;
           ctrl.enqueue(enc.encode(piece));
         }
-        if (ask.kind === "reading" && all.length > 200) await saveReading(v.id, key, lang, all);
+        if (ask.kind !== "ask" && all.length > 200) await saveReading(v.id, key, lang, all);
       } catch (e) {
         console.error("astro answer failed", e);
         if (!all) await giveBack(v.id);

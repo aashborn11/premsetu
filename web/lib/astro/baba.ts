@@ -6,7 +6,7 @@ import { asService, asUser } from "../db";
 import { BODIES, SIGN_LORD, navamsaOf, signOf } from "./ephem";
 import { NAK_EN, SIGN_EN } from "./names";
 import { runningDasha } from "./dasha";
-import { birthUtc, type Kundali } from "./store";
+import { birthUtc, type Kundali, type MatchResult } from "./store";
 import { PLANS, REGISTERED_ASTRO_PER_DAY } from "../plans";
 import type { Viewer } from "../data";
 
@@ -65,6 +65,20 @@ export function chartFacts(k: Kundali, dob: string, time: string | null, gender:
   ].filter(Boolean).join("\n");
 }
 
+/**
+ * The other person's side of a match, for the model: only their Moon sign, nakshatra and Mangal dosha from the Moon
+ * (what the Guna Milan card already shows), and the site's own Guna Milan result. Never their name, birth date,
+ * time or place.
+ */
+export function matchFacts(r: MatchResult): string {
+  return [
+    `Kundali matching with a possible partner (${r.brideIsMe ? "this person is the bride" : "this person is the groom"}).`,
+    `Partner: Moon sign ${SIGN_EN[r.them.moonSign]}, nakshatra ${NAK_EN[r.them.nakshatra]}, Mangal dosha from Moon ${r.them.manglikMoon ? "yes" : "no"}.`,
+    `Guna Milan worked out by the site: ${r.total} of 36. ${r.kootas.map((k) => `${k.key} ${k.got}/${k.max}`).join(", ")}.`,
+    `Nadi dosha: ${r.nadiDosha ? "yes" : "no"}. Bhakoot dosha: ${r.bhakootDosha ? "yes" : "no"}.`,
+  ].join("\n");
+}
+
 const SYSTEM = `You are "Jyotish Baba" on PremSetu, an Indian matrimony site. You read Vedic (sidereal, Lahiri) charts and speak like a kind, wise elder: warm, calm, respectful, never frightening.
 
 You only talk about love, marriage, the right life partner, married life, and kundali matching (Guna Milan, Mangal dosha), using the chart facts given to you. The facts were worked out by the site; do not change them or invent other placements.
@@ -82,7 +96,7 @@ Rules that always hold:
 let client: Anthropic | null = null;
 const api = () => (client ??= new Anthropic({ apiKey: env().ANTHROPIC_API_KEY, maxRetries: 1, timeout: 55_000 }));
 
-export type Ask = { kind: "reading" } | { kind: "ask"; question: string };
+export type Ask = { kind: "reading" } | { kind: "ask"; question: string } | { kind: "match" };
 
 /** Who looks after the profile, when it is not the person themselves. Never a name: only the relation. */
 export type Asker = { rel: "parent" | "sibling" | "relative" | "friend"; gender: "male" | "female" } | null;
@@ -109,10 +123,12 @@ export async function* babaStream(ask: Ask, facts: string, lang: "en" | "hi", as
     ? (asker
       ? `Write the love and marriage reading for the chart's owner, about 300 words, in five short parts, each starting with a short title line ending in a colon: "${asker.gender === "female" ? "Her" : "His"} nature in love:", "The partner who suits ${asker.gender === "female" ? "her" : "him"}:", "Married life:", "Good time for marriage:", "Gentle advice for the family:". ${language}${askerNote(asker)}`
       : `Write this person's love and marriage reading from their chart, about 300 words, in five short parts, each starting with a short title line ending in a colon: "Your nature in love:", "The partner who suits you:", "Married life:", "Good time for marriage:", "Gentle advice:". ${language}`)
-    : `Answer this question in about 120 words. ${language}${askerNote(asker)}\n\n<question>\n${ask.question}\n</question>`;
+    : ask.kind === "match"
+      ? `Explain this kundali match for the family in about 200 words, in four short parts, each starting with a short title line ending in a colon: "What matches well:", "What needs care:", "Mangal dosha:", "Gentle advice:". Use only the Guna Milan result and the two charts given. A low score or a dosha is a reason to talk more and look at the whole chart with an elder, never a verdict that the match is bad. Do not mention the partner's name, age or family. ${language}${askerNote(asker)}`
+      : `Answer this question in about 120 words. ${language}${askerNote(asker)}\n\n<question>\n${ask.question}\n</question>`;
   const stream = api().beta.messages.stream({
     model: MODEL(),
-    max_tokens: ask.kind === "reading" ? 6000 : 3000,
+    max_tokens: ask.kind === "ask" ? 3000 : 6000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     output_config: { effort: "medium" },
@@ -135,6 +151,10 @@ export async function* babaStream(ask: Ask, facts: string, lang: "en" | "hi", as
 /** A key for the saved reading: changes when the birth details change. */
 export const readingKey = (dob: string, time: string | null, place: string, asker: Asker = null) =>
   createHash("sha256").update(`${dob}|${time ?? ""}|${place}${asker ? `|${asker.rel}` : ""}`).digest("hex").slice(0, 32);
+
+/** A key for a saved match reading: changes when either chart or the result changes. */
+export const matchKey = (mine: string, otherId: string, r: MatchResult) =>
+  createHash("sha256").update(`match|${mine}|${otherId}|${r.them.moonSign}|${r.them.nakshatra}|${r.them.manglikMoon}|${r.total}`).digest("hex").slice(0, 32);
 
 export async function savedReading(uid: string, key: string, lang: string): Promise<string | null> {
   const [r] = await asUser(uid, (q) => q<{ body: string }>(

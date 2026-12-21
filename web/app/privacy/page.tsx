@@ -54,7 +54,7 @@ export default function Page() {
           <li>For Setu Sathi members: when you asked us to call you back, and when we did.</li>
           <li>Your language choice, kept in a cookie in your browser.</li>
           <li><strong>Jyotish Baba</strong> (when it is switched on): the questions you ask, how many you asked each day,
-            and your written kundali reading, saved so you can read it again without asking twice.</li>
+            and your written kundali reading and match readings, saved so you can read them again without asking twice.</li>
           <li>For security: a one-way fingerprint of an email address after wrong passwords (to stop password guessing),
             kept for 15 minutes; and, by our hosting providers, routine server logs such as IP address and browser type.</li>
         </ul>
@@ -119,7 +119,9 @@ export default function Page() {
           <li><strong>Resend</strong>: sending our emails (your email address and the email text).</li>
           <li><strong>Anthropic</strong> (only when Jyotish Baba is switched on): writes the kundali reading and the
             answers. It receives your gender, date, time and city of birth, the chart worked out by us, and your
-            question; never your name, photos, phone number or email address.</li>
+            question; never your name, photos, phone number or email address. When a member asks Baba about a match,
+            it also receives the other person's Moon sign, nakshatra and Mangal dosha, and the Guna Milan result; never
+            their name, birth date, time or place.</li>
           <li><strong>Cashfree Payments</strong>: card, UPI and net banking payments on its own page, under its own
             privacy policy. It is a payment aggregator authorised by the Reserve Bank of India.</li>
         </ul>

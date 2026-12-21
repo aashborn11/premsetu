@@ -2,7 +2,10 @@ import Link from "next/link";
 import { ChevronDown, Lock, Sparkles, TriangleAlert } from "lucide-react";
 import { matchWith } from "@/lib/astro/store";
 import { kootaMeaning, kootaName, nakshatraName, signName } from "@/lib/astro/names";
-import type { T } from "@/lib/i18n-dict";
+import { pick, type Lang, type T } from "@/lib/i18n-dict";
+import { MATCH_BABA_KEYS } from "@/lib/i18n-keys";
+import { babaReady } from "@/lib/astro/baba";
+import { MatchBaba } from "@/components/match-baba";
 import type { Viewer } from "@/lib/data";
 
 /** Guna Milan with this profile: the score out of 36 as a ring and any dosha up front; the eight checks as bars in a fold. */
@@ -74,6 +77,9 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
       </ul>
       </details>
       <p className="text-xs text-muted">{t("kd.guidance")}</p>
+      {babaReady()
+        ? <MatchBaba other={otherId} strings={pick((lang === "hi" ? "hi" : "en") as Lang, MATCH_BABA_KEYS)} />
+        : <p className="text-sm text-muted flex items-start gap-2 border-t border-line pt-4"><Sparkles size={16} className="mt-0.5 shrink-0 text-saffron-ink" aria-hidden="true" />{t("gb.soon")}</p>}
     </section>
   );
 }

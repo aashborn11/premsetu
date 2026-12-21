@@ -12,6 +12,7 @@ const BASE = process.env.BASE ?? 'http://localhost:3000';
 const PW = 'PremSetu@123'; // the seeded sample accounts' password (login only checks it is filled)
 const ROHAN = '00000000-0000-4000-8000-000000001001';
 const ARJUN = '00000000-0000-4000-8000-000000001002';
+const ADITI = '00000000-0000-4000-8000-000000002001';
 const AXE = await readFile(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const CHROME = [
   process.env.CHROME,
@@ -1122,6 +1123,16 @@ await check('family details: saved from the editor and shown on the profile and 
   assert(t1.includes('Retired teacher') && t1.includes('Homemaker') && t1.includes('1 brother, 2 sisters'), 'family details missing on the profile');
   await go(p, '/me/biodata');
   assert((await text(p)).includes('1 brother, 2 sisters'), 'family details missing on the biodata');
+  await p.browserContext().close();
+});
+
+await check('Guna Milan card: Baba on this match says coming soon until the AI key is set', async () => {
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  await go(p, `/p/${ADITI}`);
+  const card = await p.$eval('section[aria-labelledby=guna-h]', (e) => e.innerText);
+  assert(card.includes('36') && card.includes('coming soon'), 'Guna card should show the score and the coming-soon line');
+  assert(!card.includes('Ask Jyotish Baba'), 'no Baba button without the key');
   await p.browserContext().close();
 });
 

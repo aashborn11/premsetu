@@ -35,3 +35,6 @@ export const PREFS_PREFIXES = ["rel.", "opt."] as const;
 export const PREFS_KEYS = ["browse.any", "browse.minHeight", "common.saving", "ed.unsaved", "err.ages", "pr.age", "pr.anywhere", "pr.fit0", "pr.fit1", "pr.fitCheck", "pr.fitN", "pr.from", "pr.marital", "pr.more", "pr.noManglik", "pr.onceMember", "pr.quickAge", "pr.religion", "pr.save", "pr.state1", "pr.stateN", "pr.to", "pr.where", "p.ftIn", "browse.community", "browse.communityPh"] as const satisfies readonly Key[];
 export const DELETE_KEYS = ["ac.deleteBtn", "ac.deleting", "ac.type"] as const satisfies readonly Key[];
 export const CHANGE_PW_KEYS = ["common.saving", "cp.current", "cp.submit", "rp.new", ...PASSWORD_KEYS] as const satisfies readonly Key[];
+
+/** "Ask Baba about this match" on the Guna Milan card. */
+export const MATCH_BABA_KEYS = ["gb.ask", "gb.title", "gb.note", "bb.writing", "bb.daily", "bb.slow", "bb.soon", "bb.error", "gm.addMine", "ls.listen", "ls.stop", "nav.membership"] as const satisfies readonly Key[];

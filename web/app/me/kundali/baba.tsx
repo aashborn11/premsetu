@@ -23,7 +23,7 @@ export function familyQuestions(t: (k: Key, v?: Record<string, string | number>)
 }
 
 /** Reads a streamed plain-text answer, piece by piece. Returns an error code instead when the server refused. */
-async function ask(payload: object, onText: (s: string) => void): Promise<string | null> {
+export async function ask(payload: object, onText: (s: string) => void): Promise<string | null> {
   const res = await fetch("/api/astro", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
   if (!res.ok) {
     const j = (await res.json().catch(() => ({}))) as { error?: string };

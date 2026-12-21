@@ -151,6 +151,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 355 (server action guard).** A test reads every server action and checks who may call it and what stops it being called in a loop; a new action without a rate limit or a listed reason fails the test. Two gaps closed: photo uploads (30 a day per person, each is resized and cleaned on the server) and profile saves (60 an hour, since each change to a live profile goes back to the team). `tests/unit/actions-guard.test.ts`.
 
+- **Round 356 (Baba on a match).** The new "Ask Baba about this match" uses the same server checks as the Guna Milan card (members only, live profile, both birth details) plus Baba's own (same site, rate limit, daily allowance). The AI gets only the other person's Moon sign, nakshatra, Mangal dosha and the score, never their name, birth date, time or place (unit test `tests/unit/match-facts.test.ts`). Readings are saved per pair, so asking again is free. Tested with a dummy key: wrong or own ids get 403, a failed AI call gives the question back.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

@@ -2190,3 +2190,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - New test lists all 40 server actions: public ones need a reason, team ones must check for the team, and anything that costs or floods needs a rate limit.
 - Photo uploads now limited to 30 a day per person; profile saves to 60 an hour. Messages in English and Hindi.
 - Unit 74, browser checks 59 pass.
+
+- The Guna Milan card on a profile now has one button: Ask Jyotish Baba about this match. Baba explains what matches well, what needs care, Mangal dosha, and gives gentle advice, in Hindi or English, with a Listen button.
+- Until the AI key is set, the card says this is coming soon.
+- Only the other person's Moon sign, nakshatra, Mangal dosha and the score go to the AI; privacy notice updated.
+- Unit 75, browser checks 60 pass.
