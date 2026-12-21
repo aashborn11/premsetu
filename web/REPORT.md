@@ -2000,3 +2000,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Under the kundali facts, a folded What do these mean? gives one plain line each for Moon sign, Nakshatra, Lagna, Mangal dosha and the current period (English and Hindi).
 
 - Admin page has a tile with today's Jyotish Baba questions and how many people asked, so AI cost can be watched once the key is added. Counts only, no questions shown.
+
+- The live "Show 12 people" counts on browse and preferences now have a generous limit per network or member (240 every 10 minutes), so a script cannot hammer the database through them.
+- Bad filter input to the browse count no longer causes a server error; the button just keeps its last number.

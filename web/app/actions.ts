@@ -320,6 +320,7 @@ export async function widenPrefsAction(fd: FormData) {
 /** Live count for the preferences form; null when the answers are not valid yet. Read-only. */
 export async function prefsCountAction(fd: FormData): Promise<number | null> {
   const v = await requireViewer("/me/preferences");
+  if (!(await takeRate("countIp", v.id))) return null;
   const parsed = prefsSchema.safeParse({
     ageMin: fd.get("ageMin"), ageMax: fd.get("ageMax"),
     religions: fd.getAll("religions"), states: fd.getAll("states"), marital: fd.getAll("marital"),
@@ -329,9 +330,12 @@ export async function prefsCountAction(fd: FormData): Promise<number | null> {
   return countForPrefs(v, { age_min: d.ageMin, age_max: d.ageMax, religions: d.religions, states: d.states, marital: d.marital });
 }
 
-/** Live result count for the browse filters (signed in or not; RLS bounds it). Read-only. */
-export async function browseCountAction(fd: FormData): Promise<number> {
-  const f = browseSchema.parse(Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string" && v !== "")));
+/** Live result count for the browse filters (signed in or not; RLS bounds it). Read-only. Null keeps the old count. */
+export async function browseCountAction(fd: FormData): Promise<number | null> {
+  const parsed = browseSchema.safeParse(Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string" && v !== "")));
+  if (!parsed.success) return null;
+  if (!(await takeRate("countIp", await clientIp()))) return null;
+  const f = parsed.data;
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
   return (await browse(await currentViewer(), { ...f, page: 1 })).total;
 }

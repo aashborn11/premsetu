@@ -20,6 +20,8 @@ export const LIMITS = {
   interest: { max: 40, window: 24 * 60 * 60 },
   upiClaim: { max: 5, window: 60 * 60 },
   astroBurst: { max: 6, window: 60 },
+  /** Live "Show 12 people" counts while filters change: generous, only stops scripted hammering. */
+  countIp: { max: 240, window: 10 * 60 },
 } as const;
 export type LimitKind = keyof typeof LIMITS;
 

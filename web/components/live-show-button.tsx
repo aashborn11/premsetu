@@ -19,7 +19,7 @@ export function LiveShowButton({ initial, labels, className }: {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const recount = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => start(async () => setCount(await browseCountAction(new FormData(form)))), 350);
+      timer = setTimeout(() => start(async () => { const n = await browseCountAction(new FormData(form)); if (n !== null) setCount(n); }), 350);
     };
     form.addEventListener("input", recount);
     form.addEventListener("change", recount);
