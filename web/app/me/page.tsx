@@ -3,13 +3,13 @@ import { refText } from "@/lib/ref";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { countForPrefs, getMyProfile, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { countForPrefs, getMyProfile, myOpenCallback, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { GoneSweep } from "@/components/hide-person";
 import { requireViewer } from "@/lib/session";
 import {
-  answerInterestAction, hideProfileAction, sendInterestAction, quickPrefsAction, widenPrefsAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
+  answerInterestAction, hideProfileAction, requestCallbackAction, sendInterestAction, quickPrefsAction, widenPrefsAction, submitForReviewAction, unhideProfileAction, withdrawInterestAction,
 } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -96,9 +96,10 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
   );
 }
 
-export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string }> }) {
-  const [{ paid, blocked, reset, registered }, v] = await Promise.all([searchParams, requireViewer()]);
+export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string; callback?: string }> }) {
+  const [{ paid, blocked, reset, registered, callback }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints, prefs, birth] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id), myBirth(v.id)]);
+  const callbackAt = v.isMember && v.plan === "setu_sathi" ? await myOpenCallback(v.id) : null;
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
   // Members with birth details see the Guna Milan score on each suggestion too.
@@ -543,13 +544,23 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           {/* Setu Sathi: the plan comes with a person from our team, one tap away. */}
           {v.isMember && v.plan === "setu_sathi" && (
             <div className="card p-5 grid gap-3 bg-marigold-soft/60 !border-gold/60">
-              <h2 className="font-sans tracking-normal font-bold flex items-center gap-2"><HeartHandshake size={18} className="text-saffron-ink" aria-hidden="true" />{t("ss.title")}</h2>
+              <h2 id="sathi-h" className="font-sans tracking-normal font-bold flex items-center gap-2"><HeartHandshake size={18} className="text-saffron-ink" aria-hidden="true" />{t("ss.title")}</h2>
               <p className="text-muted">{t("ss.body")}</p>
               <div className="flex flex-wrap gap-2">
                 <a href={`tel:${BUSINESS.phone.replace(/\s/g, "")}`} className="btn btn-secondary btn-sm"><Phone size={16} aria-hidden="true" />{t("ss.call")}</a>
                 <a href={`https://wa.me/${BUSINESS.phone.replace(/\D/g, "")}?text=${encodeURIComponent(t("ss.wa", { name: p.full_name.trim().split(/\s+/)[0] ?? "" }))}`}
                   className="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" />{t("ss.whatsapp")}</a>
               </div>
+              {/* Busy at work in office hours? One tap and the team calls the family back. */}
+              {callbackAt ? (
+                <p className="text-sm font-semibold text-ok flex items-center gap-1.5" role={callback ? "status" : undefined}>
+                  <Check size={16} aria-hidden="true" />{t("ss.cbAsked", { when: ago(t, callbackAt) })}
+                </p>
+              ) : (
+                <form action={requestCallbackAction}>
+                  <button className="btn btn-secondary btn-sm min-h-11 w-full"><Phone size={16} aria-hidden="true" />{t("ss.cbAsk")}</button>
+                </form>
+              )}
             </div>
           )}
           {!v.isMember && (
@@ -564,7 +575,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-sans tracking-normal font-bold text-base">{t("me.accountBox")}</h2>
                 {v.isMember && (
-                  <span className="badge badge-ok" title={p.member_since ? t("me.since", { date: new Date(p.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" }) }) : undefined}>
+                  <span className="badge badge-ok" title={p.member_since ? t("me.since", { date: new Date(p.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) }) : undefined}>
                     {v.plan ? t(`pl.${v.plan}`) : t("me.member")}
                   </span>
                 )}

@@ -2100,3 +2100,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Database tests 87 pass (2 updated to read through the helper, 1 new), browser checks 55 pass. The matching "still open" item in SECURITY.md is closed.
 
 - Sharing the free Guna Milan page on WhatsApp now shows its own picture: a 36-guna ring, "Guna Milan, free." and "Two dates of birth, one tap. Worked out on your phone.", with the PremSetu logo, instead of the general site picture. English only, because the picture renderer cannot shape Hindi letters correctly.
+
+- Setu Sathi card on /me: "Ask us to call you". One tap; then it says "We will call you soon".
+- Admin: "Setu Sathi families to call back" list with name, PremSetu ID, phone link and a "Called, mark done" button (logged). Team gets an email with the ID only.
+- Database: new table, server-only writes, 3 a day, one open at a time; tests (db 90, unit 63, e2e 55).
+- Admin and member dates now show India time.

@@ -131,6 +131,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 326: who pays, and since when, is private**
   - Round 307 made the is_member() helper private, but members could still read the is_member, member_since, consent_at and created_at columns of every live profile through the API. These columns are now readable only through profile_meta(), which answers for yourself, the server and the team (migration 20261231000012). Dashboard "Member since", admin search, and "Download my data" still show them to the right people. Database tests 87 pass, browser checks 55 pass.
 
+- **Round 328 (call-back requests).** New table `callback_requests`: nobody can add, change or delete rows through the API; the server adds one only for a Setu Sathi member, at most 3 a day and one open at a time. Members read only their own; visitors read nothing; only the team marks one done, and that is logged. The alert email to the team carries the PremSetu ID, never the phone number. Tests in `tests/db/round328.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

@@ -75,6 +75,14 @@ export function buildUpiAlert(to: string, site: string, firstName: string, utr: 
   return { to, subject: `UPI payment to check: ${utr}`, text: [...lines, link].join("\n"), html: shell(`${lines.map((l) => para(l)).join("\n")}\n${button(link, "Open Admin")}`) };
 }
 
+/** Tells the team a Setu Sathi family asked to be called back. No phone number in the mail: it is in Admin. */
+export function buildCallbackAlert(to: string, site: string, firstName: string, refText: string): Mail {
+  const link = `${site.replace(/\/$/, "")}/admin#callbacks`;
+  const first = firstName.trim().split(/\s+/)[0] ?? "";
+  const lines = [`${first} (${refText}) asked us to call them back.`, "Their number is in Admin. Mark it done after the call."];
+  return { to, subject: `Call back: ${refText}`, text: [...lines, link].join("\n"), html: shell(`${lines.map((l) => para(l)).join("\n")}\n${button(link, "Open Admin")}`) };
+}
+
 /** The "choose a new password" link (local mode; Supabase sends its own). Works once, for 1 hour. */
 export function buildResetMail(to: string, link: string): Mail {
   const en = ["Someone (we hope you) asked to reset your PremSetu password.", "Open this link within 1 hour to choose a new one. It works once.", "If it wasn't you, ignore this email: your password stays the same."];

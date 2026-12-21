@@ -948,3 +948,38 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
     };
   });
 }
+
+// ── Setu Sathi call-back requests ───────────────────────────────────────────
+/** The member's open call-back request time, if any. */
+export async function myOpenCallback(uid: string): Promise<string | null> {
+  const [r] = await asUser(uid, (q) => q<{ at: string }>(
+    `select created_at::text as at from public.callback_requests where user_id = auth.uid() and done_at is null order by created_at desc limit 1`));
+  return r?.at ?? null;
+}
+
+/** Adds a call-back request (the caller checks the plan and the limit first). False when one is already open. */
+export async function addCallback(uid: string): Promise<boolean> {
+  return asService(async (q) => {
+    const open = await q(`select 1 from public.callback_requests where user_id = $1 and done_at is null`, [uid]);
+    if (open.length) return false;
+    await q(`insert into public.callback_requests (user_id) values ($1)`, [uid]);
+    await q(`insert into public.audit_log (actor_id, action, target_id) values ($1, 'callback.asked', $1)`, [uid]);
+    return true;
+  });
+}
+
+export type CallbackRow = { id: string; user_id: string; ref: number; name: string; managed_by: string; phone: string | null; at: string };
+
+/** Open call-back requests, oldest first. Admin only (the database checks). */
+export async function adminCallbacks(uid: string): Promise<CallbackRow[]> {
+  return asUser(uid, (q) => q<CallbackRow>(
+    `select r.id, r.user_id, p.ref, p.full_name as name, p.managed_by::text as managed_by, c.phone, r.created_at::text as at
+       from public.callback_requests r join public.profiles p on p.id = r.user_id
+       left join public.profile_contacts c on c.id = r.user_id
+      where r.done_at is null and public.is_admin()
+      order by r.created_at limit 50`));
+}
+
+export async function adminCallbackDone(uid: string, id: string) {
+  await asUser(uid, (q) => q(`select public.admin_callback_done($1)`, [id]));
+}

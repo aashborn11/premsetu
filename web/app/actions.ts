@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { notifyMemberSafely, notifySafely, notifyUpiClaimSafely } from "@/lib/notify";
+import { notifyCallbackSafely, notifyMemberSafely, notifySafely, notifyUpiClaimSafely } from "@/lib/notify";
 import { randomUUID } from "node:crypto";
 import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
@@ -15,7 +15,7 @@ import { changePassword, deleteAccount, demoSignIn, requestPasswordReset, resetP
 import { sendMail } from "@/lib/mail";
 import { buildExistingAccountMail, buildResetMail } from "@/lib/mail-text";
 import {
-  adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
+  addCallback, adminCallbackDone, adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, getPrefs, countForPrefs, browse, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
@@ -477,6 +477,27 @@ export async function adminUpiAction(fd: FormData) {
   const note = String(fd.get("note") ?? "").trim().slice(0, 300) || null;
   const uid = await adminReviewUpi(v.id, order.data, ok, note);
   if (uid && ok) after(() => notifyMemberSafely(uid));
+  revalidatePath("/admin");
+}
+
+// ── Setu Sathi call-back ────────────────────────────────────────────────────
+/** A Setu Sathi family asks the team to call them back. */
+export async function requestCallbackAction() {
+  const v = await requireViewer("/me");
+  if (!v.isMember || v.plan !== "setu_sathi") redirect("/membership");
+  if (await takeRate("callback", v.id)) {
+    const added = await addCallback(v.id);
+    if (added) after(() => notifyCallbackSafely(v.id));
+  }
+  revalidatePath("/me");
+  redirect("/me?callback=1#sathi-h");
+}
+
+export async function adminCallbackAction(fd: FormData) {
+  const v = await requireAdmin();
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success) return;
+  await adminCallbackDone(v.id, id.data);
   revalidatePath("/admin");
 }
 

@@ -59,7 +59,7 @@ function PayButton({ product, label, primary, gateway, signedIn }: { product: Pr
 }
 
 function when(iso: string, lang: string) {
-  return new Date(iso).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(iso).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 }
 
 export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ status?: string; pick?: string }> }) {

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { refText } from "@/lib/ref";
 import Link from "next/link";
-import { adminBabaToday, adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
+import { adminBabaToday, adminCallbacks, adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
 import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
 import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees } from "@/lib/fields";
 import { requireAdmin } from "@/lib/session";
-import { adminReportAction, adminStatusAction, adminUpiAction } from "@/app/actions";
+import { adminCallbackAction, adminReportAction, adminStatusAction, adminUpiAction } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { translator, type Key } from "@/lib/i18n-dict";
@@ -16,7 +16,7 @@ const tEn = translator("en");
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const when = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const when = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 const STATUS: Record<string, [string, string]> = {
   draft: ["Draft", "badge-muted"], pending_review: ["To review", "badge-warn"], approved: ["Live", "badge-ok"], hidden: ["Hidden", "badge-muted"],
@@ -27,7 +27,7 @@ const PRODUCT_NAME: Record<string, string> = { registration: "Registration", sil
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
-  const [queue, o, mfa, hits, upi, sathi, baba] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id), adminSathiFamilies(v.id), adminBabaToday()]);
+  const [queue, o, mfa, hits, upi, sathi, baba, calls] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id), adminSathiFamilies(v.id), adminBabaToday(), adminCallbacks(v.id)]);
   const extras = new Map(await Promise.all(queue.map(async (p) => [p.id, await extraPhotos(v.id, p.id)] as const)));
 
   return (
@@ -78,6 +78,26 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <input id={`unote-${y.order}`} name="note" className="input w-60" maxLength={300} placeholder="Note (shown if refused)" />
                   <SubmitButton name="decision" value="confirm" className="btn btn-primary" pending="…">Confirm paid</SubmitButton>
                   <SubmitButton name="decision" value="refuse" className="btn btn-danger" pending="…">Refuse</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section id="callbacks" className="grid gap-3 scroll-mt-2" aria-labelledby="cb-title">
+        <h2 id="cb-title" className="text-xl font-semibold">Setu Sathi families to call back</h2>
+        {calls.length === 0 ? <p className="text-muted">No one is waiting.</p> : (
+          <ul className="card divide-y divide-line" aria-label="Families waiting for a call">
+            {calls.map((c) => (
+              <li key={c.id} className="p-4 flex flex-wrap gap-3 items-center justify-between">
+                <div className="grid gap-1">
+                  <p><Link href={`/p/${c.user_id}`} className="font-semibold">{c.name}</Link> <span className="text-sm text-muted">{refText(c.ref)}{c.managed_by !== "self" ? ` · run by ${c.managed_by}` : ""}</span></p>
+                  <p className="text-sm text-muted">{when(c.at)}{c.phone ? <> · <a href={`tel:${c.phone}`} className="font-semibold">{phoneLabel(c.phone)}</a></> : " · no phone saved"}</p>
+                </div>
+                <form action={adminCallbackAction}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <SubmitButton className="btn btn-secondary" pending="…">Called, mark done</SubmitButton>
                 </form>
               </li>
             ))}

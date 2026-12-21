@@ -22,6 +22,8 @@ export const LIMITS = {
   astroBurst: { max: 6, window: 60 },
   /** Live "Show 12 people" counts while filters change: generous, only stops scripted hammering. */
   countIp: { max: 240, window: 10 * 60 },
+  /** Setu Sathi "please call me back": a few a day is plenty. */
+  callback: { max: 3, window: 24 * 60 * 60 },
 } as const;
 export type LimitKind = keyof typeof LIMITS;
 

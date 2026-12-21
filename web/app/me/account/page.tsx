@@ -109,7 +109,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <ul className="divide-y divide-line">
               {blocks.map((b) => (
                 <li key={b.id} className="flex items-center justify-between gap-3 py-2">
-                  <span>{b.name} <span className="text-sm text-muted">· {t("ac.since", { date: new Date(b.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" }) })}</span></span>
+                  <span>{b.name} <span className="text-sm text-muted">· {t("ac.since", { date: new Date(b.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) })}</span></span>
                   <form action={unblockAction}>
                     <input type="hidden" name="id" value={b.id} />
                     <SubmitButton className="btn btn-quiet" pending="…">{t("ac.unblock")}</SubmitButton>

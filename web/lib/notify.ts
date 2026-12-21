@@ -2,8 +2,9 @@ import "server-only";
 import { asOwner, asService } from "./db";
 import { env } from "./env";
 import { sendMail } from "./mail";
-import { buildMail, buildMemberMail, buildUpiAlert, type MailKind, type Person } from "./mail-text";
+import { buildCallbackAlert, buildMail, buildMemberMail, buildUpiAlert, type MailKind, type Person } from "./mail-text";
 import { rupees } from "./fields";
+import { refText } from "./ref";
 
 // Emails about interests. Runs after the response has gone (next/server `after`), so a slow or
 // failing mail service never slows or breaks the page. Reads with the service role because it
@@ -75,5 +76,18 @@ export async function notifyUpiClaimSafely(uid: string, utr: string, amountPaise
     await sendMail(buildUpiAlert(to, env().SITE_URL, p?.full_name ?? "Someone", utr, rupees(amountPaise)));
   } catch (e) {
     console.error("[notify] UPI alert failed:", (e as Error).message);
+  }
+}
+
+/** Emails the team that a Setu Sathi family wants a call back. Never throws. */
+export async function notifyCallbackSafely(uid: string) {
+  try {
+    const to = env().ADMIN_EMAIL;
+    if (!to) return;
+    const [p] = await asService((q) => q<{ full_name: string; ref: number }>(`select full_name, ref from public.profiles where id = $1`, [uid]));
+    if (!p) return;
+    await sendMail(buildCallbackAlert(to, env().SITE_URL, p.full_name, refText(p.ref)));
+  } catch (e) {
+    console.error("[notify] call-back alert failed:", (e as Error).message);
   }
 }

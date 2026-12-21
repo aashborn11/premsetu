@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildExistingAccountMail, buildMail, who } from "../../lib/mail-text.ts";
+import { buildCallbackAlert, buildExistingAccountMail, buildMail, who } from "../../lib/mail-text.ts";
 
 const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
 
@@ -35,4 +35,12 @@ test("taken-email note points to log in and a new password, in both languages", 
   assert.ok(m.text.includes("https://premsetu.example/login"));
   assert.ok(m.text.includes("https://premsetu.example/forgot"));
   assert.ok(m.html.includes('lang="hi"'));
+});
+
+test("the call-back alert names the family by first name and ID, with no phone number", () => {
+  const m = buildCallbackAlert("team@example.com", "https://premsetu.example/", "Rohan Mehta", "PS10001");
+  assert.equal(m.subject, "Call back: PS10001");
+  assert.match(m.text, /^Rohan \(PS10001\) asked us to call them back\./);
+  assert.match(m.text, /https:\/\/premsetu\.example\/admin#callbacks/);
+  assert.doesNotMatch(m.text + m.html, /\d{10}/);
 });
