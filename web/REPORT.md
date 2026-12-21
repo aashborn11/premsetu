@@ -2157,3 +2157,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - New "Call backs" count among the admin tiles; it lights up when a Setu Sathi family is waiting and jumps to the list. axe clean.
 
 - New DB test: every link to a person deletes with them except payments (kept, detached, for tax law, as the privacy policy says). Deleting a full account leaves nothing pointing at it. Fails if a future table forgets.
+
+- The Content-Security-Policy no longer allows inline <style> elements; only this site's style sheets or ones with the page's nonce. style="" attributes stay allowed (they can't run code). Closes CSS-injection tricks.
+- Sign-up's no-script fallback moved into the stylesheet; checked with scripts off (both steps show).
+- No violations on 24 pages or while clicking through menus, filters, lightbox, Guna Milan. e2e 56, unit 65.

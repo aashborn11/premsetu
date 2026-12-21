@@ -531,3 +531,10 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
   html[data-text="lg"] .hdr-tight { gap: 0; }
   html[data-text="lg"] .hdr-tight .btn { padding-inline: 0.4rem !important; }
 }
+
+/* Sign-up with scripts turned off: show both steps at once (no inline <style>, so the CSP can stay strict). */
+@media (scripting: none) {
+  [data-step] { display: grid !important; }
+  [data-step-nav] { display: none !important; }
+  [data-step-label] { display: block !important; }
+}

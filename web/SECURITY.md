@@ -143,10 +143,11 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 345 (account deletion).** A test checks that every database link to a person deletes with them (24 of 25), the only exception being payments, which are kept for tax law with the person detached, as the privacy policy says. It also deletes a full account (including call-backs, profile views and reminders) and finds nothing left pointing at it. A new table that forgets this fails the test. `tests/db/round345.test.mjs`.
 
+- **Round 346 (style policy).** The CSP no longer allows inline `<style>` elements: style sheets must come from this site or carry the request's nonce (`style-src` / `style-src-elem`). Only `style=""` attributes stay allowed (`style-src-attr`), for computed colours and sizes. This closes CSS-injection tricks that read page content. The sign-up page's no-script CSS moved into the stylesheet (`@media (scripting: none)`). Checked: no violations on 24 pages or while clicking through menus, filters, the lightbox and Guna Milan; e2e 56.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
-- Inline styles are still allowed (`style-src 'unsafe-inline'`); styles cannot run code, so this is low risk.
 - In demo mode only, sign-up still says when an email already has an account. With Supabase (and its "Confirm email" setting on, which is the default), the page gives the same answer for a taken email as for a new one (round 296).
 - **When the Supabase project is set up:** apply every file in `supabase/migrations` in order. Several new ones came on Dec 21 (all named `20261231…`), and four of them close real holes in the Supabase API (rounds 307, 309, 310, 313). Then run `npm run test:db` locally; it checks the same rules.
 - The privacy policy and terms were updated for the kundali, Jyotish Baba (with Anthropic as a processor) and photo marks. They still need a lawyer's review before launch.

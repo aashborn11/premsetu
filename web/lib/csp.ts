@@ -10,7 +10,11 @@ export function buildCsp(nonce: string): string {
     `script-src 'self' 'nonce-${nonce}'` +
       (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "") +
       (cashfree ? " https://sdk.cashfree.com" : ""),
-    "style-src 'self' 'unsafe-inline'",
+    // Style sheets and <style> elements: this site's own files, or carrying the nonce. Only style="" attributes
+    // (used for computed colours and sizes) may be inline; they cannot run code.
+    `style-src 'self' 'nonce-${nonce}'`,
+    `style-src-elem 'self' 'nonce-${nonce}'`,
+    "style-src-attr 'unsafe-inline'",
     `img-src 'self' data: blob:${supabaseHost ? ` https://${supabaseHost}` : ""}`,
     "font-src 'self'",
     `connect-src 'self'${supabaseHost ? ` https://${supabaseHost} wss://${supabaseHost}` : ""}${cashfree ? " https://*.cashfree.com" : ""}`,
