@@ -2028,3 +2028,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Three database tests: every profile has its own ID starting at 10001; a member who tries to change their ID keeps the old one and the profile is not sent back to review; visitors can find a live profile by its ID through the public cards only.
 
 - "Share with family" on a profile now sends "Have a look at Rohan's profile on PremSetu (PS10002):" with the link, so a parent can also find the profile by ID later.
+
+- Admin search now takes a PremSetu ID (PS10234), and that profile comes first. The ID shows in search results and in the Setu Sathi families list, so when a family calls and reads out their ID, the team finds them at once.

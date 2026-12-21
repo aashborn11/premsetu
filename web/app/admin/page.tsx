@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { refText } from "@/lib/ref";
 import Link from "next/link";
 import { adminBabaToday, adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
 import { PhotoStrip } from "@/components/photo-strip";
@@ -88,7 +89,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <h2 id="find" className="text-xl font-semibold">Find a profile</h2>
         <form role="search" className="flex flex-wrap gap-2 items-end" action="/admin">
           <div className="field grow max-w-md">
-            <label htmlFor="q">Name, city, phone or profile id</label>
+            <label htmlFor="q">Name, city, phone or PremSetu ID (PS10234)</label>
             <input id="q" name="q" type="search" className="input" defaultValue={q} maxLength={60} />
           </div>
           <button className="btn btn-secondary" type="submit">Search</button>
@@ -106,7 +107,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                       {h.is_member && <span className="badge badge-ok ml-1">Member</span>}
                       {h.reports > 0 && <span className="badge badge-warn ml-1">{h.reports} open {h.reports === 1 ? "report" : "reports"}</span>}
                     </p>
-                    <p className="text-sm text-muted">{[h.city, h.state, phoneLabel(h.phone)].filter(Boolean).join(" · ")}</p>
+                    <p className="text-sm text-muted">{[refText(h.ref), h.city, h.state, phoneLabel(h.phone)].filter(Boolean).join(" · ")}</p>
                   </div>
                   <form action={adminStatusAction} className="flex gap-2">
                     <input type="hidden" name="id" value={h.id} />
@@ -164,7 +165,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             {sathi.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
                 <Link href={`/p/${f.id}`} className="font-semibold">{f.full_name}</Link>
-                <span className="text-sm text-muted">{[f.city, f.managed_by !== "self" ? `run by ${f.managed_by}` : null, `${f.matches} match${f.matches === 1 ? "" : "es"}`, `until ${new Date(f.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}`].filter(Boolean).join(" · ")}</span>
+                <span className="text-sm text-muted">{[refText(f.ref), f.city, f.managed_by !== "self" ? `run by ${f.managed_by}` : null, `${f.matches} match${f.matches === 1 ? "" : "es"}`, `until ${new Date(f.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}`].filter(Boolean).join(" · ")}</span>
                 {f.phone && <a href={`tel:${f.phone}`} className="btn btn-secondary btn-sm ml-auto">Call {phoneLabel(f.phone)}</a>}
               </li>
             ))}

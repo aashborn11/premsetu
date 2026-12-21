@@ -1,4 +1,5 @@
 import "server-only";
+import { parseRef } from "./ref";
 import { demoSavedCopy } from "./demo-shortlist";
 import { asService, asUser, type Q } from "./db";
 import type { Prompt } from "./fields";
@@ -824,7 +825,8 @@ export async function adminBabaToday(): Promise<{ asked: number; people: number 
 }
 
 export type AdminHit = {
-  id: string; full_name: string; gender: "male" | "female"; age: number; city: string | null; state: string | null;
+  id: string;
+  ref: number; full_name: string; gender: "male" | "female"; age: number; city: string | null; state: string | null;
   status: Status; is_member: boolean; phone: string | null; reports: number;
 };
 
@@ -836,25 +838,26 @@ export async function adminSearch(uid: string, term: string): Promise<AdminHit[]
   const digits = raw.replace(/\D/g, "");
   return asUser(uid, (q) =>
     q<AdminHit>(
-      `select p.id, p.full_name, p.gender, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state, p.status,
+      `select p.id, p.ref, p.full_name, p.gender, date_part('year', age(p.date_of_birth))::int as age, p.city, p.state, p.status,
               p.is_member, c.phone,
               (select count(*)::int from public.reports r where r.reported_id = p.id and r.resolved_at is null) as reports
          from public.profiles p left join public.profile_contacts c on c.id = p.id
         where p.full_name ilike $1 or p.city ilike $1
            or (length($2) >= 5 and c.phone like '%' || $2 || '%')
            or p.id::text = $3
-        order by p.updated_at desc limit 25`,
-      [like, digits, raw.toLowerCase()],
+           or p.ref = $4::int
+        order by (p.ref = $4::int) desc nulls last, p.updated_at desc limit 25`,
+      [like, digits, raw.toLowerCase(), parseRef(raw)],
     ),
   );
 }
 
-export type SathiFamily = { id: string; full_name: string; managed_by: string; city: string | null; phone: string | null; until: string; matches: number };
+export type SathiFamily = { id: string; ref: number; full_name: string; managed_by: string; city: string | null; phone: string | null; until: string; matches: number };
 
 /** Setu Sathi plans that are running, so the team knows whom to help, newest first. Admin only (the database checks). */
 export async function adminSathiFamilies(uid: string): Promise<SathiFamily[]> {
   return asUser(uid, (q) => q<SathiFamily>(
-    `select p.id, p.full_name, p.managed_by::text as managed_by, p.city, c.phone, m.plan_until::text as until,
+    `select p.id, p.ref, p.full_name, p.managed_by::text as managed_by, p.city, c.phone, m.plan_until::text as until,
             (select count(*)::int from public.interests i where i.status = 'accepted' and (i.from_id = p.id or i.to_id = p.id)) as matches
        from public.memberships m join public.profiles p on p.id = m.user_id
        left join public.profile_contacts c on c.id = p.id
