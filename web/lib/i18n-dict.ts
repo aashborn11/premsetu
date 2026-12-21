@@ -2723,15 +2723,7 @@ export function pickPrefix(lang: Lang, prefixes: readonly string[], extra: reado
   return Object.fromEntries(keys.map((k) => [k, d[k] ?? en[k]])) as Partial<Record<Key, string>>;
 }
 
-/** Label for a stored option value (marital status, diet, family, manglik). */
-export function optLabel(t: T, value: string | null | undefined): string | null {
-  return value ? t(`opt.${value}` as Key) : null;
-}
 
-/** Religion name in the reader's language (stored value stays English). */
-export function relLabel(t: T, value: string | null | undefined): string | null {
-  return value ? t(`rel.${value}` as Key) ?? value : null;
-}
 
 const MESSAGE_KEYS = (Object.keys(en) as Key[]).filter((k) => k.startsWith("msg.") || k.startsWith("err."));
 
@@ -2745,28 +2737,5 @@ export function localise(lang: Lang, msg: string): string {
   return msg;
 }
 
-/** "5 ft 5 in (165 cm)" / "5 फ़ुट 5 इंच (165 cm)". */
-export function heightText(t: T, cm: number | null | undefined, withCm = true): string | null {
-  if (!cm) return null;
-  const totalIn = Math.round(cm / 2.54);
-  // No-break spaces: "5 ft 4 in" never splits across lines on small cards.
-  const ftIn = t("p.ftIn", { ft: Math.floor(totalIn / 12), in: totalIn % 12 }).replace(/ /g, "\u00a0");
-  return withCm ? `${ftIn} (${cm} cm)` : ftIn;
-}
-
-export function incomeText(t: T, lakh: number | null | undefined): string | null {
-  if (lakh == null) return null;
-  if (lakh >= 100) return t("p.crore", { n: (lakh / 100).toFixed(lakh % 100 ? 1 : 0) });
-  return t("p.lakh", { n: lakh });
-}
-
-/** "Profile created by her parent", or null when the person made it themself. */
-export function managedText(t: T, by: string | null | undefined, gender: "male" | "female"): string | null {
-  if (!by || by === "self") return null;
-  return t(`by.${gender === "male" ? "his" : "her"}.${by}` as Key) ?? null;
-}
-
-/** Joins missing-field labels: "city, state and a photo". */
-export function listText(t: T, keys: readonly string[]): string {
-  return keys.map((k) => t(`miss.${k}` as Key)).join(", ");
-}
+// Labels that only need a translate function live in i18n-labels.ts (no dictionary), so client parts can use them.
+export { optLabel, relLabel, heightText, incomeText, managedText, listText } from "./i18n-labels";

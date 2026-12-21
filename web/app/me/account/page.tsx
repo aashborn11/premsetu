@@ -1,4 +1,6 @@
 import { EmptyState } from "@/components/empty-state";
+import { CHANGE_PW_KEYS, DELETE_KEYS } from "@/lib/i18n-keys";
+import { pick } from "@/lib/i18n-dict";
 import { Ban, ChevronDown, Download, Eye, EyeOff, Globe, HeartHandshake, KeyRound, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
@@ -138,7 +140,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </Fold>
 
         <Fold id="pw" icon={KeyRound} title={t("cp.title")} hint={t("cp.hint")}>
-          <PasswordForm lang={lang} />
+          <PasswordForm strings={pick(lang, CHANGE_PW_KEYS)} />
           <p className="text-sm text-muted">{t("cp.forgot")}</p>
         </Fold>
 
@@ -152,7 +154,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
         <Fold id="del" icon={Trash2} title={t("ac.delete")} hint={t("ac.deleteHint")} danger>
           <p>{t("ac.deleteBody")}</p>
-          <DeleteForm lang={lang} />
+          <DeleteForm strings={pick(lang, DELETE_KEYS)} />
         </Fold>
       </div>
     </div>

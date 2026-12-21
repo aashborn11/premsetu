@@ -4,10 +4,11 @@ import { useActionState } from "react";
 import { removePhotoAction, uploadPhotoAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { PhotoPicker } from "@/components/photo-picker";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import type { Key } from "@/lib/i18n-dict";
+import { trKeys } from "@/lib/i18n-client";
 
-export function PhotoForm({ hasPhoto, lang }: { hasPhoto: boolean; lang: Lang }) {
-  const t = translator(lang);
+export function PhotoForm({ hasPhoto, strings }: { hasPhoto: boolean; strings: Partial<Record<Key, string>> }) {
+  const t = trKeys<Key>(strings);
   const [s, action] = useActionState<FormState, FormData>(uploadPhotoAction, {});
   return (
     <div className="grid gap-3">
@@ -16,7 +17,7 @@ export function PhotoForm({ hasPhoto, lang }: { hasPhoto: boolean; lang: Lang })
       <form action={action} className="grid gap-3">
         <div className="field">
           <p className="label">{hasPhoto ? t("ed.newPhoto") : t("ed.addPhoto")}</p>
-          <PhotoPicker id="photo" name="photo" lang={lang} invalid={!!s.errors?.photo} describedBy="photo-hint" />
+          <PhotoPicker id="photo" name="photo" strings={strings} invalid={!!s.errors?.photo} describedBy="photo-hint" />
           <p className="hint" id="photo-hint">{t("ed.photoHint")}</p>
           {s.errors?.photo && <p className="error">{s.errors.photo}</p>}
           {s.ok && !hasPhoto && <p className="text-ok text-sm" role="status">{s.message}</p>}

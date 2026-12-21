@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Move } from "lucide-react";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import type { Key } from "@/lib/i18n-dict";
+import { trKeys } from "@/lib/i18n-client";
 
 // Cards show photos at 4:5. The crop is drawn at this size and sent as a JPEG: small enough for any
 // upload limit (a phone photo is often 3–6 MB), and it carries no EXIF data such as GPS location.
@@ -43,14 +44,14 @@ function putCrop(box: HTMLInputElement | null, el: HTMLImageElement | null, s: {
  * upload is still the same plain form post. Without JavaScript (or if the browser cannot swap
  * the file) the original file is sent as before.
  */
-export function PhotoPicker({ id, name, lang, invalid, describedBy }: {
+export function PhotoPicker({ id, name, strings, invalid, describedBy }: {
   id: string;
   name: string;
-  lang: Lang;
+  strings: Partial<Record<Key, string>>;
   invalid?: boolean;
   describedBy?: string;
 }) {
-  const t = translator(lang);
+  const t = trKeys<Key>(strings);
   const input = useRef<HTMLInputElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement | null>(null);

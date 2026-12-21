@@ -6,12 +6,13 @@ import { savePromptsAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { MAX_PROMPTS, PROMPT_IDS, type Prompt } from "@/lib/fields";
-import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+import type { Key } from "@/lib/i18n-dict";
+import { trKeys } from "@/lib/i18n-client";
 import { ContactWarning } from "@/components/contact-warning";
 import { hasContactDetails } from "@/lib/contact-check";
 
-export function PromptsForm({ lang, prompts }: { lang: Lang; prompts: Prompt[] }) {
-  const t = translator(lang);
+export function PromptsForm({ strings, prompts }: { strings: Partial<Record<Key, string>>; prompts: Prompt[] }) {
+  const t = trKeys<Key>(strings);
   const [s, action] = useActionState<FormState, FormData>(savePromptsAction, {});
   const formKey = useFormKey(s);
   const val = (k: string, fallback: string) => s.values?.[k] ?? fallback;

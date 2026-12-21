@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EDIT_KEYS, EDIT_PREFIXES } from "@/lib/i18n-keys";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields, NEEDED_FIELDS, type NeededField } from "@/lib/data";
@@ -12,7 +13,7 @@ import { ProfileForm } from "./profile-form";
 import { PromptsForm } from "./prompts-form";
 import { MessageSquareQuote, Plus } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
-import { listText } from "@/lib/i18n-dict";
+import { pickPrefix, listText } from "@/lib/i18n-dict";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -27,6 +28,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
   const missing = missingFields(p);
   const extras = await extraPhotos(v.id, v.id);
   const [t, lang] = [await getT(), await getLang()];
+  const editS = pickPrefix(lang, EDIT_PREFIXES, EDIT_KEYS);
   const str = (x: unknown) => (x == null ? "" : String(x));
   const defaults = {
     fullName: p.full_name, managedBy: p.managed_by, phone: str(p.phone)?.replace(/^\+91/, ""), maritalStatus: p.marital_status,
@@ -89,7 +91,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
         </div>
         <div className="grid gap-3">
           <h2 id="photo-h" className="scroll-mt-12 text-lg font-semibold">{t("ed.photo")}</h2>
-          <PhotoForm hasPhoto={!!p.photo_path} lang={lang} />
+          <PhotoForm hasPhoto={!!p.photo_path} strings={editS} />
         </div>
       </section>
 
@@ -117,13 +119,13 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
               ))}
             </ul>
           )}
-          <ExtraPhotoForm lang={lang} full={extras.length >= MAX_EXTRA_PHOTOS} />
+          <ExtraPhotoForm strings={editS} full={extras.length >= MAX_EXTRA_PHOTOS} />
           </div>
         </section>
       )}
 
       <section id="details" className="card p-5 md:p-7 scroll-mt-12" aria-label={t("ed.details")}>
-        <ProfileForm d={defaults} lang={lang} />
+        <ProfileForm d={defaults} lang={lang} strings={editS} />
       </section>
 
       <section className="card p-5 md:p-7 grid gap-4" aria-labelledby="prompts-h">
@@ -133,7 +135,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
           </h2>
           <p className="text-muted">{t("pq.lead")}</p>
         </div>
-        <PromptsForm lang={lang} prompts={p.prompts ?? []} />
+        <PromptsForm strings={editS} prompts={p.prompts ?? []} />
       </section>
     </div>
   );

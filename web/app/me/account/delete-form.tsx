@@ -3,10 +3,11 @@
 import { useActionState } from "react";
 import { deleteAccountAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { DELETE_KEYS } from "@/lib/i18n-keys";
 
-export function DeleteForm({ lang }: { lang: Lang }) {
-  const t = translator(lang);
+export function DeleteForm({ strings }: { strings: Strings<(typeof DELETE_KEYS)[number]> }) {
+  const t = tr(strings);
   const [s, action] = useActionState<FormState, FormData>(deleteAccountAction, {});
   return (
     <form action={action} className="grid gap-3">

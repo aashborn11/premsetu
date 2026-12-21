@@ -6,13 +6,14 @@ import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, stateOptions } from "@/lib/fields";
-import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+import type { Key, Lang } from "@/lib/i18n-dict";
+import { trKeys } from "@/lib/i18n-client";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
 
 export type ProfileDefaults = Record<string, string>;
 
-export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
-  const t = translator(lang);
+export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: Lang; strings: Partial<Record<Key, string>> }) {
+  const t = trKeys<Key>(strings);
   const opts = (list: readonly { value: string }[], prefix: string) => list.map((o) => ({ value: o.value, label: t(`${prefix}${o.value}` as Key) }));
   const religions = RELIGIONS.map((r) => ({ value: r, label: t(`rel.${r}` as Key) }));
   const [s, action] = useActionState<FormState, FormData>(saveProfileAction, {});

@@ -2167,3 +2167,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Jyotish Baba and the birth details form now get only their own strings, so the kundali page no longer loads the full two-language dictionary (about 680 KB of script down to about 510 KB).
 - Checked with a dummy AI key: ready-made questions show in English and Hindi, no raw keys; axe clean; e2e 56.
+
+- Edit profile, photos, preferences, change password and delete account now get only their own strings; the label helpers moved to lib/i18n-labels.ts (no dictionary). No script chunk holds the two-language dictionary any more: every page loads about 490–510 KB of script instead of up to 680 KB.
+- New unit test stops a client component from importing the dictionary again.
+- Checked: no raw keys on 52 page views (visitor and member, English and Hindi, folds open); e2e 56; unit 69.

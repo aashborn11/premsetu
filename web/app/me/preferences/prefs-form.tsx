@@ -6,7 +6,9 @@ import { prefsCountAction, savePrefsAction, type FormState } from "@/app/actions
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { MARITAL, RELIGIONS, STATES, stateLabel } from "@/lib/fields";
-import { heightText, translator, type Key, type Lang } from "@/lib/i18n-dict";
+import type { Key, Lang } from "@/lib/i18n-dict";
+import { heightText } from "@/lib/i18n-labels";
+import { trKeys } from "@/lib/i18n-client";
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 // One-tap age ranges; the two dropdowns stay for anything else.
@@ -15,8 +17,8 @@ const PRESETS: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35
 export type PrefsDefaults = { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[];
   noManglik: boolean; minHeight: number | null };
 
-export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: number; isMember: boolean; lang: Lang }) {
-  const t = translator(lang);
+export function PrefsForm({ d, fit, isMember, lang, strings }: { d: PrefsDefaults; fit: number; isMember: boolean; lang: Lang; strings: Partial<Record<Key, string>> }) {
+  const t = trKeys<Key>(strings);
   const [s, action] = useActionState<FormState, FormData>(savePrefsAction, {});
   const key = useFormKey(s);
   // Live "how many people fit" while choosing (like a results count on a filter sheet), so nobody saves an empty search.
