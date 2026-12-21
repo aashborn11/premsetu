@@ -48,7 +48,13 @@ export function GunaCalc({ lang }: { lang: Lang }) {
       <section aria-live="polite" aria-labelledby="gc-result" className="card p-5 grid gap-4 min-h-[7rem] content-center">
         <h2 id="gc-result" className="sr-only">{t("gm.title")}</h2>
         {!r ? (
-          <p className="text-muted text-center">{t("gc.empty")}</p>
+          <div className="grid gap-3 justify-items-center text-center">
+            <p className="text-muted">{t("gc.empty")}</p>
+            <button type="button" className="btn btn-secondary btn-sm"
+              onClick={() => { setBride({ date: "1997-02-14", time: "07:30" }); setGroom({ date: "1994-11-02", time: "18:15" }); }}>
+              {t("gc.example")}
+            </button>
+          </div>
         ) : (
           <>
             <div className="flex items-center gap-4">

@@ -1918,3 +1918,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - A short tappable line under the home buttons: Register for ₹99 · plans from ₹499 (prices come from the plan settings). Browser test updated; 49/49 pass.
 
 - The kundali page's coming-soon box now offers two taps: Find matches and Match two kundalis (free Guna Milan), so the page never ends in a dead end.
+
+- The free Guna Milan page has a Show me an example button, so a first-time visitor sees a full result before typing anything.
