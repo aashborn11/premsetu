@@ -92,3 +92,18 @@ test("easy passwords are refused even when they pass the letter and number rules
     assert.equal(pw.safeParse(ok).success, true, ok);
   }
 });
+
+test("contact details cannot hide in Hindi digits, links, spelled-out numbers or short fields", () => {
+  for (const bad of [
+    "मेरा नंबर ९८७६५४३२१० है", "call 98_76_54_32_10", "see www.example.in", "wa.me/919876543210", "https://t.me/someone",
+    "nine eight seven six five four three two one zero", "नौ आठ सात छह पाँच चार तीन दो एक", "find me on facebook",
+  ]) assert.equal(hasContactDetails(bad), true, bad);
+  for (const ok of ["Born in 1995, working since 2018.", "Two brothers and one sister.", "MBA, 5 years at a bank", "Love old songs and long walks"])
+    assert.equal(hasContactDetails(ok), false, ok);
+  const base = { fullName: "Aditi Sharma", religion: "", maritalStatus: "never_married", phone: "9876543210", annualIncomeLakh: "", heightCm: "" };
+  const paths = (v: object) => (profileSchema.safeParse({ ...base, ...v }).error?.issues ?? []).map((i) => i.path.join("."));
+  assert.ok(paths({ profession: "Teacher 9876543210" }).includes("profession"));
+  assert.ok(paths({ fullName: "Aditi wa.me/919876543210" }).includes("fullName"));
+  assert.ok(!paths({ profession: "Teacher" }).includes("profession"));
+  assert.ok(!paths({}).includes("fullName"));
+});

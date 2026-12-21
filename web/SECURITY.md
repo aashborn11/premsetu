@@ -70,6 +70,10 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Sign-up, password reset and password change now refuse passwords that pass the letter-and-number rules but are among the first ones an attacker tries: a common word or name with a short number or year after it ("Password1", "India@123", "Krishna2001", "Premsetu@1"). The message asks for a few words the person will remember instead (English and Hindi). Tested.
   - Note: in local mode, sign-up says when an email already has an account. That lets someone check whether an email is registered, so it is rate-limited by network address (20 an hour). Live sign-up through Supabase does not say this.
 
+- **Round 260: phone numbers cannot hide in profile text**
+  - Contact details are shared only after a match, so the check that stops phone numbers and handles in "About me", prompts and interest notes now also catches numbers in Hindi digits (९८७६…), numbers broken up with _ / * #, spelled-out numbers ("nine eight seven…", "नौ आठ सात…"), web and chat links (www., https://, wa.me, t.me and similar) and Facebook or Signal mentions.
+  - The same check now runs on the short public fields too: name, community, mother tongue, city, education and job title. Tested, including ordinary text with years that must still pass.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

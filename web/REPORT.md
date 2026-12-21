@@ -1920,3 +1920,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The kundali page's coming-soon box now offers two taps: Find matches and Match two kundalis (free Guna Milan), so the page never ends in a dead end.
 
 - The free Guna Milan page has a Show me an example button, so a first-time visitor sees a full result before typing anything.
+
+- Contact check catches Hindi digits, broken-up and spelled-out numbers, and chat or web links, and now covers name, community, city, education and job title too. Unit-tested.

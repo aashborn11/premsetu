@@ -12,6 +12,11 @@ const optionalText = (max: number) =>
 const optionalEnum = <T extends [string, ...string[]]>(values: T) =>
   z.union([z.enum(values), z.literal("")]).transform((v) => (v === "" ? null : v)).optional();
 
+const NO_CONTACT = "Please remove phone numbers, emails and social media handles. Contact details are shared only after a mutual match.";
+/** Short public text fields: same contact check as the long ones, so a number cannot hide in a name or job title. */
+const shortText = (max: number) => optionalText(max).refine((t) => !t || !hasContactDetails(t), { message: NO_CONTACT });
+
+
 export const password = z
   .string()
   .min(8, "Use at least 8 characters.")
@@ -54,7 +59,7 @@ const dateParts = z.object({
 
 export const registerSchema = z
   .object({
-    fullName: trimmed(80).min(2, "Enter your full name."),
+    fullName: trimmed(80).min(2, "Enter your full name.").refine((t) => !hasContactDetails(t), { message: NO_CONTACT }),
     email: z.string().trim().toLowerCase().email("Enter a valid email address."),
     password,
     phone,
@@ -90,14 +95,14 @@ export const loginSchema = z.object({
 });
 
 export const profileSchema = z.object({
-  fullName: trimmed(80).min(2, "Enter your full name."),
+  fullName: trimmed(80).min(2, "Enter your full name.").refine((t) => !hasContactDetails(t), { message: NO_CONTACT }),
   religion: z.union([z.enum(RELIGIONS), z.literal("")]).transform((v) => v || null),
-  community: optionalText(60),
-  motherTongue: optionalText(40),
-  city: optionalText(60),
+  community: shortText(60),
+  motherTongue: shortText(40),
+  city: shortText(60),
   state: z.union([z.enum(STATES), z.literal("")]).transform((v) => v || null),
-  education: optionalText(80),
-  profession: optionalText(80),
+  education: shortText(80),
+  profession: shortText(80),
   annualIncomeLakh: z
     .union([z.literal(""), z.coerce.number().int().min(0).max(10000)])
     .transform((v) => (v === "" ? null : v)),
