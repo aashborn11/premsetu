@@ -29,6 +29,16 @@ export function incomeText(t: T, lakh: number | null | undefined): string | null
   return t("p.lakh", { n: lakh });
 }
 
+/** "2 brothers, 1 sister", "No brothers or sisters", or null when neither count was given. */
+export function siblingsText(t: T, brothers: number | null | undefined, sisters: number | null | undefined): string | null {
+  if (brothers == null && sisters == null) return null;
+  if (!brothers && !sisters) return t("p.noSib");
+  const parts: string[] = [];
+  if (brothers) parts.push(brothers === 1 ? t("p.bro1") : t("p.broN", { n: brothers }));
+  if (sisters) parts.push(sisters === 1 ? t("p.sis1") : t("p.sisN", { n: sisters }));
+  return parts.join(", ");
+}
+
 /** "Profile created by her parent", or null when the person made it themself. */
 export function managedText(t: T, by: string | null | undefined, gender: "male" | "female"): string | null {
   if (!by || by === "self") return null;

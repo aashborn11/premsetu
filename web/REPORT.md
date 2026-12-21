@@ -2181,3 +2181,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - New column partner_prefs.community (migration ...017). Unit 70, DB 140, e2e 58, axe clean.
 
 - On the Hindi home page the small kundali drawing now uses the same Hindi marks as the real chart (लग्न, शु, चं, गु, सू, मं) instead of Asc, Ve, Mo.
+
+- Profiles can now show what the father and mother do, and how many brothers and sisters, as on a printed biodata. One tap for the counts (0 to 5), short text for the parents' work.
+- Shown in the Family group on the profile page and the biodata; included in Download my data.
+- Database: new columns readable by signed-in people only, checked values, contact details refused, live profiles go back to review on change (migration 20261231000018).
+- Tests: database 5 new (round354), browser check 59 pass.

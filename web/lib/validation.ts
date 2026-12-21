@@ -97,6 +97,10 @@ export const profileSchema = z.object({
   maritalStatus: z.enum(["never_married", "divorced", "widowed", "awaiting_divorce"], { message: "Choose an option." }),
   diet: optionalEnum(["veg", "non_veg", "eggetarian", "vegan"]),
   familyType: optionalEnum(["nuclear", "joint"]),
+  fatherWork: shortText(60),
+  motherWork: shortText(60),
+  brothers: z.union([z.literal(""), z.coerce.number().int().min(0).max(9)]).transform((v) => (v === "" ? null : v)).optional(),
+  sisters: z.union([z.literal(""), z.coerce.number().int().min(0).max(9)]).transform((v) => (v === "" ? null : v)).optional(),
   manglik: optionalEnum(["yes", "no", "dont_know"]),
   managedBy: z.enum(["self", "parent", "sibling", "relative", "friend"]).catch("self"),
   about: optionalText(1200).refine((t) => !t || !hasContactDetails(t), {

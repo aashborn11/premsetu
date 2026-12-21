@@ -10,6 +10,9 @@ import type { Key, Lang } from "@/lib/i18n-dict";
 import { trKeys } from "@/lib/i18n-client";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
 
+// Brothers and sisters: one tap each, 0 to 5.
+const COUNTS = ["0", "1", "2", "3", "4", "5"].map((n) => ({ value: n, label: n }));
+
 export type ProfileDefaults = Record<string, string>;
 
 export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: Lang; strings: Partial<Record<Key, string>> }) {
@@ -107,11 +110,15 @@ export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: La
 
       <Section title={t("ed.relFam")} empty={t("ed.notSet")} cols
         summary={sum(pick(religions, "religion"), v.motherTongue ?? "", pick(opts(FAMILY, "opt."), "familyType"), pick(opts(DIETS, "opt."), "diet"))}
-        open={openIf(["religion", "community", "motherTongue", "familyType", "diet", "manglik"])}>
+        open={openIf(["religion", "community", "motherTongue", "familyType", "fatherWork", "motherWork", "brothers", "sisters", "diet", "manglik"])}>
         {select("religion", t("p.religion"), religions)}
         {text("community", t("ed.community"), { hint: t("ed.communityHint") })}
         {text("motherTongue", t("p.tongue"), { ph: "Hindi" })}
         {chips("familyType", t("p.family"), opts(FAMILY, "opt."))}
+        {text("fatherWork", t("ed.fatherWork"), { ph: t("ed.fatherPh") })}
+        {text("motherWork", t("ed.motherWork"), { ph: t("ed.motherPh") })}
+        {chips("brothers", t("ed.brothers"), COUNTS)}
+        {chips("sisters", t("ed.sisters"), COUNTS)}
         {chips("diet", t("p.diet"), opts(DIETS, "opt."))}
         {chips("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
       </Section>

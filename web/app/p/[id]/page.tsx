@@ -19,7 +19,7 @@ import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
 import { PrivateNote } from "@/components/private-note";
-import { pick, heightText, incomeText, managedText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
+import { pick, heightText, incomeText, siblingsText, managedText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
@@ -222,6 +222,9 @@ export default async function ProfilePage({ params, searchParams }: {
     { title: t("p.secFamily"), rows: [
       [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
       [t("p.family"), optLabel(t, p.family_type)],
+      [t("p.father"), p.father_work],
+      [t("p.mother"), p.mother_work],
+      [t("p.siblings"), siblingsText(t, p.brothers, p.sisters)],
       [t("p.diet"), optLabel(t, p.diet)],
       [t("p.manglik"), optLabel(t, p.manglik)],
     ] },

@@ -1,4 +1,4 @@
-import { heightText, incomeText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
+import { heightText, incomeText, optLabel, relLabel, siblingsText, type T } from "@/lib/i18n-dict";
 import { placeText } from "@/lib/fields";
 import type { Profile } from "@/lib/data";
 
@@ -23,6 +23,9 @@ export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" |
     { title: t("p.secFamily"), rows: [
       [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
       [t("p.family"), optLabel(t, p.family_type)],
+      [t("p.father"), p.father_work],
+      [t("p.mother"), p.mother_work],
+      [t("p.siblings"), siblingsText(t, p.brothers, p.sisters)],
       [t("p.diet"), optLabel(t, p.diet)],
       [t("p.manglik"), optLabel(t, p.manglik)],
     ] },

@@ -1104,6 +1104,27 @@ await check('no raw translation keys show on main pages, in English or Hindi', a
   assert(leaks.length === 0, `raw keys on screen: ${leaks.slice(0, 8).join(', ')}`);
 });
 
+await check('family details: saved from the editor and shown on the profile and biodata', async () => {
+  const p = await fresh();
+  await login(p, 'arjun@premsetu.test');
+  await go(p, '/me/edit');
+  await p.$$eval('main form details', (ds) => ds.forEach((d) => { d.open = true; }));
+  await p.$eval('#fatherWork', (e) => { e.value = ''; });
+  await p.type('#fatherWork', 'Retired teacher');
+  await p.$eval('#motherWork', (e) => { e.value = ''; });
+  await p.type('#motherWork', 'Homemaker');
+  await p.click('input[name=brothers][value="1"]');
+  await p.click('input[name=sisters][value="2"]');
+  await clickButton(p, 'Save profile');
+  await p.waitForFunction(() => /saved/i.test(document.body.innerText), { timeout: 10000 });
+  await go(p, `/p/${ARJUN}`);
+  const t1 = await text(p);
+  assert(t1.includes('Retired teacher') && t1.includes('Homemaker') && t1.includes('1 brother, 2 sisters'), 'family details missing on the profile');
+  await go(p, '/me/biodata');
+  assert((await text(p)).includes('1 brother, 2 sisters'), 'family details missing on the biodata');
+  await p.browserContext().close();
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);

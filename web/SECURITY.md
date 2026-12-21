@@ -147,6 +147,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 347 (Baba topic check).** Topic words now match as words, not inside other words ("prem" no longer passes "premium", "pati" no longer passes "patient"), and questions about sport, news, weather, politics, medicine, business, software or travel are refused before any AI call even if they mention a wife or a wedding. Ready-made questions and real Hinglish questions (saas, patni, gunas, dosha) still pass; 13 new cases in `tests/unit/astro-guard.test.ts`.
 
+- **Round 354 (family details).** New profile columns (parents' work, brothers and sisters) are readable only by signed-in people, column by column like the rest; the database refuses counts outside 0 to 9, empty or over-long text, and contact details; only the owner can change them, and a change to a live profile sends it back for review. `tests/db/round354.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
