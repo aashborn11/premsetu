@@ -36,8 +36,8 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
   return (
     <section className="card p-5 grid gap-4" aria-labelledby="guna-h">
       <div className="flex items-center gap-4">
-        <span className="relative grid place-items-center size-20 shrink-0 rounded-full"
-          style={{ background: `conic-gradient(var(--color-saffron) ${pct * 360}deg, var(--color-sunken) 0)` }}>
+        <span className="guna-ring relative grid place-items-center size-20 shrink-0 rounded-full"
+          style={{ "--g": pct } as React.CSSProperties}>
           <span className="grid place-items-center size-[4.1rem] rounded-full bg-surface">
             <span className="font-display text-2xl font-semibold leading-none">{r.total % 1 ? r.total.toFixed(1) : r.total}<span className="block text-[0.65rem] font-sans font-bold text-muted text-center">/36</span></span>
           </span>

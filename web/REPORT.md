@@ -1901,3 +1901,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Under the sign-up form: "Need help filling this in? Call us" with the business number (tap to call) and its hours, for people new to forms on a phone. Hindi too.
 
 - Reviewed every database query (all values are parameters, no SQL built from user input) and every server action (each checks the login or admin; public ones are rate-limited or token-based). Recorded in SECURITY.md.
+
+- The Guna Milan ring (profile card and free calculator) fills from 0 to the score when it appears, and again when the calculator's dates change. Off for people who turn down motion in their phone settings.

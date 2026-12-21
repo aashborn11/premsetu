@@ -510,3 +510,12 @@ html[data-text="lg"] { font-size: 112.5%; }
   .plans:has(input[name="pv"][value="gold"]:checked) > ul > li[data-plan="gold"],
   .plans:has(input[name="pv"][value="setu_sathi"]:checked) > ul > li[data-plan="setu_sathi"] { display: grid; }
 }
+
+/* Guna Milan ring: fills from 0 to the score once, when it appears. */
+@property --gp { syntax: "<number>"; inherits: false; initial-value: 0; }
+.guna-ring {
+  background: conic-gradient(var(--color-saffron) calc(var(--gp) * 1turn), var(--color-sunken) 0);
+  animation: guna-fill 0.9s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes guna-fill { from { --gp: 0; } to { --gp: var(--g); } }
+@media (prefers-reduced-motion: reduce) { .guna-ring { animation: none; --gp: var(--g); } }

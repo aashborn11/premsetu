@@ -52,8 +52,8 @@ export function GunaCalc({ lang }: { lang: Lang }) {
         ) : (
           <>
             <div className="flex items-center gap-4">
-              <span className="relative grid place-items-center size-24 shrink-0 rounded-full"
-                style={{ background: `conic-gradient(var(--color-saffron) ${(r.total / 36) * 360}deg, var(--color-sunken) 0)` }}>
+              <span key={r.total} className="guna-ring relative grid place-items-center size-24 shrink-0 rounded-full"
+                style={{ "--g": (r.total / 36) } as React.CSSProperties}>
                 <span className="grid place-items-center size-[5rem] rounded-full bg-surface">
                   <span className="font-display text-3xl font-semibold leading-none">{r.total % 1 ? r.total.toFixed(1) : r.total}<span className="block text-xs font-sans font-bold text-muted text-center">/36</span></span>
                 </span>
