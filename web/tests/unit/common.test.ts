@@ -29,3 +29,10 @@ test("preference fit lists age always and only the parts that were narrowed down
   assert.deepEqual(prefFit({ ...prefs, religions: ["sikh"], marital: ["never_married"] }, { ...them, age: 30, state: null }),
     [{ kind: "age", ok: true }, { kind: "religion", ok: false }, { kind: "marital", ok: true }, { kind: "state", ok: false }]);
 });
+
+test("preference fit covers manglik and height when the viewer set them", () => {
+  const prefs = { age_min: 25, age_max: 32, religions: [], states: [], marital: [], no_manglik: true, min_height: 160 };
+  const them = { age: 28, religion: null, state: null, marital_status: "never_married", manglik: "yes", height_cm: 155 };
+  assert.deepEqual(prefFit(prefs, them), [{ kind: "age", ok: true }, { kind: "manglik", ok: false }, { kind: "height", ok: false }]);
+  assert.deepEqual(prefFit(prefs, { ...them, manglik: "dont_know", height_cm: 165 }).map((f) => f.ok), [true, true, true]);
+});

@@ -11,7 +11,7 @@ import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
-import { phoneLabel, placeText, rupees } from "@/lib/fields";
+import { phoneLabel, placeText, rupees, stateLabel } from "@/lib/fields";
 import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
@@ -237,8 +237,13 @@ export default async function ProfilePage({ params, searchParams }: {
   const prefs = mine ? await getPrefs(viewer!.id) : null;
   const fit = prefs ? prefFit(prefs, p) : [];
   const next = viewer?.isMember && !own && viewer.seeking === p.gender ? await nextAfter(viewer, p.id) : null;
+  const pageLang = await getLang();
   const fitText = (k: (typeof fit)[number]["kind"]) =>
-    k === "age" ? t("pf.age", { n: p.age }) : k === "religion" ? relLabel(t, p.religion) ?? "" : k === "marital" ? optLabel(t, p.marital_status) ?? "" : p.state ?? "";
+    k === "age" ? t("pf.age", { n: p.age }) : k === "religion" ? relLabel(t, p.religion) ?? ""
+    : k === "marital" ? optLabel(t, p.marital_status) ?? ""
+    : k === "manglik" ? optLabel(t, p.manglik ?? "dont_know") ?? ""
+    : k === "height" ? heightText(t, p.height_cm, false) ?? t("pf.noHeight")
+    : p.state ? stateLabel(pageLang, p.state) : "";
   const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;
   const sharedText = (c: (typeof shared)[number]) =>
     c.kind === "place" ? t("cm.place", { x: c.value })

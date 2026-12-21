@@ -2087,3 +2087,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Partner preferences gain "Leave out manglik profiles" (मांगलिक प्रोफ़ाइल न दिखाएँ) and "At least this tall". Members' suggestions and the live "people fit" count follow them; the Browse "My preferences" chip carries them too.
 - The one-tap actions (pick an age range, widen a choice) keep these two as saved instead of clearing them.
 - New migration 20261231000011_prefs_manglik_height.sql. Checked in a browser: count went 5 to 2, the choice was kept after saving, and the Browse chip carried it. Database tests 86 pass, browser checks 55 pass, accessibility clean.
+
+- On a profile, "Your preferences" now also ticks or crosses "Not manglik" and the height when the member set those preferences (for example "2 of 3 fit", with 5 ft 4 in crossed). The state there now shows in Hindi too.
+- Unit test for the new fit parts (62 pass). Accessibility clean.
