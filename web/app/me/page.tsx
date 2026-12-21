@@ -13,7 +13,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { MeTabs } from "@/components/me-tabs";
-import { Bell, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bell, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
@@ -325,6 +325,21 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         <Diya size={34} />
         <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
       </div>
+      {/* Big tap targets for the things people come back for. */}
+      <nav aria-label={t("me.tiles")} className="grid grid-cols-4 gap-2 sm:gap-3 -mt-2">
+        {[
+          { href: "/me/kundali", label: t("kd.open"), Icon: Sparkles, tone: "bg-marigold-soft text-saffron-ink" },
+          { href: "/me/activity", label: t("ev.title"), Icon: Bell, tone: "bg-rose-soft text-rose-ink", dot: ints.received.length > 0 },
+          { href: "/me/saved", label: t("tab.saved"), Icon: Heart, tone: "bg-blush text-rose" },
+          { href: "/membership", label: t("me.plans"), Icon: Crown, tone: "bg-leaf-soft text-ok" },
+        ].map((x) => (
+          <Link key={x.href} href={x.href} className="card-hover relative grid justify-items-center gap-1.5 rounded-2xl bg-surface border border-line p-2.5 sm:p-3 text-center no-underline text-ink shadow-card">
+            <span className={`grid place-items-center size-11 rounded-full ${x.tone}`}><x.Icon size={21} aria-hidden="true" /></span>
+            <span className="text-xs sm:text-sm font-semibold leading-tight">{x.label}</span>
+            {x.dot && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-rose" aria-hidden="true" />}
+          </Link>
+        ))}
+      </nav>
       {registered && v.isRegistered && <p className="notice notice-ok" role="status">{t("me.registered")}</p>}
       {paid && v.isMember && (
         <p className="notice notice-ok" role="status">

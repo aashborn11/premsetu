@@ -1831,3 +1831,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - One tap writes a love and marriage reading from the chart (saved, so it is written once). Six ready questions to tap, or type a short one.
 - Topic lock before any AI call; daily limits by plan; refund on failure; strongest model by default (ASTRO_MODEL to change). Needs ANTHROPIC_API_KEY in Vercel; until then it says "coming soon".
 - 5 new database tests, 2 new unit test files.
+
+## Round 227: simpler to find
+- My PremSetu opens with four big tiles: Kundali, Activity (red dot when someone waits), Saved, Plans.
+- Home: a deep maroon block, "Kundali and Guna Milan, built in", with a drawn chart and a 28/36 ring, three short lines and one button.
