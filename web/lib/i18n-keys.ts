@@ -24,3 +24,7 @@ export const REGISTER_KEYS = [
   "month.1", "month.2", "month.3", "month.4", "month.5", "month.6", "month.7", "month.8", "month.9", "month.10", "month.11", "month.12",
   ...PASSWORD_KEYS,
 ] as const satisfies readonly Key[];
+export const BIRTH_KEYS = ["common.sending", "kd.place", "kd.placeHint", "kd.private", "kd.save", "kd.time", "kd.timeUnknown"] as const satisfies readonly Key[];
+/** Jyotish Baba uses many strings with built keys (questions, errors), so it gets every "bb." string. */
+export const BABA_PREFIXES = ["bb."] as const;
+export const BABA_EXTRA = ["ls.listen", "ls.stop", "nav.membership"] as const satisfies readonly Key[];

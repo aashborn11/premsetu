@@ -13,3 +13,8 @@ export function fill(s: string, vars?: Vars): string {
 export function tr<K extends string>(s: Strings<K>) {
   return (key: K, vars?: Vars) => fill(s[key] ?? key, vars);
 }
+
+/** A `t` over strings picked by prefix (pickPrefix). Keys are checked against the dictionary at build time. */
+export function trKeys<K extends string>(s: Partial<Record<K, string>>) {
+  return (key: K, vars?: Vars) => fill(s[key] ?? key, vars);
+}

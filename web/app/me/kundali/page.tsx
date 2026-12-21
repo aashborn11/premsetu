@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { BABA_EXTRA, BABA_PREFIXES, BIRTH_KEYS } from "@/lib/i18n-keys";
+import { pick, pickPrefix } from "@/lib/i18n-dict";
 import { ListenButton } from "@/components/listen-button";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -76,7 +78,7 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
 
         {showForm ? (
           <div className="card p-5 md:p-7">
-            <BirthForm lang={lang as Lang} time={birth?.time ?? null} place={place} />
+            <BirthForm lang={lang as Lang} strings={pick(lang as Lang, BIRTH_KEYS)} time={birth?.time ?? null} place={place} />
           </div>
         ) : !v.isRegistered ? (
           <div className="card p-6 grid gap-4 justify-items-center text-center">
@@ -129,7 +131,7 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
               <Link href="/me/kundali?edit=1" className="btn btn-quiet btn-sm justify-self-start"><Pencil size={14} aria-hidden="true" />{t("kd.edit")}</Link>
             </section>
 
-            <BabaPanel lang={lang as Lang} ready={ready} left={left} reading={reading} asker={asker} name={forName ?? ""} />
+            <BabaPanel strings={pickPrefix(lang as Lang, BABA_PREFIXES, BABA_EXTRA)} ready={ready} left={left} reading={reading} asker={asker} name={forName ?? ""} />
 
             <p className="text-sm text-muted text-center">{t("kd.guidance")}</p>
           </>

@@ -3,12 +3,14 @@
 import { useActionState, useState } from "react";
 import { saveBirthAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import type { Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { BIRTH_KEYS } from "@/lib/i18n-keys";
 import { CITIES } from "@/lib/astro/cities";
 import { Clock, MapPin, Lock } from "lucide-react";
 
-export function BirthForm({ lang, time, place }: { lang: Lang; time: string | null; place: string }) {
-  const t = translator(lang);
+export function BirthForm({ lang, strings, time, place }: { lang: Lang; strings: Strings<(typeof BIRTH_KEYS)[number]>; time: string | null; place: string }) {
+  const t = tr(strings);
   const [s, action] = useActionState<FormState, FormData>(saveBirthAction, {});
   const [unknown, setUnknown] = useState(s.values ? s.values.unknown === "on" : time === null && place !== "");
   const cities = [...CITIES].sort((a, b) => (lang === "hi" ? a.hi.localeCompare(b.hi, "hi") : a.name.localeCompare(b.name)));

@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Sparkles, Send, ScrollText } from "lucide-react";
-import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+import type { Key } from "@/lib/i18n-dict";
+import { trKeys } from "@/lib/i18n-client";
 import { plain } from "@/lib/astro/plain";
 import { ListenButton } from "@/components/listen-button";
 import type { Asker } from "@/lib/astro/baba";
@@ -41,8 +42,8 @@ async function ask(payload: object, onText: (s: string) => void): Promise<string
   return null;
 }
 
-export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading, asker = null, name = "" }: { lang: Lang; ready: boolean; left: number; reading: string | null; asker?: Asker; name?: string }) {
-  const t = translator(lang);
+export function BabaPanel({ strings, ready, left: startLeft, reading: savedReading, asker = null, name = "" }: { strings: Partial<Record<Key, string>>; ready: boolean; left: number; reading: string | null; asker?: Asker; name?: string }) {
+  const t = trKeys<Key>(strings);
   const [reading, setReading] = useState(savedReading ?? "");
   const [readingBusy, setReadingBusy] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);

@@ -2164,3 +2164,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - "Who will win the cricket match?", "Is a premium phone worth it?", "My patient has a fever" and similar no longer get through to the AI because a topic word hid inside them. News, sport, weather, politics, medicine, business, software and travel questions are refused before any AI call.
 - Real questions in English, Hindi and Hinglish still pass (saas, patni, gunas, dosha, rashifal). Unit 67.
+
+- Jyotish Baba and the birth details form now get only their own strings, so the kundali page no longer loads the full two-language dictionary (about 680 KB of script down to about 510 KB).
+- Checked with a dummy AI key: ready-made questions show in English and Hindi, no raw keys; axe clean; e2e 56.

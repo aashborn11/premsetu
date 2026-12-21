@@ -2716,6 +2716,13 @@ export function pick<K extends Key>(lang: Lang, keys: readonly K[]): Record<K, s
   return Object.fromEntries(keys.map((k) => [k, d[k] ?? en[k]])) as Record<K, string>;
 }
 
+/** Every string whose key starts with one of `prefixes`, plus `extra`, in one language (for client parts with many keys). */
+export function pickPrefix(lang: Lang, prefixes: readonly string[], extra: readonly Key[] = []): Partial<Record<Key, string>> {
+  const d = DICTS[lang];
+  const keys = (Object.keys(en) as Key[]).filter((k) => prefixes.some((p) => k.startsWith(p)) || extra.includes(k));
+  return Object.fromEntries(keys.map((k) => [k, d[k] ?? en[k]])) as Partial<Record<Key, string>>;
+}
+
 /** Label for a stored option value (marital status, diet, family, manglik). */
 export function optLabel(t: T, value: string | null | undefined): string | null {
   return value ? t(`opt.${value}` as Key) : null;
