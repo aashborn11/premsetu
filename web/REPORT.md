@@ -2024,3 +2024,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The ID shows under the name on profile pages (visitors see it on the card too), on the biodata page and picture, and on the dashboard as "Your PremSetu ID", so families can say it on the phone or print it.
 - Browse has a small "Have a PremSetu ID?" box: typing PS10234, ps 10234, 10234 or Hindi digits opens that profile, with the same rules as Browse (only live, unblocked profiles, or your own). Otherwise a short note says no profile was found.
 - New migration 20261231000004_profile_ref.sql (Supabase needs it applied with the others). Unit tests 60 pass, database tests 71 pass, accessibility checks clean.
+
+- Three database tests: every profile has its own ID starting at 10001; a member who tries to change their ID keeps the old one and the profile is not sent back to review; visitors can find a live profile by its ID through the public cards only.
