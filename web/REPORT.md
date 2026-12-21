@@ -2030,3 +2030,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - "Share with family" on a profile now sends "Have a look at Rohan's profile on PremSetu (PS10002):" with the link, so a parent can also find the profile by ID later.
 
 - Admin search now takes a PremSetu ID (PS10234), and that profile comes first. The ID shows in search results and in the Setu Sathi families list, so when a family calls and reads out their ID, the team finds them at once.
+
+- New browser check: a visitor reads the ID on a profile, types it on Browse in lower case with a space, lands on that profile; a bad ID goes back to Browse with a note. All 55 browser checks pass.

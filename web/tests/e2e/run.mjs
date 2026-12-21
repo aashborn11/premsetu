@@ -1028,6 +1028,18 @@ await check('return addresses with hidden tabs or backslashes stay on this site'
   }
 });
 
+await check('a PremSetu ID opens the profile; a wrong one says so', async () => {
+  await go(anon, `/p/${ROHAN}`);
+  const id = (await text(anon)).match(/PremSetu ID\s*(PS\d+)/)?.[1];
+  assert(id, 'no PremSetu ID on the profile');
+  await go(anon, '/browse');
+  await anon.type('#ref-q', id.toLowerCase().replace('ps', 'ps '));
+  await Promise.all([anon.waitForNavigation(), anon.click('form[action="/id"] button')]);
+  assert(anon.url().endsWith(`/p/${ROHAN}`), `went to ${anon.url()}`);
+  const res = await fetch(BASE + '/id?q=PS1', { redirect: 'manual' });
+  assert((res.headers.get('location') ?? '').includes('/browse?noid=bad'), 'a bad ID did not go back to Browse');
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);
