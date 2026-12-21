@@ -1979,3 +1979,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Every family question passes the topic filter (tested for all relations, both languages).
 
 - Off-topic and trick questions refused with no AI call; an on-topic question reached the AI service (refused for the dummy key), showed the error, and the day's count was given back. Recorded in SECURITY.md.
+
+- In Compare side by side, the highest Guna Milan score is marked in green (and read out as highest), unless everyone has the same.

@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const uuid = z.string().uuid();
 const same = (a?: string | null, b?: string | null) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
 
-type Row = { label: string; cells: { text: string | null; same: boolean }[] };
+type Row = { label: string; cells: { text: string | null; same: boolean; best?: boolean }[] };
 
 /** The rows of the side-by-side view: full facts for members, the public card facts otherwise. */
 function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profile | null): Row[] {
@@ -82,9 +82,12 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
     rows = compareRows(t, people, full, me);
     // Guna Milan in the comparison too, for members who added birth details (a number only).
     if (full && chosen.some((c) => gunas.has(c.id))) {
+      const top = Math.max(...chosen.map((c) => gunas.get(c.id) ?? -1));
+      const ties = chosen.filter((c) => gunas.get(c.id) === top).length;
       rows.unshift({ label: t("gm.title"), cells: chosen.map((c) => {
         const g = gunas.get(c.id);
-        return { text: g === undefined ? null : `${g % 1 ? g.toFixed(1) : g}/36`, same: false };
+        // The highest score is marked, unless everyone has the same.
+        return { text: g === undefined ? null : `${g % 1 ? g.toFixed(1) : g}/36`, same: false, best: g === top && ties < chosen.length };
       }) });
     }
   }
@@ -164,9 +167,10 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
                   <span role="rowheader" className="text-xs font-bold uppercase tracking-wide text-muted">{r.label}</span>
                   <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${chosen.length}, minmax(0, 1fr))` }}>
                     {r.cells.map((cell, i) => (
-                      <span key={i} role="cell" className={`text-sm text-center break-words rounded-xl px-1.5 py-1 ${cell.same ? "bg-rose-soft text-rose-ink font-semibold" : ""}`}>
+                      <span key={i} role="cell" className={`text-sm text-center break-words rounded-xl px-1.5 py-1 ${cell.same ? "bg-rose-soft text-rose-ink font-semibold" : cell.best ? "bg-ok-soft text-ok font-bold" : ""}`}>
                         {cell.text ?? "—"}
                         {cell.same && <span className="sr-only"> ({t("cmp.same")})</span>}
+                        {cell.best && <span className="sr-only"> ({t("cmp.best")})</span>}
                       </span>
                     ))}
                   </div>
