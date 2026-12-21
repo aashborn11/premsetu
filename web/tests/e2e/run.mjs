@@ -1041,6 +1041,36 @@ await check('a PremSetu ID opens the profile; a wrong one says so', async () => 
   assert((res.headers.get('location') ?? '').includes('/browse?noid=bad'), 'a bad ID did not go back to Browse');
 });
 
+await check('a member sees who viewed their profile; a non-member sees how many; the switch turns it off', async () => {
+  const priya = await fresh();
+  await login(priya, 'priya@premsetu.test');
+  await go(priya, `/p/${ARJUN}`);
+  const r2 = await fresh();
+  await login(r2, 'rohan@premsetu.test');
+  await go(r2, `/p/${ARJUN}`);
+  await new Promise((res) => setTimeout(res, 300));
+  const a = await fresh();
+  await login(a, 'arjun@premsetu.test');
+  await go(a, '/me/activity');
+  assert(/people viewed your profile this week/.test(await text(a)), 'Arjun (not a member) should see a count');
+  assert(!(await a.$('section[aria-labelledby=views-h]')), 'a non-member must not see who');
+  // Arjun opens Rohan's profile; Rohan, a member, sees him by name.
+  await go(a, `/p/${ROHAN}`);
+  await new Promise((res) => setTimeout(res, 300));
+  await go(r2, '/me/activity');
+  const list = await r2.$eval('section[aria-labelledby=views-h]', (e) => e.innerText);
+  assert(/Arjun, \d+/.test(list), `Rohan should see Arjun, got: ${list}`);
+  // Arjun turns views off: he leaves Rohan's list.
+  await go(a, '/me/account');
+  await a.$eval('input[name=show_views]', (i) => { i.checked = false; });
+  await Promise.all([a.waitForNavigation({ waitUntil: 'networkidle0' }), a.$eval('input[name=show_views]', (i) => i.form.requestSubmit())]);
+  await go(r2, '/me/activity');
+  const after = await r2.$('section[aria-labelledby=views-h]');
+  const t2 = after ? await after.evaluate((e) => e.innerText) : '';
+  assert(!/Arjun/.test(t2), 'Arjun should be gone after turning views off');
+  for (const p of [priya, r2, a]) await p.browserContext().close();
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);

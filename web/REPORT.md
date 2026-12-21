@@ -2128,3 +2128,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Account: "Let people see that I viewed their profile" switch. Off: your visits are not noted, past ones are removed, and you don't see who viewed you either.
 - Silver plan lists it. Privacy page explains it. Data download includes the profiles you viewed, this setting and call-back requests.
 - Database: server-only table and checked functions; blocks hide views both ways; team visits never noted; 90-day clean-up. DB tests 99, unit 64, e2e 55, axe clean light and dark.
+
+- New e2e check: a non-member sees only the count, a member sees who by name, and the off switch removes the person from the list. e2e 56/56.
