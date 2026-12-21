@@ -138,7 +138,7 @@ export default async function ProfilePage({ params, searchParams }: {
         <div id="profile-main" className="grid gap-5">
           <div className="grid gap-2">
             <h1 className="text-4xl font-semibold flex items-center gap-2">{c.name}, {c.age}<BadgeCheck size={24} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" /></h1>
-            <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{placeText(c.city, c.state)}</p>
+            <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{placeText(c.city, c.state, await getLang())}</p>
             <p className="flex flex-wrap gap-2">
               {[relLabel(t, c.religion), c.profession].filter(Boolean).map((x) => <span key={x} className="badge badge-muted text-sm py-1 px-3">{x}</span>)}
             </p>
@@ -199,7 +199,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const groups: { title: string; rows: [string, string | null][] }[] = [
     { title: t("p.secBasics"), rows: [
       [t("p.age"), `${p.age}`],
-      [t("p.lives"), placeText(p.city, p.state) || null],
+      [t("p.lives"), placeText(p.city, p.state, await getLang()) || null],
       [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.height"), heightText(t, p.height_cm)],
       [t("p.tongue"), p.mother_tongue],
@@ -337,7 +337,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 {p.full_name}
                 <BadgeCheck size={26} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" />
               </h1>
-              <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {placeText(p.city, p.state)}</p>
+              <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {placeText(p.city, p.state, await getLang())}</p>
               {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
             </div>
             <div className="grid gap-2">

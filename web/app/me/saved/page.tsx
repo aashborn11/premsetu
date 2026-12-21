@@ -27,7 +27,7 @@ const same = (a?: string | null, b?: string | null) => !!a && !!b && a.trim().to
 type Row = { label: string; cells: { text: string | null; same: boolean; best?: boolean }[] };
 
 /** The rows of the side-by-side view: full facts for members, the public card facts otherwise. */
-function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profile | null): Row[] {
+function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profile | null, lang: "en" | "hi" = "en"): Row[] {
   const p = (x: Profile | Card) => x as Profile;
   const row = (label: string, get: (x: Profile | Card) => string | null, sameAs?: (x: Profile | Card) => boolean): Row => ({
     label,
@@ -35,7 +35,7 @@ function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profil
   });
   const rows: Row[] = [
     row(t("p.age"), (x) => `${x.age}`),
-    row(t("p.lives"), (x) => placeText(x.city, x.state) || null, (x) => same(me?.state, x.state)),
+    row(t("p.lives"), (x) => placeText(x.city, x.state, lang) || null, (x) => same(me?.state, x.state)),
     row(t("p.religion"), (x) => relLabel(t, x.religion), (x) => same(me?.religion, x.religion)),
     row(t("p.work"), (x) => x.profession),
   ];
@@ -79,7 +79,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
     const [profiles, me] = await Promise.all([compareProfiles(v.id, chosen.map((c) => c.id)), v.hasProfile ? getMyProfile(v.id) : null]);
     full = profiles.length === chosen.length;
     const people = full ? chosen.map((c) => profiles.find((x) => x.id === c.id)!) : chosen;
-    rows = compareRows(t, people, full, me);
+    rows = compareRows(t, people, full, me, lang);
     // Guna Milan in the comparison too, for members who added birth details (a number only).
     if (full && chosen.some((c) => gunas.has(c.id))) {
       const top = Math.max(...chosen.map((c) => gunas.get(c.id) ?? -1));

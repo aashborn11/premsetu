@@ -4,7 +4,7 @@ import { BadgeCheck, CameraOff, Heart, HeartHandshake, Inbox, Lock, MapPin, Phon
 import { answerInterestAction } from "@/app/actions";
 import { SubmitButton } from "./submit-button";
 import type { Card } from "@/lib/data";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
 import { heightText, relLabel, type Key } from "@/lib/i18n-dict";
 import { placeText } from "@/lib/fields";
 import { Portrait } from "./portrait";
@@ -31,7 +31,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
   morph?: boolean;
 }) {
   const t = await getT();
-  const place = placeText(card.city, card.state);
+  const place = placeText(card.city, card.state, await getLang());
   const facts = [
     relLabel(t, card.religion),
     card.profession,

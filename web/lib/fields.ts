@@ -128,8 +128,8 @@ export type Prompt = { q: PromptId; a: string };
 export const MAX_PROMPTS = 3;
 
 /** "Pune, Maharashtra"; just "Chandigarh" or "Delhi" when the city and the state have the same name. */
-export function placeText(city?: string | null, state?: string | null): string {
-  const c = city?.trim() || "", s = state?.trim() || "";
+export function placeText(city?: string | null, state?: string | null, lang: "en" | "hi" = "en"): string {
+  const c = city?.trim() || "", s = state?.trim() ? stateLabel(lang, state.trim()) : "";
   if (c && s && c.toLowerCase() === s.toLowerCase()) return c;
   return [c, s].filter(Boolean).join(", ");
 }

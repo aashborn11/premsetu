@@ -6,11 +6,11 @@ import type { Profile } from "@/lib/data";
 /** Kundali facts for the biodata, when the person added birth details: names only, never the birth time or place. */
 export type BioAstro = { rashi: string; nakshatra: string } | null;
 
-export function bioGroups(t: T, p: Profile, astro: BioAstro = null): { title: string; rows: [string, string][] }[] {
+export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" | "hi" = "en"): { title: string; rows: [string, string][] }[] {
   const groups: { title: string; rows: [string, string | null][] }[] = [
     { title: t("p.secBasics"), rows: [
       [t("p.age"), `${p.age}`],
-      [t("p.lives"), placeText(p.city, p.state) || null],
+      [t("p.lives"), placeText(p.city, p.state, lang) || null],
       [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.height"), heightText(t, p.height_cm)],
       [t("p.tongue"), p.mother_tongue],

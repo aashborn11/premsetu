@@ -30,7 +30,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
   if (!p) redirect("/me");
   const t = await getT();
   const showPhone = withPhone === "1" && !!p.phone;
-  const groups = bioGroups(t, p, await bioAstro(v.id, await getLang()));
+  const groups = bioGroups(t, p, await bioAstro(v.id, await getLang()), await getLang());
 
   return (
     <div className="container-narrow max-w-3xl py-10 grid gap-5">
@@ -59,7 +59,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
           <div className="grid gap-1 min-w-0">
             <p className="text-sm font-bold text-rose-ink">{t("bio.title")}</p>
             <h2 id="bio-name" className="text-3xl font-semibold leading-tight">{p.full_name}</h2>
-            <p className="text-muted">{[`${p.age}`, placeText(p.city, p.state)].filter(Boolean).join(" · ")}</p>
+            <p className="text-muted">{[`${p.age}`, placeText(p.city, p.state, await getLang())].filter(Boolean).join(" · ")}</p>
             {showPhone && <p className="font-semibold flex items-center gap-1.5"><Phone size={15} aria-hidden="true" />{phoneLabel(p.phone)}</p>}
           </div>
         </header>

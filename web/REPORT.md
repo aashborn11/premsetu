@@ -2007,3 +2007,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - With Supabase, a sign-up for an email that already has an account now gets the same answer as a new one ("We sent a link"), no profile is made for the fake id Supabase returns (this used to fail), and the real owner gets a short English and Hindi email with links to log in or choose a new password.
 - Demo mode keeps its plain message, since it sends no email.
 - Unit test for the new email (59 pass). Sign-up and payment flow checked again.
+
+- In Hindi, the state on profile cards, profile pages, the biodata and the shortlist compare now shows in Hindi (उत्तर प्रदेश), as the filters already did. City names stay as people typed them. The shared biodata picture stays in English.
