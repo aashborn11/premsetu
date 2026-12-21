@@ -1,10 +1,11 @@
+import { bioAstro } from "./astro";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Phone } from "lucide-react";
 import { getMyProfile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
 import type { Key } from "@/lib/i18n-dict";
 import { phoneLabel, placeText } from "@/lib/fields";
 import { Avatar } from "@/components/avatar";
@@ -29,7 +30,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
   if (!p) redirect("/me");
   const t = await getT();
   const showPhone = withPhone === "1" && !!p.phone;
-  const groups = bioGroups(t, p);
+  const groups = bioGroups(t, p, await bioAstro(v.id, await getLang()));
 
   return (
     <div className="container-narrow max-w-3xl py-10 grid gap-5">

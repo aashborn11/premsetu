@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- next/og draws plain <img>, not next/image */
+import { bioAstro } from "../astro";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
@@ -45,7 +46,7 @@ export async function GET(req: Request) {
   }
 
   const latin = (s: string | null | undefined) => (s && LATIN.test(s) ? s : null);
-  const groups = bioGroups(t, p).map((g) => ({ ...g, rows: g.rows.filter(([, v]) => LATIN.test(v)) })).filter((g) => g.rows.length);
+  const groups = bioGroups(t, p, await bioAstro(user.id, "en")).map((g) => ({ ...g, rows: g.rows.filter(([, v]) => LATIN.test(v)) })).filter((g) => g.rows.length);
   const about = latin(p.about);
   const aboutText = about && about.length > 220 ? `${about.slice(0, 217).trimEnd()}…` : about;
   const prompt = (p.prompts ?? []).find((x) => latin(x.a));

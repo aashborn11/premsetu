@@ -3,7 +3,10 @@ import { placeText } from "@/lib/fields";
 import type { Profile } from "@/lib/data";
 
 /** The biodata's fact groups, shared by the page and the image so both say the same thing. Empty rows are dropped. */
-export function bioGroups(t: T, p: Profile): { title: string; rows: [string, string][] }[] {
+/** Kundali facts for the biodata, when the person added birth details: names only, never the birth time or place. */
+export type BioAstro = { rashi: string; nakshatra: string } | null;
+
+export function bioGroups(t: T, p: Profile, astro: BioAstro = null): { title: string; rows: [string, string][] }[] {
   const groups: { title: string; rows: [string, string | null][] }[] = [
     { title: t("p.secBasics"), rows: [
       [t("p.age"), `${p.age}`],
@@ -23,6 +26,7 @@ export function bioGroups(t: T, p: Profile): { title: string; rows: [string, str
       [t("p.diet"), optLabel(t, p.diet)],
       [t("p.manglik"), optLabel(t, p.manglik)],
     ] },
+    ...(astro ? [{ title: t("hk.eyebrow"), rows: [[t("kd.rashi"), astro.rashi], [t("kd.nakshatra"), astro.nakshatra]] as [string, string | null][] }] : []),
   ];
   return groups
     .map((g) => ({ title: g.title, rows: g.rows.filter((r): r is [string, string] => !!r[1]) }))
