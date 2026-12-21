@@ -1810,3 +1810,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Rate limits for sign-up, login (by network), password-reset requests, reports and UPI claims.
 - Uploaded photos lose EXIF/GPS/XMP data before storage.
 - More security headers. New SECURITY.md with what was tested and what is open.
+
+## Round 223: security, part 2
+- Tested every private page and route signed out, as a non-member and as a member (see SECURITY.md). No leaks found.
+- Noted: add SESSION_SECRET in Vercel before real members.

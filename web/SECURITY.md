@@ -26,7 +26,14 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Extra headers: X-Frame-Options DENY, Cross-Origin-Opener-Policy same-origin, upgrade-insecure-requests.
   - The database tests can now run on Linux as root (CI), so they were run here.
 
+- **Round 223: access checks tested on the running site**
+  - Signed out: My PremSetu pages send you to login; biodata picture, "download my data" and photos answer 401/404; admin redirects away.
+  - Signed in as a non-member: admin redirects away; another person's photo answers 404; draft and pending profiles show "not found" with no name or details.
+  - Payment webhook checks the gateway signature on the raw body with a constant-time compare.
+  - The repository is public, so the demo's fallback login secret is public too. On the demo this changes nothing (anyone can already tap a sample account, including the sample admin), and real mode refuses to start without its own SESSION_SECRET.
+
 ## Still open (needs the owner or a later round)
+- **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
 - `script-src 'unsafe-inline'` stays in the CSP because Next.js needs inline scripts; a nonce-based CSP is possible later.
 - Sign-up says when an email already has an account (helps people, but tells others that email is registered).
