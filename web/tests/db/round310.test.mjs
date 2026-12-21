@@ -43,4 +43,8 @@ test('the database refuses phone numbers, emails and links in "about", even thro
   await as(c, ARJUN, async () => {
     await c.query(`update public.profiles set about = $1 where id = $2`, ['B.Tech 2015-2019, 5 ft 9 in, two brothers.', ARJUN]);
   });
+  await as(c, ARJUN, async () => {
+    const prompts = JSON.stringify([{ q: 'sunday', a: 'WhatsApp me at 9876543210' }]);
+    await assert.rejects(c.query(`update public.profiles set prompts = $1::jsonb where id = $2`, [prompts, ARJUN]), /check constraint/);
+  });
 });

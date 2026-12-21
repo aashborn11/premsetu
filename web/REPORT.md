@@ -2055,3 +2055,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Defense in depth: the app keeps phone numbers, emails and links out of "about" and interest notes, but a direct API call skipped it. The database now refuses 10+ digits in a row (separators and Hindi digits handled), email addresses and web or WhatsApp/Telegram links in those two fields (migration 20261231000009_no_contact_in_db.sql, new and changed rows).
 - Database test covers four ways of writing a number or link, and that ordinary text with years and heights still saves. 85 pass.
+
+- The database check against phone numbers, emails and links now covers prompt answers too (same migration, not yet applied anywhere). The old prompt-shape test accepts either refusal for its "extra phone key" case. Database tests 85 pass, browser checks 55 pass.

@@ -123,7 +123,7 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Fix (migration 20261231000008): the view is read-only for everyone; the PremSetu ID counter is closed to callers. New database tests check every view in public stays read-only (84 pass); browser checks 55 pass, sign-up and payment flow fine.
 
 - **Round 311: the database also refuses phone numbers and links in "about" and interest notes**
-  - The app already blocks them; someone calling the API directly skipped the app. The database now refuses 10+ digits in a row (spaces, dashes and Hindi digits handled), email addresses and links in those two fields (migration 20261231000009). Numbers spelled out in words are still caught by the app only.
+  - The app already blocks them; someone calling the API directly skipped the app. The database now refuses 10+ digits in a row (spaces, dashes and Hindi digits handled), email addresses and links in those fields and in prompt answers (migration 20261231000009). Numbers spelled out in words are still caught by the app only.
 
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.

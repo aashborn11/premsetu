@@ -26,7 +26,7 @@ test('the database refuses badly shaped prompts', async () => {
     '["sunday"]',                                             // not an object
   ];
   for (const v of bad) {
-    await as(c, KARAN, () => assert.rejects(setP(v), /profiles_prompts_ok/, `accepted ${v}`));
+    await as(c, KARAN, () => assert.rejects(setP(v), /profiles_prompts_(ok|no_contact)/, `accepted ${v}`));
   }
   await as(c, KARAN, async () => {
     const r = await setP('[{"q":"sunday","a":"Chai and cricket."}]');

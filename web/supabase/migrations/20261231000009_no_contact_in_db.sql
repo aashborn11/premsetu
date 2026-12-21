@@ -14,3 +14,4 @@ $$;
 
 alter table public.interests add constraint interests_note_no_contact check (not public.has_contact(note)) not valid;
 alter table public.profiles add constraint profiles_about_no_contact check (not public.has_contact(about)) not valid;
+alter table public.profiles add constraint profiles_prompts_no_contact check (not public.has_contact(prompts::text)) not valid;
