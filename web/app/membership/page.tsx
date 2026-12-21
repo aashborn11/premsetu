@@ -178,7 +178,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             return (
               <li key={id} className={`snap-center rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid content-start ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
                 <div className={`${tone.head} px-5 pt-5 pb-4 grid gap-1 relative`}>
-                  {top && <span className="absolute top-4 right-4 badge bg-saffron-ink text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
+                  {top && <span className="absolute top-4 right-4 badge bg-[#7a4a08] text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
                   <span className={`grid place-items-center size-11 rounded-full ${tone.chip}`}><Icon size={22} aria-hidden="true" /></span>
                   <h2 className="text-2xl font-semibold mt-1">{planName(id)}</h2>
                   <p><span className="font-display text-4xl font-semibold">{price(id)}</span> <span className="text-muted font-semibold">/ {t("pl.months", { n: PLANS[id].months })}</span></p>

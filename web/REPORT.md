@@ -1835,3 +1835,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 227: simpler to find
 - My PremSetu opens with four big tiles: Kundali, Activity (red dot when someone waits), Saved, Plans.
 - Home: a deep maroon block, "Kundali and Guna Milan, built in", with a drawn chart and a 28/36 ring, three short lines and one button.
+
+- Tailwind `dark:` classes now follow the site's theme switch (Dark, and Auto on a dark phone). Before this, the kundali chart and the plan card tops stayed light in dark mode with unreadable text.
+- Gold's Recommended badge uses a darker gold so its text passes contrast in both themes.
+- Checked: axe clean in dark on /me, /me/kundali, /membership.

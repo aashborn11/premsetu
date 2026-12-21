@@ -1,4 +1,9 @@
 @import "tailwindcss";
+/* `dark:` classes follow the site's own theme switch (data-theme on <html>), not the phone setting. */
+@custom-variant dark {
+  &:where([data-theme=dark], [data-theme=dark] *) { @slot; }
+  @media (prefers-color-scheme: dark) { &:where(:root:not([data-theme=light]) *) { @slot; } }
+}
 
 /* PremSetu v2 design tokens: the only place colours, radius, shadows and type live.
    Gentle and a little festive (Dec 19, 2026, see DESIGN.md): ivory paper, sandalwood panels, one action colour
