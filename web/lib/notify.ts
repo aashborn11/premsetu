@@ -2,7 +2,7 @@ import "server-only";
 import { asOwner, asService } from "./db";
 import { env } from "./env";
 import { sendMail } from "./mail";
-import { buildCallbackAlert, buildMail, buildMemberMail, buildUpiAlert, type MailKind, type Person } from "./mail-text";
+import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildUpiAlert, type MailKind, type Person } from "./mail-text";
 import { rupees } from "./fields";
 import { refText } from "./ref";
 
@@ -90,4 +90,22 @@ export async function notifyCallbackSafely(uid: string) {
   } catch (e) {
     console.error("[notify] call-back alert failed:", (e as Error).message);
   }
+}
+
+/** Daily job: one reminder per person with interest waiting over a day (at most every 3 days). Returns how many went. */
+export async function sendDigests(): Promise<number> {
+  const due = await asService((q) => q<{ user_id: string; waiting: number }>(`select user_id, waiting from public.digest_due(500)`));
+  let sent = 0;
+  for (const d of due) {
+    try {
+      const to = await emailOf(d.user_id);
+      if (!to) continue;
+      await sendMail(buildDigestMail(to, d.waiting, env().SITE_URL));
+      await asService((q) => q(`select public.digest_sent($1)`, [d.user_id]));
+      sent++;
+    } catch (e) {
+      console.error("[digest] one reminder failed:", (e as Error).message);
+    }
+  }
+  return sent;
 }

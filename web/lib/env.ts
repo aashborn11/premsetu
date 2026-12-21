@@ -32,6 +32,8 @@ const schema = z.object({
   UPI_PAYEE: z.string().max(60).default("PremSetu"),
   // Gets a short email when a member sends a UPI payment to check (optional).
   ADMIN_EMAIL: z.string().email().optional(),
+  // Vercel Cron sends "Authorization: Bearer <CRON_SECRET>" to /api/cron/digest. Without it the job does nothing.
+  CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters").optional(),
   // Email: "outbox" writes to .local-outbox/mail.jsonl; "resend" sends for real.
   MAIL_PROVIDER: z.enum(["outbox", "resend"]).default("outbox"),
   RESEND_API_KEY: z.string().optional(),

@@ -2142,3 +2142,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The database now removes views older than 90 days for everyone, not only for the profile just viewed, so the notice holds. Test added (DB round 334: 7 tests).
 
 - New database test walks all 17 tables a signed-in person can read and checks, for a member and a non-member, that they see only their own rows (or what the rules share on purpose). It also fails if someone adds a readable table without adding it to the sweep. 33 checks pass; DB tests now 133.
+
+- Families who don't open the site often now get one short email at 9 AM when interest has waited over a day: "2 families are waiting for your answer", in English and Hindi, with an Answer now button. At most once every 3 days; never names; off with the existing interest-email switch (its text now says so).
+- Vercel Cron in vercel.json; the job runs only with CRON_SECRET (new line in GO-LIVE.md). Without it, nothing is sent.
+- Tested: 401 with a wrong secret, 1 mail sent then 0 on the second run; unit 65, DB round 340 (5 tests).

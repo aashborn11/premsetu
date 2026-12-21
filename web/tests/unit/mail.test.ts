@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCallbackAlert, buildExistingAccountMail, buildMail, who } from "../../lib/mail-text.ts";
+import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, who } from "../../lib/mail-text.ts";
 
 const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
 
@@ -43,4 +43,14 @@ test("the call-back alert names the family by first name and ID, with no phone n
   assert.match(m.text, /^Rohan \(PS10001\) asked us to call them back\./);
   assert.match(m.text, /https:\/\/premsetu\.example\/admin#callbacks/);
   assert.doesNotMatch(m.text + m.html, /\d{10}/);
+});
+
+test("the daily reminder gives a count and a link, never a name, in both languages", () => {
+  const one = buildDigestMail("a@example.com", 1, "https://premsetu.example");
+  assert.equal(one.subject, "1 family is waiting for your answer");
+  const m = buildDigestMail("a@example.com", 3, "https://premsetu.example/");
+  assert.equal(m.subject, "3 families are waiting for your answer");
+  assert.match(m.text, /https:\/\/premsetu\.example\/me\/activity/);
+  assert.match(m.text, /3 परिवार/);
+  assert.match(m.text, /me\/account#email/, "a way to stop these emails");
 });

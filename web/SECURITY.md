@@ -139,6 +139,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 339 (row sweep).** A test now walks every table a signed-in person can read and checks that a member and a non-member see only their own rows, or the few the rules share on purpose (a match's phone number, allowed photos). It fails if a new readable table is added without a line in the sweep. All 33 checks pass. `tests/db/round339.test.mjs`.
 
+- **Round 340 (daily reminder).** `/api/cron/digest` runs only with `Authorization: Bearer CRON_SECRET` (compared in constant time); without the secret it answers 503 and does nothing. Who is due is decided by a server-only database function (interest waiting over a day, sender live and not blocked, emails on, not reminded in the last 3 days). The email has a count and a link, never a name. Tests in `tests/db/round340.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

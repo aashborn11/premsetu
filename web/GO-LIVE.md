@@ -25,6 +25,7 @@ These are the steps to switch it to real members, in order. Each step says what 
 | `SITE_URL` | `https://premsetu.ulki.in` |
 | `MAIL_PROVIDER`, `RESEND_API_KEY`, `MAIL_FROM` | `resend`, the key, e.g. `PremSetu <hello@ulki.in>` |
 | `ADMIN_EMAIL` | where new-profile and payment alerts go |
+| `CRON_SECRET` | any random text, 32+ characters (`openssl rand -hex 32`). Lets Vercel run the daily 9 AM reminder email (`vercel.json`); without it the reminder stays off |
 | `PAYMENT_PROVIDER` | `none` until Cashfree is approved (then `cashfree`); `mock` only for the demo |
 | `UPI_ID`, `UPI_PAYEE` | your UPI ID, if you take direct UPI payments meanwhile (you confirm each one in Admin) |
 | `REGISTRATION_PRICE_PAISE`, `SILVER_PRICE_PAISE`, `GOLD_PRICE_PAISE`, `SETU_SATHI_PRICE_PAISE` | prices in paise; today's are placeholders (₹99, ₹499, ₹999, ₹2,499) |

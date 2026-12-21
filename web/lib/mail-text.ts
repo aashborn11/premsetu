@@ -75,6 +75,28 @@ export function buildUpiAlert(to: string, site: string, firstName: string, utr: 
   return { to, subject: `UPI payment to check: ${utr}`, text: [...lines, link].join("\n"), html: shell(`${lines.map((l) => para(l)).join("\n")}\n${button(link, "Open Admin")}`) };
 }
 
+/** Daily reminder: interest is waiting for an answer. Count only, no names (inboxes are often shared). */
+export function buildDigestMail(to: string, waiting: number, site: string): Mail {
+  const base = site.replace(/\/$/, "");
+  const link = `${base}/me/activity`;
+  const settings = `${base}/me/account#email`;
+  const en = waiting === 1
+    ? ["1 family is waiting for your answer on PremSetu.", "A yes or a no takes one tap. If you both say yes, you will see each other's phone number."]
+    : [`${waiting} families are waiting for your answer on PremSetu.`, "A yes or a no takes one tap. If you both say yes, you will see each other's phone number."];
+  const hi = waiting === 1
+    ? ["PremSetu पर 1 परिवार आपके जवाब का इंतज़ार कर रहा है।", "हाँ या ना, बस एक टैप। आप दोनों हाँ कहें तो एक-दूसरे का फ़ोन नंबर दिखेगा।"]
+    : [`PremSetu पर ${waiting} परिवार आपके जवाब का इंतज़ार कर रहे हैं।`, "हाँ या ना, बस एक टैप। आप दोनों हाँ कहें तो एक-दूसरे का फ़ोन नंबर दिखेगा।"];
+  const footEn = `To stop these emails: ${settings}`, footHi = `ये ईमेल बंद करने के लिए: ${settings}`;
+  const foot = [footEn, footHi];
+  const subject = waiting === 1 ? "1 family is waiting for your answer" : `${waiting} families are waiting for your answer`;
+  const text = [...en, link, "", ...hi, "", "—", ...foot].join("\n");
+  const html = shell(`${en.map((l) => para(l)).join("\n")}
+${button(link, "Answer now")}
+<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>
+<p style="margin:16px 0 0;font-size:12px;color:#6b5f63">${esc(footEn)}<br>${esc(footHi)}</p>`);
+  return { to, subject, text, html };
+}
+
 /** Tells the team a Setu Sathi family asked to be called back. No phone number in the mail: it is in Admin. */
 export function buildCallbackAlert(to: string, site: string, firstName: string, refText: string): Mail {
   const link = `${site.replace(/\/$/, "")}/admin#callbacks`;
