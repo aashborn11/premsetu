@@ -1931,3 +1931,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Members with birth details can sort Browse by Guna Milan, best first (a quick chip and a sort option). Scores are worked out on the server for up to 300 matching profiles; profiles without birth details follow in the usual order. The list of profiles to show is decided on the server only.
 
 - On Activity, interest you received shows the Guna Milan score next to Accept and Decline (members with birth details).
+
+- A new member's next steps now include Register for ₹99 (paid once; then the profile can go live and accept interest), with a tap to see what it gives. Browser test 49/49.

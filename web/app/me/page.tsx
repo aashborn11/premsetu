@@ -203,6 +203,13 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         : review) : undefined,
     },
     {
+      title: t("nx.reg", { price: rupees(pricePaise("registration")) }),
+      done: v.isRegistered,
+      body: v.isRegistered ? t("nx.regDone") : t("nx.regBody"),
+      action: v.isRegistered || (p.status === "draft" && !missing.length) ? undefined
+        : <Link href="/membership#registration" className="btn btn-secondary btn-sm btn-wrap">{t("nx.regCta")}</Link>,
+    },
+    {
       title: t("nx.prefs"),
       done: !!prefs,
       body: prefs ? t("nx.prefsDone") : t("me.prefsIntro"),
