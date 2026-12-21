@@ -2073,3 +2073,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - The printed biodata and the biodata picture now carry a QR code that opens the profile on PremSetu ("Scan to see this profile"), next to the PremSetu ID. A biodata passed hand to hand now leads back to the profile.
 - Fixed: a full profile with the kundali and a prompt ran past the picture's 1350 px, cutting off the prompt and the footer. The picture now grows to fit (up to 1920 px); sparse profiles stay at 1350.
+
+- When a page cannot load because the phone is offline, PremSetu now shows its own "You are offline" page in English and Hindi, with a Try again button that reloads the page, instead of the browser's error.
+- A tiny service worker (public/sw.js) does only this: it saves the offline page once (signed out, so a shared phone never shows the last person's menu) and never serves an old copy of a real page. Registered on real deployments only, not on localhost.
+- Tested by stopping the local server: the offline page appeared. Accessibility clean, browser checks 55 pass.

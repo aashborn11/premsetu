@@ -9,6 +9,7 @@ import { Fraunces, Mukta, Plus_Jakarta_Sans } from "next/font/google";
 import { BottomNav } from "@/components/bottom-nav";
 import { HashScroll } from "@/components/hash-scroll";
 import { Toaster } from "@/components/toaster";
+import { SwRegister } from "@/components/sw-register";
 import { cookies } from "next/headers";
 import { themeAttr, themeFromCookie } from "@/lib/theme";
 import "./globals.css";
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <BottomNav />
         <HashScroll />
         <Toaster />
+        <SwRegister />
       </body>
     </html>
   );

@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   const site = siteUrl();
   return {
     // Profiles are people: never offered to search engines.
-    rules: { userAgent: "*", allow: "/", disallow: ["/p/", "/id", "/me", "/admin", "/pay/", "/api/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/p/", "/id", "/offline", "/me", "/admin", "/pay/", "/api/"] },
     sitemap: `${site}/sitemap.xml`,
   };
 }
