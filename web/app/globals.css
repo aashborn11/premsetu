@@ -477,6 +477,9 @@ a.card:active, a.chip:active, label.chip:active, .card-hover:active { transform:
 
 /* Larger text (header A+ button / account page): every size is in rem, so this scales the whole site. */
 html[data-text="lg"] { font-size: 112.5%; }
+/* Hindi letters look smaller than English ones at the same size, so Hindi pages are a step larger. */
+html[lang="hi-IN"] { font-size: 106.25%; }
+html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
 
 /* "Not now" on Browse: set-aside people leave the list (device only) unless "Show" is on. */
 #browse-list:not([data-showgone="1"]) > li[data-gone] { display: none; }

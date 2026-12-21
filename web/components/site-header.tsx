@@ -82,22 +82,24 @@ export async function SiteHeader() {
 
   return (
     <header data-signed-in={v ? "1" : "0"} style={{ viewTransitionName: "site-header" }} className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
-      <div className="container-page flex h-[4.25rem] items-center gap-2 sm:gap-4">
+      <div className="container-page flex h-[4.25rem] items-center gap-2 sm:gap-4 max-[400px]:px-3.5!">
         {/* The name is the logo's own words plus "home", so voice control users can say what they see. */}
         <Link href="/" className="no-underline text-ink shrink-0">
-          <Logo />
+          <Logo size={42} />
           <span className="sr-only">{t("a11y.home")}</span>
         </Link>
         <nav aria-label={t("a11y.main")} className="hidden lg:flex items-center gap-1 font-semibold text-ink [&_a]:no-underline [&_a]:text-ink">
           {links}
         </nav>
         <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{bell}{account}</div>
-        <div className="ml-auto flex items-center gap-1 lg:hidden">
-          {switcher}
+        <div className="ml-auto flex items-center gap-0.5 lg:hidden">
+          <Suspense fallback={null}>
+            <LangSwitch lang={lang} className="btn btn-quiet px-2!" />
+          </Suspense>
           {bell}
           <MenuCloser />
           <details data-menu className="relative group">
-            <summary className="btn btn-secondary px-3.5 list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
+            <summary className="btn btn-secondary px-3 list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
               <Menu size={20} aria-hidden="true" />
             </summary>
             <div className="absolute right-0 mt-2 w-72 card p-3 grid gap-2 shadow-[var(--shadow-lift)] animate-rise [&_a]:no-underline">

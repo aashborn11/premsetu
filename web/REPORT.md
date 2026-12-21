@@ -1949,3 +1949,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - On phones that offer it (Android Chrome and similar), My PremSetu shows a small card: Add PremSetu to your phone, an icon on the home screen with no app store. One tap opens the phone's own prompt; closing it hides the card for good on that phone.
 
 - If the AI slips in **bold**, # headings or - lists despite being asked for plain text, the page shows them as plain words and • bullets. Answers are still shown as text only, never as HTML. Unit-tested.
+
+- Hindi pages are a step larger (Hindi letters read smaller than English at the same size).
+- The phone header (logo, language, bell, menu) now fits down to 330 px wide in both languages; the logo keeps a fixed size.
+- Checks: no console errors or hydration problems, injected scripts still blocked, accessibility clean, browser test 49/49.
