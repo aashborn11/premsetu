@@ -1943,3 +1943,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - A unit test now checks every ready-made Jyotish Baba question passes the filter, in English and Hindi.
 
 - The kundali page can make a clean kundali picture (North Indian chart, birth date, time and place, Rashi, Nakshatra, Lagna, Mangal dosha, running dasha) and hand it to WhatsApp, for family or a pandit. Own kundali only, after registration.
+
+- The sample portrait with a headscarf gets shaded fabric that frames the face (no ears showing through, no seam), matching the painted style of the others.

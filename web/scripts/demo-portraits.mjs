@@ -74,6 +74,9 @@ function portrait(p) {
     <linearGradient id="hair" x1="0.2" y1="0" x2="0.8" y2="1">
       <stop offset="0" stop-color="${light(hair, 0.16)}"/><stop offset="0.5" stop-color="${hair}"/><stop offset="1" stop-color="${dark(hair, 0.25)}"/>
     </linearGradient>
+    <radialGradient id="scarf" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="${light(p.hijab ?? "#888888", 0.18)}"/><stop offset="0.55" stop-color="${p.hijab ?? "#888888"}"/><stop offset="1" stop-color="${dark(p.hijab ?? "#888888", 0.28)}"/>
+    </radialGradient>
     <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="${light(p.cloth, 0.14)}"/><stop offset="0.6" stop-color="${p.cloth}"/><stop offset="1" stop-color="${dark(p.cloth, 0.3)}"/>
     </linearGradient>
@@ -100,7 +103,7 @@ function portrait(p) {
   if (p.hairBack === "shoulder") parts.push(`<path d="M128 220 C120 280 118 330 126 362 C160 372 240 372 274 362 C282 330 280 280 272 220 C266 160 238 142 200 142 C162 142 134 160 128 220 Z" fill="url(#hair)"/>`);
   if (p.hairBack === "braid") parts.push(`<path d="M246 280 C262 320 262 360 252 400" stroke="${hair}" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M240 300 l16 10 M244 326 l16 8 M246 352 l14 8 M244 378 l12 8" stroke="${light(hair, 0.18)}" stroke-width="3" opacity="0.6"/>`);
   if (p.hairBack === "bun") parts.push(`<circle cx="${200 + j(6)}" cy="150" r="30" fill="url(#hair)"/>`);
-  if (p.hijab) parts.push(`<path d="M112 470 C108 380 112 300 124 230 C134 160 166 132 200 132 C234 132 266 160 276 230 C288 300 292 380 288 470 Z" fill="${p.hijab}"/>`);
+  if (p.hijab) parts.push(`<path d="M116 470 C112 380 116 300 128 232 C138 164 168 136 200 136 C232 136 262 164 272 232 C284 300 288 380 284 470 Z" fill="url(#scarf)"/>`);
 
   // Body / clothes, with folds and a shadow under the chin.
   parts.push(`<path d="M34 500 C44 424 104 390 158 380 L242 380 C296 390 356 424 366 500 Z" fill="url(#cloth)"/>`);
@@ -110,9 +113,9 @@ function portrait(p) {
   parts.push(`<path d="M170 300 C180 340 220 340 230 300 Z" fill="${dark(sk.shade, 0.25)}" opacity="0.55" filter="url(#b5)"/>`);
 
   if (p.hijab) {
-    parts.push(`<path d="M128 240 C126 300 136 350 160 380 C130 396 112 420 104 460 L296 460 C288 420 270 396 240 380 C264 350 274 300 272 240 Z" fill="${p.hijab}"/>`);
+    parts.push(`<path d="M132 244 C130 300 140 346 162 376 C132 394 114 420 106 462 L294 462 C286 420 268 394 238 376 C260 346 270 300 268 244 Z" fill="url(#scarf)"/>`);
     parts.push(`<path d="M150 300 C162 352 184 372 200 376 C216 372 238 352 250 300" fill="none" stroke="${p.hijabFold}" stroke-width="5" stroke-linecap="round" filter="url(#b2)"/>`);
-    parts.push(`<path d="M128 240 C126 300 136 350 160 380 C130 396 112 420 104 460 L200 460 L200 240 Z" fill="#fff" opacity="0.08"/>`);
+    parts.push(`<path d="M162 380 C176 404 190 430 196 462 M238 380 C226 408 214 432 208 462 M140 398 C150 420 156 440 158 462" fill="none" stroke="${p.hijabFold}" stroke-width="4" stroke-linecap="round" opacity="0.55" filter="url(#b2)"/>`);
   }
 
   // Necklines.
@@ -137,9 +140,9 @@ function portrait(p) {
     parts.push(`<path d="M244 382 C276 392 308 410 334 440 L360 500" fill="none" stroke="${p.borderDot ?? p.pallu}" stroke-width="2" stroke-dasharray="3 7"/>`);
   }
 
-  // Ears.
-  parts.push(`<ellipse cx="135" cy="${248 + j(2)}" rx="11" ry="17" fill="${sk.base}"/><ellipse cx="137" cy="248" rx="5" ry="9" fill="${sk.shade}" opacity="0.7"/>`);
-  parts.push(`<ellipse cx="265" cy="${248 + j(2)}" rx="11" ry="17" fill="${sk.shade}"/><ellipse cx="263" cy="248" rx="5" ry="9" fill="${dark(sk.shade, 0.2)}" opacity="0.7"/>`);
+  // Ears (hidden under a headscarf).
+  if (!p.hijab) parts.push(`<ellipse cx="135" cy="${248 + j(2)}" rx="11" ry="17" fill="${sk.base}"/><ellipse cx="137" cy="248" rx="5" ry="9" fill="${sk.shade}" opacity="0.7"/>`);
+  if (!p.hijab) parts.push(`<ellipse cx="265" cy="${248 + j(2)}" rx="11" ry="17" fill="${sk.shade}"/><ellipse cx="263" cy="248" rx="5" ry="9" fill="${dark(sk.shade, 0.2)}" opacity="0.7"/>`);
   if (p.earrings === "jhumka") for (const x of [133, 267]) {
     parts.push(`<circle cx="${x}" cy="268" r="4" fill="#d6a63a"/>`);
     parts.push(`<path d="M${x - 8} 284 Q${x} 268 ${x + 8} 284 Z" fill="#c9962e"/><circle cx="${x}" cy="288" r="2.4" fill="#e9c35a"/><circle cx="${x - 2}" cy="276" r="1.4" fill="#fff6d0" opacity="0.8"/>`);
@@ -185,7 +188,7 @@ function portrait(p) {
     parts.push(`<path d="M186 182 L200 162 L214 182 Z" fill="${p.turbanFold}"/>`);
     parts.push(`<g clip-path="url(#headClip)"><ellipse cx="200" cy="196" rx="66" ry="10" fill="${dark(sk.shade, 0.3)}" opacity="0.4" filter="url(#b5)"/></g>`);
   }
-  if (p.hijab) parts.push(`<path d="M126 250 C122 176 156 140 200 140 C244 140 278 176 274 250 C268 214 252 186 200 182 C148 186 132 214 126 250 Z" fill="${p.hijab}"/><path d="M130 256 C136 210 160 188 200 186" fill="none" stroke="${p.hijabFold}" stroke-width="4"/><path d="M150 170 C170 150 196 146 220 150" stroke="#fff" stroke-width="6" opacity="0.12" fill="none" filter="url(#b2)"/>`);
+  if (p.hijab) parts.push(`<path d="M128 336 C122 178 158 142 200 142 C242 142 278 178 272 336 L256 336 C262 236 250 196 200 188 C150 196 138 236 144 336 Z" fill="url(#scarf)"/><path d="M144 336 C140 260 146 214 174 196 M256 336 C260 260 254 214 226 196" fill="none" stroke="${p.hijabFold}" stroke-width="3" opacity="0.5" filter="url(#b2)"/><path d="M130 256 C136 210 160 188 200 186" fill="none" stroke="${p.hijabFold}" stroke-width="4"/><path d="M150 170 C170 150 196 146 220 150" stroke="#fff" stroke-width="6" opacity="0.12" fill="none" filter="url(#b2)"/>`);
 
   // Brows: tapered, filled.
   const browC = mix(hair, sk.shade, 0.15);
