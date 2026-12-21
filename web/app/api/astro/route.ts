@@ -5,7 +5,8 @@ import { getViewer } from "@/lib/data";
 import { getLang } from "@/lib/i18n";
 import { myBirth, kundaliFor } from "@/lib/astro/store";
 import { checkQuestion } from "@/lib/astro/guard";
-import { babaReady, babaStream, giveBack, chartFacts, readingKey, savedReading, saveReading, takeQuestion } from "@/lib/astro/baba";
+import { askerOf, babaReady, babaStream, giveBack, chartFacts, readingKey, savedReading, saveReading, takeQuestion } from "@/lib/astro/baba";
+import { getMyProfile } from "@/lib/data";
 import { takeRate } from "@/lib/rate";
 import { env } from "@/lib/env";
 
@@ -50,7 +51,8 @@ export async function POST(req: Request) {
   if (!birth || !k) return say(409, "birth");
 
   let ask: Parameters<typeof babaStream>[0];
-  const key = readingKey(birth.dob, birth.time, birth.place);
+  const asker = askerOf((await getMyProfile(v.id))?.managed_by, birth.gender);
+  const key = readingKey(birth.dob, birth.time, birth.place, asker);
   if (parsed.kind === "reading") {
     const saved = await savedReading(v.id, key, lang);
     if (saved) return new NextResponse(saved, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
@@ -70,7 +72,7 @@ export async function POST(req: Request) {
   const stream = new ReadableStream<Uint8Array>({
     async start(ctrl) {
       try {
-        for await (const piece of babaStream(ask, facts, lang)) {
+        for await (const piece of babaStream(ask, facts, lang, asker)) {
           all += piece;
           ctrl.enqueue(enc.encode(piece));
         }

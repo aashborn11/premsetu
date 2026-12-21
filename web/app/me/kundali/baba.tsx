@@ -5,10 +5,20 @@ import Link from "next/link";
 import { Sparkles, Send, ScrollText } from "lucide-react";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 import { plain } from "@/lib/astro/plain";
+import type { Asker } from "@/lib/astro/baba";
 
 
 type Turn = { q: string; a: string; done: boolean; error?: boolean };
 const QUESTIONS: Key[] = ["bb.q1", "bb.q2", "bb.q3", "bb.q4", "bb.q5", "bb.q6"];
+const FAMILY_QUESTIONS: Key[] = ["bb.f1", "bb.f2", "bb.f3", "bb.f4", "bb.f5", "bb.f6"];
+
+/** The same questions, asked by family about the bride or groom ("my daughter's", "मेरी बेटी की"). */
+export function familyQuestions(t: (k: Key, v?: Record<string, string | number>) => string, a: NonNullable<Asker>): string[] {
+  const f = a.gender === "female";
+  const who = a.rel === "parent" ? (f ? "daughter" : "son") : a.rel === "sibling" ? (f ? "sister" : "brother") : f ? "her" : "him";
+  const p = t(`bb.who.${who}` as Key);
+  return FAMILY_QUESTIONS.map((k) => t(k, { p }));
+}
 
 /** Reads a streamed plain-text answer, piece by piece. Returns an error code instead when the server refused. */
 async function ask(payload: object, onText: (s: string) => void): Promise<string | null> {
@@ -30,7 +40,7 @@ async function ask(payload: object, onText: (s: string) => void): Promise<string
   return null;
 }
 
-export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading }: { lang: Lang; ready: boolean; left: number; reading: string | null }) {
+export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading, asker = null, name = "" }: { lang: Lang; ready: boolean; left: number; reading: string | null; asker?: Asker; name?: string }) {
   const t = translator(lang);
   const [reading, setReading] = useState(savedReading ?? "");
   const [readingBusy, setReadingBusy] = useState(false);
@@ -83,14 +93,14 @@ export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading 
     <section aria-labelledby="baba-h" className="grid gap-4">
       {/* The reading: one tap, then kept. */}
       <div className="card p-5 grid gap-3 bg-gradient-to-br from-surface to-marigold-soft/50">
-        <h2 id="reading-h" className="text-xl font-semibold flex items-center gap-2"><ScrollText size={20} className="text-saffron-ink" aria-hidden="true" />{t("bb.reading")}</h2>
+        <h2 id="reading-h" className="text-xl font-semibold flex items-center gap-2"><ScrollText size={20} className="text-saffron-ink" aria-hidden="true" />{asker && name ? t("bb.readingFor", { name }) : t("bb.reading")}</h2>
         {reading ? (
           <div className="whitespace-pre-line leading-relaxed [&::first-line]:font-semibold" aria-live="polite">{plain(reading)}</div>
         ) : readingBusy ? (
           <p className="text-muted flex items-center gap-2" role="status"><span className="size-2 rounded-full bg-saffron animate-ping" aria-hidden="true" />{t("bb.writing")}</p>
         ) : (
           <button type="button" className="btn btn-primary btn-lg justify-self-start" onClick={getReading} disabled={left <= 0}>
-            <Sparkles size={18} aria-hidden="true" />{t("bb.getReading")}
+            <Sparkles size={18} aria-hidden="true" />{(asker && name ? t("bb.getReadingFor", { name }) : t("bb.getReading"))}
           </button>
         )}
       </div>
@@ -122,8 +132,8 @@ export function BabaPanel({ lang, ready, left: startLeft, reading: savedReading 
         <div className="grid gap-2">
           <p className="text-sm font-semibold text-muted">{t("bb.tap")}</p>
           <div className="flex flex-wrap gap-2">
-            {QUESTIONS.map((k) => (
-              <button key={k} type="button" className="chip text-left" disabled={busy || left <= 0} onClick={() => question(t(k))}>{t(k)}</button>
+            {(asker ? familyQuestions(t, asker) : QUESTIONS.map((k) => t(k))).map((q) => (
+              <button key={q} type="button" className="chip text-left" disabled={busy || left <= 0} onClick={() => question(q)}>{q}</button>
             ))}
           </div>
         </div>

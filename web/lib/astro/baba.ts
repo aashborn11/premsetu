@@ -84,12 +84,32 @@ const api = () => (client ??= new Anthropic({ apiKey: env().ANTHROPIC_API_KEY, m
 
 export type Ask = { kind: "reading" } | { kind: "ask"; question: string };
 
+/** Who looks after the profile, when it is not the person themselves. Never a name: only the relation. */
+export type Asker = { rel: "parent" | "sibling" | "relative" | "friend"; gender: "male" | "female" } | null;
+
+export function askerOf(managedBy: string | null | undefined, gender: "male" | "female"): Asker {
+  return managedBy === "parent" || managedBy === "sibling" || managedBy === "relative" || managedBy === "friend"
+    ? { rel: managedBy, gender } : null;
+}
+
+/** How the AI should speak when family asks: to them, about the bride or groom. */
+function askerNote(a: Asker): string {
+  if (!a) return "";
+  const kid = a.gender === "female" ? "daughter" : "son";
+  const sib = a.gender === "female" ? "sister" : "brother";
+  const who = a.rel === "parent" ? `their ${kid}` : a.rel === "sibling" ? `their ${sib}` : `the ${a.gender === "female" ? "bride" : "groom"}-to-be`;
+  const pro = a.gender === "female" ? "she/her" : "he/him";
+  return `\nThe person reading this is not the chart's owner but ${a.rel === "parent" ? "a parent" : a.rel === "sibling" ? "a brother or sister" : a.rel === "relative" ? "a relative" : "a friend"} who looks after the profile. Speak to them about ${who}: use ${pro} for the chart's owner, never "you".`;
+}
+
 /** Streams Baba's answer as plain text pieces. The caller has already checked the person, the topic and the limits. */
-export async function* babaStream(ask: Ask, facts: string, lang: "en" | "hi"): AsyncGenerator<string> {
+export async function* babaStream(ask: Ask, facts: string, lang: "en" | "hi", asker: Asker = null): AsyncGenerator<string> {
   const language = lang === "hi" ? "Reply in simple Hindi (Devanagari script)." : "Reply in simple English.";
   const task = ask.kind === "reading"
-    ? `Write this person's love and marriage reading from their chart, about 300 words, in five short parts, each starting with a short title line ending in a colon: "Your nature in love:", "The partner who suits you:", "Married life:", "Good time for marriage:", "Gentle advice:". ${language}`
-    : `Answer this question in about 120 words. ${language}\n\n<question>\n${ask.question}\n</question>`;
+    ? (asker
+      ? `Write the love and marriage reading for the chart's owner, about 300 words, in five short parts, each starting with a short title line ending in a colon: "${asker.gender === "female" ? "Her" : "His"} nature in love:", "The partner who suits ${asker.gender === "female" ? "her" : "him"}:", "Married life:", "Good time for marriage:", "Gentle advice for the family:". ${language}${askerNote(asker)}`
+      : `Write this person's love and marriage reading from their chart, about 300 words, in five short parts, each starting with a short title line ending in a colon: "Your nature in love:", "The partner who suits you:", "Married life:", "Good time for marriage:", "Gentle advice:". ${language}`)
+    : `Answer this question in about 120 words. ${language}${askerNote(asker)}\n\n<question>\n${ask.question}\n</question>`;
   const stream = api().beta.messages.stream({
     model: MODEL(),
     max_tokens: ask.kind === "reading" ? 6000 : 3000,
@@ -113,8 +133,8 @@ export async function* babaStream(ask: Ask, facts: string, lang: "en" | "hi"): A
 }
 
 /** A key for the saved reading: changes when the birth details change. */
-export const readingKey = (dob: string, time: string | null, place: string) =>
-  createHash("sha256").update(`${dob}|${time ?? ""}|${place}`).digest("hex").slice(0, 32);
+export const readingKey = (dob: string, time: string | null, place: string, asker: Asker = null) =>
+  createHash("sha256").update(`${dob}|${time ?? ""}|${place}${asker ? `|${asker.rel}` : ""}`).digest("hex").slice(0, 32);
 
 export async function savedReading(uid: string, key: string, lang: string): Promise<string | null> {
   const [r] = await asUser(uid, (q) => q<{ body: string }>(

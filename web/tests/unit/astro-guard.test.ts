@@ -42,3 +42,12 @@ test("every ready-made question passes the filter, in both languages", async () 
     for (let i = 1; i <= 6; i++) ok(t(`bb.q${i}`));
   }
 });
+
+test("the family's ready-made questions pass the filter too, for every relation", async () => {
+  const { translator } = await import("../../lib/i18n-dict.ts");
+  for (const lang of ["en", "hi"] as const) {
+    const t = translator(lang) as (k: string, v?: Record<string, string>) => string;
+    for (const who of ["daughter", "son", "sister", "brother", "her", "him"])
+      for (let i = 1; i <= 6; i++) ok(t(`bb.f${i}`, { p: t(`bb.who.${who}`) }));
+  }
+});

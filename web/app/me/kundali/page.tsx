@@ -18,7 +18,7 @@ import { Toran } from "@/components/festive";
 import { BirthForm } from "./birth-form";
 import { BabaPanel } from "./baba";
 import { ShareImageButton } from "../biodata/share-image";
-import { askedToday, babaReady, dailyLimit, readingKey, savedReading } from "@/lib/astro/baba";
+import { askedToday, askerOf, babaReady, dailyLimit, readingKey, savedReading } from "@/lib/astro/baba";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -33,10 +33,12 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
   const k = birth?.place ? kundaliFor(birth.dob, birth) : null;
   const showForm = !k || edit === "1";
   const ready = babaReady();
-  const reading = k && birth && v.isRegistered && ready ? await savedReading(v.id, readingKey(birth.dob, birth.time, birth.place), lang) : null;
+  const meP = await getMyProfile(v.id);
+  const asker = birth ? askerOf(meP?.managed_by, birth.gender) : null;
+  const reading = k && birth && v.isRegistered && ready ? await savedReading(v.id, readingKey(birth.dob, birth.time, birth.place, asker), lang) : null;
   const left = Math.max(0, dailyLimit(v) - (v.isRegistered ? await askedToday(v.id) : 0));
   let place = birth?.place ?? "";
-  const me = await getMyProfile(v.id);
+  const me = meP;
   if (!place) place = guessCity(me?.city)?.id ?? "";
   // A parent or relative running the profile is asked about the bride or groom, not about themselves.
   const forName = me && me.managed_by !== "self" ? me.full_name.split(" ")[0]! : null;
@@ -111,7 +113,7 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
               <Link href="/me/kundali?edit=1" className="btn btn-quiet btn-sm justify-self-start"><Pencil size={14} aria-hidden="true" />{t("kd.edit")}</Link>
             </section>
 
-            <BabaPanel lang={lang as Lang} ready={ready} left={left} reading={reading} />
+            <BabaPanel lang={lang as Lang} ready={ready} left={left} reading={reading} asker={asker} name={forName ?? ""} />
 
             <p className="text-sm text-muted text-center">{t("kd.guidance")}</p>
           </>

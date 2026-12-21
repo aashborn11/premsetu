@@ -1973,3 +1973,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Looked through twelve pages in dark mode on a 360 px phone; all read well.
 - The membership trust line is shorter so it stays on one line on small phones.
+
+- When family runs the profile, the ready-made questions are about the bride or groom ("my daughter's marriage", "मेरी बेटी की शादी"; sister, brother, son, or her/his for relatives and friends), and the reading is titled with the person's name.
+- The AI is told the reader is family and to write about the bride or groom (she/he, never "you"); only the relation is sent, never a name. Saved readings are kept apart for self and family.
+- Every family question passes the topic filter (tested for all relations, both languages).
