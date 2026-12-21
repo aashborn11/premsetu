@@ -2146,3 +2146,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Families who don't open the site often now get one short email at 9 AM when interest has waited over a day: "2 families are waiting for your answer", in English and Hindi, with an Answer now button. At most once every 3 days; never names; off with the existing interest-email switch (its text now says so).
 - Vercel Cron in vercel.json; the job runs only with CRON_SECRET (new line in GO-LIVE.md). Without it, nothing is sent.
 - Tested: 401 with a wrong secret, 1 mail sent then 0 on the second run; unit 65, DB round 340 (5 tests).
+
+- In "Viewed your profile" on Activity, each person you could send interest to (the gender you are looking for, no interest either way yet) has a Send interest button. It uses the same server action, limits and checks as everywhere else.
+- axe clean light and dark, Hindi clean, e2e 56.

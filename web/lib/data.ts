@@ -1000,13 +1000,15 @@ export async function recordView(viewer: string, viewed: string) {
   }
 }
 
-export type ViewerCard = Card & { viewed_at: string };
+export type ViewerCard = Card & { viewed_at: string; has_interest: boolean };
 
 /** Members: who viewed me in the last 30 days, as cards, newest first. Empty for others. */
 export async function myViewers(uid: string): Promise<ViewerCard[]> {
   return asUser(uid, (q) => q<ViewerCard>(
     `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
-            c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown, v.last_at::text as viewed_at
+            c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown, v.last_at::text as viewed_at, c.gender,
+            exists (select 1 from public.interests i
+                     where (i.from_id = auth.uid() and i.to_id = c.id) or (i.to_id = auth.uid() and i.from_id = c.id)) as has_interest
        from public.my_viewers() v join public.profile_cards c on c.id = v.viewer_id
       order by v.last_at desc`));
 }

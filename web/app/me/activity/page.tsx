@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Bell, HeartHandshake, Inbox, Send, Heart, CircleSlash, ChevronRight, Eye } from "lucide-react";
 import { myActivity, myViewCount, myViewers, type ActivityRow } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
-import { answerInterestAction, withdrawInterestAction } from "@/app/actions";
+import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { getT } from "@/lib/i18n";
 import type { T } from "@/lib/i18n-dict";
 import { ago, daysSince } from "@/lib/ago";
@@ -127,12 +127,21 @@ export default async function ActivityPage() {
             </h2>
             <ul className="-mx-5 px-5 flex gap-3 overflow-x-auto no-scrollbar pb-1">
               {viewers.map((c) => (
-                <li key={c.id} className="shrink-0 w-24">
+                <li key={c.id} className="shrink-0 w-28">
                   <Link href={`/p/${c.id}`} className="grid justify-items-center gap-1 text-center no-underline text-ink">
                     <Avatar id={c.id} name={c.name} showPhoto={!!c.photo_shown} size={64} alt="" />
                     <span className="text-sm font-semibold leading-tight">{c.name}, {c.age}</span>
                     <span className="text-xs text-muted">{ago(t, c.viewed_at)}</span>
                   </Link>
+                  {/* They looked; one tap says hello back. Only someone you could send interest to, and only once. */}
+                  {!c.has_interest && v.seeking === c.gender && (
+                    <form action={sendInterestAction} className="mt-1.5 grid">
+                      <input type="hidden" name="to" value={c.id} />
+                      <SubmitButton className="btn btn-primary btn-sm min-h-10 w-full px-1.5 gap-1 text-xs" pending="…" label={t("me.askName", { name: c.name })}>
+                        <Send size={13} aria-hidden="true" />{t("pvw.send")}
+                      </SubmitButton>
+                    </form>
+                  )}
                 </li>
               ))}
             </ul>
