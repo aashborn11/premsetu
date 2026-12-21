@@ -2153,3 +2153,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Profile completeness now counts the four things given at sign-up (name, gender, date of birth, phone), so a new profile shows about 31% instead of 0%. Full profiles still show 100%. e2e 56.
 
 - On the free Guna Milan page, signed-in people were told "ask Jyotish Baba" while Baba shows "coming soon" everywhere else. Until the AI key is added it now says "See your full kundali: signs, nakshatra and dasha."
+
+- New "Call backs" count among the admin tiles; it lights up when a Setu Sathi family is waiting and jumps to the list. axe clean.
