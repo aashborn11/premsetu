@@ -2149,3 +2149,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - In "Viewed your profile" on Activity, each person you could send interest to (the gender you are looking for, no interest either way yet) has a Send interest button. It uses the same server action, limits and checks as everywhere else.
 - axe clean light and dark, Hindi clean, e2e 56.
+
+- Profile completeness now counts the four things given at sign-up (name, gender, date of birth, phone), so a new profile shows about 31% instead of 0%. Full profiles still show 100%. e2e 56.

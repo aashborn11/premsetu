@@ -128,7 +128,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   }
   const missing = missingFields(p);
   const TOTAL_FIELDS = 9;
-  const percent = Math.round(((TOTAL_FIELDS - missing.length) / TOTAL_FIELDS) * 100);
+  // Name, gender, date of birth and phone came with sign-up: they count, so a new profile starts above zero.
+  const BASICS = 4;
+  const percent = Math.round(((BASICS + TOTAL_FIELDS - missing.length) / (BASICS + TOTAL_FIELDS)) * 100);
 
   // Nudges once the basics are done: things that make people stop and read.
   const promptCount = p.prompts?.length ?? 0;
