@@ -81,3 +81,28 @@ export async function matchWith(uid: string, otherId: string): Promise<MatchResu
   const g = brideIsMe ? gunaMilan(a.chart.lon.moon, b.chart.lon.moon) : gunaMilan(b.chart.lon.moon, a.chart.lon.moon);
   return { ...g, me: a, them: { moonSign: b.moonSign, nakshatra: b.nakshatra, manglikMoon: b.manglikMoon }, brideIsMe };
 }
+
+/**
+ * Guna Milan totals for a list of cards the viewer is already shown (browse). Members only;
+ * the caller passes ids from its own access-checked list. Returns only a number per person,
+ * never their birth details. People without birth details are left out.
+ */
+export async function gunaScores(uid: string, ids: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (!ids.length) return out;
+  const mine = await myBirth(uid);
+  if (!mine?.place) return out;
+  const a = kundaliFor(mine.dob, mine);
+  if (!a) return out;
+  const rows = await asService((q) => q<{ id: string; time: string | null; place: string; dob: string }>(
+    `select p.id, to_char(b.birth_time, 'HH24:MI') as time, b.birth_place as place, p.date_of_birth::text as dob
+       from public.profiles p join public.birth_details b on b.user_id = p.id
+      where p.id = any($1::uuid[]) and p.status = 'approved' and p.id <> $2`, [ids.slice(0, 60), uid]));
+  for (const r of rows) {
+    const b = kundaliFor(r.dob, r);
+    if (!b) continue;
+    const g = mine.gender === "female" ? gunaMilan(a.chart.lon.moon, b.chart.lon.moon) : gunaMilan(b.chart.lon.moon, a.chart.lon.moon);
+    out.set(r.id, g.total);
+  }
+  return out;
+}

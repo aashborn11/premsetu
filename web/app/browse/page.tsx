@@ -1,4 +1,5 @@
 import { pricePaise } from "@/lib/plans";
+import { gunaScores } from "@/lib/astro/store";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -44,6 +45,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     browse(viewer, f), viewer?.seeking ? savedIds(viewer.id) : null, viewer?.hasProfile ? getMyProfile(viewer.id) : null,
     viewer?.hasProfile ? getPrefs(viewer.id) : null,
   ]);
+  // Members with birth details see their Guna Milan score on each card (a number only).
+  const gunas = viewer?.isMember ? await gunaScores(viewer.id, cards.map((c) => c.id)) : new Map<string, number>();
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (page: number) => {
     const q = new URLSearchParams();
@@ -326,7 +329,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {cards.length > 0 && (
         <ul id="browse-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((c) => (
-            <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined}
+            <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} guna={gunas.get(c.id)}
               after={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} lang={lang} /> : undefined} />
           ))}
         </ul>

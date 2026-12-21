@@ -1868,3 +1868,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - The security policy now gives every page visit a fresh random nonce. Only this site's scripts and scripts carrying that nonce run, so an injected script or onerror= handler is blocked (tested). 'unsafe-inline' for scripts is gone.
 - Checked: sign-up and test payment flow, client navigation, 8 signed-in pages with no console errors.
+
+- Members who added their birth details see each card's Guna Milan score ("25/36 gunas") on the photo, so they can compare at a glance without opening every profile.
+- Only the number is shown; the other person's birth details never leave the server. Worked out in one database read for the whole page.

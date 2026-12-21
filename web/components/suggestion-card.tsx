@@ -15,8 +15,10 @@ import { HeartButton } from "./heart-button";
 // or only matches, if the person chose that), through /api/photo, which asks the database
 // again. Otherwise the card shows a quiet placeholder with initials and says who can see the photo,
 // and never links to it. Every card on the site is an approved profile, hence the check.
-export async function SuggestionCard({ card, isMember, extra = false, priority = false, saved, morph = true, after }: {
+export async function SuggestionCard({ card, isMember, extra = false, priority = false, saved, morph = true, after, guna }: {
   card: Card;
+  /** Guna Milan total with the viewer (members with birth details only). */
+  guna?: number;
   /** Extra line at the foot of the card (e.g. your private note tags on the shortlist). */
   after?: React.ReactNode;
   /** Shortlist state; leave out where the viewer cannot save (signed out, or no profile). */
@@ -67,6 +69,11 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
           <span className="badge badge-glass absolute top-2.5 left-2.5 text-xs sm:text-[0.8rem]">
             <span aria-hidden="true" className={`size-2 rounded-full ${days! <= 7 ? "bg-ok" : "bg-line-strong"}`} />
             {active}
+          </span>
+        )}
+        {guna !== undefined && (
+          <span className="badge badge-glass absolute bottom-2.5 left-2.5 text-xs sm:text-[0.8rem] font-bold">
+            <span aria-hidden="true" className="text-saffron-ink">✦</span>{t("sc.guna", { n: guna % 1 ? guna.toFixed(1) : guna })}
           </span>
         )}
         {saved !== undefined && (
