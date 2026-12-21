@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentViewer } from "@/lib/session";
+import { Phone } from "lucide-react";
 import { RegisterForm } from "./register-form";
+import { BUSINESS } from "@/lib/business";
 import { AuthShell } from "@/components/auth-shell";
 import { AuthSync } from "@/components/auth-sync";
 import { getLang, getT } from "@/lib/i18n";
@@ -26,6 +28,12 @@ export default async function RegisterPage() {
       <div className="card p-5 md:p-7">
         <RegisterForm lang={lang} />
       </div>
+      {/* For people new to phones and forms: a person can help, one tap away. */}
+      <p className="text-sm text-muted text-center flex flex-wrap items-center justify-center gap-x-1.5">
+        <Phone size={14} aria-hidden="true" />{t("reg.help")}{" "}
+        <a href={`tel:${BUSINESS.phone.replace(/\s/g, "")}`} className="font-semibold whitespace-nowrap">{BUSINESS.phone}</a>
+        <span>({t("reg.helpHours")})</span>
+      </p>
     </AuthShell>
   );
 }
