@@ -17,6 +17,7 @@ import { KundaliChart } from "@/components/kundali-chart";
 import { Toran } from "@/components/festive";
 import { BirthForm } from "./birth-form";
 import { BabaPanel } from "./baba";
+import { ShareImageButton } from "../biodata/share-image";
 import { askedToday, babaReady, dailyLimit, readingKey, savedReading } from "@/lib/astro/baba";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -91,6 +92,7 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
             <section className="card p-5 grid gap-4" aria-labelledby="chart-h">
               <h2 id="chart-h" className="sr-only">{t("kd.chartLabel")}</h2>
               <KundaliChart chart={k.chart} lang={lang} title={t("kd.chartLabel")} />
+              <ShareImageButton href="/me/kundali/image" file="kundali.png" label={t("kd.sendPic")} busy={t("bio.imageBusy")} className="btn btn-primary w-full max-w-[22rem] mx-auto" />
               {!k.timeKnown && <p className="text-sm text-muted text-center">{t("kd.noTime")}</p>}
               <details className="group">
                 <summary className="cursor-pointer text-sm font-semibold text-rose-ink">{t("kd.planets")}</summary>

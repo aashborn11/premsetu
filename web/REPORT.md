@@ -1941,3 +1941,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Four off-topic tricks slipped past the rule-based filter (maths, a Hindi essay, a 2000-word story, share tips). Now refused before any AI call; ordinary love and marriage questions still pass. Unit-tested.
 
 - A unit test now checks every ready-made Jyotish Baba question passes the filter, in English and Hindi.
+
+- The kundali page can make a clean kundali picture (North Indian chart, birth date, time and place, Rashi, Nakshatra, Lagna, Mangal dosha, running dasha) and hand it to WhatsApp, for family or a pandit. Own kundali only, after registration.

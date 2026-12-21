@@ -5,7 +5,7 @@ import { ImageDown } from "lucide-react";
 
 /** Makes the biodata picture and hands it to the phone's share sheet (WhatsApp is one tap from there).
     Where a browser can't share files, the picture downloads instead. */
-export function ShareImageButton({ href, file, label, busy }: { href: string; file: string; label: string; busy: string }) {
+export function ShareImageButton({ href, file, label, busy, className = "btn btn-primary" }: { href: string; file: string; label: string; busy: string; className?: string }) {
   const [working, setWorking] = useState(false);
   async function go() {
     setWorking(true);
@@ -30,7 +30,7 @@ export function ShareImageButton({ href, file, label, busy }: { href: string; fi
     }
   }
   return (
-    <button type="button" className="btn btn-primary" onClick={go} disabled={working} aria-busy={working}>
+    <button type="button" className={className} onClick={go} disabled={working} aria-busy={working}>
       <ImageDown size={18} aria-hidden="true" />{working ? busy : label}
     </button>
   );
