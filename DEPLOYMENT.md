@@ -1,3 +1,5 @@
+> **Old app.** This guide is for the earlier MongoDB/Railway version. The current site is the Next.js app in `web/`; see **[web/GO-LIVE.md](web/GO-LIVE.md)** to take it live.
+
 # PremSetu Deployment Guide
 
 This project is ready to be deployed after you add your own production credentials.

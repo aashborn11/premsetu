@@ -2077,3 +2077,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - When a page cannot load because the phone is offline, PremSetu now shows its own "You are offline" page in English and Hindi, with a Try again button that reloads the page, instead of the browser's error.
 - A tiny service worker (public/sw.js) does only this: it saves the offline page once (signed out, so a shared phone never shows the last person's menu) and never serves an old copy of a real page. Registered on real deployments only, not on localhost.
 - Tested by stopping the local server: the offline page appeared. Accessibility clean, browser checks 55 pass.
+
+- New web/GO-LIVE.md: the steps to switch premsetu.ulki.in from the demo to real members, in order: Supabase (Mumbai region, every migration, make your own account the admin, keep Confirm email on), Resend, every Vercel setting with what to put in it (prices are placeholders; ANTHROPIC_API_KEY switches on Jyotish Baba; SESSION_SECRET), and what to do before the first real member.
+- The old root DEPLOYMENT.md (MongoDB/Railway) now says it is for the old app and points to GO-LIVE.md.
