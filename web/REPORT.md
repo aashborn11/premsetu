@@ -1960,3 +1960,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Download my data includes birth details, Baba question counts and saved readings.
 - Privacy policy: kundali birth details, Jyotish Baba data, who sees what, Anthropic as the AI provider. Terms: plan interest limits, kundali for guidance only.
+
+- The service delivery policy now describes what is actually sold: the one-time registration and the three plans, with Setu Sathi's phone help from the team.
