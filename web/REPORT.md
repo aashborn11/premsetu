@@ -1862,3 +1862,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - A visitor whose phone's first language is Hindi now sees the site in Hindi from the first page. Once they tap हिंदी or English, their choice wins, as before.
 - Checked with curl: Hindi phone gets Hindi, English phone and no header get English, a saved English choice stays English.
+
+- Your kundali shows the period running now (mahadasha and antardasha, and until when), worked out in code. Hindi too.
+- Tiles lay out without a lonely tile on phones; on wide screens the four signs sit in one row.

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock } from "lucide-react";
+import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock, Hourglass } from "lucide-react";
 import { requireViewer } from "@/lib/session";
 import { getLang, getT } from "@/lib/i18n";
-import { myBirth, kundaliFor } from "@/lib/astro/store";
+import { birthUtc, myBirth, kundaliFor } from "@/lib/astro/store";
+import { runningDasha } from "@/lib/astro/dasha";
 import { guessCity } from "@/lib/astro/cities";
 import { BODIES, signOf } from "@/lib/astro/ephem";
 import { bodyName, nakshatraName, signName } from "@/lib/astro/names";
@@ -36,7 +37,9 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
   let place = birth?.place ?? "";
   if (!place) place = guessCity((await getMyProfile(v.id))?.city)?.id ?? "";
 
-  const facts = k && [
+  const dasha = k && birth ? runningDasha(birthUtc(birth.dob, birth.time), k.chart.lon.moon, new Date()) : null;
+  const month = (d: Date) => d.toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  const facts: { icon: typeof Moon; label: string; value: string; wide?: boolean }[] | null = k && [
     { icon: Moon, label: t("kd.rashi"), value: signName(k.moonSign, lang) },
     { icon: Star, label: t("kd.nakshatra"), value: `${nakshatraName(k.nakshatra, lang)}, ${t("kd.pada", { n: k.pada })}` },
     ...(k.lagna !== null ? [{ icon: Sunrise, label: t("kd.lagna"), value: signName(k.lagna, lang) }] : []),
@@ -47,8 +50,13 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
       value: k.manglikLagna === null || k.manglikLagna === k.manglikMoon
         ? (k.manglikMoon ? t("kd.yes") : t("kd.no"))
         : t(k.manglikMoon ? "kd.mildMoon" : "kd.mildLagna"),
+      wide: true,
     },
+    // The running Vimshottari period, worked out in code: the planet "in charge" now and until when.
+    ...(dasha ? [{ icon: Hourglass, label: t("kd.dasha"), value: t("kd.dashaNow", { maha: bodyName(dasha.maha.lord, lang), antar: bodyName(dasha.antar.lord, lang), to: month(dasha.antar.to) }), wide: true }] : []),
   ];
+  // On a phone the small tiles go two to a row; if one would sit alone, it takes the full row.
+  const small = facts ? facts.filter((f) => !f.wide).length : 0;
 
   return (
     <div className="bg-glow min-h-[60vh]">
@@ -71,9 +79,9 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
           </div>
         ) : k && (
           <>
-            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {facts!.map((f) => (
-                <li key={f.label} className="card p-3.5 grid gap-1 last:col-span-2 sm:last:col-span-1">
+            <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {facts!.map((f, i) => (
+                <li key={f.label} className={`card p-3.5 grid gap-1 ${f.wide || (small % 2 === 1 && i === small - 1) ? "col-span-2" : ""} ${f.wide ? "sm:col-span-2" : "sm:col-span-1"}`}>
                   <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-muted"><f.icon size={14} className="text-saffron" aria-hidden="true" />{f.label}</span>
                   <span className="font-semibold leading-snug">{f.value}</span>
                 </li>
