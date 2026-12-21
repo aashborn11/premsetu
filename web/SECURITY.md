@@ -115,6 +115,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 308: "active this week" stays within what you may see**
   - The activity helper answered for any profile id, including people who had blocked the asker and profiles not live yet. It now answers only for yourself or a live profile with no block between you (migration 20261231000006). Also fixed a database test that could not have failed (its change was rolled back before the check).
 
+- **Round 309: photo storage is server-only**
+  - Members could upload straight into their own folder of the Supabase photo bucket, skipping the server's checks (real image type, 5 MB limit, size limits, removing GPS and camera data), and point their profile at that file. Members now have no direct access to the bucket, and a profile's photo must be a server-named file in its own folder (migration 20261231000007). Database tests 79 pass, browser checks 55 pass (photo upload included).
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

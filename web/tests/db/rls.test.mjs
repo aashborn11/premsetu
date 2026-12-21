@@ -209,10 +209,24 @@ test('admin status changes: admins only, always logged; the log is append-only',
   });
 });
 
-test('photos: users write only inside their own folder', async () => {
+test('photos: members cannot write to photo storage at all (only the server, after its checks)', async () => {
   await as(c, ARJUN, async () => {
-    await c.query(`insert into storage.objects (bucket_id, name) values ('photos', $1)`, [`${ARJUN}/main.webp`]);
-    await fails(() => c.query(`insert into storage.objects (bucket_id, name) values ('photos', $1)`, [`${SNEHA}/main.webp`]), /row-level security/);
+    await fails(() => c.query(`insert into storage.objects (bucket_id, name) values ('photos', $1)`, [`${ARJUN}/main-1.webp`]), /row-level security/);
+  });
+  await as(c, ARJUN, async () => {
+    await fails(() => c.query(`insert into storage.objects (bucket_id, name) values ('photos', $1)`, [`${SNEHA}/main-1.webp`]), /row-level security/);
+  });
+});
+
+test('photos: a profile can only point at a server-named file in its own folder', async () => {
+  await as(c, ARJUN, async () => {
+    await fails(() => c.query(`update public.profiles set photo_path = $1 where id = $2`, [`${SNEHA}/main-1.webp`, ARJUN]), /check constraint/);
+  });
+  await as(c, ARJUN, async () => {
+    await fails(() => c.query(`update public.profiles set photo_path = $1 where id = $2`, [`${ARJUN}/evil.svg`, ARJUN]), /check constraint/);
+  });
+  await as(c, ARJUN, async () => {
+    await c.query(`update public.profiles set photo_path = $1 where id = $2`, [`${ARJUN}/main-123.webp`, ARJUN]);
   });
 });
 

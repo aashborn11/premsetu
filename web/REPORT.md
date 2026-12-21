@@ -2044,3 +2044,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - "Active today / this week" could be read for any profile id, even someone who had blocked you or a profile not live yet. Now only for yourself, or a live profile with no block between you (migration 20261231000006_active_days_scope.sql).
 - Fixed the round 302 test for PremSetu IDs: its change was rolled back before the check, so it could not fail. The try and the check now run together.
 - Database tests 78 pass, browser checks 55 pass.
+
+- Security: members could write files straight into their own folder of the Supabase photo bucket through the public API, skipping the server's checks (image type, 5 MB limit, size limits, GPS and camera data removed), then point their profile at that file.
+- Fix (migration 20261231000007_photo_storage_server_only.sql): no member access to the photo bucket at all; the server uses its own key. A profile's main photo path must be a server-named file (main-<number>.jpg/png/webp) in its own folder; extra photos already had this rule.
+- Database tests 79 pass (old storage test rewritten for the stricter rule), browser checks 55 pass.
