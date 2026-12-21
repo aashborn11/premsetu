@@ -14,7 +14,8 @@ import { myUpiClaim } from "@/lib/data";
 import { upiLink, upiNote } from "@/lib/upi";
 import { babaReady } from "@/lib/astro/baba";
 import { PLANS, PLAN_IDS, isLowerPlan, isProduct, pricePaise, type PlanId, type Product } from "@/lib/plans";
-import type { Key, T } from "@/lib/i18n-dict";
+import { pick as pickStrings, type Key, type T } from "@/lib/i18n-dict";
+import { UPI_KEYS } from "@/lib/i18n-keys";
 import QRCode from "qrcode";
 import { UpiForm } from "./upi-form";
 
@@ -124,7 +125,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
           </div>
           <div className="grid gap-2">
             <p className="flex gap-3"><span className="grid place-items-center size-7 shrink-0 rounded-full bg-action text-white text-sm font-bold" aria-hidden="true">2</span><span>{t("mem.upiStep2")}</span></p>
-            <UpiForm lang={lang} product={pick} />
+            <UpiForm strings={pickStrings(lang, UPI_KEYS)} product={pick} />
           </div>
         </>
       )}

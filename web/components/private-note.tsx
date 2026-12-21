@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { NotebookPen, ChevronDown } from "lucide-react";
-import { translator, type Lang, type Key } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { NOTE_KEYS } from "@/lib/i18n-keys";
 
 // A private note on a profile: a few tap tags and one short line, kept only on this device
 // (localStorage, one store per account). Nothing is sent to the server or the other person.
@@ -48,8 +49,8 @@ function useNote(viewer: string, id: string): Note | null {
 }
 
 /** On a profile: fold with tag chips and a one-line note. Saves as you tap or type. */
-export function PrivateNote({ viewer, id, lang }: { viewer: string; id: string; lang: Lang }) {
-  const t = translator(lang);
+export function PrivateNote({ viewer, id, s }: { viewer: string; id: string; s: Strings<(typeof NOTE_KEYS)[number]> }) {
+  const t = tr(s);
   const note = useNote(viewer, id);
   const n = note ?? { tags: [], text: "" };
   const count = n.tags.length + (n.text.trim() ? 1 : 0);
@@ -67,7 +68,7 @@ export function PrivateNote({ viewer, id, lang }: { viewer: string; id: string; 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("pn.title")}>
           {NOTE_TAGS.map((tag) => (
             <button key={tag} type="button" aria-pressed={n.tags.includes(tag)} onClick={() => toggle(tag)} className="chip chip-sm chip-check">
-              {t(`pn.${tag}` as Key)}
+              {t(`pn.${tag}` as (typeof NOTE_KEYS)[number])}
             </button>
           ))}
         </div>
@@ -80,22 +81,22 @@ export function PrivateNote({ viewer, id, lang }: { viewer: string; id: string; 
 }
 
 /** Under a saved card: the tags you gave this person, if any. */
-export function NoteTags({ viewer, id, lang }: { viewer: string; id: string; lang: Lang }) {
-  const t = translator(lang);
+export function NoteTags({ viewer, id, s }: { viewer: string; id: string; s: Strings<(typeof NOTE_KEYS)[number]> }) {
+  const t = tr(s);
   const note = useNote(viewer, id);
   if (!note || (!note.tags.length && !note.text.trim())) return null;
   return (
     <div className="flex flex-wrap items-center gap-1 px-3 pb-3 -mt-1 text-xs" data-pn={note.tags.join(" ")}>
       <NotebookPen size={13} className="text-rose" aria-label={t("pn.title")} />
-      {note.tags.map((tag) => <span key={tag} className="rounded-full bg-rose-soft text-rose-ink px-2 py-0.5 font-semibold">{t(`pn.${tag}` as Key)}</span>)}
+      {note.tags.map((tag) => <span key={tag} className="rounded-full bg-rose-soft text-rose-ink px-2 py-0.5 font-semibold">{t(`pn.${tag}` as (typeof NOTE_KEYS)[number])}</span>)}
       {note.text.trim() && <span className="w-full truncate text-muted">{note.text}</span>}
     </div>
   );
 }
 
 /** Above the shortlist: tap a tag to see only the people you gave it. Hidden until you tag someone. */
-export function NoteFilter({ viewer, ids, listId, lang }: { viewer: string; ids: string[]; listId: string; lang: Lang }) {
-  const t = translator(lang);
+export function NoteFilter({ viewer, ids, listId, s }: { viewer: string; ids: string[]; listId: string; s: Strings<(typeof NOTE_KEYS)[number]> }) {
+  const t = tr(s);
   const raw = useSyncExternalStore(subscribe, () => localStorage.getItem(key(viewer)) ?? "", () => "");
   const [pick, setPick] = useState<Tag | null>(null);
   const all = raw ? readAll(viewer) : {};
@@ -113,7 +114,7 @@ export function NoteFilter({ viewer, ids, listId, lang }: { viewer: string; ids:
       <button type="button" aria-pressed={!active} onClick={() => setPick(null)} className="chip chip-sm chip-check">{t("pn.all")}</button>
       {counts.map(([tag, n]) => (
         <button key={tag} type="button" aria-pressed={active === tag} onClick={() => setPick(active === tag ? null : tag)} className="chip chip-sm chip-check">
-          {t(`pn.${tag}` as Key)} <span className="tabular-nums text-muted">{n}</span>
+          {t(`pn.${tag}` as (typeof NOTE_KEYS)[number])} <span className="tabular-nums text-muted">{n}</span>
         </button>
       ))}
     </div>

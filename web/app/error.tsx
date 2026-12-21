@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { CloudOff } from "lucide-react";
 import { ArchFrame } from "@/components/arch-frame";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr } from "@/lib/i18n-client";
+import { ERROR_STRINGS } from "@/lib/i18n-error";
 
 const noop = () => () => {};
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   // The page language is on <html lang> (set from the lang cookie by the layout).
-  const lang = useSyncExternalStore(noop, () => (document.documentElement.lang.startsWith("hi") ? "hi" : "en"), () => "en") as Lang;
-  const t = translator(lang);
+  const lang = useSyncExternalStore(noop, () => (document.documentElement.lang.startsWith("hi") ? "hi" : "en"), () => "en") as "en" | "hi";
+  const t = tr<keyof (typeof ERROR_STRINGS)["en"]>(ERROR_STRINGS[lang]);
   return (
     <div className="bg-glow">
       <div className="container-narrow max-w-md py-20 md:py-28 grid gap-5 text-center justify-items-center">

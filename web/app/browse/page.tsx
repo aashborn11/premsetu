@@ -1,4 +1,5 @@
 import { pricePaise } from "@/lib/plans";
+import { HIDE_KEYS, VIEW_TOGGLE_KEYS } from "@/lib/i18n-keys";
 import { gunaScores } from "@/lib/astro/store";
 
 /** Every profile the filters allow, best Guna Milan first; profiles without birth details keep their usual order after them. */
@@ -26,7 +27,7 @@ import { LiveShowButton } from "@/components/live-show-button";
 import { ChevronDown, FileSearch, HeartHandshake, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getLang, getT } from "@/lib/i18n";
-import { heightText, optLabel, relLabel } from "@/lib/i18n-dict";
+import { pick, heightText, optLabel, relLabel } from "@/lib/i18n-dict";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -51,6 +52,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
   const [viewer, t] = await Promise.all([currentViewer(), getT()]);
   const lang = await getLang();
+  const hideS = pick(lang, HIDE_KEYS);
   // "Most gunas first" (members): every match's score is worked out on the server, then one page is shown in that order.
   const byGuna = viewer?.isMember && f.sort === "guna";
   const ranked = byGuna ? await rankByGuna(viewer, f) : null;
@@ -342,10 +344,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {total > 0 && cards.length > 0 && (
         <div className="-mt-2 flex items-center justify-between gap-3">
           <div role="status"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
-          <ViewToggle listId="browse-list" lang={lang} />
+          <ViewToggle listId="browse-list" s={pick(lang, VIEW_TOGGLE_KEYS)} />
         </div>
       )}
-      {viewer?.seeking && cards.length > 0 && <HiddenBar viewer={viewer.id} ids={cards.map((c) => c.id)} listId="browse-list" lang={lang} />}
+      {viewer?.seeking && cards.length > 0 && <HiddenBar viewer={viewer.id} ids={cards.map((c) => c.id)} listId="browse-list" s={hideS} />}
       {total === 0 && f.page > 1 && (
         <div className="card px-6" role="status">
           <EmptyState icon={FileSearch} title={t("empty.pageTitle")}
@@ -382,7 +384,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         <ul id="browse-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((c) => (
             <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} guna={gunas.get(c.id)}
-              after={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} lang={lang} /> : undefined} />
+              after={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} s={hideS} /> : undefined} />
           ))}
         </ul>
       )}

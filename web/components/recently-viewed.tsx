@@ -4,7 +4,8 @@ import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { History, X } from "lucide-react";
 import { initialsOf, toneVars } from "@/components/portrait";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { RECENT_KEYS } from "@/lib/i18n-keys";
 
 // Profiles a signed-in person opened lately, kept only on their own device (localStorage),
 // one list per account so two people on one phone don't see each other's.
@@ -43,8 +44,8 @@ const subscribe = (cb: () => void) => {
 };
 
 /** A row of the last few profiles opened, with a way to clear it. Hidden when empty. */
-export function RecentlyViewed({ viewer, lang }: { viewer: string; lang: Lang }) {
-  const t = translator(lang);
+export function RecentlyViewed({ viewer, s }: { viewer: string; s: Strings<(typeof RECENT_KEYS)[number]> }) {
+  const t = tr(s);
   const raw = useSyncExternalStore(subscribe, () => localStorage.getItem(key(viewer)) ?? "", () => "");
   if (!raw) return null;
   const list = read(viewer);

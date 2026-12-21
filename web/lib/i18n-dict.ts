@@ -2688,6 +2688,12 @@ export function translator(lang: Lang): T {
   };
 }
 
+/** Just the strings a client component needs, in one language (see lib/i18n-client.ts). */
+export function pick<K extends Key>(lang: Lang, keys: readonly K[]): Record<K, string> {
+  const d = DICTS[lang];
+  return Object.fromEntries(keys.map((k) => [k, d[k] ?? en[k]])) as Record<K, string>;
+}
+
 /** Label for a stored option value (marital status, diet, family, manglik). */
 export function optLabel(t: T, value: string | null | undefined): string | null {
   return value ? t(`opt.${value}` as Key) : null;

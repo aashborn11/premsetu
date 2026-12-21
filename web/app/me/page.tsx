@@ -1,4 +1,5 @@
 import { gunaScores, myBirth } from "@/lib/astro/store";
+import { RECENT_KEYS } from "@/lib/i18n-keys";
 import { refText } from "@/lib/ref";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
@@ -19,7 +20,7 @@ import { MeTabs } from "@/components/me-tabs";
 import { Bell, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
-import { listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
+import { pick, listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
 import { Toran, Diya } from "@/components/festive";
@@ -537,7 +538,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
           )}
 
-          <RecentlyViewed viewer={v.id} lang={lang as Lang} />
+          <RecentlyViewed viewer={v.id} s={pick(lang as Lang, RECENT_KEYS)} />
         </div>
 
         <aside className="grid gap-4 lg:col-start-2">

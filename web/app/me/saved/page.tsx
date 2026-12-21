@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOTE_KEYS } from "@/lib/i18n-keys";
 import Link from "next/link";
 import { z } from "zod";
 import { browse, compareProfiles, getMyProfile, getPrefs, myShortlist, suggestions, type Card, type Profile } from "@/lib/data";
@@ -7,7 +8,7 @@ import { gunaScores } from "@/lib/astro/store";
 import { ProfileCard } from "@/components/profile-card";
 import { getLang, getT } from "@/lib/i18n";
 import { NoteFilter, NoteTags } from "@/components/private-note";
-import { heightText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
+import { pick, heightText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
 import { placeText } from "@/lib/fields";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
@@ -55,6 +56,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   const [cards, sp] = await Promise.all([myShortlist(v.id), searchParams]);
   const t = await getT();
   const lang = await getLang();
+  const noteS = pick(lang, NOTE_KEYS);
   // Empty shortlist: offer a few suggested people to start with instead of a dead end.
   let ideas: Awaited<ReturnType<typeof suggestions>> = [];
   // A short list gets a few more to consider underneath, so the page never ends in a dead end.
@@ -187,12 +189,12 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      {cards.length > 0 && <NoteFilter viewer={v.id} ids={cards.map((c) => c.id)} listId="saved-list" lang={lang} />}
+      {cards.length > 0 && <NoteFilter viewer={v.id} ids={cards.map((c) => c.id)} listId="saved-list" s={noteS} />}
       {cards.length > 0 && (
         <ul id="saved-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {cards.map((c) => (
             <ProfileCard key={c.id} card={c} isMember={v.isMember} saved guna={gunas.get(c.id)} after={<>
-              <NoteTags viewer={v.id} id={c.id} lang={lang} />
+              <NoteTags viewer={v.id} id={c.id} s={noteS} />
               {/* The shortlist is where people decide: members can send interest from here, no need to reopen each profile. */}
               {v.isMember && !c.rel && (
                 <form action={sendInterestAction} className="px-3 pb-3 sm:px-4">

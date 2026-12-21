@@ -1,4 +1,5 @@
 import { pricePaise } from "@/lib/plans";
+import { NOTE_KEYS, WA_OPENER_KEYS } from "@/lib/i18n-keys";
 import { PhotoMark } from "@/components/photo-mark";
 import { markText } from "@/lib/watermark";
 import { refText } from "@/lib/ref";
@@ -16,7 +17,7 @@ import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
 import { PrivateNote } from "@/components/private-note";
-import { heightText, incomeText, managedText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
+import { pick, heightText, incomeText, managedText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
@@ -282,7 +283,7 @@ export default async function ProfilePage({ params, searchParams }: {
             {phone && (
               <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-start">
                 <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark btn-wrap"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
-                <WaOpener phone={phone} name={first!} lang={await getLang()} dark linkClass="btn btn-lg border-white/50 text-white hover:bg-white/10" />
+                <WaOpener phone={phone} name={first!} s={pick(await getLang(), WA_OPENER_KEYS)} dark linkClass="btn btn-lg border-white/50 text-white hover:bg-white/10" />
               </div>
             )}
             <p className="text-sm text-white/85 flex gap-1.5 items-start">
@@ -515,7 +516,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 {phone ? (
                   <>
                   <a href={`tel:${phone}`} className="btn btn-primary btn-lg"><Phone size={18} aria-hidden="true" /> {phoneLabel(phone)}</a>
-                  <WaOpener phone={phone} name={first!} lang={await getLang()} linkClass="btn btn-secondary btn-lg" />
+                  <WaOpener phone={phone} name={first!} s={pick(await getLang(), WA_OPENER_KEYS)} linkClass="btn btn-secondary btn-lg" />
                   <p className="text-sm text-muted flex gap-1.5 items-start">
                     <ShieldCheck size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
                     <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
@@ -575,7 +576,7 @@ export default async function ProfilePage({ params, searchParams }: {
               <ShareButton path={`/p/${p.id}`} label={t("share.btn")} text={t("share.text", { name: first!, id: refText(p.ref) })} copied={t("share.copied")} wa={t("share.wa")} className="btn btn-secondary w-full" />
             </div>
           )}
-          {viewer && !own && viewer.seeking === p.gender && <PrivateNote viewer={viewer.id} id={p.id} lang={await getLang()} />}
+          {viewer && !own && viewer.seeking === p.gender && <PrivateNote viewer={viewer.id} id={p.id} s={pick(await getLang(), NOTE_KEYS)} />}
           <ProfileSafety id={p.id} first={first!} />
         </aside>
       )}

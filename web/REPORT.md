@@ -2109,3 +2109,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Visitors: rights only on the public cards view. No one can TRUNCATE (it skips row security), add triggers or foreign keys.
 - Members can no longer write the admin list, audit log or payments directly (the server does).
 - 4 older tests now expect the stricter "permission denied". DB tests 93/93, e2e 55/55.
+
+- The full English and Hindi dictionary (about 170 KB of script, 46 KB compressed) was sent to every page because the language switch and a few small parts used it in the browser.
+- Those parts now get only their few strings from the server (lib/i18n-keys.ts, lib/i18n-client.ts). The error page keeps its own five lines, checked against the dictionary by a unit test.
+- Home, browse and membership now load about 490 KB of script instead of about 660 KB. Forms that need many strings (register, edit profile, preferences, kundali, Guna Milan) still load the dictionary on their own pages only.
+- Unit 64, e2e 55, hydration check clean on 8 pages, Hindi check clean.

@@ -1,0 +1,12 @@
+// Which strings each client component needs. Kept apart from the components so server pages can pick
+// them (a "use client" file's exports are not plain values on the server). Type-only import: no dictionary.
+import type { Key } from "./i18n-dict";
+
+export const LANG_SWITCH_KEYS = ["nav.switch", "nav.switchLabel"] as const satisfies readonly Key[];
+export const VIEW_TOGGLE_KEYS = ["vw.prev", "vw.next", "vw.label", "vw.grid", "vw.one"] as const satisfies readonly Key[];
+export const WA_OPENER_KEYS = ["wa.hello", "wa.family", "wa.call", "wa.label", "wo.label", "wo.hello", "wo.family", "wo.call"] as const satisfies readonly Key[];
+export const NOTE_KEYS = ["pn.title", "pn.hint", "pn.text", "pn.filter", "pn.all", "pn.family", "pn.ask", "pn.call", "pn.maybe"] as const satisfies readonly Key[];
+export const RECENT_KEYS = ["me.recent", "me.recentClear"] as const satisfies readonly Key[];
+export const REPORT_KEYS = ["p.report", "p.reportWhat", "p.reportPh", "common.sending", "p.reportSend"] as const satisfies readonly Key[];
+export const UPI_KEYS = ["mem.utr", "mem.utrHint", "common.sending", "mem.utrSend"] as const satisfies readonly Key[];
+export const HIDE_KEYS = ["hd.notNow", "hd.label", "hd.done", "hd.undo", "hd.back", "hd.count1", "hd.countN", "hd.show", "hd.hideAgain", "hd.reset"] as const satisfies readonly Key[];

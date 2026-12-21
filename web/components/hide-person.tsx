@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Eye, EyeOff, RotateCcw } from "lucide-react";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { HIDE_KEYS } from "@/lib/i18n-keys";
 import { toast } from "./toaster";
 
 // "Not now": take someone out of your Browse list on this device, with Undo. Nothing is sent and the
@@ -25,8 +26,8 @@ const subscribe = (cb: () => void) => {
 const useHidden = (viewer: string) =>
   useSyncExternalStore(subscribe, () => { try { return localStorage.getItem(key(viewer)) ?? "[]"; } catch { return "[]"; } }, () => "[]");
 
-export function HideButton({ viewer, id, name, lang }: { viewer: string; id: string; name: string; lang: Lang }) {
-  const t = translator(lang);
+export function HideButton({ viewer, id, name, s }: { viewer: string; id: string; name: string; s: Strings<(typeof HIDE_KEYS)[number]> }) {
+  const t = tr(s);
   const raw = useHidden(viewer);
   const gone = raw.includes(`"${id}"`);
   const ref = useRef<HTMLDivElement>(null);
@@ -57,8 +58,8 @@ export function HideButton({ viewer, id, name, lang }: { viewer: string; id: str
 }
 
 /** "3 set aside · Show" above the list; shows nothing while nobody in this list is hidden. */
-export function HiddenBar({ viewer, ids, listId, lang }: { viewer: string; ids: string[]; listId: string; lang: Lang }) {
-  const t = translator(lang);
+export function HiddenBar({ viewer, ids, listId, s }: { viewer: string; ids: string[]; listId: string; s: Strings<(typeof HIDE_KEYS)[number]> }) {
+  const t = tr(s);
   const raw = useHidden(viewer);
   const n = ids.filter((id) => raw.includes(`"${id}"`)).length;
   const showing = useSyncExternalStore(subscribe, () => document.getElementById(listId)?.dataset.showgone === "1", () => false);

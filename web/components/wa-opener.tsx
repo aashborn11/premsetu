@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { WA_OPENER_KEYS } from "@/lib/i18n-keys";
 import { whatsappLink } from "@/lib/fields";
 
 // WhatsApp with a choice of first message: tap Hello, Families or A call and the chat opens with that
@@ -10,10 +11,10 @@ import { whatsappLink } from "@/lib/fields";
 const KINDS = ["hello", "family", "call"] as const;
 type Kind = (typeof KINDS)[number];
 
-export function WaOpener({ phone, name, lang, linkClass, size = 18, dark = false }: {
-  phone: string; name: string; lang: Lang; linkClass: string; size?: number; dark?: boolean;
+export function WaOpener({ phone, name, s, linkClass, size = 18, dark = false }: {
+  phone: string; name: string; s: Strings<(typeof WA_OPENER_KEYS)[number]>; linkClass: string; size?: number; dark?: boolean;
 }) {
-  const t = translator(lang);
+  const t = tr(s);
   const [kind, setKind] = useState<Kind>("hello");
   const chip = (on: boolean) => dark
     ? `rounded-full px-3 py-1 text-sm font-semibold border ${on ? "bg-white text-[#6f1f2e] border-white" : "border-white/50 text-white hover:bg-white/10"}`

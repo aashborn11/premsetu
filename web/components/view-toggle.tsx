@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, LayoutGrid, RectangleVertical } from "lucide-react";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { VIEW_TOGGLE_KEYS } from "@/lib/i18n-keys";
 
 // Grid of cards, or one big card at a time (swipe on phones, arrows on computers).
 // Only changes how the same list is laid out (data-view on the list); remembered on this device.
@@ -24,8 +25,8 @@ function move(el: HTMLElement, dir: 1 | -1) {
   if (li) el.scrollBy({ left: dir * (li.getBoundingClientRect().width + 16), behavior: "smooth" });
 }
 
-export function ViewToggle({ listId, lang }: { listId: string; lang: Lang }) {
-  const t = translator(lang);
+export function ViewToggle({ listId, s }: { listId: string; s: Strings<(typeof VIEW_TOGGLE_KEYS)[number]> }) {
+  const t = tr(s);
   const view: View = useSyncExternalStore(subscribe, () => (safeGet() === "one" ? "one" : "grid"), () => "grid");
   const [pos, setPos] = useState({ i: 0, n: 0 });
   useEffect(() => {

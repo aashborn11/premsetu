@@ -11,7 +11,8 @@ import { cookies } from "next/headers";
 import { currentViewer } from "@/lib/session";
 import { pendingReceivedCount } from "@/lib/data";
 import { getLang } from "@/lib/i18n";
-import { translator } from "@/lib/i18n-dict";
+import { pick, translator } from "@/lib/i18n-dict";
+import { LANG_SWITCH_KEYS } from "@/lib/i18n-keys";
 import { logoutAction } from "@/app/actions";
 
 // Server-rendered header. The compact menu (phones and tablets, below 1024px) is a plain <details>, so it works without JavaScript.
@@ -19,6 +20,7 @@ export async function SiteHeader() {
   const [v, lang, jar] = await Promise.all([currentViewer(), getLang(), cookies()]);
   const bigText = jar.get("ts")?.value === "lg";
   const t = translator(lang);
+  const langS = pick(lang, LANG_SWITCH_KEYS);
   const waiting = v?.hasProfile ? await pendingReceivedCount(v.id) : 0;
   const links = (
     <>
@@ -64,7 +66,7 @@ export async function SiteHeader() {
   );
   const switcher = (
     <Suspense fallback={null}>
-      <LangSwitch lang={lang} />
+      <LangSwitch lang={lang} s={langS} />
     </Suspense>
   );
   // Activity: everything that happened with your interests. A dot when someone is waiting for your answer.
@@ -95,7 +97,7 @@ export async function SiteHeader() {
         <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{bell}{account}</div>
         <div className="ml-auto flex items-center gap-0.5 lg:hidden">
           <Suspense fallback={null}>
-            <LangSwitch lang={lang} className="btn btn-quiet px-2!" />
+            <LangSwitch lang={lang} s={langS} className="btn btn-quiet px-2!" />
           </Suspense>
           {bell}
           <MenuCloser />

@@ -3,10 +3,11 @@
 import { useActionState } from "react";
 import { claimUpiAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { UPI_KEYS } from "@/lib/i18n-keys";
 
-export function UpiForm({ lang, product }: { lang: Lang; product: string }) {
-  const t = translator(lang);
+export function UpiForm({ strings, product }: { strings: Strings<(typeof UPI_KEYS)[number]>; product: string }) {
+  const t = tr(strings);
   const [s, action] = useActionState<FormState, FormData>(claimUpiAction, {});
   if (s.ok) return <p className="notice notice-ok" role="status">{s.message}</p>;
   return (
