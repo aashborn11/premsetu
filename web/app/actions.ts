@@ -20,6 +20,7 @@ import {
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
+import { clientIp, takeRate } from "@/lib/rate";
 import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
@@ -54,6 +55,7 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
   const parsed = registerSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
   const d = parsed.data;
+  if (!(await takeRate("signupIp", await clientIp()))) return out({ errors: { form: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const res = await signUp(d.email, d.password);
   if (!res.ok) return out({ errors: { email: res.error }, values: values(fd) });
   await createProfile(res.userId, d);
@@ -66,6 +68,8 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = loginSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
+  // Many emails tried from one network (password spraying) is stopped here; one email is locked in signIn.
+  if (!(await takeRate("loginIp", await clientIp()))) return out({ errors: { form: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const res = await signIn(parsed.data.email, parsed.data.password);
   if (!res.ok) return out({ errors: { form: res.error }, values: values(fd) });
   redirect(safeNext(fd.get("next"), "/me"));
@@ -76,6 +80,7 @@ const emailOnly = z.object({ email: z.string().trim().toLowerCase().email("Enter
 export async function forgotPasswordAction(_: FormState, fd: FormData): Promise<FormState> {
   const parsed = emailOnly.safeParse({ email: fd.get("email") });
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
+  if (!(await takeRate("forgotIp", await clientIp()))) return out({ errors: { email: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const res = await requestPasswordReset(parsed.data.email, async (to, link) => {
     await sendMail(buildResetMail(to, link)).catch((e) => console.error("reset mail failed", e));
   });
@@ -380,6 +385,7 @@ export async function reportAction(_: FormState, fd: FormData): Promise<FormStat
   const parsed = reportSchema.safeParse({ reason: fd.get("reason") });
   if (!id.success) return out({ errors: { reason: "Something went wrong. Reload the page." } });
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error) });
+  if (!(await takeRate("report", v.id))) return out({ errors: { reason: "You have reached today's limit. Please try again tomorrow." } });
   await reportProfile(v.id, id.data, parsed.data.reason);
   return out({ ok: true, message: "Thank you. Our team will look at this profile within one working day." });
 }
@@ -402,6 +408,7 @@ export async function claimUpiAction(_: FormState, fd: FormData): Promise<FormSt
   if (!v) redirect("/login?next=/membership");
   if (!env().UPI_ID) return out({ errors: { utr: "Something went wrong. Reload the page." } });
   if (v.isMember) return out({ errors: { utr: "You are already a member." } });
+  if (!(await takeRate("upiClaim", v.id))) return out({ errors: { utr: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const utr = cleanUtr(String(fd.get("utr") ?? ""));
   if (!utr) return out({ errors: { utr: "The UTR is the 12-digit number in your UPI app (UTR or UPI Ref No.)." }, values: values(fd) });
   const amount = env().MEMBERSHIP_PRICE_PAISE;

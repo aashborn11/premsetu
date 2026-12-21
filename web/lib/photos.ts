@@ -1,4 +1,5 @@
 import "server-only";
+import { stripMeta } from "./strip-meta";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { env, isDemo, writableDir } from "./env";
@@ -32,6 +33,8 @@ export async function savePhoto(uid: string, buf: Buffer, kind_: "main" | "extra
   if (buf.length > MAX_PHOTO_BYTES) return { error: "That photo is over 5 MB. Choose a smaller one." };
   const kind = sniffImage(buf);
   if (!kind) return { error: "Use a JPG, PNG or WebP photo." };
+  // Hidden camera data (EXIF, GPS location, XMP) never reaches storage.
+  buf = stripMeta(buf);
   const path = `${uid}/${kind_}-${Date.now()}.${kind.ext}`;
   if (env().PREMSETU_MODE === "supabase") {
     const { error } = await (await storage()).upload(path, buf, { contentType: kind.type, upsert: false });

@@ -1,0 +1,32 @@
+# PremSetu security report
+
+Plain notes on how the site is protected, what was tested, and what is still open. Updated each round.
+
+## How it is protected (already in place before Dec 21)
+- **Database rules decide access** (Postgres row-level security). Visitors see only public cards of approved profiles; full profiles only for members; phone numbers only between matched people; photos only through `/api/photo/<id>`, which asks the database first.
+- **Every server action** validates input with Zod and takes the user id from the session, never from the form.
+- **Passwords**: scrypt hashes (local mode) or Supabase Auth. Login locked for one email after 5 wrong passwords in 15 minutes.
+- **Sessions**: signed, httpOnly, SameSite=Lax, Secure cookies; changing the password signs out other browsers.
+- **Headers**: Content-Security-Policy (no third-party scripts, no framing), HSTS, nosniff, strict referrer, camera/mic/location off.
+- **Uploads**: 5 MB cap, file type checked by its bytes (JPG/PNG/WebP), stored only in the owner's folder.
+- **Redirects**: `?next=` and the language switch only go to paths on this site.
+
+## Tests run on Dec 21
+| Check | Result |
+|---|---|
+| `npm audit` (production packages) | 0 known vulnerabilities |
+| Database rule tests (62, real Postgres, each role) | all pass |
+| Unit tests | all pass |
+| Search for raw HTML injection (`dangerouslySetInnerHTML`) | none |
+
+## Fixed on Dec 21
+- **Round 222**
+  - Rate limits by network address: sign-up (5 an hour), login attempts (30 per 15 minutes, stops trying many emails from one place), password-reset requests (5 per 15 minutes). By account: reports (10 a day), UPI payment claims (5 an hour). Stored as hashes only; tested.
+  - Photo uploads lose hidden camera data (EXIF, GPS location, XMP, comments) before they are stored. A photo taken at home no longer carries the home's location. Tested for JPG, PNG and WebP.
+  - Extra headers: X-Frame-Options DENY, Cross-Origin-Opener-Policy same-origin, upgrade-insecure-requests.
+  - The database tests can now run on Linux as root (CI), so they were run here.
+
+## Still open (needs the owner or a later round)
+- The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
+- `script-src 'unsafe-inline'` stays in the CSP because Next.js needs inline scripts; a nonce-based CSP is possible later.
+- Sign-up says when an email already has an account (helps people, but tells others that email is registered).

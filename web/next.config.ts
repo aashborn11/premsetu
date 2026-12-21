@@ -20,6 +20,7 @@ const csp = [
   `frame-src ${cashfree ? "https://*.cashfree.com" : "'none'"}`,
   "frame-ancestors 'none'",
   "form-action 'self'",
+  "upgrade-insecure-requests",
   "base-uri 'self'",
   "object-src 'none'",
 ].join("; ");
@@ -39,6 +40,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },

@@ -85,6 +85,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
 
   return (
     <form key={formKey} action={action} className="grid gap-5" noValidate onChange={readLive}>
+      {s.errors?.form && <p className="notice notice-bad" role="alert">{s.errors.form}</p>}
       <noscript><style>{"[data-step]{display:grid!important}[data-step-nav]{display:none!important}[data-step-label]{display:block!important}"}</style></noscript>
       <div ref={top} className="grid gap-2 scroll-mt-24" data-step-nav="">
         <div className="flex items-center justify-between text-sm">

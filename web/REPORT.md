@@ -1805,3 +1805,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 ## Round 221: browse with no results
 - When no one matches, the button now says "Clear filters and see 5" with a few faces of who is waiting, instead of "Clear all filters (5)", which read like five filters.
+
+## Round 222: security, part 1
+- Rate limits for sign-up, login (by network), password-reset requests, reports and UPI claims.
+- Uploaded photos lose EXIF/GPS/XMP data before storage.
+- More security headers. New SECURITY.md with what was tested and what is open.

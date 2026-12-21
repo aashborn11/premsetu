@@ -4,7 +4,7 @@
 // what actually protects each table. Adapted from BeyondWay's scripts/lib/localdb.mjs.
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
-import { readdir, readFile, mkdtemp, rm } from 'node:fs/promises';
+import { readdir, readFile, mkdtemp, rm, chmod } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:net';
@@ -28,8 +28,12 @@ const PG_CTL = join(root, 'node_modules', '@embedded-postgres', 'windows-x64', '
 export async function startDb({ seed = false } = {}) {
   const port = await freePort();
   const dir = await mkdtemp(join(tmpdir(), 'ps-pg-'));
+  // Run as root (CI containers), embedded Postgres drops to its own user, which must reach this folder.
+  const root0 = process.getuid?.() === 0;
+  if (root0) await chmod(dir, 0o777);
+  const dataDir = root0 ? join(dir, 'data') : dir;
   const server = new EmbeddedPostgres({
-    databaseDir: dir, user: 'postgres', password: 'pw', port, persistent: false,
+    databaseDir: dataDir, user: 'postgres', password: 'pw', port, persistent: false,
     initdbFlags: ['--encoding=UTF8', '--locale=C'], onLog: () => {}, onError: () => {},
   });
   await server.initialise();
@@ -51,7 +55,7 @@ export async function startDb({ seed = false } = {}) {
     async stop() {
       await client.end();
       // pg_ctl first: embedded-postgres' own stop() can hang on Windows.
-      try { execFileSync(PG_CTL, ['stop', '-m', 'immediate', '-D', dir], { stdio: 'ignore', timeout: 20000 }); } catch { /* already stopped */ }
+      try { execFileSync(PG_CTL, ['stop', '-m', 'immediate', '-D', dataDir], { stdio: 'ignore', timeout: 20000 }); } catch { /* already stopped */ }
       await Promise.race([server.stop().catch(() => {}), new Promise((r) => setTimeout(r, 3000).unref())]);
       await rm(dir, { recursive: true, force: true }).catch(() => {});
     },
