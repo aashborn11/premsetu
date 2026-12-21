@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { FORGOT_KEYS } from "@/lib/i18n-keys";
 import Link from "next/link";
 import { getLang, getT } from "@/lib/i18n";
-import { translator } from "@/lib/i18n-dict";
+import { pick, translator } from "@/lib/i18n-dict";
 import { AuthShell } from "@/components/auth-shell";
 import { ForgotForm } from "./forgot-form";
 
@@ -20,7 +21,7 @@ export default async function ForgotPage() {
         <h1 className="text-4xl font-semibold">{t("fp.title")}</h1>
         <p className="text-muted">{t("fp.lead")}</p>
       </div>
-      <div className="card p-5 md:p-7"><ForgotForm lang={lang} /></div>
+      <div className="card p-5 md:p-7"><ForgotForm strings={pick(lang, FORGOT_KEYS)} /></div>
     </AuthShell>
   );
 }

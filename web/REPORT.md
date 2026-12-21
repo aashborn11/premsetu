@@ -2114,3 +2114,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Those parts now get only their few strings from the server (lib/i18n-keys.ts, lib/i18n-client.ts). The error page keeps its own five lines, checked against the dictionary by a unit test.
 - Home, browse and membership now load about 490 KB of script instead of about 660 KB. Forms that need many strings (register, edit profile, preferences, kundali, Guna Milan) still load the dictionary on their own pages only.
 - Unit 64, e2e 55, hydration check clean on 8 pages, Hindi check clean.
+
+- Sign-up, login, forgot and reset password, and the free Guna Milan calculator now get only their own strings from the server instead of the whole two-language dictionary.
+- Sign-up page script: about 680 KB down to about 510 KB; Guna Milan and login about 500 KB.
+- Checked: sign-up and payment flow, Guna Milan result in English and Hindi, Hindi sweep clean, e2e 55.

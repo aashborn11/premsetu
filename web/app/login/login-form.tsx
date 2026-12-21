@@ -5,10 +5,11 @@ import Link from "next/link";
 import { loginAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { LOGIN_KEYS } from "@/lib/i18n-keys";
 
-export function LoginForm({ next, lang }: { next: string; lang: Lang }) {
-  const t = translator(lang);
+export function LoginForm({ next, strings }: { next: string; strings: Strings<(typeof LOGIN_KEYS)[number]> }) {
+  const t = tr(strings);
   const [s, action] = useActionState<FormState, FormData>(loginAction, {});
   const v = s.values ?? {};
   return (
@@ -25,7 +26,7 @@ export function LoginForm({ next, lang }: { next: string; lang: Lang }) {
           <label htmlFor="password">{t("login.password")}</label>
           <Link href="/forgot" className="text-sm font-semibold">{t("fp.link")}</Link>
         </div>
-        <PasswordField lang={lang} autoComplete="current-password" invalid={!!s.errors?.password} />
+        <PasswordField s={strings} autoComplete="current-password" invalid={!!s.errors?.password} />
         {s.errors?.password && <p className="error">{s.errors.password}</p>}
       </div>
       <SubmitButton className="btn btn-primary btn-lg w-full" pending={t("login.pending")}>{t("login.submit")}</SubmitButton>

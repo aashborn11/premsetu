@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { ChevronDown, TriangleAlert } from "lucide-react";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { GUNA_CALC_KEYS } from "@/lib/i18n-keys";
+import type { Lang } from "@/lib/i18n-dict";
 import { ShareButton } from "@/components/share-button";
 import { siderealMoon } from "@/lib/astro/moon";
 import { gunaMilan } from "@/lib/astro/koota";
@@ -13,8 +15,8 @@ type Person = { date: string; time: string };
 const valid = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(d.slice(0, 4)) >= 1940 && Number(d.slice(0, 4)) <= new Date().getFullYear();
 
 /** Two birth dates in, the 36-point Guna Milan out, worked out on the phone itself. Nothing is sent or saved. */
-export function GunaCalc({ lang }: { lang: Lang }) {
-  const t = translator(lang);
+export function GunaCalc({ lang, strings }: { lang: Lang; strings: Strings<(typeof GUNA_CALC_KEYS)[number]> }) {
+  const t = tr(strings);
   const [bride, setBride] = useState<Person>({ date: "", time: "" });
   const [groom, setGroom] = useState<Person>({ date: "", time: "" });
   const r = useMemo(() => {

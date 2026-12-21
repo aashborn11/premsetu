@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { RESET_KEYS } from "@/lib/i18n-keys";
 import Link from "next/link";
 import { getLang, getT } from "@/lib/i18n";
-import { translator } from "@/lib/i18n-dict";
+import { pick, translator } from "@/lib/i18n-dict";
 import { resetAllowed } from "@/lib/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { ResetForm } from "./reset-form";
@@ -24,7 +25,7 @@ export default async function ResetPage({ searchParams }: { searchParams: Promis
         <p className="text-muted">{ok ? t("rp.lead") : t("rp.expired")}</p>
       </div>
       <div className="card p-5 md:p-7">
-        {ok ? <ResetForm lang={lang} token={token} /> : <Link href="/forgot" className="btn btn-primary btn-lg w-full">{t("rp.again")}</Link>}
+        {ok ? <ResetForm strings={pick(lang, RESET_KEYS)} token={token} /> : <Link href="/forgot" className="btn btn-primary btn-lg w-full">{t("rp.again")}</Link>}
       </div>
     </AuthShell>
   );

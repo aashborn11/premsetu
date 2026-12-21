@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { LOGIN_KEYS } from "@/lib/i18n-keys";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentViewer } from "@/lib/session";
 import { LoginForm } from "./login-form";
 import { getLang, getT } from "@/lib/i18n";
-import { translator } from "@/lib/i18n-dict";
+import { pick, translator } from "@/lib/i18n-dict";
 import { isDemo } from "@/lib/env";
 import { DemoAccounts } from "./demo-accounts";
 import { AuthShell } from "@/components/auth-shell";
@@ -50,7 +51,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p className="flex items-center gap-3 text-muted text-sm before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t("demo.or")}</p>
       )}
       <div className="card p-5 md:p-7">
-        <LoginForm next={safe} lang={lang} />
+        <LoginForm next={safe} strings={pick(lang, LOGIN_KEYS)} />
       </div>
     </AuthShell>
   );

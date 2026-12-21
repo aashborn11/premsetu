@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { Check, Eye, EyeOff } from "lucide-react";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { PASSWORD_KEYS } from "@/lib/i18n-keys";
 import { isCommonPassword } from "@/lib/common-password";
 
 /** Password input with a show/hide button and (sign-up) a live checklist of the rules. */
-export function PasswordField({ lang, autoComplete, rules = false, invalid, describedBy, id = "password", name = "password" }: {
-  lang: Lang;
+export function PasswordField({ s, autoComplete, rules = false, invalid, describedBy, id = "password", name = "password" }: {
+  s: Strings<(typeof PASSWORD_KEYS)[number]>;
   /** Defaults to "password"; set both for a second password box on the same form. */
   id?: string;
   name?: string;
@@ -16,7 +17,7 @@ export function PasswordField({ lang, autoComplete, rules = false, invalid, desc
   invalid?: boolean;
   describedBy?: string;
 }) {
-  const t = translator(lang);
+  const t = tr(s);
   const [show, setShow] = useState(false);
   const [value, setValue] = useState("");
   const checks = [

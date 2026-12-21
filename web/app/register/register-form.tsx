@@ -9,7 +9,11 @@ import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
 import { useFormKey } from "@/components/use-form-key";
 import { ageOn, MANAGED_BY, MIN_AGE, MONTHS } from "@/lib/fields";
-import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+import type { Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { REGISTER_KEYS } from "@/lib/i18n-keys";
+
+type RK = (typeof REGISTER_KEYS)[number];
 
 const thisYear = new Date().getFullYear();
 const YEARS = Array.from({ length: thisYear - 18 - 1940 + 1 }, (_, i) => thisYear - 18 - i);
@@ -22,8 +26,8 @@ function Err({ s, k }: { s: FormState; k: string }) {
   return m ? <p id={`${k}-err`} className="error">{m}</p> : null;
 }
 
-export function RegisterForm({ lang }: { lang: Lang }) {
-  const t = translator(lang);
+export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<RK> }) {
+  const t = tr(strings);
   const [s, action] = useActionState<FormState, FormData>(registerAction, {});
   const formKey = useFormKey(s);
   const v = s.values ?? {};
@@ -55,14 +59,14 @@ export function RegisterForm({ lang }: { lang: Lang }) {
   // Live checks on step 1, read from the form itself so a server reply (which remounts the form) can't leave them stale:
   // the name label follows who is filling it in, and the date of birth shows the age at once, or says straight away
   // that it is under the legal age, instead of after the person has filled in step 2.
-  const [live, setLive] = useState<{ self: boolean; age: number | null; bad: Key | null }>({ self: (v.managedBy ?? "self") === "self", age: null, bad: null });
+  const [live, setLive] = useState<{ self: boolean; age: number | null; bad: RK | null }>({ self: (v.managedBy ?? "self") === "self", age: null, bad: null });
   const readLive = (e: React.FormEvent<HTMLFormElement>) => {
     const f = e.currentTarget.elements;
     const val = (n: string) => (f.namedItem(n) as HTMLInputElement | RadioNodeList | null)?.value ?? "";
     const self = (val("managedBy") || "self") === "self";
     const [d, m, y] = [Number(val("dobDay")), Number(val("dobMonth")), Number(val("dobYear"))];
     let age: number | null = null;
-    let bad: Key | null = null;
+    let bad: RK | null = null;
     if (d && m && y) {
       const date = new Date(Date.UTC(y, m - 1, d));
       if (date.getUTCDate() !== d) bad = "err.date";
@@ -133,7 +137,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
           {MANAGED_BY.map((m) => (
             <label key={m.value} className="chip chip-sm">
               <input type="radio" name="managedBy" value={m.value} defaultChecked={(v.managedBy ?? "self") === m.value} />
-              {t(`mb.${m.value}`)}
+              {t(`mb.${m.value}` as RK)}
             </label>
           ))}
         </div>
@@ -157,7 +161,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
           </select>
           <select name="dobMonth" aria-label={t("reg.month")} className="input" defaultValue={v.dobMonth ?? ""} required>
             <option value="" disabled>{t("reg.month")}</option>
-            {MONTHS.map((m, i) => <option key={m} value={i + 1}>{t(`month.${i + 1}` as Key)}</option>)}
+            {MONTHS.map((m, i) => <option key={m} value={i + 1}>{t(`month.${i + 1}` as RK)}</option>)}
           </select>
           <select name="dobYear" aria-label={t("reg.year")} className="input col-span-2 @[18.5rem]:col-span-1" defaultValue={v.dobYear ?? ""} required {...inv("dobYear")}>
             <option value="" disabled>{t("reg.year")}</option>
@@ -200,7 +204,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
       <div className="field">
         <label htmlFor="password">{t("reg.password")}</label>
         <p className="sr-only" id="pw-hint">{t("reg.passwordHint")}</p>
-        <PasswordField lang={lang} autoComplete="new-password" rules invalid={!!s.errors?.password} describedBy={s.errors?.password ? "password-err" : "pw-hint"} />
+        <PasswordField s={strings} autoComplete="new-password" rules invalid={!!s.errors?.password} describedBy={s.errors?.password ? "password-err" : "pw-hint"} />
         <Err s={s} k="password" />
       </div>
 

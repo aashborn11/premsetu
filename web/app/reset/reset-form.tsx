@@ -4,10 +4,11 @@ import { useActionState } from "react";
 import { resetPasswordAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { RESET_KEYS } from "@/lib/i18n-keys";
 
-export function ResetForm({ lang, token }: { lang: Lang; token?: string }) {
-  const t = translator(lang);
+export function ResetForm({ strings, token }: { strings: Strings<(typeof RESET_KEYS)[number]>; token?: string }) {
+  const t = tr(strings);
   const [s, action] = useActionState<FormState, FormData>(resetPasswordAction, {});
   return (
     <form action={action} className="grid gap-5">
@@ -15,7 +16,7 @@ export function ResetForm({ lang, token }: { lang: Lang; token?: string }) {
       {s.errors?.form && <p className="notice notice-bad" role="alert">{s.errors.form}</p>}
       <div className="field">
         <label htmlFor="password">{t("rp.new")}</label>
-        <PasswordField lang={lang} autoComplete="new-password" invalid={!!s.errors?.password} rules />
+        <PasswordField s={strings} autoComplete="new-password" invalid={!!s.errors?.password} rules />
         {s.errors?.password && <p className="error">{s.errors.password}</p>}
       </div>
       <SubmitButton className="btn btn-primary btn-lg w-full" pending={t("common.saving")}>{t("rp.submit")}</SubmitButton>

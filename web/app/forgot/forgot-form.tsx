@@ -4,10 +4,11 @@ import { useActionState } from "react";
 import { MailCheck } from "lucide-react";
 import { forgotPasswordAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
-import { translator, type Lang } from "@/lib/i18n-dict";
+import { tr, type Strings } from "@/lib/i18n-client";
+import type { FORGOT_KEYS } from "@/lib/i18n-keys";
 
-export function ForgotForm({ lang }: { lang: Lang }) {
-  const t = translator(lang);
+export function ForgotForm({ strings }: { strings: Strings<(typeof FORGOT_KEYS)[number]> }) {
+  const t = tr(strings);
   const [s, action] = useActionState<FormState, FormData>(forgotPasswordAction, {});
   if (s.ok) {
     return (
