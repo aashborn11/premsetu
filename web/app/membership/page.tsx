@@ -210,7 +210,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                   ) : !registered && signedIn ? (
                     <a href="#registration" className="btn btn-secondary btn-lg w-full">{t("pl.needReg")}</a>
                   ) : (
-                    <PayButton product={id} label={mine ? t("pl.renew", { plan: planName(id) }) : t("pl.choose", { plan: planName(id) })}
+                    <PayButton product={id} label={mine ? t("pl.renew", { n: PLANS[id].months }) : t("pl.choose", { plan: planName(id) })}
                       primary={top} gateway={gateway} signedIn={signedIn} />
                   )}
                 </div>

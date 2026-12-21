@@ -2121,3 +2121,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - "Have a PremSetu ID?" on Browse is now a small link that opens the box, as on Home. It opens by itself when the last ID was wrong.
 - e2e updated to open it first; axe clean; e2e 55.
+
+- On Membership, the button on your own plan said "Add Gold", which reads like buying it again. It now says how much time it adds: "Add 6 more months" / "6 महीने और जोड़ें".
