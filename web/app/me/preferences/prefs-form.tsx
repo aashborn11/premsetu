@@ -5,7 +5,7 @@ import { ChevronDown, Users } from "lucide-react";
 import { prefsCountAction, savePrefsAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
-import { MARITAL, RELIGIONS, STATES } from "@/lib/fields";
+import { MARITAL, RELIGIONS, STATES, stateLabel } from "@/lib/fields";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
@@ -143,7 +143,7 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
             {STATES.map((st) => (
               <label key={st} className="chip chip-check chip-sm">
                 <input type="checkbox" name="states" value={st} defaultChecked={d.states.includes(st)} />
-                {st}
+                {stateLabel(lang, st)}
               </label>
             ))}
           </div>

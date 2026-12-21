@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { browse, getMyProfile, getPrefs, PAGE_SIZE, savedIds } from "@/lib/data";
-import { DIETS, MARITAL, RELIGIONS, STATES, rupees } from "@/lib/fields";
+import { DIETS, MARITAL, RELIGIONS, STATES, stateLabel, rupees } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
@@ -95,7 +95,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const chips: { label: string; href: string }[] = [];
   if (f.minAge !== DEFAULT_AGE.minAge || f.maxAge !== DEFAULT_AGE.maxAge) chips.push({ label: t("browse.ageChip", { a: f.minAge, b: f.maxAge }), href: without("minAge", "maxAge") });
   if (f.religion) chips.push({ label: relLabel(t, f.religion) ?? f.religion, href: without("religion") });
-  if (f.state) chips.push({ label: f.state, href: without("state") });
+  if (f.state) chips.push({ label: stateLabel(lang, f.state), href: without("state") });
   if (viewer?.isMember && f.marital) chips.push({ label: optLabel(t, f.marital) ?? f.marital, href: without("marital") });
   if (viewer?.isMember && f.diet) chips.push({ label: optLabel(t, f.diet) ?? f.diet, href: without("diet") });
   if (viewer?.isMember && f.tongue) chips.push({ label: f.tongue, href: without("tongue") });
@@ -123,7 +123,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       (f.state ?? "") === set.state && (!viewer?.isMember || (f.marital ?? "") === set.marital);
     if (!same) quick.push({ label: t("browse.qPrefs"), href, prefs: true });
   }
-  if (myState && !f.state) quick.push({ label: t("browse.qState", { s: myState }), href: add({ state: myState }) });
+  if (myState && !f.state) quick.push({ label: t("browse.qState", { s: stateLabel(lang, myState) }), href: add({ state: myState }) });
   if (!f.photo) quick.push({ label: t("browse.withPhoto"), href: add({ photo: "1" }) });
   if (viewer?.isMember) {
     if (f.sort !== "active") quick.push({ label: t("browse.qActive"), href: add({ sort: "active" }) });
@@ -212,7 +212,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           <label htmlFor="state">{t("browse.state")}</label>
           <select id="state" name="state" className="input" defaultValue={f.state ?? ""}>
             <option value="">{t("browse.anywhere")}</option>
-            {STATES.map((s) => <option key={s}>{s}</option>)}
+            {STATES.map((s) => <option key={s} value={s}>{stateLabel(lang, s)}</option>)}
           </select>
         </div>
         <div className="flex gap-2 col-span-2 lg:col-span-1">

@@ -1922,3 +1922,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The free Guna Milan page has a Show me an example button, so a first-time visitor sees a full result before typing anything.
 
 - Contact check catches Hindi digits, broken-up and spelled-out numbers, and chat or web links, and now covers name, community, city, education and job title too. Unit-tested.
+
+- State pickers (browse, edit profile, preferences) and the state chips show Hindi names in Hindi; the stored value stays the same.
+- The contact page's complaint section (IT Rules and data protection) is now in Hindi too.

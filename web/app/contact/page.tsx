@@ -58,16 +58,13 @@ export default async function ContactPage() {
           <ChevronDown size={18} aria-hidden="true" className="text-muted transition-transform group-open:rotate-180" />
         </summary>
         <div className="px-5 pb-5 grid gap-2">
-          <p className="text-muted">
-            Under the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, and the Digital
-            Personal Data Protection Act, 2023, you can raise a complaint about content or your data with:
-          </p>
+          <p className="text-muted">{t("ct.gLaw")}</p>
           <dl className="facts">
-            <dt>Name</dt><dd>{BUSINESS.owner}</dd>
-            <dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
-            <dt>Phone</dt><dd>{PHONE}</dd>
+            <dt>{t("ct.gName")}</dt><dd>{BUSINESS.owner}</dd>
+            <dt>{t("ct.gEmail")}</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+            <dt>{t("ct.gPhone")}</dt><dd>{PHONE}</dd>
           </dl>
-          <p>We acknowledge complaints within 24 hours and resolve them within 15 days. If you are not satisfied with our answer about your personal data, you may complain to the Data Protection Board of India.</p>
+          <p>{t("ct.gTimes")}</p>
         </div>
       </details>
 

@@ -42,6 +42,22 @@ export const STATES = [
   "West Bengal",
 ] as const;
 
+/** Hindi names for the states, for labels only (the stored value stays the English name). */
+const STATE_HI: Record<(typeof STATES)[number], string> = {
+  "Andaman and Nicobar Islands": "अंडमान और निकोबार द्वीप समूह", "Andhra Pradesh": "आंध्र प्रदेश", "Arunachal Pradesh": "अरुणाचल प्रदेश",
+  Assam: "असम", Bihar: "बिहार", Chandigarh: "चंडीगढ़", Chhattisgarh: "छत्तीसगढ़",
+  "Dadra and Nagar Haveli and Daman and Diu": "दादरा और नगर हवेली और दमन और दीव", Delhi: "दिल्ली", Goa: "गोवा", Gujarat: "गुजरात",
+  Haryana: "हरियाणा", "Himachal Pradesh": "हिमाचल प्रदेश", "Jammu and Kashmir": "जम्मू और कश्मीर", Jharkhand: "झारखंड",
+  Karnataka: "कर्नाटक", Kerala: "केरल", Ladakh: "लद्दाख", Lakshadweep: "लक्षद्वीप", "Madhya Pradesh": "मध्य प्रदेश",
+  Maharashtra: "महाराष्ट्र", Manipur: "मणिपुर", Meghalaya: "मेघालय", Mizoram: "मिज़ोरम", Nagaland: "नागालैंड", Odisha: "ओडिशा",
+  Puducherry: "पुदुचेरी", Punjab: "पंजाब", Rajasthan: "राजस्थान", Sikkim: "सिक्किम", "Tamil Nadu": "तमिलनाडु",
+  Telangana: "तेलंगाना", Tripura: "त्रिपुरा", "Uttar Pradesh": "उत्तर प्रदेश", Uttarakhand: "उत्तराखंड", "West Bengal": "पश्चिम बंगाल",
+};
+export function stateLabel(lang: "en" | "hi", s: string): string {
+  return lang === "hi" ? (STATE_HI as Record<string, string>)[s] ?? s : s;
+}
+export const stateOptions = (lang: "en" | "hi") => STATES.map((s) => ({ value: s, label: stateLabel(lang, s) }));
+
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 
 /** Legal minimum age to marry in India. */

@@ -1224,6 +1224,11 @@ const en = {
   "ct.address": "Address",
   "ct.grievance": "Grievance officer",
   "ct.grievanceSub": "Complaints about content or your personal data",
+  "ct.gLaw": "Under the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, and the Digital Personal Data Protection Act, 2023, you can raise a complaint about content or your data with:",
+  "ct.gName": "Name",
+  "ct.gEmail": "Email",
+  "ct.gPhone": "Phone",
+  "ct.gTimes": "We acknowledge complaints within 24 hours and resolve them within 15 days. If you are not satisfied with our answer about your personal data, you may complain to the Data Protection Board of India.",
   "ct.worried": "Worried about someone you met here?",
 
   // Shortlist: compare
@@ -2469,6 +2474,11 @@ const hi: Record<Key, string> = {
   "ct.address": "पता",
   "ct.grievance": "शिकायत अधिकारी",
   "ct.grievanceSub": "सामग्री या आपके निजी डेटा से जुड़ी शिकायतें",
+  "ct.gLaw": "सूचना प्रौद्योगिकी (मध्यस्थ दिशानिर्देश और डिजिटल मीडिया आचार संहिता) नियम, 2021 और डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के तहत, आप किसी सामग्री या अपने डेटा के बारे में शिकायत यहाँ कर सकते हैं:",
+  "ct.gName": "नाम",
+  "ct.gEmail": "ईमेल",
+  "ct.gPhone": "फ़ोन",
+  "ct.gTimes": "हम शिकायत 24 घंटे में दर्ज करते हैं और 15 दिनों में उसका समाधान करते हैं। अगर अपने व्यक्तिगत डेटा पर हमारे जवाब से आप संतुष्ट नहीं हैं, तो आप भारत के डेटा संरक्षण बोर्ड से शिकायत कर सकते हैं।",
   "ct.worried": "यहाँ मिले किसी व्यक्ति को लेकर चिंता है?",
 
   // Shortlist: compare

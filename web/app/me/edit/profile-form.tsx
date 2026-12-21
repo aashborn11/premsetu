@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
-import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
+import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, stateOptions } from "@/lib/fields";
 import { translator, type Key, type Lang } from "@/lib/i18n-dict";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
 
@@ -115,7 +115,7 @@ export function ProfileForm({ d, lang }: { d: ProfileDefaults; lang: Lang }) {
 
       <Section title={t("ed.where")} empty={t("ed.notSet")} cols summary={sum(v.city ?? "", v.state ?? "")} open={openIf(["city", "state"])}>
         {text("city", t("ed.city"), { ph: "Meerut" })}
-        {select("state", t("browse.state"), STATES, t("ed.chooseState"))}
+        {select("state", t("browse.state"), stateOptions(lang), t("ed.chooseState"))}
       </Section>
 
       <Section title={t("ed.eduWork")} empty={t("ed.notSet")} cols summary={sum(v.education ?? "", v.profession ?? "")}
