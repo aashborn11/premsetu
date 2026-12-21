@@ -369,23 +369,38 @@ async function runBrowse(viewer: Viewer | null, where: string[], params: unknown
 }
 
 // ── Partner preferences and suggestions ─────────────────────────────────────
-export type Prefs = { age_min: number; age_max: number; religions: string[]; states: string[]; marital: string[] };
+export type Prefs = { age_min: number; age_max: number; religions: string[]; states: string[]; marital: string[];
+  /** Leave out profiles marked manglik (members only: the public card has no such field). */
+  no_manglik?: boolean;
+  /** Shortest height wanted, in cm (members only). */
+  min_height?: number | null };
 
 export async function getPrefs(uid: string): Promise<Prefs | null> {
   return asUser(uid, async (q) => {
     const [p] = await q<Prefs>(
-      `select age_min, age_max, religions, states, marital::text[] as marital from public.partner_prefs where id = auth.uid()`);
+      `select age_min, age_max, religions, states, marital::text[] as marital, no_manglik, min_height from public.partner_prefs where id = auth.uid()`);
     return p ?? null;
   });
 }
 
-export async function savePrefs(uid: string, p: { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[] }) {
+/** Saves preferences. noManglik and minHeight are only changed when given (the one-tap actions leave them as they are). */
+export async function savePrefs(uid: string, p: { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[];
+  noManglik?: boolean; minHeight?: number | null }) {
+  const setExtras = p.noManglik !== undefined;
   await asUser(uid, (q) => q(
-    `insert into public.partner_prefs (id, age_min, age_max, religions, states, marital)
-     values (auth.uid(), $1, $2, $3, $4, $5::public.marital_status[])
+    `insert into public.partner_prefs (id, age_min, age_max, religions, states, marital, no_manglik, min_height)
+     values (auth.uid(), $1, $2, $3, $4, $5::public.marital_status[], coalesce($6::boolean, false), $7::smallint)
      on conflict (id) do update set age_min = excluded.age_min, age_max = excluded.age_max,
-       religions = excluded.religions, states = excluded.states, marital = excluded.marital`,
-    [p.ageMin, p.ageMax, p.religions, p.states, p.marital]));
+       religions = excluded.religions, states = excluded.states, marital = excluded.marital,
+       no_manglik = case when $8 then excluded.no_manglik else public.partner_prefs.no_manglik end,
+       min_height = case when $8 then excluded.min_height else public.partner_prefs.min_height end`,
+    [p.ageMin, p.ageMax, p.religions, p.states, p.marital, setExtras ? !!p.noManglik : null, setExtras ? (p.minHeight ?? null) : null, setExtras]));
+}
+
+/** The member-only preference rules (manglik, height) as SQL, added to `where`. */
+function memberPrefRules(prefs: Prefs, params: unknown[], where: string[]) {
+  if (prefs.no_manglik) where.push(`p.manglik is distinct from 'yes'`);
+  if (prefs.min_height) { params.push(prefs.min_height); where.push(`p.height_cm >= $${params.length}`); }
 }
 
 /** Up to six people who fit my preferences and with whom I have no interest yet. */
@@ -402,6 +417,7 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
   if (viewer.isMember) {
     where.push(`p.status = 'approved'`);
     if (prefs.marital.length) { params.push(prefs.marital); where.push(`p.marital_status = any($${params.length}::public.marital_status[])`); }
+    memberPrefRules(prefs, params, where);
   }
   const sql = viewer.isMember
     ? `select p.id, p.full_name as name, public.age_of(p.id) as age, p.city, p.state, p.religion,
@@ -430,6 +446,7 @@ export async function countForPrefs(viewer: Viewer, prefs: Prefs): Promise<numbe
   if (viewer.isMember) {
     where.push(`p.status = 'approved'`);
     if (prefs.marital.length) { params.push(prefs.marital); where.push(`p.marital_status = any($${params.length}::public.marital_status[])`); }
+    memberPrefRules(prefs, params, where);
   }
   const from = viewer.isMember ? "public.profiles p" : "public.profile_cards c";
   const [r] = await asUser(viewer.id, (q) => q<{ n: number }>(`select count(*)::int as n from ${from} where ${where.join(" and ")}`, params));

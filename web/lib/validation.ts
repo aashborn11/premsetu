@@ -161,6 +161,9 @@ export const prefsSchema = z
     religions: many(RELIGIONS, 12),
     states: many(STATES, 40),
     marital: many(["never_married", "divorced", "widowed", "awaiting_divorce"] as const, 4),
+    // Optional so the one-tap actions (age range, widen) can leave them out and keep what was saved.
+    noManglik: z.preprocess((v) => (v === undefined ? undefined : v === "1" || v === true), z.boolean().optional()),
+    minHeight: z.preprocess((v) => (v === "" || v === null ? null : v), z.coerce.number().int().min(140).max(200).nullable().optional()),
   })
   .refine((v) => v.ageMin <= v.ageMax, { message: "The lower age must not be above the upper age.", path: ["ageMax"] });
 

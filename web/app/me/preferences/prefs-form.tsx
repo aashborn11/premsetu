@@ -6,13 +6,14 @@ import { prefsCountAction, savePrefsAction, type FormState } from "@/app/actions
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { MARITAL, RELIGIONS, STATES, stateLabel } from "@/lib/fields";
-import { translator, type Key, type Lang } from "@/lib/i18n-dict";
+import { heightText, translator, type Key, type Lang } from "@/lib/i18n-dict";
 
 const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 // One-tap age ranges; the two dropdowns stay for anything else.
 const PRESETS: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 
-export type PrefsDefaults = { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[] };
+export type PrefsDefaults = { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[];
+  noManglik: boolean; minHeight: number | null };
 
 export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: number; isMember: boolean; lang: Lang }) {
   const t = translator(lang);
@@ -129,6 +130,22 @@ export function PrefsForm({ d, fit, isMember, lang }: { d: PrefsDefaults; fit: n
               {t(`opt.${m.value}` as Key)}
             </label>
           ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="grid gap-3">
+        <legend className="text-lg font-semibold mb-1">{t("pr.more")}</legend>
+        {!isMember && <p className="hint">{t("pr.onceMember").trim()}</p>}
+        <label className="chip chip-check w-fit">
+          <input type="checkbox" name="noManglik" value="1" defaultChecked={d.noManglik} />
+          {t("pr.noManglik")}
+        </label>
+        <div className="field max-w-xs">
+          <label htmlFor="minHeight">{t("browse.minHeight")}</label>
+          <select id="minHeight" name="minHeight" className="input" defaultValue={d.minHeight ? String(d.minHeight) : ""}>
+            <option value="">{t("browse.any")}</option>
+            {[150, 155, 160, 165, 170, 175, 180].map((h) => <option key={h} value={h}>{heightText(t, h, false)}</option>)}
+          </select>
         </div>
       </fieldset>
 

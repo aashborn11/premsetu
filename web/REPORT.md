@@ -2083,3 +2083,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Browse has two more member filters that families ask for first: Manglik (not manglik / manglik) and "At least this tall" (5 ft 0 in to 5 ft 11 in). Each shows as a chip with an X, counts live on the Show button, and is offered back when a search finds no one ("Manglik or not (3)", "Any height (2)").
 - A quick "Not manglik" chip joins the one-tap filters. Hindi labels included. Accessibility clean; tried with the sample data (5 people, 2 not manglik, 2 at least 5 ft 5 in).
+
+- Partner preferences gain "Leave out manglik profiles" (मांगलिक प्रोफ़ाइल न दिखाएँ) and "At least this tall". Members' suggestions and the live "people fit" count follow them; the Browse "My preferences" chip carries them too.
+- The one-tap actions (pick an age range, widen a choice) keep these two as saved instead of clearing them.
+- New migration 20261231000011_prefs_manglik_height.sql. Checked in a browser: count went 5 to 2, the choice was kept after saving, and the Browse chip carried it. Database tests 86 pass, browser checks 55 pass, accessibility clean.
