@@ -1859,3 +1859,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Baba now gets the 7th house (sign, its lord and where it sits, planets in it) and the full navamsa (D9) chart, worked out in code, not by the AI. Its instructions say to read marriage from these and name the placement in plain words.
 - Navamsa maths unit-tested (50 unit tests pass).
+
+- A visitor whose phone's first language is Hindi now sees the site in Hindi from the first page. Once they tap हिंदी or English, their choice wins, as before.
+- Checked with curl: Hindi phone gets Hindi, English phone and no header get English, a saved English choice stays English.
