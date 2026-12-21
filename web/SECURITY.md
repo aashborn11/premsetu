@@ -78,6 +78,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Found by testing: the language switch (and in the same way the login "next" address) accepted `/<tab>/evil.com`. Browsers drop the tab and read it as `//evil.com`, another website, so a crafted link could bounce someone from PremSetu to a look-alike login page.
   - Now one strict check (`lib/safe-path.ts`) is used for every return address: login, the language switch, email confirmation and the login page. It refuses tabs, line breaks, spaces, backslashes and anything that resolves to another site. Tested with these tricks and on the running site.
 
+- **Round 267: no "picture bombs"**
+  - A tiny file can claim to be a picture of 60,000 × 60,000 pixels and freeze every phone that opens it. Uploads now read the width and height from the file header (without opening the picture) and refuse anything over 10,000 px a side or 50 million pixels, or a header that can't be read. Tested with real files and a crafted one.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

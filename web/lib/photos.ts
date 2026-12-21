@@ -1,5 +1,6 @@
 import "server-only";
 import { stripMeta } from "./strip-meta";
+import { imageSize, MAX_PIXELS, MAX_SIDE } from "./image-size";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { env, isDemo, writableDir } from "./env";
@@ -33,6 +34,9 @@ export async function savePhoto(uid: string, buf: Buffer, kind_: "main" | "extra
   if (buf.length > MAX_PHOTO_BYTES) return { error: "That photo is over 5 MB. Choose a smaller one." };
   const kind = sniffImage(buf);
   if (!kind) return { error: "Use a JPG, PNG or WebP photo." };
+  const size = imageSize(buf);
+  if (!size || !size.w || !size.h || size.w > MAX_SIDE || size.h > MAX_SIDE || size.w * size.h > MAX_PIXELS)
+    return { error: "That picture is too big to show. Choose another photo." };
   // Hidden camera data (EXIF, GPS location, XMP) never reaches storage.
   buf = stripMeta(buf);
   const path = `${uid}/${kind_}-${Date.now()}.${kind.ext}`;
