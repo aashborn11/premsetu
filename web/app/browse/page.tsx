@@ -1,8 +1,9 @@
+import { pricePaise } from "@/lib/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { browse, getMyProfile, getPrefs, PAGE_SIZE, savedIds } from "@/lib/data";
-import { DIETS, MARITAL, RELIGIONS, STATES } from "@/lib/fields";
+import { DIETS, MARITAL, RELIGIONS, STATES, rupees } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
 import { ProfileCard } from "@/components/profile-card";
@@ -164,7 +165,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         )}
         {viewer && !viewer.isMember && (
           <p className="notice notice-info">
-            {t("browse.memberA")} <Link href="/membership" className="font-semibold">{t("browse.memberB")}</Link>
+            {t("browse.memberA")} <Link href="/membership" className="font-semibold">{t("browse.memberB", { price: rupees(pricePaise("silver")) })}</Link>
           </p>
         )}
       </div>

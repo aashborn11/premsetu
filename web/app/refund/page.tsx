@@ -1,3 +1,5 @@
+import { rupees } from "@/lib/fields";
+import { pricePaise } from "@/lib/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyShell, PolicySection } from "@/components/policy-shell";
@@ -15,7 +17,7 @@ export default function Page() {
     >
       <PolicySection title="1. What you buy">
         <p>
-          There are two kinds of payment, each paid once. The <strong>registration fee</strong> (currently {BUSINESS.registration})
+          There are two kinds of payment, each paid once. The <strong>registration fee</strong> (currently {rupees(pricePaise("registration"))})
           lets your profile go live after our check. A <strong>plan</strong> (Silver for 3 months, Gold for 6 months or Setu Sathi
           for 12 months) lets you see full approved profiles and photos, send interest, and see the phone number of anyone you
           match with, until the plan ends. Prices include applicable taxes; the amount shown on the

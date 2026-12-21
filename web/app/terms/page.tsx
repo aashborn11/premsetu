@@ -1,3 +1,5 @@
+import { rupees } from "@/lib/fields";
+import { pricePaise } from "@/lib/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyShell, PolicySection } from "@/components/policy-shell";
@@ -88,11 +90,11 @@ export default function Page() {
       <PolicySection title="5. Membership and payment">
         <ul>
           <li>Creating a draft profile and browsing cards are free. A profile goes live after a one-time{" "}
-            <strong>registration fee</strong> (currently {BUSINESS.registration}) and our check. Membership comes with a{" "}
+            <strong>registration fee</strong> (currently {rupees(pricePaise("registration"))}) and our check. Membership comes with a{" "}
             <strong>plan</strong>: Silver (3 months), Gold (6 months) or Setu Sathi (12 months), at the prices shown on the{" "}
             <Link href="/membership">Membership</Link> page at the time of purchase, inclusive of applicable taxes.
             Nothing renews automatically.</li>
-          <li>A plan lasts until the end date shown on the Membership page; buying again adds the time to what is left.
+          <li>A plan lasts until the end date shown on the Membership page; buying again adds the time to what is left. While a bigger plan is running, a smaller one is not sold.
             Members who paid before plans existed keep their membership. Membership is personal to the profile it was
             bought for and cannot be transferred.</li>
           <li><strong>Paying through the payment gateway.</strong> Payments by UPI, card or net banking on the gateway

@@ -1,3 +1,4 @@
+import { pricePaise } from "@/lib/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SwipeNext } from "@/components/swipe-next";
@@ -7,7 +8,7 @@ import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
-import { phoneLabel, placeText } from "@/lib/fields";
+import { phoneLabel, placeText, rupees } from "@/lib/fields";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
 import { PrivateNote } from "@/components/private-note";
@@ -174,7 +175,7 @@ export default async function ProfilePage({ params, searchParams }: {
             </div>
             <div className="flex flex-wrap gap-3">
               {viewer ? (
-                <Link href="/membership" className="btn btn-primary">{t("p.become499")}</Link>
+                <Link href="/membership" className="btn btn-primary">{t("p.become499", { price: rupees(pricePaise("silver")) })}</Link>
               ) : (
                 <>
                   <Link href="/register" className="btn btn-primary">{t("p.create")}</Link>

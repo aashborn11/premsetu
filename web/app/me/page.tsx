@@ -495,7 +495,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           {!v.isMember && (
             <div className="card p-5 grid gap-3 bg-blush !border-rose/30">
               <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
-              <p className="text-muted">{t("me.memberPitch")}</p>
+              <p className="text-muted">{t("me.memberPitch", { price: rupees(pricePaise("silver")) })}</p>
               <Link href="/membership" className="btn btn-primary">{t("me.become")}</Link>
             </div>
           )}

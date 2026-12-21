@@ -1850,3 +1850,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Guna Milan on a profile now shows the ring, one word (Good, Average or Low match), any dosha and one plain Mangal line ("both of you", "only you"...). The eight bars fold under "See all 8 gunas".
 - On Your kundali, Mangal dosha is one word: Yes, No, or Mild (and from which). Hindi too.
+
+- "₹499 once" lines (from before plans) now say "Plans from {Silver price}" and follow the price setting, on browse, profile and My PremSetu.
+- Refund and Terms read the registration fee from the same setting as the payment page, so they can't drift. Terms says a smaller plan is not sold while a bigger one runs.
