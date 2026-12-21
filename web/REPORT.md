@@ -1793,3 +1793,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - New Activity page (/me/activity), opened from a bell in the header (red dot when someone is waiting for your answer) and from the list on My PremSetu.
 - A short timeline, grouped Today / This week / Earlier: interest you got (with Accept and Decline right there), interest you sent, yes and not-now answers, and matches (with a button to call or message).
 - My PremSetu: Edit / View / Biodata buttons fit on small phones (they spilled off the right edge).
+
+## Round 219: membership page
+- The Free card is replaced by a Free or member table: five rows, a lock where members get more and a tick where both get it. Easier to scan than two lists.
+- Added the true trust line "Paid once. Never renews" to the top.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Toran } from "@/components/festive";
 import Link from "next/link";
-import { BadgeCheck, Check, ChevronDown, ReceiptText, ShieldCheck, X } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Lock, ReceiptText, RefreshCcwDot, ShieldCheck, X } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { env } from "@/lib/env";
 import { rupees } from "@/lib/fields";
@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
 
 export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const [{ status }, v, t, lang] = await Promise.all([searchParams, currentViewer(), getT(), getLang()]);
-  const FREE = [t("mem.f1"), t("mem.f2"), t("mem.f3")];
+  const ROWS: [string, boolean][] = [[t("mem.m1"), false], [t("mem.m2"), false], [t("mem.m3"), false], [t("mem.f1"), true], [t("mem.f3"), true]];
   const MEMBER = [t("mem.m1"), t("mem.m2"), t("mem.m3")];
   const price = rupees(env().MEMBERSHIP_PRICE_PAISE);
   const mock = env().PAYMENT_PROVIDER === "mock";
@@ -119,6 +119,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
         <p className="eyebrow">{t("mem.eyebrow")}</p>
         <h1 className="text-4xl md:text-5xl font-semibold">{t("mem.title", { price })}</h1>
         <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
+          <li className="flex items-center gap-1.5"><RefreshCcwDot size={16} className="text-rose" aria-hidden="true" />{t("mem.m4")}</li>
           <li className="flex items-center gap-1.5"><ShieldCheck size={16} className="text-rose" aria-hidden="true" />{t("mem.trust2")}</li>
           <li><a href="#how-pay" className="flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 hover:decoration-rose"><ReceiptText size={16} className="text-rose" aria-hidden="true" />{t("mem.trust3")}</a></li>
         </ul>
@@ -128,15 +129,33 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
       {status === "pending" && <p className="notice notice-warn" role="status">{t("mem.pending")}</p>}
 
       <div className="grid gap-6 md:grid-cols-2 items-stretch max-w-4xl w-full mx-auto">
-        {/* People with a profile are already on Free: on phones skip straight to the member card and payment. */}
-        <section className={`card p-7 gap-5 content-start ${v?.hasProfile ? "hidden md:grid" : "grid"}`} aria-labelledby="free">
-          <div className="grid gap-1">
-            <h2 id="free" className="text-2xl font-semibold">{t("mem.free")}</h2>
-            <p className="font-display text-4xl font-semibold">₹0</p>
-          </div>
-          <ul className="grid gap-3">
-            {FREE.map((t) => <li key={t} className="flex gap-3 items-center"><span className="grid place-items-center size-6 shrink-0 rounded-full bg-sunken text-muted" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>{t}</li>)}
-          </ul>
+        {/* Free or member, side by side: what you can do now, and what a member adds (a lock instead of a list to read). */}
+        <section className="card p-5 md:p-6 grid gap-3 content-start" aria-labelledby="free">
+          <h2 id="free" className="text-xl font-semibold">{t("mem.compare")}</h2>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left">
+                <th scope="col"><span className="sr-only">{t("mem.compare")}</span></th>
+                <th scope="col" className="w-16 pb-2 text-center font-semibold text-muted">{t("mem.free")}<span className="block font-display text-base text-ink">₹0</span></th>
+                <th scope="col" className="w-20 pb-2 text-center font-semibold text-rose">{t("mem.member")}<span className="block font-display text-base">{price}</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line border-t border-line">
+              {ROWS.map(([label, free]) => (
+                <tr key={label}>
+                  <th scope="row" className="py-3 pr-2 text-left font-medium text-ink">{label}</th>
+                  <td className="text-center">
+                    {free
+                      ? <span className="inline-grid place-items-center size-7 rounded-full bg-sunken text-ink"><Check size={15} strokeWidth={3} aria-hidden="true" /><span className="sr-only">{t("mem.included")}</span></span>
+                      : <span className="inline-grid place-items-center size-7 rounded-full text-muted/70"><Lock size={15} aria-hidden="true" /><span className="sr-only">{t("mem.locked")}</span></span>}
+                  </td>
+                  <td className="text-center">
+                    <span className="inline-grid place-items-center size-7 rounded-full bg-rose text-white"><Check size={15} strokeWidth={3} aria-hidden="true" /><span className="sr-only">{t("mem.included")}</span></span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
         {/* Phones: the paid plan (and its pay button) comes first; side by side from tablet up. */}
         <div className="rounded-[22px] border-2 border-rose shadow-[var(--shadow-lift)] order-first md:order-none">
