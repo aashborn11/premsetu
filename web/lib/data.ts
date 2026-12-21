@@ -1025,3 +1025,10 @@ export async function getHideViews(uid: string): Promise<boolean> {
 export async function setHideViews(uid: string, hide: boolean) {
   await asUser(uid, (q) => q(`select public.set_hide_views($1)`, [hide]));
 }
+
+/** When this person last viewed my profile (members only; same rules as the Activity list), or null. */
+export async function viewedMeAt(uid: string, otherId: string): Promise<string | null> {
+  const [r] = await asUser(uid, (q) => q<{ at: string }>(
+    `select last_at::text as at from public.my_viewers() where viewer_id = $1`, [otherId]));
+  return r?.at ?? null;
+}

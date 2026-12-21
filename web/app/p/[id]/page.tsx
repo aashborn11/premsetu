@@ -9,9 +9,10 @@ import Link from "next/link";
 import { SwipeNext } from "@/components/swipe-next";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed, Eye } from "lucide-react";
+import { ago } from "@/lib/ago";
 import { z } from "zod";
-import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView } from "@/lib/data";
+import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { phoneLabel, placeText, rupees, stateLabel } from "@/lib/fields";
 import { ListenButton } from "@/components/listen-button";
@@ -241,6 +242,8 @@ export default async function ProfilePage({ params, searchParams }: {
   const prefs = mine ? await getPrefs(viewer!.id) : null;
   const fit = prefs ? prefFit(prefs, p) : [];
   const next = viewer?.isMember && !own && viewer.seeking === p.gender ? await nextAfter(viewer, p.id) : null;
+  // They looked at my profile too: a gentle nudge to send interest.
+  const sawMe = viewer?.isMember && !own ? await viewedMeAt(viewer.id, p.id) : null;
   const pageLang = await getLang();
   const fitText = (k: (typeof fit)[number]["kind"]) =>
     k === "age" ? t("pf.age", { n: p.age }) : k === "religion" ? relLabel(t, p.religion) ?? ""
@@ -357,6 +360,11 @@ export default async function ProfilePage({ params, searchParams }: {
               <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {placeText(p.city, p.state, await getLang())}</p>
               {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
               <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
+              {sawMe && (
+                <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-rose-soft text-rose-ink px-3 py-1 text-sm font-semibold">
+                  <Eye size={15} aria-hidden="true" />{t("pvw.saw", { when: ago(t, sawMe).toLowerCase() })}
+                </p>
+              )}
             </div>
             <div className="grid gap-2">
               <p className="sr-only">{t("p.quick")}</p>
