@@ -43,7 +43,13 @@ export async function POST(req: Request) {
   if (!babaReady()) return say(503, "soon");
 
   let parsed: z.infer<typeof body>;
-  try { parsed = body.parse(await req.json()); } catch { return say(400, "bad"); }
+  // A question is at most 300 characters: refuse big bodies before reading them into memory.
+  if (Number(req.headers.get("content-length") ?? 0) > 4096) return say(413, "long");
+  try {
+    const raw = await req.text();
+    if (raw.length > 4096) return say(413, "long");
+    parsed = body.parse(JSON.parse(raw));
+  } catch { return say(400, "bad"); }
 
   const lang = (await getLang()) === "hi" ? "hi" : "en";
   const birth = await myBirth(v.id);

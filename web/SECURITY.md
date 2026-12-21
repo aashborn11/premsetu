@@ -94,6 +94,9 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Round 284: Jyotish Baba tested end to end with a dummy key**
   - On a local copy with a made-up key: off-topic and trick questions got the fixed reply with no AI call; an on-topic question reached Anthropic, was refused there for the bad key, the person saw the error message, and the question was given back (10 left before and after). So with a real key in Vercel, Baba works with no code change.
 
+- **Round 289: big or odd requests to Jyotish Baba**
+  - A 1 MB request is now refused (413) before it is read; broken JSON gets 400; extra fields such as "model" or "system" are ignored, so nobody can pick the AI model or change its instructions from the browser. Tested on a local copy.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

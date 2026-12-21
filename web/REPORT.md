@@ -1987,3 +1987,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Five new browser checks: the Guna Milan example, the kundali picture's access rule, Most gunas first ordering, the parent greeting and kundali wording, and the redirect tricks. 54/54 pass.
 
 - The phone menu ends with Help: and the business number as a tap-to-call link, for anyone who gets stuck.
+
+- The Jyotish Baba route refuses requests over 4 KB before reading them (413). Tested with a 1 MB body, broken JSON and extra fields like model and system (ignored).
