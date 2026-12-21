@@ -263,7 +263,11 @@ export function missingFields(p: Profile): NeededField[] {
 // ── Browsing ────────────────────────────────────────────────────────────────
 export type BrowseFilters = {
   minAge: number; maxAge: number; religion?: string; state?: string; page: number;
-  marital?: string; diet?: string; tongue?: string; photo?: "1"; sort?: "new" | "age" | "active";
+  marital?: string; diet?: string; tongue?: string; photo?: "1"; sort?: "new" | "age" | "active" | "guna";
+  /** Members only: show exactly these profiles, in this order (one page, already sorted elsewhere). */
+  ids?: string[];
+  /** Results per page; only the Guna sort asks for more than a page. */
+  size?: number;
   /** Brides or grooms, for anyone without a profile of their own (signed-in people always see whom they seek). */
   seek?: "female" | "male";
 };
@@ -291,13 +295,29 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     if (f.diet) { params.push(f.diet); where.push(`p.diet = $${params.length}::public.diet`); }
     if (f.tongue) { params.push(f.tongue); where.push(`lower(p.mother_tongue) = lower($${params.length})`); }
   }
+  if (viewer?.isMember && f.ids) {
+    params.push(f.ids);
+    const n = params.length;
+    where.push(`p.id = any($${n}::uuid[])`);
+    return runBrowse(viewer, where, params, `array_position($${n}::uuid[], p.id)`, 1);
+  }
   const order = viewer?.isMember
     ? (f.sort === "age" ? `p.date_of_birth desc, p.id`
       // Most recently active first (members only: active_days is null for anyone else, and older than 14 days).
       : f.sort === "active" ? `public.active_days(p.id) asc nulls last, p.updated_at desc, p.id`
       : `public.is_featured(p.id) desc, p.updated_at desc, p.id`)
     : (f.sort === "age" ? `c.age, c.id` : `public.is_featured(c.id) desc, c.id`);
-  params.push(PAGE_SIZE, (f.page - 1) * PAGE_SIZE);
+  return runBrowse(viewer, where, params, order, f.page, f.size ?? PAGE_SIZE);
+}
+
+/** Members only: every profile id the filters allow (up to 300), in the usual order, for sorting by Guna Milan. */
+export async function browseIds(viewer: Viewer, f: BrowseFilters): Promise<string[]> {
+  const { cards } = await browse(viewer, { ...f, sort: "new", ids: undefined, page: 1, size: 300 });
+  return cards.map((c) => c.id);
+}
+
+async function runBrowse(viewer: Viewer | null, where: string[], params: unknown[], order: string, page: number, size = PAGE_SIZE) {
+  params.push(size, (page - 1) * size);
   const lim = `limit $${params.length - 1} offset $${params.length}`;
 
   const sql = viewer?.isMember

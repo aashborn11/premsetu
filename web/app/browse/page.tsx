@@ -1,9 +1,18 @@
 import { pricePaise } from "@/lib/plans";
 import { gunaScores } from "@/lib/astro/store";
+
+/** Every profile the filters allow, best Guna Milan first; profiles without birth details keep their usual order after them. */
+async function rankByGuna(viewer: Viewer, f: Parameters<typeof browseIds>[1]) {
+  const ids = await browseIds(viewer, f);
+  const scores = await gunaScores(viewer.id, ids, 300);
+  const pos = new Map(ids.map((id, i) => [id, i]));
+  ids.sort((a, b) => (scores.get(b) ?? -1) - (scores.get(a) ?? -1) || pos.get(a)! - pos.get(b)!);
+  return { ids, scores };
+}
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { browse, getMyProfile, getPrefs, PAGE_SIZE, savedIds } from "@/lib/data";
+import { browse, browseIds, getMyProfile, getPrefs, PAGE_SIZE, savedIds, type Viewer } from "@/lib/data";
 import { DIETS, MARITAL, RELIGIONS, STATES, stateLabel, rupees } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
@@ -41,12 +50,17 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
   const [viewer, t] = await Promise.all([currentViewer(), getT()]);
   const lang = await getLang();
-  const [{ cards, total }, saved, me, prefs] = await Promise.all([
-    browse(viewer, f), viewer?.seeking ? savedIds(viewer.id) : null, viewer?.hasProfile ? getMyProfile(viewer.id) : null,
+  // "Most gunas first" (members): every match's score is worked out on the server, then one page is shown in that order.
+  const byGuna = viewer?.isMember && f.sort === "guna";
+  const ranked = byGuna ? await rankByGuna(viewer, f) : null;
+  const [{ cards, total: shown }, saved, me, prefs] = await Promise.all([
+    ranked ? browse(viewer, { ...f, ids: ranked.ids.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE) }) : browse(viewer, f),
+    viewer?.seeking ? savedIds(viewer.id) : null, viewer?.hasProfile ? getMyProfile(viewer.id) : null,
     viewer?.hasProfile ? getPrefs(viewer.id) : null,
   ]);
+  const total = ranked ? ranked.ids.length : shown;
   // Members with birth details see their Guna Milan score on each card (a number only).
-  const gunas = viewer?.isMember ? await gunaScores(viewer.id, cards.map((c) => c.id)) : new Map<string, number>();
+  const gunas = ranked ? ranked.scores : viewer?.isMember ? await gunaScores(viewer.id, cards.map((c) => c.id)) : new Map<string, number>();
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (page: number) => {
     const q = new URLSearchParams();
@@ -101,6 +115,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (viewer?.isMember && f.tongue) chips.push({ label: f.tongue, href: without("tongue") });
   if (f.photo) chips.push({ label: t("browse.withPhoto"), href: without("photo") });
   if (viewer?.isMember && f.sort === "active") chips.push({ label: t("browse.qActive"), href: without("sort") });
+  if (byGuna) chips.push({ label: t("browse.byGuna"), href: without("sort") });
   // Quick filters: one tap adds a common filter (it then shows up above as a chip with an X).
   const add = (set: Record<string, string>) => {
     const q = new URLSearchParams();
@@ -127,6 +142,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (!f.photo) quick.push({ label: t("browse.withPhoto"), href: add({ photo: "1" }) });
   if (viewer?.isMember) {
     if (f.sort !== "active") quick.push({ label: t("browse.qActive"), href: add({ sort: "active" }) });
+    if (f.sort !== "guna" && gunas.size) quick.push({ label: t("browse.byGuna"), href: add({ sort: "guna" }) });
     if (!f.diet) quick.push({ label: optLabel(t, "veg") ?? "veg", href: add({ diet: "veg" }) });
     if (!f.marital) quick.push({ label: optLabel(t, "never_married") ?? "never_married", href: add({ marital: "never_married" }) });
   }
@@ -258,6 +274,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
                 <option value="new">{t("browse.recent")}</option>
                 <option value="age">{t("browse.youngest")}</option>
                 {viewer?.isMember && <option value="active">{t("browse.byActive")}</option>}
+                {viewer?.isMember && <option value="guna">{t("browse.byGuna")}</option>}
               </select>
             </div>
             <label className="flex gap-2 items-center h-11 font-medium">

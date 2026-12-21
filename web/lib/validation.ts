@@ -157,7 +157,7 @@ export const browseSchema = z.object({
   diet: z.enum(["veg", "non_veg", "eggetarian", "vegan"]).optional().catch(undefined),
   tongue: z.string().trim().max(40).optional().transform((v) => v || undefined).catch(undefined),
   photo: z.literal("1").optional().catch(undefined),
-  sort: z.enum(["new", "age", "active"]).catch("new"),
+  sort: z.enum(["new", "age", "active", "guna"]).catch("new"),
   seek: z.enum(["female", "male"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(500).catch(1),
 });

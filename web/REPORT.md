@@ -1927,3 +1927,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The contact page's complaint section (IT Rules and data protection) is now in Hindi too.
 
 - The free Guna Milan result has Share with family (the phone's share sheet, or copy plus WhatsApp on a computer). It shares only the score and the page link, never the birth dates.
+
+- Members with birth details can sort Browse by Guna Milan, best first (a quick chip and a sort option). Scores are worked out on the server for up to 300 matching profiles; profiles without birth details follow in the usual order. The list of profiles to show is decided on the server only.
