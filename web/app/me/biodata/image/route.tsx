@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- next/og draws plain <img>, not next/image */
+import QRCode from "qrcode";
+import { siteUrl } from "@/lib/env";
 import { refText } from "@/lib/ref";
 import { bioAstro } from "../astro";
 import { readFile } from "node:fs/promises";
@@ -53,9 +55,15 @@ export async function GET(req: Request) {
   const prompt = (p.prompts ?? []).find((x) => latin(x.a));
   const [bg, fg] = tone(p.id);
   const place = placeText(p.city, p.state);
+  const qr = await QRCode.toDataURL(`${siteUrl().replace(/\/$/, "")}/p/${p.id}`, { margin: 1, width: 240, errorCorrectionLevel: "M" });
   const ink = "#2e1e1a", muted = "#6b564c", rose = "#8e2a3b", line = "#f0e2d2";
 
-  const H = 1350;
+  // Tall enough for everything: a full profile with the kundali and a prompt runs past 1350 px
+  // (the usual 4:5 picture), which used to cut the prompt and the footer off.
+  const est = 112 + 48 + 336 + (aboutText ? 30 + Math.ceil(aboutText.length / 62) * 41 : 0) + 30
+    + groups.reduce((h, g) => h + 34 + Math.ceil(g.rows.length / 2) * 50 + 26, 0)
+    + (prompt ? 30 + 40 + 32 + Math.min(4, Math.ceil(Math.min(prompt.a.length, 160) / 52)) * 37 + 40 : 0) + 60;
+  const H = Math.max(1350, Math.min(1920, Math.ceil(est / 10) * 10));
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fff9f1",
@@ -78,6 +86,10 @@ export async function GET(req: Request) {
             <div style={{ display: "flex", fontSize: 32, color: muted, marginTop: 12 }}>{[`${p.age}`, latin(place)].filter(Boolean).join(" · ")}</div>
             {withPhone && <div style={{ display: "flex", fontSize: 32, fontWeight: 700, marginTop: 12 }}>{phoneLabel(p.phone)}</div>}
             <div style={{ display: "flex", fontSize: 26, color: muted, marginTop: 12 }}>{`PremSetu ID ${refText(p.ref)}`}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0, gap: 6 }}>
+            <img src={qr} width={150} height={150} alt="" style={{ width: 150, height: 150, borderRadius: 12 }} />
+            <div style={{ display: "flex", fontSize: 18, color: muted }}>Scan to see profile</div>
           </div>
         </div>
 

@@ -2070,3 +2070,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - robots.txt now also tells search engines to skip /id (the open-by-PremSetu-ID address), like profile pages, so no profile is reached through search.
 
 - Under the home search, a small "Have a PremSetu ID?" link opens a box to type an ID (PS10234) and go straight to that profile, for families who got the ID by phone or on a printed biodata. Closed by default, so the home page stays as simple as before. Accessibility checks clean in light and dark.
+
+- The printed biodata and the biodata picture now carry a QR code that opens the profile on PremSetu ("Scan to see this profile"), next to the PremSetu ID. A biodata passed hand to hand now leads back to the profile.
+- Fixed: a full profile with the kundali and a prompt ran past the picture's 1350 px, cutting off the prompt and the footer. The picture now grows to fit (up to 1920 px); sparse profiles stay at 1350.

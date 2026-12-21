@@ -1,4 +1,6 @@
 import { bioAstro } from "./astro";
+import QRCode from "qrcode";
+import { siteUrl } from "@/lib/env";
 import { refText } from "@/lib/ref";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -31,6 +33,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
   if (!p) redirect("/me");
   const t = await getT();
   const showPhone = withPhone === "1" && !!p.phone;
+  const qr = `data:image/svg+xml;base64,${Buffer.from(await QRCode.toString(`${siteUrl().replace(/\/$/, "")}/p/${p.id}`, { type: "svg", margin: 1, errorCorrectionLevel: "M" })).toString("base64")}`;
   const groups = bioGroups(t, p, await bioAstro(v.id, await getLang()), await getLang());
 
   return (
@@ -93,8 +96,13 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
             ))}
           </section>
         )}
-        <footer className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-muted border-t border-gold/50 pt-3">
-          <span>PremSetu</span>
+        <footer className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted border-t border-gold/50 pt-3">
+          <span className="flex items-center gap-3">
+            {/* A printed biodata travels by hand: the code opens this profile on PremSetu. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- small inline QR code */}
+            <img src={qr} alt="" width={72} height={72} className="size-[72px] rounded-md bg-white" />
+            <span className="grid gap-0.5"><span className="font-semibold text-ink text-sm">{t("bio.scan")}</span><span>{refText(p.ref)}</span></span>
+          </span>
           <span className="font-display text-base text-rose-ink" lang="hi">रिश्तों का प्रेम सेतु</span>
         </footer>
       </article>
