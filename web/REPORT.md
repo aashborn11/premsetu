@@ -1888,3 +1888,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Works without JavaScript; older browsers simply show all three. axe clean in light and dark.
 
 - Members with birth details now see each person's Guna Milan score on My PremSetu's suggestions and on the shortlist too (cards and the ideas under it), not only on Browse.
+
+- Compare side by side (shortlist) now starts with a Guna Milan row ("29.5/36" next to "25/36") for members who added birth details.

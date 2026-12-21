@@ -80,6 +80,13 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
     full = profiles.length === chosen.length;
     const people = full ? chosen.map((c) => profiles.find((x) => x.id === c.id)!) : chosen;
     rows = compareRows(t, people, full, me);
+    // Guna Milan in the comparison too, for members who added birth details (a number only).
+    if (full && chosen.some((c) => gunas.has(c.id))) {
+      rows.unshift({ label: t("gm.title"), cells: chosen.map((c) => {
+        const g = gunas.get(c.id);
+        return { text: g === undefined ? null : `${g % 1 ? g.toFixed(1) : g}/36`, same: false };
+      }) });
+    }
   }
 
   return (
