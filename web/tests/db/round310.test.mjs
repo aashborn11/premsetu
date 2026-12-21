@@ -33,3 +33,14 @@ test('callers cannot move the PremSetu ID counter, and new profiles still get ID
   await as(c, ARJUN, async () => { await assert.rejects(c.query(`select setval('public.profile_ref_seq', 1)`), /permission denied/); });
   await as(c, ARJUN, async () => { await assert.rejects(c.query(`select nextval('public.profile_ref_seq')`), /permission denied/); });
 });
+
+test('the database refuses phone numbers, emails and links in "about", even through the API', async () => {
+  for (const about of ['Call me on 98765 43210', 'mail: me@example.com', 'see https://x.example', 'नंबर ९८७६५४३२१०']) {
+    await as(c, ARJUN, async () => {
+      await assert.rejects(c.query(`update public.profiles set about = $1 where id = $2`, [about, ARJUN]), /check constraint/, about);
+    });
+  }
+  await as(c, ARJUN, async () => {
+    await c.query(`update public.profiles set about = $1 where id = $2`, ['B.Tech 2015-2019, 5 ft 9 in, two brothers.', ARJUN]);
+  });
+});
