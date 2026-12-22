@@ -52,6 +52,7 @@ export default function Page() {
           <li>Which live profiles you opened and when (one line per profile, removed after 90 days), unless you turn
             &quot;Let people see that I viewed their profile&quot; off in Account. Your setting for this is kept too.</li>
           <li>For Setu Sathi members: when you asked us to call you back, and when we did.</li>
+          <li>When you sent each interest and to whom, kept for 7 days even if you take it back, so the daily limit works.</li>
           <li>Your language choice, kept in a cookie in your browser.</li>
           <li><strong>Jyotish Baba</strong> (when it is switched on): the questions you ask, how many you asked each day,
             and your written kundali reading and match readings, saved so you can read them again without asking twice.</li>

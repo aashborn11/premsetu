@@ -2224,3 +2224,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - On the Hindi site, Send as a picture now draws the biodata on the phone itself, so Hindi words come out correctly joined (the server's picture maker could only do English). Same layout: photo, name, QR code, all fact groups, one prompt answer.
 - English keeps the server picture.
 - New browser check makes a real PNG from the Hindi page. Browser checks 63 pass; no CSP problems.
+
+- Fixed a hole: send, take back and send again could repeat without limit, emailing the other person each time. Every send now counts towards the daily limit, and a repeat send to the same person within 7 days is not emailed again.
+- Privacy page says the send record is kept for 7 days.
+- Database tests 155, browser checks 63 pass.

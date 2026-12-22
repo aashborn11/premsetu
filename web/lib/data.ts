@@ -659,12 +659,15 @@ export async function photoPathFor(viewerId: string | null, id: string, photoId?
 }
 
 // ── Interests ───────────────────────────────────────────────────────────────
-export async function sendInterest(uid: string, toId: string, note: string | null = null): Promise<"sent" | "already" | "not_allowed"> {
+/** "resent": sent again to someone you took an interest back from in the last 7 days. It counts, but is not emailed again. */
+export async function sendInterest(uid: string, toId: string, note: string | null = null): Promise<"sent" | "resent" | "already" | "not_allowed"> {
   try {
-    const rows = await asUser(uid, (q) =>
-      q(`insert into public.interests (from_id, to_id, note) values (auth.uid(), $1, $2) on conflict do nothing returning to_id`, [toId, note]),
-    );
-    return rows.length ? "sent" : "already";
+    return await asUser(uid, async (q) => {
+      const rows = await q(`insert into public.interests (from_id, to_id, note) values (auth.uid(), $1, $2) on conflict do nothing returning to_id`, [toId, note]);
+      if (!rows.length) return "already" as const;
+      const [r] = await q<{ again: boolean }>(`select public.interest_resent($1) as again`, [toId]);
+      return r?.again ? "resent" as const : "sent" as const;
+    });
   } catch (e) {
     if ((e as { code?: string }).code === "42501") return "not_allowed";
     throw e;
