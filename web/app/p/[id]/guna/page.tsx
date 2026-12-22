@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { z } from "zod";
+import { TriangleAlert } from "lucide-react";
+import { requireViewer } from "@/lib/session";
+import { getMyProfile, viewProfile } from "@/lib/data";
+import { getLang, getT } from "@/lib/i18n";
+import { matchWith } from "@/lib/astro/store";
+import { kootaMeaning, kootaName, nakshatraName, signName } from "@/lib/astro/names";
+import { Toran } from "@/components/festive";
+import { PrintButton } from "@/app/me/biodata/print-button";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("gr.title"), robots: { index: false } };
+}
+
+/**
+ * A one-page Guna Milan report for families to print or save as PDF, the way they pass milan reports around.
+ * Same rules as the Guna Milan card: members only, a live profile, both birth details. Only Moon signs,
+ * nakshatras and the result: never anyone's birth date, time or place.
+ */
+export default async function GunaReport({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) notFound();
+  const v = await requireViewer(`/p/${id}/guna`);
+  const [t, lang] = [await getT(), await getLang()];
+  const r = await matchWith(v.id, id);
+  if (r === "no_access") redirect(v.isMember ? `/p/${id}` : "/membership");
+  if (r === "mine_missing") redirect("/me/kundali");
+  const [view, me] = await Promise.all([viewProfile(v, id), getMyProfile(v.id)]);
+  if (!view || !me) notFound();
+  const full = view.kind === "full" ? view.profile.full_name : view.card.name;
+  const them = full.split(" ")[0] ?? full;
+  const mine = me.full_name.split(" ")[0] ?? me.full_name;
+  if (r === "theirs_missing") {
+    return (
+      <div className="container-narrow max-w-2xl py-10 grid gap-4">
+        <Link href={`/p/${id}`} className="text-sm">{t("common.back")}</Link>
+        <p className="text-muted">{t("gm.theirsMissing", { name: them })}</p>
+      </div>
+    );
+  }
+  const total = r.total % 1 ? r.total.toFixed(1) : String(r.total);
+  const verdict = r.total >= 24 ? t("gm.good") : r.total >= 18 ? t("gm.ok") : t("gm.low");
+  const sign = (s: number) => signName(s, lang);
+  const people: [string, string, string][] = [
+    [mine, sign(r.me.moonSign), nakshatraName(r.me.nakshatra, lang)],
+    [them, sign(r.them.moonSign), nakshatraName(r.them.nakshatra, lang)],
+  ];
+  const manglik = t(r.me.manglikMoon ? (r.them.manglikMoon ? "gm.mBoth" : "gm.mYou") : (r.them.manglikMoon ? "gm.mThem" : "gm.mNone"), { name: them });
+
+  return (
+    <div className="container-narrow max-w-3xl py-8 grid gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <Link href={`/p/${id}`} className="text-sm">← {them}</Link>
+        <PrintButton label={t("bio.print")} />
+      </div>
+
+      <article className="bio-sheet card relative overflow-hidden px-6 pb-7 pt-16 md:px-9 grid gap-6" aria-labelledby="gr-h">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[16px] border border-gold/70" />
+        <Toran id="gr-toran" className="absolute inset-x-0 top-0" />
+        <header className="grid gap-1 text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-saffron-ink">{t("gr.title")}</p>
+          <h1 id="gr-h" className="text-3xl font-semibold">{t("gr.pair", { a: mine, b: them })}</h1>
+        </header>
+
+        <div className="grid grid-cols-2 gap-3 text-center">
+          {people.map(([name, s, nak]) => (
+            <div key={name} className="rounded-2xl border border-line p-3 grid gap-0.5">
+              <span className="font-semibold">{name}</span>
+              <span className="text-sm text-muted">{s}</span>
+              <span className="text-sm text-muted">{nak}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid justify-items-center gap-1">
+          <p className="font-display text-5xl font-semibold leading-none">{total}<span className="text-xl text-muted"> / 36</span></p>
+          <p className={`font-semibold ${r.total >= 24 ? "text-ok" : r.total >= 18 ? "text-saffron-ink" : "text-rose-ink"}`}>{verdict}</p>
+        </div>
+
+        <table className="w-full text-sm">
+          <caption className="sr-only">{t("gm.all")}</caption>
+          <thead>
+            <tr className="text-left text-muted">
+              <th scope="col" className="py-2 font-semibold">{t("gr.part")}</th>
+              <th scope="col" className="py-2 font-semibold text-right">{t("gr.points")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.kootas.map((k) => (
+              <tr key={k.key} className="border-t border-line">
+                <td className="py-2.5">
+                  <span className="font-semibold">{kootaName(k.key, lang)}</span>
+                  <span className="block text-muted">{kootaMeaning(k.key, lang)}</span>
+                </td>
+                <td className={`py-2.5 text-right font-bold tabular-nums ${k.got === 0 ? "text-rose-ink" : ""}`}>{k.got}/{k.max}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="grid gap-2 text-sm">
+          {(r.nadiDosha || r.bhakootDosha) && (
+            <p className="flex items-start gap-2 text-rose-ink">
+              <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {[r.nadiDosha ? t("gm.nadi") : null, r.bhakootDosha ? t("gm.bhakoot") : null].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          <p>{manglik}</p>
+          <p className="text-muted">{t("kd.guidance")}</p>
+          <p className="text-xs text-muted">{t("gr.foot")}</p>
+        </div>
+      </article>
+    </div>
+  );
+}

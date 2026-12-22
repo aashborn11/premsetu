@@ -1228,6 +1228,24 @@ await check('vegetarian-only preference: saved, narrows the count, and shows on 
   await p.browserContext().close();
 });
 
+await check('Guna Milan report: members print it; visitors sign in; others go to membership', async () => {
+  const SNEHA = '00000000-0000-4000-8000-000000002002';
+  const p = await fresh();
+  await go(p, `/p/${SNEHA}/guna`);
+  assert(p.url().includes('/login'), 'visitors must sign in first');
+  await login(p, 'rohan@premsetu.test');
+  await go(p, `/p/${SNEHA}/guna`);
+  const tx = await text(p);
+  assert(/guna milan report/i.test(tx) && tx.includes('/ 36') && tx.includes('Nadi'), `report content missing: ${tx.slice(0, 300)}`);
+  assert(!/\b19\d\d-\d\d-\d\d\b/.test(tx), 'no birth dates on the report');
+  await p.browserContext().close();
+  const q = await fresh();
+  await login(q, 'arjun@premsetu.test');
+  await go(q, `/p/${SNEHA}/guna`);
+  assert(q.url().includes('/membership'), 'non-members go to membership');
+  await q.browserContext().close();
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);

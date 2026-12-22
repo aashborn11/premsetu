@@ -76,6 +76,7 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
         ))}
       </ul>
       </details>
+      <Link href={`/p/${otherId}/guna`} className="text-sm font-semibold justify-self-start">{t("gr.link")}</Link>
       <p className="text-xs text-muted">{t("kd.guidance")}</p>
       {babaReady()
         ? <MatchBaba other={otherId} strings={pick((lang === "hi" ? "hi" : "en") as Lang, MATCH_BABA_KEYS)} />
