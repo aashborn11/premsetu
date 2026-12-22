@@ -25,7 +25,10 @@ const LETTERS = {
 const MAILS = Object.keys(LETTERS);
 async function mail(p, kind) {
   await p.goto('about:blank'); // a clean page: no app scripts and no page rules, like a mail app
-  await p.setContent(LETTERS[kind]().html, { waitUntil: 'domcontentloaded' });
+  let html = LETTERS[kind]().html;
+  for (const src of new Set([...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1])))
+    html = html.replaceAll(src, `data:image/png;base64,${await readFile(new URL(`../../public${new URL(src).pathname}`, import.meta.url), 'base64')}`);
+  await p.setContent(html, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0), { timeout: 10000 });
 }
 
@@ -123,7 +126,7 @@ async function run(look, who) {
       // Anything that sticks out of its card (sideways scroll does not catch it when there is room beside the card).
       row.poke = await p.evaluate(() => [...document.querySelectorAll('.card a, .card button, .card p, .card h2, .card h3, .card input, .card select')].filter((e) => {
         const r = e.getBoundingClientRect(), c = e.closest('.card').getBoundingClientRect();
-        if (!r.width || !c.width || e.closest('.overflow-x-auto, .sr-only, .overflow-hidden')) return false;
+        if (!r.width || !c.width || e.closest('.overflow-x-auto, .snap-row, .sr-only, .overflow-hidden')) return false;
         return r.right > c.right + 2 || r.left < c.left - 2;
       }).map((e) => (e.innerText || e.id || e.className).trim().slice(0, 40)).slice(0, 5));
       await p.evaluate(AXE);

@@ -750,7 +750,7 @@ export async function visiblePhones(uid: string, ids: string[]): Promise<Map<str
 export async function reportProfile(uid: string, reportedId: string, reason: string) {
   await asUser(uid, (q) =>
     q(`insert into public.reports (reporter_id, reported_id, reason) values (auth.uid(), $1, $2)
-       on conflict (reporter_id, reported_id) where resolved_at is null do nothing`, [reportedId, reason]),
+       on conflict do nothing`, [reportedId, reason]), // no column list: naming one asks for the right to read reports, which members do not have
   );
 }
 

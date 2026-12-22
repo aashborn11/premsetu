@@ -2374,3 +2374,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Reporting someone takes one tap: fake photo, asked for money, rude messages, wrong details, already married, something else; words are optional, and "Also block this person" is on the same form.
 - **Bug found:** changing the main photo of a live profile said only "Photo saved", though it goes to the team first. It now says so.
 - The browser run now also reports someone and checks the email, Admin and the log.
+
+## Round 398: reporting someone never worked
+- **The most important find of the second pass:** every report a member sent failed with an error page. The database rules were right and tested, but the site's own statement asked for a right members do not have. Fixed, with a test on that very statement and a browser check that reports someone, reads the team's email, and dismisses it in Admin.
+- To be sure nothing else like it is hiding, a new test (`tests/unit/data.test.ts`) runs **every** database function of the site once, as the site calls it, on the demo database with all rules on, and every email query with the daily job. All others passed. A new function that is not in the test fails it.
