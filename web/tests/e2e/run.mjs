@@ -696,6 +696,27 @@ await check('admin can find a profile by name and by phone digits', async () => 
   assert((await text(admin)).includes('Nobody matches'), '% matched everyone');
 });
 
+await check('a report reaches the team: emailed, listed in Admin, dismissed, and logged', async () => {
+  const since = (await mails()).length;
+  const p = await fresh();
+  await login(p, 'sneha@premsetu.test');
+  await go(p, `/p/00000000-0000-4000-8000-000000001004`);
+  await openFolds(p);
+  await p.evaluate(() => document.querySelector('input[name=kind][value=wrong]')?.click());
+  const box = await p.$('textarea[name=reason]');
+  assert(box, 'no report box on the profile');
+  await box.type('This is a test report from the browser check.');
+  await box.evaluate((e) => e.form.requestSubmit());
+  await until(p, () => /Our team will look at this profile/.test(document.body.innerText));
+  await mailTo('admin@premsetu.test', 'A profile was reported', since);
+  await go(admin, '/admin');
+  assert((await text(admin)).includes('Wrong details: This is a test report from the browser check.'), 'not in Admin');
+  await clickButton(admin, 'Dismiss');
+  await go(admin, '/admin');
+  assert(!(await text(admin)).includes('This is a test report'), 'still open after dismissing');
+  await p.browserContext().close();
+});
+
 await check('five wrong passwords lock the login for 15 minutes', async () => {
   const p = await fresh();
   for (let i = 0; i < 5; i++) {

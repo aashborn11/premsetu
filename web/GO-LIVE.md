@@ -26,7 +26,7 @@ These are the steps to switch it to real members, in order. Each step says what 
 | `SESSION_SECRET` | a long random text, 40 characters or more |
 | `SITE_URL` | `https://premsetu.ulki.in` |
 | `MAIL_PROVIDER`, `RESEND_API_KEY`, `MAIL_FROM` | `resend`, the key, e.g. `PremSetu <hello@ulki.in>` |
-| `ADMIN_EMAIL` | where new-profile and payment alerts go |
+| `ADMIN_EMAIL` | where the team hears about: a profile waiting for review (when the list was empty), a report, a UPI payment to check, a call back |
 | `CRON_SECRET` | any random text, 32+ characters (`openssl rand -hex 32`). Lets Vercel run the daily 9 AM emails (`vercel.json`): interest waiting, a plan that ends in a week, and the weekly new people email for members who switched it on; without it they stay off |
 | `PAYMENT_PROVIDER` | `none` until Cashfree is approved (then `cashfree`); `mock` only for the demo |
 | `UPI_ID`, `UPI_PAYEE` | your UPI ID, if you take direct UPI payments meanwhile (you confirm each one in Admin) |

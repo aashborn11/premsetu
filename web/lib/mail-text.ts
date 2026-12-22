@@ -114,6 +114,15 @@ export function buildUpiAlert(to: string, site: string, firstName: string, utr: 
   return letter({ to, site, subject: `UPI payment to check: ${utr}`, en: lines, link, label: "Open Admin" });
 }
 
+/** To the team: a report came in, or the first profile is waiting in an empty review queue. No names: it is all in Admin. */
+export function buildTeamAlert(to: string, site: string, kind: "report" | "review", waiting: number): Mail {
+  const link = `${site.replace(/\/$/, "")}/admin#${kind === "report" ? "reports" : "queue"}`;
+  const lines = kind === "report"
+    ? ["A member reported a profile.", `${waiting} open ${waiting === 1 ? "report" : "reports"} in Admin. We promise to look within one working day.`]
+    : ["A profile is waiting for your review.", "Members are told it usually takes less than a day. You get this email only when the list was empty before."];
+  return letter({ to, site, subject: kind === "report" ? "A profile was reported" : "A profile to review", en: lines, link, label: "Open Admin" });
+}
+
 /** Daily reminder: interest is waiting for an answer. Count only, no names (inboxes are often shared). */
 export function buildDigestMail(to: string, waiting: number, site: string): Mail {
   const base = site.replace(/\/$/, "");

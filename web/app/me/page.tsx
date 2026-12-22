@@ -100,8 +100,8 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
   );
 }
 
-export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string; callback?: string }> }) {
-  const [{ paid, blocked, reset, registered, callback }, v] = await Promise.all([searchParams, requireViewer()]);
+export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string; callback?: string; reported?: string }> }) {
+  const [{ paid, blocked, reset, registered, callback, reported }, v] = await Promise.all([searchParams, requireViewer()]);
   const [p, ints, prefs, birth, mail] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id), myBirth(v.id), getEmailPrefs(v.id)]);
   const callbackAt = v.isMember && v.plan === "setu_sathi" ? await myOpenCallback(v.id) : null;
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
@@ -467,7 +467,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       {reset && <p className="notice notice-ok" role="status">{t("rp.done")}</p>}
       {blocked && (
         <p className="notice notice-ok" role="status">
-          {t("me.blockedA")} <Link href="/me/account">{t("me.account")}</Link>.
+          {reported && <>{t("me.reported")}{" "}</>}{t("me.blockedA")} <Link href="/me/account">{t("me.account")}</Link>.
         </p>
       )}
 

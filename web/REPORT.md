@@ -2368,3 +2368,9 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - **Bug found (real mode only):** someone who signed up, did not find the email and signed up again would have got an error page. Now they get the link again.
 - **Found for go-live:** Supabase's own mail service sends only a few emails an hour, so real sign-ups would have stalled. GO-LIVE step 2 now sets it to send through Resend, with ready PremSetu emails to paste in (`supabase/email-templates`, made by `node scripts/mail-templates.mjs`). Their links also work when the email is opened on another phone.
 - "Check your email" is now a proper screen with a picture; an old or used link explains itself on the login page; after confirming, a new member lands on "finish your profile".
+
+## Round 397: the team hears about it
+- **Found on the second pass:** GO-LIVE said the team is emailed about new profiles, but no such email existed, and a safety report sent no email at all while the site promises a look within one working day. Both now email `ADMIN_EMAIL`: every report, and a profile to review when the list was empty before (so a busy day is not a full inbox).
+- Reporting someone takes one tap: fake photo, asked for money, rude messages, wrong details, already married, something else; words are optional, and "Also block this person" is on the same form.
+- **Bug found:** changing the main photo of a live profile said only "Photo saved", though it goes to the team first. It now says so.
+- The browser run now also reports someone and checks the email, Admin and the log.

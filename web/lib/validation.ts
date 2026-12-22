@@ -1,3 +1,4 @@
+import { REPORT_KINDS, type ReportKind } from "./fields";
 import { cleanCity } from "./words";
 import { cleanTongue } from "./tongues";
 import { z } from "zod";
@@ -183,9 +184,11 @@ export const interestNoteSchema = optionalText(300).refine((t) => !t || !hasCont
   message: "Please remove phone numbers, emails and social media handles. Contact details are shared only after a mutual match.",
 });
 
-export const reportSchema = z.object({
-  reason: trimmed(500).min(3, "Tell us briefly what is wrong."),
-});
+/** A tapped reason is enough on its own, except "Something else"; the words are optional next to it. */
+export const reportSchema = z
+  .object({ kind: z.enum(Object.keys(REPORT_KINDS) as [ReportKind, ...ReportKind[]]).optional().catch(undefined), reason: trimmed(460) })
+  .refine((v) => (v.kind && v.kind !== "other") || v.reason.length >= 3, { path: ["reason"], message: "Tell us briefly what is wrong." })
+  .transform((v) => ({ reason: [v.kind && v.kind !== "other" ? REPORT_KINDS[v.kind] : "", v.reason].filter(Boolean).join(": ") }));
 
 /** Turns Zod issues into { field: firstMessage } for showing next to inputs. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { notifyCallbackSafely, notifyMemberSafely, notifyReviewSafely, notifySafely, notifySecuritySafely, notifyUpiClaimSafely } from "@/lib/notify";
+import { notifyCallbackSafely, notifyMemberSafely, notifyReviewSafely, notifySafely, notifySecuritySafely, notifyTeamSafely, notifyUpiClaimSafely } from "@/lib/notify";
 import { randomUUID } from "node:crypto";
 import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
@@ -159,6 +159,11 @@ export async function deleteAccountAction(_: FormState, fd: FormData): Promise<F
   redirect("/?deleted=1");
 }
 
+/** An edit of a live profile goes back to the review queue: the team hears about it. */
+function tellTeamIfLive(v: { status: string | null }) {
+  if (v.status === "approved") after(() => notifyTeamSafely("review"));
+}
+
 // ── Own profile ─────────────────────────────────────────────────────────────
 export async function saveProfileAction(_: FormState, fd: FormData): Promise<FormState> {
   const v = await requireViewer("/me/edit");
@@ -166,6 +171,7 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
   const parsed = profileSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
   await updateMyProfile(v.id, parsed.data);
+  tellTeamIfLive(v);
   revalidatePath("/me");
   const p = await getMyProfile(v.id);
   const wasLive = v.status === "approved";
@@ -184,6 +190,7 @@ export async function savePromptsAction(_: FormState, fd: FormData): Promise<For
   const parsed = promptsSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
   await setMyPrompts(v.id, parsed.data);
+  tellTeamIfLive(v);
   revalidatePath("/me");
   revalidatePath("/me/edit");
   return out({
@@ -202,10 +209,11 @@ export async function uploadPhotoAction(_: FormState, fd: FormData): Promise<For
   if (typeof saved !== "string") return out({ errors: { photo: saved.error } });
   const before = await getMyProfile(v.id);
   await setMyPhotoPath(v.id, saved);
+  tellTeamIfLive(v);
   if (before?.photo_path) await deletePhoto(before.photo_path, v.id).catch(() => {});
   revalidatePath("/me");
   revalidatePath("/me/edit");
-  return out({ ok: true, message: "Photo saved." });
+  return out({ ok: true, message: v.status === "approved" ? "Photo added. Our team checks it before others see it." : "Photo saved." });
 }
 
 export async function uploadExtraPhotoAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -222,6 +230,7 @@ export async function uploadExtraPhotoAction(_: FormState, fd: FormData): Promis
     await deletePhoto(saved, v.id).catch(() => {});
     return out({ errors: { extra: "You already have 4 more photos. Remove one first." } });
   }
+  tellTeamIfLive(v);
   revalidatePath("/me");
   revalidatePath("/me/edit");
   return out({ ok: true, message: v.status === "approved" ? "Photo added. Our team checks it before others see it." : "Photo saved." });
@@ -253,6 +262,7 @@ export async function submitForReviewAction(fd?: FormData) {
   const p = await getMyProfile(v.id);
   if (!p || missingFields(p).length) redirect("/me/edit?incomplete=1");
   await setMyStatus(v.id, "pending_review");
+  after(() => notifyTeamSafely("review"));
   revalidatePath("/me");
   if (fd?.get("then") === "me") redirect("/me"); // sent from the edit page: back to where the answer will show
 }
@@ -289,7 +299,9 @@ export async function hideProfileAction() {
 
 export async function unhideProfileAction() {
   const v = await requireViewer();
+  if (v.status !== "hidden") return; // a draft goes through "Send for review", which checks that it is complete
   await setMyStatus(v.id, "pending_review");
+  after(() => notifyTeamSafely("review"));
   revalidatePath("/me");
 }
 
@@ -432,11 +444,17 @@ export async function withdrawInterestAction(fd: FormData) {
 export async function reportAction(_: FormState, fd: FormData): Promise<FormState> {
   const v = await requireViewer();
   const id = uuid.safeParse(fd.get("id"));
-  const parsed = reportSchema.safeParse({ reason: fd.get("reason") });
+  const parsed = reportSchema.safeParse({ kind: fd.get("kind") ?? undefined, reason: fd.get("reason") ?? "" });
   if (!id.success) return out({ errors: { reason: "Something went wrong. Reload the page." } });
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error) });
   if (!(await takeRate("report", v.id))) return out({ errors: { reason: "You have reached today's limit. Please try again tomorrow." } });
   await reportProfile(v.id, id.data, parsed.data.reason);
+  after(() => notifyTeamSafely("report"));
+  if (fd.get("block") === "on" && id.data !== v.id) {
+    await blockProfile(v.id, id.data);
+    revalidatePath("/me");
+    redirect("/me?blocked=1&reported=1");
+  }
   return out({ ok: true, message: "Thank you. Our team will look at this profile within one working day." });
 }
 

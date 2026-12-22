@@ -3,7 +3,7 @@ import { asOwner, asService } from "./db";
 import { env } from "./env";
 import { sendMail } from "./mail";
 import { buildSecurityMail } from "./mail-text";
-import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildReviewMail, buildUpiAlert, type Mail, type MailKind, type Person, type ReviewNews } from "./mail-text";
+import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildReviewMail, buildTeamAlert, buildUpiAlert, type Mail, type MailKind, type Person, type ReviewNews } from "./mail-text";
 import { rupees } from "./fields";
 import { refText } from "./ref";
 
@@ -97,6 +97,22 @@ export async function notifyUpiClaimSafely(uid: string, utr: string, amountPaise
     await sendMail(buildUpiAlert(to, env().SITE_URL, p?.full_name ?? "Someone", utr, rupees(amountPaise)));
   } catch (e) {
     console.error("[notify] UPI alert failed:", (e as Error).message);
+  }
+}
+
+/** Tells the team about a report (every time), or that the review queue is no longer empty (only then, so a busy day is not
+    a full inbox). Needs ADMIN_EMAIL. Never throws. */
+export async function notifyTeamSafely(kind: "report" | "review") {
+  try {
+    const to = env().ADMIN_EMAIL;
+    if (!to) return;
+    const [r] = await asService((q) => q<{ n: number }>(kind === "report"
+      ? `select count(*)::int as n from public.reports where resolved_at is null`
+      : `select count(*)::int as n from public.profiles where status = 'pending_review'`));
+    const n = r?.n ?? 0;
+    if (kind === "report" ? n > 0 : n === 1) await sendMail(buildTeamAlert(to, env().SITE_URL, kind, n));
+  } catch (e) {
+    console.error(`[notify] team (${kind}) alert failed:`, (e as Error).message);
   }
 }
 

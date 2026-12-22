@@ -126,3 +126,7 @@ export const PROMPT_IDS = ["sunday", "family", "values", "food", "laugh", "looki
 export type PromptId = (typeof PROMPT_IDS)[number];
 export type Prompt = { q: PromptId; a: string };
 export const MAX_PROMPTS = 3;
+
+/** One-tap reasons for a report; the words are what the team reads in Admin. */
+export const REPORT_KINDS = { fake: "Fake photo or profile", money: "Asked for money", rude: "Rude or unwanted messages", wrong: "Wrong details", married: "Already married", other: "Something else" } as const;
+export type ReportKind = keyof typeof REPORT_KINDS;

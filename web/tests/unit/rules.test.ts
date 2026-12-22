@@ -119,3 +119,15 @@ test("return addresses stay on this site, even with hidden tabs or backslashes",
   assert.equal(safePath("/p/../me/edit", "/"), "/me/edit");
   assert.equal(safePath(undefined, "/"), "/");
 });
+
+test("a report: a tapped reason is enough, \"something else\" needs words", async () => {
+  const { reportSchema } = await import("../../lib/validation.ts");
+  const say = (x: object) => { const r = reportSchema.safeParse({ reason: "", ...x }); return r.success ? r.data.reason : null; };
+  assert.equal(say({ kind: "money" }), "Asked for money");
+  assert.equal(say({ kind: "money", reason: " for a visa " }), "Asked for money: for a visa");
+  assert.equal(say({ kind: "other" }), null);
+  assert.equal(say({ kind: "other", reason: "Uses my photo" }), "Uses my photo");
+  assert.equal(say({ reason: "Uses my photo" }), "Uses my photo");
+  assert.equal(say({}), null);
+  assert.equal(say({ kind: "<b>x</b>" }), null);
+});
