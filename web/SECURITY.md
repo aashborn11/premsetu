@@ -167,6 +167,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 372 (sign out on other phones).** The account page now has one button that ends every other signed-in phone or computer, for a lost phone or a shared computer; this one stays in. On Supabase it uses Supabase's own sign-out of other sessions; in local and demo mode a session counter is part of the cookie signature. Browser check: the other browser goes to the login page, this one stays.
 
+- **Round 374 (complete data export).** A database test now lists every table linked to a person and checks that "Download my data" reads it, or that it is left out on purpose with the reason (team-only records, safety reports). It found three gaps, now in the file: your plan and registration dates, when the last reminder email went, and the 7-day record of interests you sent. `tests/db/round374.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

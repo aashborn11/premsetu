@@ -939,7 +939,13 @@ export async function adminSathiFamilies(uid: string): Promise<SathiFamily[]> {
  * by id and, where their card is still visible, first name only; notes other people wrote are left out.
  */
 export async function myDataExport(uid: string, email: string): Promise<Record<string, unknown>> {
-  return asUser(uid, async (q) => {
+  // Two server-only records about you, read by the server for you alone (uid comes from your session).
+  const server = await asService(async (q) => ({
+    last_reminder_email: (await q<{ at: string }>(`select last_sent as at from public.digest_log where user_id = $1`, [uid]))[0]?.at ?? null,
+    interests_sent_last_7_days: (await q<{ j: unknown }>(
+      `select jsonb_build_object('to', to_id, 'sent', at) as j from public.interest_sends where from_id = $1 order by at`, [uid])).map((r) => r.j),
+  }));
+  const mine = await asUser(uid, async (q) => {
     const one = async (sql: string) => (await q<{ j: unknown }>(sql))[0]?.j ?? null;
     const many = async (sql: string) => (await q<{ j: unknown }>(sql)).map((r) => r.j);
     const first = `(select c.first_name from public.profile_cards c where c.id = %s)`;
@@ -980,9 +986,12 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
       seen_by_others_setting: await one(`select jsonb_build_object('hide_my_views', public.my_hide_views()) as j`),
       call_back_requests: await many(`select jsonb_build_object('asked', created_at, 'done', done_at) as j
           from public.callback_requests where user_id = auth.uid() order by created_at`),
-      not_included: "Reports you filed are kept by our team for safety and are not in this file. Ask us for them at the contact page.",
+      membership: await one(`select jsonb_build_object('registered', registered_at, 'plan', plan, 'plan_until', plan_until) as j
+          from public.memberships where user_id = auth.uid()`),
     };
   });
+  return { ...mine, ...server,
+    not_included: "Reports you filed are kept by our team for safety and are not in this file. Ask us for them at the contact page." };
 }
 
 // ── Setu Sathi call-back requests ───────────────────────────────────────────

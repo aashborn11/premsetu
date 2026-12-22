@@ -2250,3 +2250,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Preferences now have one more tick: Vegetarian only (veg or vegan). It narrows Suggested for you and the live count, sets Browse's diet filter in one tap, and shows on each profile under Your preferences.
 - Migration 20261231000021. Unit 82, database 155, browser checks 65 pass.
+
+- Download my data now also has your plan and registration dates, the last reminder email, and the interests you sent in the last 7 days.
+- New database test keeps the export complete as tables are added. Browser checks 65 pass.
