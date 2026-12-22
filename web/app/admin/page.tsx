@@ -25,6 +25,15 @@ const STATUS: Record<string, [string, string]> = {
 /** What a payment was for, as the team reads it. */
 const PRODUCT_NAME: Record<string, string> = { registration: "Registration", silver: "Silver", gold: "Gold", setu_sathi: "Setu Sathi", member: "Membership (old)" };
 
+/** Plain names for the parts of a profile, for "Changed:" in the review queue. */
+const CHANGE_LABEL: Record<string, string> = {
+  full_name: "Name", about: "About", prompts: "Answers", photo_path: "Photo", religion: "Religion", community: "Community",
+  mother_tongue: "Mother tongue", city: "City", state: "State", education: "Education", profession: "Work",
+  annual_income_lakh: "Income", height_cm: "Height", marital_status: "Marital status", diet: "Diet", family_type: "Family type",
+  manglik: "Manglik", managed_by: "Created by", father_work: "Father's work", mother_work: "Mother's work",
+  brothers: "Brothers", sisters: "Sisters", date_of_birth: "Date of birth", gender: "Gender", seeking: "Looking for",
+};
+
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
   const [queue, o, mfa, hits, upi, sathi, baba, calls] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id), adminSathiFamilies(v.id), adminBabaToday(), adminCallbacks(v.id)]);
@@ -154,6 +163,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <p className="text-sm text-muted">
                 {[p.city, p.state, p.religion, p.community, p.mother_tongue, label(MARITAL, p.marital_status), heightLabel(p.height_cm), p.education, p.profession, label(DIETS, p.diet)].filter(Boolean).join(" · ")}
               </p>
+              {p.review_changes && (
+                <p className="text-sm flex flex-wrap items-center gap-1.5">
+                  <span className="font-semibold">Edited live profile. Changed:</span>
+                  {p.review_changes.length === 0 ? <span className="text-muted">nothing visible</span>
+                    : p.review_changes.map((k) => <span key={k} className="badge badge-warn">{CHANGE_LABEL[k] ?? k.replace(/_/g, " ")}</span>)}
+                </p>
+              )}
+              {(p.father_work || p.mother_work || p.brothers != null || p.sisters != null) && (
+                <p className="text-sm text-muted">Family: {[p.father_work && `father ${p.father_work}`, p.mother_work && `mother ${p.mother_work}`,
+                  p.brothers != null && `${p.brothers} brother(s)`, p.sisters != null && `${p.sisters} sister(s)`].filter(Boolean).join(" · ")}</p>
+              )}
               {p.about && <p className="whitespace-pre-line">{p.about}</p>}
               {(p.prompts ?? []).length > 0 && (
                 <dl className="grid gap-1.5 text-sm">

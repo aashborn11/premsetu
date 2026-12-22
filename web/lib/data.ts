@@ -829,8 +829,10 @@ export async function markOrderFailed(orderId: string) {
 // ── Admin (each query still runs as the admin user; RLS checks is_admin) ───
 export async function adminQueue(uid: string) {
   return asUser(uid, (q) =>
-    q<Profile & { email: string | null }>(
-      `select ${PROFILE_COLS} from public.profiles p where p.status = 'pending_review' order by p.updated_at asc`,
+    q<Profile & { email: string | null; review_changes: string[] | null }>(
+      `select ${PROFILE_COLS}, c.changes as review_changes from public.profiles p
+         left join public.admin_review_changes() c on c.id = p.id
+        where p.status = 'pending_review' order by p.updated_at asc`,
     ),
   );
 }

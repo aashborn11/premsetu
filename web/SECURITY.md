@@ -155,6 +155,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 357 (route guard).** Same idea as round 355 for the 11 route handlers: each is listed with its guard (session, rate limit, secret or signature) and a new route fails the test until listed. Limits added where a route costs server work: biodata and kundali pictures (60 an hour per person), the payment return check (20 an hour per person, it asks the gateway) and "Open a PremSetu ID" (per network, like the live counts). `tests/unit/routes-guard.test.ts`.
 
+- **Round 359 (review what changed).** When a live profile is edited, the database trigger records which parts changed and the team sees them as tags in the review queue, so a phone number slipped into one field is easier to spot. The owner cannot clear the list, members cannot read it (team-only helper `admin_review_changes()`), and the team's decision clears it. The queue also shows the new family fields. Migration 20261231000019, `tests/db/round359.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

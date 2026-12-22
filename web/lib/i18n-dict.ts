@@ -450,7 +450,7 @@ const en = {
   "p.manglik": "Manglik",
   "p.father": "Father",
   "p.mother": "Mother",
-  "p.siblings": "Brothers and sisters",
+  "p.siblings": "Siblings",
   "p.bro1": "1 brother",
   "p.broN": "{n} brothers",
   "p.sis1": "1 sister",

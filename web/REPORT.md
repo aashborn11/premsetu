@@ -2204,3 +2204,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - New browser check: the session and language cookies are HttpOnly and SameSite, and page scripts cannot read them.
 - Three sample profiles on the demo now have family details, so the Family part of a profile and biodata shows.
 - Browser checks 61 pass.
+
+- An edited live profile now arrives in the review queue with tags for what changed (for example About, Photo, Father's work), worked out by the database so it cannot be hidden.
+- The queue also shows the family details for checking.
+- The siblings row on profiles and biodata now reads Siblings.
+- Database tests 149, browser checks 61 pass.
