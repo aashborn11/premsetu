@@ -112,7 +112,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
       </div>
       {cards.length === 0 ? (
         <div className="card px-6">
-          <EmptyState icon={Heart} title={t("empty.slTitle")}
+          <EmptyState art="saved" title={t("empty.slTitle")}
             actions={<Link href="/browse" className="btn btn-primary">{t("common.browse")}</Link>}>
             {t("empty.slBody")}
           </EmptyState>

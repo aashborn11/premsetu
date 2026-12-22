@@ -361,7 +361,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {viewer?.seeking && cards.length > 0 && <HiddenBar viewer={viewer.id} ids={cards.map((c) => c.id)} listId="browse-list" s={hideS} />}
       {total === 0 && f.page > 1 && (
         <div className="card px-6" role="status">
-          <EmptyState icon={FileSearch} title={t("empty.pageTitle")}
+          <EmptyState art="search" title={t("empty.pageTitle")}
             actions={<Link href={link(1)} className="btn btn-secondary">{t("empty.firstPage")}</Link>}>
             {t("empty.pageBody")}
           </EmptyState>
@@ -370,7 +370,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {total === 0 && f.page === 1 && (
         <div className="card px-6" role="status">
           {anyFilter ? (
-            <EmptyState icon={SearchX} title={t("empty.browseTitle")}
+            <EmptyState art="search" title={t("empty.browseTitle")}
               actions={<>
                 {relax.map((r) => <Link key={r.key} href={r.href} className="btn btn-secondary">{t(r.key, { n: r.n })}</Link>)}
                 <Link href={relax.length ? "/browse" : "/browse?minAge=18&maxAge=80"} className={relax.length ? "btn btn-quiet" : "btn btn-primary btn-wrap"}>
@@ -386,7 +386,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
               {relax.length > 0 ? t("empty.browseBody") : t("empty.browseBodyAll")}
             </EmptyState>
           ) : (
-            <EmptyState icon={Users} title={t("empty.browseNoneTitle")}>{t("empty.browseNoneBody")}</EmptyState>
+            <EmptyState art="everyone" title={t("empty.browseNoneTitle")}>{t("empty.browseNoneBody")}</EmptyState>
           )}
         </div>
       )}

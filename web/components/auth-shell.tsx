@@ -1,9 +1,8 @@
 import { BadgeCheck, IndianRupee, PhoneOff } from "lucide-react";
 import { Toran } from "./festive";
-import { HeroArt } from "./hero-art";
 import type { T } from "@/lib/i18n-dict";
 
-/** Log in and sign up: the form on the right, a brand panel on the left (desktop only). */
+/** Log in and sign up: the form on the right, the bridge picture with three promises on the left (wide screens only). */
 export function AuthShell({ t, children }: { t: T; children: React.ReactNode }) {
   const points = [
     { Icon: BadgeCheck, text: t("auth.side1") },
@@ -12,20 +11,18 @@ export function AuthShell({ t, children }: { t: T; children: React.ReactNode }) 
   ];
   return (
     <div className="bg-glow">
-      <Toran id="auth-toran-m" className="lg:hidden opacity-80" />
-      <div className="container-page py-8 md:py-12 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] items-start">
-        <aside className="relative hidden lg:grid overflow-hidden rounded-[28px] bg-sand text-sand-ink border border-gold/60 pb-10 gap-7 content-start lg:sticky lg:top-24">
-          <Toran id="auth-toran" />
-          <div className="relative grid gap-2 px-10 text-center justify-items-center">
-            <p className="font-display text-3xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
-            <p className="text-sand-muted">{t("home.tagline")}</p>
+      <Toran className="lg:hidden" />
+      <div className="container-page pt-4 pb-10 md:pb-12 lg:pt-8 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 items-start">
+        <aside className="auth-scene relative hidden lg:grid h-[min(46rem,calc(100dvh-7.5rem))] min-h-[36rem] overflow-hidden rounded-[28px] border border-gold/60 content-between lg:sticky lg:top-24">
+          <div className="relative">
+            <Toran />
+            <p className="px-8 text-center font-display text-3xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
           </div>
-          <HeroArt className="max-w-[20rem] lg:max-w-[20rem]" />
-          <ul className="relative grid gap-3 px-10">
+          <ul className="relative m-4 grid gap-2.5 rounded-[20px] bg-surface/95 p-4 shadow-[var(--shadow-card)]">
             {points.map(({ Icon, text }) => (
-              <li key={text} className="flex gap-3 items-start">
-                <span className="grid place-items-center size-9 shrink-0 rounded-full bg-surface text-rose border border-gold/60" aria-hidden="true"><Icon size={18} /></span>
-                <span className="pt-1.5">{text}</span>
+              <li key={text} className="flex gap-3 items-center font-medium">
+                <span className="grid place-items-center size-9 shrink-0 rounded-full bg-rose-soft text-rose" aria-hidden="true"><Icon size={18} /></span>
+                <span>{text}</span>
               </li>
             ))}
           </ul>

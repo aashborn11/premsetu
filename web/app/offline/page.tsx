@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { WifiOff } from "lucide-react";
 
 export const metadata: Metadata = { title: "Offline", robots: { index: false } };
 
@@ -9,7 +8,9 @@ export const metadata: Metadata = { title: "Offline", robots: { index: false } }
 export default function OfflinePage() {
   return (
     <div className="container-narrow max-w-md py-20 grid gap-5 text-center justify-items-center">
-      <span className="grid place-items-center size-20 rounded-full bg-sunken text-rose" aria-hidden="true"><WifiOff size={36} /></span>
+      {/* A plain address (not the image optimiser), so the service worker can keep this one picture for offline. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
+      <img src="/art/scenes/mark-search.webp" alt="" width={176} height={176} className="size-44" />
       <h1 className="text-3xl font-semibold">You are offline</h1>
       <p className="text-muted text-lg">Check your internet, then try again.</p>
       <p className="text-muted text-lg" lang="hi">इंटरनेट बंद है। इंटरनेट चालू करके फिर से कोशिश करें।</p>

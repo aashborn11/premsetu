@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Camera, Check, FileLock2, Globe, Heart, HeartHandshake, House, IdCard, Laptop, Landmark, PhoneCall, Plus, ShieldBan, Store, Tent, UserPlus, UsersRound, X } from "lucide-react";
-import { Diya } from "@/components/festive";
+import { ArrowRight, BadgeCheck, Camera, Check, FileLock2, Globe, House, IdCard, PhoneCall, Plus, ShieldBan, Store, UsersRound, X } from "lucide-react";
+import { ClosingPanel } from "@/components/closing-panel";
+import { Mark, type MarkName } from "@/components/mark";
 import type { T } from "@/lib/i18n-dict";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
@@ -19,7 +20,7 @@ function More({ href, children }: { href: string; children: React.ReactNode }) {
   );
 }
 
-function Mark({ ok, label }: { ok: boolean; label: string }) {
+function Score({ ok, label }: { ok: boolean; label: string }) {
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${ok ? "bg-ok-soft text-ok" : "bg-sunken text-muted"}`}>
       {ok ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : <X size={13} strokeWidth={3} aria-hidden="true" />}
@@ -51,8 +52,8 @@ export function ProblemSection({ t }: { t: T }) {
                   <Plus size={16} aria-hidden="true" className="text-muted shrink-0 group-open:rotate-45 transition" />
                 </span>
                 <span className="flex flex-wrap gap-1.5">
-                  <Mark ok={it.trust} label={t("st.trust")} />
-                  <Mark ok={it.choice} label={t("st.choice")} />
+                  <Score ok={it.trust} label={t("st.trust")} />
+                  <Score ok={it.choice} label={t("st.choice")} />
                 </span>
               </summary>
               <p className="mt-3 text-sm text-muted">{it.body}</p>
@@ -62,8 +63,8 @@ export function ProblemSection({ t }: { t: T }) {
         <li className="col-span-2 lg:col-span-1 rounded-[20px] border-2 border-rose bg-rose-soft/50 p-4 sm:p-5 grid gap-3 content-start">
           <span className="flex items-center gap-2 font-bold text-rose-ink"><BadgeCheck size={18} aria-hidden="true" />PremSetu</span>
           <span className="flex flex-wrap gap-1.5">
-            <Mark ok label={t("st.trust")} />
-            <Mark ok label={t("st.choice")} />
+            <Score ok label={t("st.trust")} />
+            <Score ok label={t("st.choice")} />
           </span>
           <p className="text-sm text-rose-ink">{t("st.probGap")}</p>
         </li>
@@ -87,6 +88,7 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
           <p className="eyebrow">{t("st.verEyebrow")}</p>
           <h2 id="verified" className="text-3xl sm:text-4xl font-semibold">{t("st.verTitle")}</h2>
           {more && <p><More href="/verified">{t("st.verCta")}</More></p>}
+          <span className="arch mt-2 hidden w-64 lg:block"><Image src="/art/scenes/step-verify.webp" alt="" width={600} height={720} sizes="16rem" className="block h-auto w-full" /></span>
         </div>
         {/* A double gold rule, like the border of a printed certificate. */}
         <div className="rounded-[22px] border border-saffron/60 p-1.5">
@@ -110,7 +112,7 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
 }
 
 const STEP_LINKS = ["/register", "/verified", "/browse", "/safety", "/register"] as const;
-const STEP_ICONS = [UserPlus, BadgeCheck, Heart, UsersRound, HeartHandshake] as const;
+const STEP_ART = ["register", "verify", "shortlist", "meet", "rishta"] as const;
 
 /** The five steps as an accordion: the short line shows, the detail and link open on tap. */
 export function StepsSection({ t, title, signedIn = false }: { t: T; title: string; signedIn?: boolean }) {
@@ -129,24 +131,28 @@ export function StepsSection({ t, title, signedIn = false }: { t: T; title: stri
         {steps.map((s, i) => (
           <li key={s.title}>
             <details id={`step-${i + 1}`} open={i === openAt} className="scroll-mt-24 group card px-4 py-4 sm:px-5 open:shadow-[var(--shadow-card)]">
-              <summary className="list-none cursor-pointer grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3 [&::-webkit-details-marker]:hidden">
-                {signedIn && i === 0 ? (
-                  <span className="grid place-items-center size-11 rounded-full bg-action text-white">
-                    <Check size={20} aria-hidden="true" />
-                    <span className="sr-only">{t("st.doneStep")}</span>
-                  </span>
-                ) : (
-                  <span aria-hidden="true" className="grid place-items-center size-11 rounded-full bg-marigold-soft border border-gold text-rose group-open:bg-action group-open:border-action group-open:text-white transition">{(() => { const I = STEP_ICONS[i]!; return <I size={20} strokeWidth={1.8} />; })()}</span>
-                )}
+              <summary className="list-none cursor-pointer grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3.5 [&::-webkit-details-marker]:hidden">
+                <span className="relative block size-14">
+                  <Image src={`/art/scenes/step-${STEP_ART[i]}.webp`} alt="" width={600} height={720} sizes="56px" className="size-14 rounded-full border-2 border-gold object-cover object-[50%_70%]" />
+                  {signedIn && i === 0 && (
+                    <span className="absolute -bottom-0.5 -right-0.5 grid size-6 place-items-center rounded-full border-2 border-surface bg-ok text-white">
+                      <Check size={13} strokeWidth={3} aria-hidden="true" />
+                      <span className="sr-only">{t("st.doneStep")}</span>
+                    </span>
+                  )}
+                </span>
                 <span className="flex items-baseline gap-2">
-                  <span className="text-xs font-bold text-saffron-ink">{i + 1}</span>
+                  <span className="font-display text-xl font-semibold text-saffron-ink">{i + 1}</span>
                   <span className="text-lg font-bold">{s.title}</span>
                 </span>
                 <Plus size={18} aria-hidden="true" className="text-muted group-open:rotate-45 transition" />
               </summary>
-              <div className="mt-3 sm:pl-14 grid gap-3 justify-items-start">
-                <p className="text-muted">{s.body}</p>
-                <Link href={s.href} className="btn btn-secondary btn-sm">{s.cta}<ArrowRight size={15} aria-hidden="true" /></Link>
+              <div className="mt-4 grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+                <span className="arch block"><Image src={`/art/scenes/step-${STEP_ART[i]}.webp`} alt="" width={600} height={720} sizes="(min-width: 640px) 11rem, 7.5rem" className="block h-auto w-full" /></span>
+                <div className="grid gap-3 justify-items-start">
+                  <p className="text-muted">{s.body}</p>
+                  <Link href={s.href} className="btn btn-secondary btn-sm btn-wrap">{s.cta}<ArrowRight size={15} aria-hidden="true" /></Link>
+                </div>
               </div>
             </details>
           </li>
@@ -158,10 +164,10 @@ export function StepsSection({ t, title, signedIn = false }: { t: T; title: stri
 
 /** Online, office, village camp. */
 export function RegisterWays({ t }: { t: T }) {
-  const ways = [
-    { icon: Laptop, title: t("st.reg1t"), body: t("st.reg1b") },
-    { icon: Landmark, title: t("st.reg2t"), body: t("st.reg2b") },
-    { icon: Tent, title: t("st.reg3t"), body: t("st.reg3b") },
+  const ways: { art: MarkName; title: string; body: string }[] = [
+    { art: "online", title: t("st.reg1t"), body: t("st.reg1b") },
+    { art: "office", title: t("st.reg2t"), body: t("st.reg2b") },
+    { art: "camp", title: t("st.reg3t"), body: t("st.reg3b") },
   ];
   return (
     <section className="grid gap-5 content-start lg:sticky lg:top-24" aria-labelledby="ways">
@@ -169,7 +175,7 @@ export function RegisterWays({ t }: { t: T }) {
       <ul className="grid grid-cols-3 gap-3">
         {ways.map((w) => (
           <li key={w.title} className="grid justify-items-center gap-2 text-center" title={w.body}>
-            <span className="grid place-items-center size-16 rounded-full bg-sunken border border-gold text-rose" aria-hidden="true"><w.icon size={24} strokeWidth={1.7} /></span>
+            <Mark name={w.art} className="size-24 sm:size-32 lg:size-28" />
             <span className="font-bold leading-tight">{w.title}</span>
           </li>
         ))}
@@ -179,7 +185,7 @@ export function RegisterWays({ t }: { t: T }) {
 }
 
 /** Why families meet in person, plus the personal adviser option (behind a tap). */
-export function MeetSection({ t, art = ["joseph", "sneha"] }: { t: T; art?: readonly [string, string] }) {
+export function MeetSection({ t }: { t: T }) {
   return (
     <section className="container-page py-16 md:py-20" aria-labelledby="meet">
       <div className="overflow-hidden rounded-[28px] bg-sand grid md:grid-cols-[1.3fr_1fr] items-end gap-6 px-6 pt-10 sm:px-12 sm:pt-14">
@@ -195,13 +201,9 @@ export function MeetSection({ t, art = ["joseph", "sneha"] }: { t: T; art?: read
             <p className="mt-2 text-sand-ink"><More href="/contact">{t("st.advCta")}</More></p>
           </details>
         </div>
-        <div aria-hidden="true" className="hidden md:grid grid-cols-2 gap-4 items-end self-end">
-          {art.map((a, i) => (
-            <div key={a} className={`relative overflow-hidden rounded-t-full border-[5px] border-b-0 border-sand-edge ${i === 0 ? "aspect-[3/4.2]" : "aspect-[3/5]"}`}>
-              <Image src={`/art/${a}.webp`} alt="" fill sizes="12rem" className="object-cover" />
-            </div>
-          ))}
-        </div>
+        <span className="arch mx-auto mb-[-1px] block w-52 !rounded-b-none !border-b-0 sm:w-64 md:w-full md:max-w-[21rem]">
+          <Image src="/art/scenes/step-meet.webp" alt="" width={600} height={720} sizes="(min-width: 768px) 21rem, 16rem" className="block h-auto w-full" />
+        </span>
       </div>
     </section>
   );
@@ -246,33 +248,19 @@ export function PrivacySection({ t, title }: { t: T; title: string }) {
 }
 
 /** Closing call to action for the story pages. */
-export function FinalCta({ t, title, body, signedIn = false }: { t: T; title?: string; body?: string; signedIn?: boolean }) {
+export function FinalCta({ t, title, signedIn = false }: { t: T; title?: string; signedIn?: boolean }) {
   if (signedIn) {
     return (
-      <section className="container-page pb-16 md:pb-20">
-        <div className="rounded-[28px] bg-sand text-sand-ink border border-gold/60 p-8 sm:p-12 grid gap-4 justify-items-center text-center">
-          <span className="flex items-end gap-6"><Diya size={26} /><Diya size={36} /><Diya size={26} /></span>
-          <h2 className="text-3xl sm:text-4xl font-semibold">{t("st.finalMemberTitle")}</h2>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/browse" className="btn btn-primary btn-lg">{t("nav.browse")}<ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link href="/me" className="btn btn-secondary btn-lg">{t("me.title")}</Link>
-          </div>
-        </div>
-      </section>
+      <ClosingPanel title={t("st.finalMemberTitle")} tagline={false}>
+        <Link href="/browse" className="btn btn-primary btn-lg">{t("nav.browse")}<ArrowRight size={18} aria-hidden="true" /></Link>
+        <Link href="/me" className="btn btn-secondary btn-lg">{t("me.title")}</Link>
+      </ClosingPanel>
     );
   }
   return (
-    <section className="container-page pb-16 md:pb-20">
-      <div className="rounded-[28px] bg-sand text-sand-ink border border-gold/60 p-8 sm:p-12 grid gap-4 justify-items-center text-center">
-        <span className="flex items-end gap-6"><Diya size={26} /><Diya size={36} /><Diya size={26} /></span>
-        <p className="font-display text-xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
-        <h2 className="text-3xl sm:text-4xl font-semibold">{title ?? t("st.finalTitle")}</h2>
-        {body && <p className="text-lg text-sand-muted max-w-2xl">{body}</p>}
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
-          <Link href="/browse" className="btn btn-secondary btn-lg">{t("home.ctaLook")}</Link>
-        </div>
-      </div>
-    </section>
+    <ClosingPanel title={title ?? t("st.finalTitle")}>
+      <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+      <Link href="/browse" className="btn btn-secondary btn-lg">{t("home.ctaLook")}</Link>
+    </ClosingPanel>
   );
 }

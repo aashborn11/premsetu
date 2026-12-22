@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Toran } from "@/components/festive";
+import { PageHero } from "@/components/page-hero";
 import Link from "next/link";
 import { ChevronDown, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
@@ -18,12 +18,8 @@ export default async function ContactPage() {
   const t = await getT();
   return (
     <>
-    <Toran id="pg-toran" className="opacity-80" />
-    <div className="container-narrow max-w-3xl pt-6 pb-12 md:pt-8 grid gap-8">
-      <div className="grid gap-2">
-        <h1 className="text-3xl md:text-4xl font-semibold">{t("ct.title")}</h1>
-      </div>
-
+    <PageHero narrow title={t("ct.title")} art="talk" />
+    <div className="container-narrow max-w-3xl pt-6 pb-12 grid gap-8">
       <ContactTopics email={EMAIL} title={t("ct.topicTitle")} cta={t("ct.topicCta")}
         topics={([1, 2, 3, 4] as const).map((n) => ({ label: t(`ct.tp${n}`), subject: t(`ct.tp${n}s`), body: t(`ct.tp${n}b`) }))} />
 

@@ -167,7 +167,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <section className="card p-4 sm:p-6 grid gap-1 relative" aria-labelledby="received-h">
             <h2 id="received-h" className="sr-only top-0 scroll-mt-40">{t("me.received")}</h2>
             {ints.received.length === 0 ? (
-              <EmptyState icon={Inbox} title={t("empty.receivedTitle")} actions={receivedHint.action}>
+              <EmptyState art="letter" title={t("empty.receivedTitle")} actions={receivedHint.action}>
                 {receivedHint.body}
               </EmptyState>
             ) : (
@@ -270,7 +270,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 <section className="card p-4 sm:p-6 grid gap-1 relative" aria-labelledby="matches-h">
             <h2 id="matches-h" className="sr-only top-0 scroll-mt-40">{t("me.matches")}</h2>
             {ints.matches.length === 0 ? (
-              <EmptyState icon={HeartHandshake} title={t("empty.matchesTitle")}
+              <EmptyState art="match" title={t("empty.matchesTitle")}
                 actions={ints.received.length > 0
                   ? <a href="#received-h" className="btn btn-secondary btn-wrap">{ints.received.length === 1 ? t("empty.answerOne") : t("empty.answerN", { n: ints.received.length })}</a>
                   : null}>
@@ -312,7 +312,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
 <section className="card p-4 sm:p-6 grid gap-1 relative" aria-labelledby="sent-h">
             <h2 id="sent-h" className="sr-only top-0 scroll-mt-40">{t("me.sent")}</h2>
             {ints.sent.length === 0 ? (<>
-              <EmptyState icon={Send} title={t("empty.sentTitle")}
+              <EmptyState art="sent" title={t("empty.sentTitle")}
                 actions={v.isMember
                   ? <Link href="/browse" className="btn btn-secondary">{t("common.browse")}</Link>
                   : <Link href="/membership" className="btn btn-secondary">{t("me.become")}</Link>}>
@@ -492,7 +492,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             </div>
             {!prefs ? (
               // One tap on an age range saves it and fills this list; the full form is one link away.
-              <EmptyState icon={SlidersHorizontal} title={t("empty.prefsTitle")}
+              <EmptyState art="prefs" title={t("empty.prefsTitle")}
                 actions={<>
                   <form action={quickPrefsAction} className="flex flex-wrap gap-2" aria-label={t("me.prefsQuick")}>
                     {QUICK_AGES.map(([a, b]) => (
@@ -504,7 +504,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {t("me.prefsQuick")}
               </EmptyState>
             ) : suggested.length === 0 ? (
-              <EmptyState icon={Sparkles} title={t("empty.suggestTitle")}
+              <EmptyState art="suggest" title={t("empty.suggestTitle")}
                 actions={<>
                   <Link href="/me/preferences" className="btn btn-secondary">{t("empty.widen")}</Link>
                   <Link href="/browse" className="btn btn-quiet">{t("empty.browseAll")}</Link>

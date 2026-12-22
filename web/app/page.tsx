@@ -9,6 +9,8 @@ import { relLabel } from "@/lib/i18n-dict";
 import { RELIGIONS } from "@/lib/fields";
 import { Toran, Rangoli, Petals } from "@/components/festive";
 import Image from "next/image";
+import { Mark, type MarkName } from "@/components/mark";
+import { ClosingPanel } from "@/components/closing-panel";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
 
@@ -23,7 +25,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   // Signed in with a profile: the app's home is "For you" (/me). The pitch is for visitors.
   if (viewer?.hasProfile) redirect("/me");
 
-  const promises = [
+  const promises: { art: MarkName; label: string }[] = [
     { art: "checked", label: t("home.p1") },
     { art: "private", label: t("home.p2") },
     { art: "families", label: t("home.p3") },
@@ -110,7 +112,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <ul className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
           {promises.map((p) => (
             <li key={p.label} className="grid justify-items-center content-start gap-3 text-center">
-              <Image src={`/art/scenes/mark-${p.art}.webp`} alt="" width={176} height={176} className="size-32 sm:size-44" />
+              <Mark name={p.art} className="size-32 sm:size-44" />
               <span className="font-display text-lg sm:text-xl font-semibold leading-snug max-w-[12rem]">{p.label}</span>
             </li>
           ))}
@@ -145,18 +147,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </p>
       </section>
 
-      {/* Closing: the evening the profile gets made. */}
       {!viewer && (
-        <section className="container-page pb-16 md:pb-20">
-          <div className="overflow-hidden rounded-[28px] border border-gold/60 bg-sand text-sand-ink md:grid md:grid-cols-[1.15fr_1fr] md:items-center">
-            <Image src="/art/scenes/closing-evening.webp" alt="" width={1200} height={800} sizes="(min-width: 768px) 40rem, 100vw" className="block h-full w-full object-cover" />
-            <div className="grid justify-items-center gap-4 px-6 py-9 text-center md:justify-items-start md:px-10 md:text-left">
-              <p className="font-display text-xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
-              <h2 className="text-3xl lg:text-4xl font-semibold">{t("home.ctaTitle")}</h2>
-              <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
-            </div>
-          </div>
-        </section>
+        <ClosingPanel title={t("home.ctaTitle")}>
+          <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+        </ClosingPanel>
       )}
     </>
   );

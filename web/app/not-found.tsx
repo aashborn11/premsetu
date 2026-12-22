@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { ArchFrame } from "@/components/arch-frame";
-import { Compass } from "lucide-react";
+import { Mark } from "@/components/mark";
 import { getT } from "@/lib/i18n";
 
 export default async function NotFound() {
   const t = await getT();
   return (
     <div className="bg-glow">
-      <div className="container-narrow max-w-md py-20 md:py-28 grid gap-5 text-center justify-items-center">
-        <ArchFrame><Compass size={40} strokeWidth={1.6} /></ArchFrame>
+      <div className="container-narrow max-w-md py-14 md:py-20 grid gap-5 text-center justify-items-center">
+        <Mark name="search" eager className="size-44" />
         <p className="eyebrow">404</p>
         <h1 className="text-4xl font-semibold">{t("nf.title")}</h1>
         <p className="text-muted text-lg">{t("nf.body")}</p>

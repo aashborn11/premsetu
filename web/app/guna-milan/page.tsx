@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Lock } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { currentViewer } from "@/lib/session";
-import { Toran } from "@/components/festive";
+import { PageHero } from "@/components/page-hero";
 import { GunaCalc } from "./guna-calc";
 import { babaReady } from "@/lib/astro/baba";
 
@@ -19,13 +19,9 @@ export default async function GunaMilanPage() {
   const [t, lang, v] = await Promise.all([getT(), getLang(), currentViewer()]);
   return (
     <div className="bg-glow min-h-[60vh]">
-      <Toran id="gc-toran" className="opacity-80" />
-      <div className="container-page max-w-3xl py-6 md:py-10 grid gap-6">
-        <div className="grid gap-1">
-          <p className="eyebrow">{t("hk.eyebrow")}</p>
-          <h1 className="text-3xl md:text-4xl font-semibold">{t("gc.title")}</h1>
-          <p className="text-muted flex items-center gap-1.5"><Lock size={14} aria-hidden="true" />{t("gc.private")}</p>
-        </div>
+      <PageHero narrow eyebrow={t("hk.eyebrow")} title={t("gc.title")} art="guna"
+        lead={<span className="flex items-start gap-1.5 text-base"><Lock size={14} aria-hidden="true" className="mt-1.5 shrink-0" />{t("gc.private")}</span>} />
+      <div className="container-narrow max-w-3xl pt-4 pb-10 grid gap-6">
         <GunaCalc lang={lang} strings={pick(lang, GUNA_CALC_KEYS)} />
         <div className="card p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between bg-blush !border-rose/30">
           <p className="font-semibold">{t(v ? (babaReady() ? "gc.ctaMember" : "gc.ctaMemberSoon") : "gc.ctaVisitor")}</p>

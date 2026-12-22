@@ -156,7 +156,7 @@ export default async function ActivityPage() {
         ) : null}
         {groups.length === 0 ? (
           <div className="card p-5">
-            <EmptyState icon={Bell} title={t("ev.empty")}
+            <EmptyState art="bell" title={t("ev.empty")}
               actions={<Link href="/browse" className="btn btn-primary">{t("nav.browse")}</Link>}>
               {t("ev.emptyBody")}
             </EmptyState>

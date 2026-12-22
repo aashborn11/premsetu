@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ListenButton } from "@/components/listen-button";
-import { Toran } from "@/components/festive";
+import { PageHero } from "@/components/page-hero";
 import Link from "next/link";
 import { ChevronDown, Flag, Phone } from "lucide-react";
 import { getT } from "@/lib/i18n";
@@ -20,13 +20,11 @@ export default async function SafetyPage() {
   const t = await getT();
   return (
     <>
-    <Toran id="pg-toran" className="opacity-80" />
-    <div className="container-narrow max-w-3xl pt-6 pb-12 md:pt-8 grid gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl md:text-4xl font-semibold">{t("sf.title")}</h1>
+    <PageHero narrow title={t("sf.title")} art="safe">
         <ListenButton text={TIPS.map((n) => `${t(`sf.t${n}` as Key)}. ${t(`sf.b${n}` as Key)}`).join(" ")}
           labels={{ listen: t("ls.listenAll"), stop: t("ls.stop") }} />
-      </div>
+    </PageHero>
+    <div className="container-narrow max-w-3xl pt-6 pb-12 grid gap-8">
       <ol className="grid gap-2">
         {TIPS.map((n) => (
           <li key={n}>

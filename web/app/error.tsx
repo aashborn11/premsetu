@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { CloudOff } from "lucide-react";
-import { ArchFrame } from "@/components/arch-frame";
+import { Mark } from "@/components/mark";
 import { tr } from "@/lib/i18n-client";
 import { ERROR_STRINGS } from "@/lib/i18n-error";
 
@@ -15,8 +14,8 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   const t = tr<keyof (typeof ERROR_STRINGS)["en"]>(ERROR_STRINGS[lang]);
   return (
     <div className="bg-glow">
-      <div className="container-narrow max-w-md py-20 md:py-28 grid gap-5 text-center justify-items-center">
-        <ArchFrame><CloudOff size={38} strokeWidth={1.6} /></ArchFrame>
+      <div className="container-narrow max-w-md py-14 md:py-20 grid gap-5 text-center justify-items-center">
+        <Mark name="search" eager className="size-44" />
         <h1 className="text-4xl font-semibold">{t("ep.title")}</h1>
         <p className="text-muted text-lg">{t("ep.body")}</p>
         {error.digest && <p className="text-xs text-muted">{t("ep.ref", { id: error.digest })}</p>}

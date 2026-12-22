@@ -14,7 +14,7 @@ export default async function VerifiedPage() {
   const signedIn = !!(await currentViewer());
   return (
     <>
-      <PageHero id="ph" eyebrow={t("nav.why")} title={t("st.whyTitle")} />
+      <PageHero eyebrow={t("nav.why")} title={t("st.whyTitle")} art="checked" />
       <ProblemSection t={t} />
       <VerifiedSection t={t} more={false} />
       <MeetSection t={t} />

@@ -550,6 +550,14 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
   :root:not([data-theme="light"]) .hero { --scene: url("/art/scenes/home-phone-evening.webp"); }
   @media (min-width: 48rem) { :root:not([data-theme="light"]) .hero { --scene: url("/art/scenes/home-wide-evening.webp"); } }
 }
+/* The same picture (tall crop) beside the log-in and sign-up forms on wide screens. */
+@media (min-width: 64rem) {
+  .auth-scene { background: #fff9f1 url("/art/scenes/home-phone-dawn.webp") center 62% / cover no-repeat; }
+  :root[data-theme="dark"] .auth-scene { background: #1a1311 url("/art/scenes/home-phone-evening.webp") center 62% / cover no-repeat; }
+}
+@media (min-width: 64rem) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .auth-scene { background: #1a1311 url("/art/scenes/home-phone-evening.webp") center 62% / cover no-repeat; }
+}
 .hero-scene {
   /* On a phone the picture ends behind the search card, so more of the bridge shows above it. */
   position: absolute; inset-inline: 0; bottom: 6rem; z-index: -1; height: var(--hero-pic);

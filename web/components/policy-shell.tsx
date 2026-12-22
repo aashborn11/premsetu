@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHero } from "./page-hero";
 
 // Shared layout for the legal pages (ported from v1 PolicyShell.jsx).
 export function PolicyShell({
@@ -13,16 +14,16 @@ export function PolicyShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="container-narrow max-w-3xl py-12 grid gap-6">
-      <header className="grid gap-2">
-        <p className="text-sm font-semibold text-muted">Legal</p>
-        <h1 className="text-3xl md:text-4xl font-semibold">{title}</h1>
-        {subtitle && <p className="text-lg text-muted">{subtitle}</p>}
-        <p className="text-sm text-muted">Last updated: {lastUpdated}</p>
-      </header>
+    <>
+    <PageHero narrow eyebrow="Legal" title={title} art="papers" lead={<>
+      {subtitle && <p>{subtitle}</p>}
+      <p className="text-sm">Last updated: {lastUpdated}</p>
+    </>} />
+    <div className="container-narrow max-w-3xl pt-5 pb-12 grid gap-6">
       <div className="card p-6 md:p-8 prose-legal">{children}</div>
       <Link href="/" className="btn btn-secondary justify-self-start">Back to home</Link>
     </div>
+    </>
   );
 }
 

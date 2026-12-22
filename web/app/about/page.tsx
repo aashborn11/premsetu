@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Toran } from "@/components/festive";
-import Image from "next/image";
+import { PageHero } from "@/components/page-hero";
 import Link from "next/link";
 import { BadgeCheck, Languages, LockKeyhole, ShieldCheck, UserPlus } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
@@ -10,8 +9,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return { title: t("footer.aboutUs"), description: t("ab.lead") };
 }
-
-const ABOUT_ART = ["arjun", "aditi", "rohan"];
 
 export default async function AboutPage() {
   const t = await getT();
@@ -24,26 +21,8 @@ export default async function AboutPage() {
   ];
   return (
     <>
-    <Toran id="pg-toran" className="opacity-80" />
-    <div className="container-narrow max-w-3xl pt-6 pb-12 md:pt-8 grid gap-8">
-      <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-        <div className="grid gap-3">
-          <h1 className="text-3xl md:text-4xl font-semibold">{t("ab.title")}</h1>
-          <p className="text-lg text-muted">{t("ab.lead")}</p>
-        </div>
-        {/* Illustrated sample people (see CREDITS.md), the same arched windows as the home page. */}
-        <figure aria-hidden="true" className="flex items-end gap-2.5 justify-self-start sm:justify-self-end">
-          {ABOUT_ART.map((name, i) => (
-            <span
-              key={name}
-              className={`relative block overflow-hidden rounded-t-full border-4 border-surface outline outline-1 outline-saffron/45 shadow-[var(--shadow-card)] ${i === 1 ? "w-24 aspect-[3/5]" : "w-20 aspect-[3/4.3]"}`}
-            >
-              <Image src={`/art/${name}.webp`} alt="" fill sizes="6rem" className="object-cover object-top" />
-            </span>
-          ))}
-        </figure>
-      </div>
-
+    <PageHero narrow title={t("ab.title")} lead={t("ab.lead")} art="everyone" />
+    <div className="container-narrow max-w-3xl pt-6 pb-12 grid gap-8">
       <section className="grid gap-3" aria-labelledby="promises">
         <h2 id="promises" className="text-xl font-semibold">{t("ab.promises")}</h2>
         <ul className="grid gap-2 sm:grid-cols-2">
