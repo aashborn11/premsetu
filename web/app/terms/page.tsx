@@ -75,8 +75,15 @@ export default function Page() {
         <ul>
           <li><strong>Review.</strong> Every new profile, every edit to a live profile and every new photo is read by a
             member of our team before it is shown to others. We may approve, send back for changes, or hide a profile.
-            Review is a check for obvious problems; <strong>it is not an identity or background check</strong>, and we
-            do not verify identity documents.</li>
+            {BUSINESS.idChecks ? (
+              <> Before a new profile goes live we may ask to see a government ID and proof of address, compare a fresh
+                photo with the ID, and speak to a parent or guardian. We look at these and keep no copies on the Platform.
+                This lowers the risk of a false profile, but <strong>it is not a background check or a guarantee</strong>:
+                please make your own enquiries.</>
+            ) : (
+              <> Review is a check for obvious problems; <strong>it is not an identity or background check</strong>, and
+                we do not verify identity documents.</>
+            )}</li>
           <li><strong>What others see.</strong> Visitors and free users see only a short card (first name, age, city,
             state, religion and work). Members see full approved profiles and photos, subject to each person&apos;s photo
             setting. A phone number is shown only when both people have accepted each other&apos;s interest (a

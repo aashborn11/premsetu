@@ -37,6 +37,7 @@ Then remove `PREMSETU_DEMO` if it is set, and redeploy.
 
 ## 4. Before the first real member
 - Sign in as the admin; set up two-step sign-in (Admin asks for it).
+- **Decide what "checked" means.** The "Why PremSetu" page promises an ID and address check, a live photo matched to the ID, a call with a parent and an optional home visit. The app has no step for these: people on the team must do them before pressing Approve. If you will, leave `idChecks: true` in `lib/business.ts`. If you won't yet, set it to `false`: the site, the Terms and the Privacy Policy then all say only that a person reads every profile and photo.
 - Have a lawyer read `/privacy`, `/terms`, `/refund` and `/delivery`.
 - Read `web/SECURITY.md` → "Still open".
 - Run the checks locally: `npm test`, `npm run test:db`, and the browser test (see `web/CLAUDE.md`).

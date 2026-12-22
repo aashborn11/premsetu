@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Camera, Check, FileLock2, Globe, House, IdCard, PhoneCall, Plus, ShieldBan, Store, UsersRound, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpenCheck, Camera, Check, FileLock2, Flag, Globe, House, IdCard, PencilLine, PhoneCall, Plus, ShieldBan, Store, UsersRound, X } from "lucide-react";
 import { ClosingPanel } from "@/components/closing-panel";
 import { Mark, type MarkName } from "@/components/mark";
 import type { T } from "@/lib/i18n-dict";
+import { BUSINESS } from "@/lib/business";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
 import { WhoSees } from "@/components/who-sees";
@@ -75,11 +76,16 @@ export function ProblemSection({ t }: { t: T }) {
 
 /** Setu Verified: the four checks inside a certificate-like panel; each opens on tap. */
 export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
-  const checks = [
+  const checks = BUSINESS.idChecks ? [
     { icon: IdCard, title: t("st.v1t"), body: t("st.v1b") },
     { icon: Camera, title: t("st.v2t"), body: t("st.v2b") },
     { icon: PhoneCall, title: t("st.v3t"), body: t("st.v3b") },
     { icon: House, title: t("st.v4t"), body: t("st.v4b") },
+  ] : [
+    { icon: BookOpenCheck, title: t("st.n1t"), body: t("st.n1b") },
+    { icon: Camera, title: t("st.n2t"), body: t("st.n2b") },
+    { icon: PencilLine, title: t("st.n3t"), body: t("st.n3b") },
+    { icon: Flag, title: t("st.n4t"), body: t("st.n4b") },
   ];
   return (
     <section className="bg-surface border-y border-line" aria-labelledby="verified">
@@ -103,7 +109,7 @@ export function VerifiedSection({ t, more = true }: { t: T; more?: boolean }) {
                 <p className="mt-2 pl-12 text-sm text-muted">{c.body}</p>
               </details>
             ))}
-            <p className="flex gap-2 items-start text-sm text-muted pt-1"><ShieldBan size={16} className="mt-0.5 shrink-0 text-rose" aria-hidden="true" />{t("st.verNever")}</p>
+            <p className="flex gap-2 items-start text-sm text-muted pt-1"><ShieldBan size={16} className="mt-0.5 shrink-0 text-rose" aria-hidden="true" />{t(BUSINESS.idChecks ? "st.verNever" : "st.nNever")}</p>
           </div>
         </div>
       </div>
@@ -118,7 +124,7 @@ const STEP_ART = ["register", "verify", "shortlist", "meet", "rishta"] as const;
 export function StepsSection({ t, title, signedIn = false }: { t: T; title: string; signedIn?: boolean }) {
   const steps = ([1, 2, 3, 4, 5] as const).map((n, i) => ({
     title: t(`st.s${n}t`),
-    body: n === 1 ? `${t("st.s1b")} ${t("st.s1fee", { price: rupees(pricePaise("registration")) })}` : t(`st.s${n}b`),
+    body: n === 1 ? `${t("st.s1b")} ${t("st.s1fee", { price: rupees(pricePaise("registration")) })}` : n === 2 && !BUSINESS.idChecks ? t("st.n2step") : t(`st.s${n}b`),
     cta: signedIn && n === 1 ? t("st.s1cMember") : signedIn && n === 5 ? t("st.s5cMember") : t(`st.s${n}c`),
     href: signedIn && n === 1 ? "/me/edit" : signedIn && n === 5 ? "/me" : STEP_LINKS[i]!,
   }));
@@ -218,7 +224,7 @@ export function PrivacySection({ t, title }: { t: T; title: string }) {
   const items = [
     { icon: FileLock2, title: t("st.pvConsentT") },
     { icon: ShieldBan, title: t("home.pv3t") },
-    { icon: Check, title: t("st.pvGov") },
+    ...(BUSINESS.idChecks ? [{ icon: Check, title: t("st.pvGov") }] : []),
   ];
   return (
     <section className="bg-plum text-white" aria-labelledby="privacy">

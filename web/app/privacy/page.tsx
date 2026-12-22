@@ -66,8 +66,14 @@ export default function Page() {
           <li>We never receive or store your card number, UPI PIN or bank login.</li>
         </ul>
         <p>
-          We do <strong>not</strong> collect identity documents (Aadhaar, PAN, passport) or chat messages between members;
-          PremSetu has no chat between members.
+          {BUSINESS.idChecks ? (
+            <>If our team asks to see an ID or proof of address before a profile goes live, they look at it and keep{" "}
+              <strong>no copy</strong>: identity documents (Aadhaar, PAN, passport) are never uploaded to or stored on
+              PremSetu.</>
+          ) : (
+            <>We do <strong>not</strong> collect identity documents (Aadhaar, PAN, passport).</>
+          )}{" "}
+          We do not hold chat messages between members; PremSetu has no chat between members.
         </p>
       </PolicySection>
 

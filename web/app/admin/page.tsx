@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { refText } from "@/lib/ref";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { adminBabaToday, adminCallbacks, adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
 import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
@@ -39,6 +40,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const [queue, o, mfa, hits, upi, sathi, baba, calls] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id), adminSathiFamilies(v.id), adminBabaToday(), adminCallbacks(v.id)]);
   const extras = new Map(await Promise.all(queue.map(async (p) => [p.id, await extraPhotos(v.id, p.id)] as const)));
 
+  const clear = [
+    o.reports.length === 0 && "No open reports", upi.length === 0 && "No UPI payments to check",
+    calls.length === 0 && "No one waiting for a call", queue.length === 0 && "No profiles to review",
+  ].filter((x) => x !== false);
+
   return (
     <div className="container-page py-10 grid gap-8">
       <div className="grid gap-2">
@@ -54,21 +60,50 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {([["To review", o.counts.pending, "#queue"], ["UPI to check", o.counts.upi, "#upi"], ["Open reports", o.counts.reports, "#reports"], ["Call backs", calls.length, "#callbacks"],
           ["Live profiles", o.counts.approved, null], ["All profiles", o.counts.profiles, null], ["Members now", o.counts.members, null], ["Paid, last 30 days", rupees(o.counts.paid30), null], [`Baba questions today (${baba.people} ${baba.people === 1 ? "person" : "people"})`, baba.asked, null]] as const).map(([k, n, href]) => {
           const hot = !!href && Number(n) > 0;
+          const to = hot ? href : null; // an empty list is not on the page, so its count is not a link
           return (
-            <div key={k} className={`card relative p-3 sm:p-4 grid content-start gap-0.5 ${hot ? "!border-rose bg-rose-soft" : ""} ${href ? "card-hover" : ""}`}>
+            <div key={k} className={`card relative p-3 sm:p-4 grid content-start gap-0.5 ${hot ? "!border-rose bg-rose-soft" : ""} ${to ? "card-hover" : ""}`}>
               <dt className="text-xs sm:text-sm text-muted leading-snug order-last">{k}</dt>
               <dd className={`font-display text-2xl sm:text-3xl font-semibold ${hot ? "text-rose" : ""}`}>
-                {href ? <a href={href} className="no-underline text-inherit after:absolute after:inset-0" aria-label={`${k}: ${n}`}>{n}</a> : n}
+                {to ? <a href={to} className="no-underline text-inherit after:absolute after:inset-0" aria-label={`${k}: ${n}`}>{n}</a> : n}
               </dd>
             </div>
           );
         })}
       </dl>
 
+      {/* What needs a person comes first: safety, then money, then calls, then new profiles. */}
+      {o.reports.length > 0 && (
+      <section className="grid gap-3" aria-labelledby="reports">
+        <h2 id="reports" className="text-xl font-semibold scroll-mt-2">Open reports</h2>
+          <ul className="card divide-y divide-line">
+            {o.reports.map((r) => (
+              <li key={r.id} className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-start">
+                <div className="grid gap-1">
+                  <p>
+                    <Link href={`/p/${r.reported_id}`} className="font-semibold">{r.name}</Link>{" "}
+                    <span className="text-sm text-muted">· {when(r.created_at)} · profile {r.status.replace("_", " ")}</span>
+                    {r.same > 1 && <span className="badge badge-warn ml-2">{r.same} open reports</span>}
+                  </p>
+                  <p>{r.reason}</p>
+                </div>
+                <form action={adminReportAction} className="flex flex-wrap gap-2 items-center">
+                  <input type="hidden" name="id" value={r.id} />
+                  <label htmlFor={`rnote-${r.id}`} className="sr-only">Note</label>
+                  <input id={`rnote-${r.id}`} name="note" className="input w-40" maxLength={300} placeholder="Note" />
+                  <SubmitButton name="decision" value="dismiss" className="btn btn-secondary" pending="…">Dismiss</SubmitButton>
+                  <SubmitButton name="decision" value="hide" className="btn btn-danger" pending="…">Hide profile</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+      </section>
+      )}
+
+      {upi.length > 0 && (
       <section id="upi" className="grid gap-3 scroll-mt-2" aria-labelledby="upi-title">
         <h2 id="upi-title" className="text-xl font-semibold">UPI payments to check</h2>
         <p className="text-muted text-sm">Find each UTR in the bank statement first. Confirm switches membership on and emails the member. Refuse shows your note to the member, who can send a corrected UTR.</p>
-        {upi.length === 0 ? <p className="text-muted">Nothing to check.</p> : (
           <ul className="card divide-y divide-line" aria-label="UPI payments waiting">
             {upi.map((y) => (
               <li key={y.order} className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
@@ -91,12 +126,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </li>
             ))}
           </ul>
-        )}
       </section>
+      )}
 
+      {calls.length > 0 && (
       <section id="callbacks" className="grid gap-3 scroll-mt-2" aria-labelledby="cb-title">
         <h2 id="cb-title" className="text-xl font-semibold">Setu Sathi families to call back</h2>
-        {calls.length === 0 ? <p className="text-muted">No one is waiting.</p> : (
           <ul className="card divide-y divide-line" aria-label="Families waiting for a call">
             {calls.map((c) => (
               <li key={c.id} className="p-4 flex flex-wrap gap-3 items-center justify-between">
@@ -111,48 +146,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </li>
             ))}
           </ul>
-        )}
       </section>
+      )}
 
-      <section className="grid gap-3" aria-labelledby="find">
-        <h2 id="find" className="text-xl font-semibold">Find a profile</h2>
-        <form role="search" className="flex flex-wrap gap-2 items-end" action="/admin">
-          <div className="field grow max-w-md">
-            <label htmlFor="q">Name, city, phone or PremSetu ID (PS10234)</label>
-            <input id="q" name="q" type="search" className="input" defaultValue={q} maxLength={60} />
-          </div>
-          <button className="btn btn-secondary" type="submit">Search</button>
-          {q && <Link href="/admin" className="btn btn-quiet">Clear</Link>}
-        </form>
-        {q.trim().length >= 2 && (
-          hits.length === 0 ? <p className="text-muted">Nobody matches “{q}”.</p> : (
-            <ul className="card divide-y divide-line" aria-label="Search results">
-              {hits.map((h) => (
-                <li key={h.id} className="p-4 flex flex-wrap gap-3 items-center justify-between">
-                  <div className="grid gap-1">
-                    <p>
-                      <Link href={`/p/${h.id}`} className="font-semibold">{h.full_name}</Link>, {h.age} · {h.gender === "male" ? "Man" : "Woman"}
-                      {" "}<span className={`badge ${STATUS[h.status]![1]} ml-1`}>{STATUS[h.status]![0]}</span>
-                      {h.is_member && <span className="badge badge-ok ml-1">Member</span>}
-                      {h.reports > 0 && <span className="badge badge-warn ml-1">{h.reports} open {h.reports === 1 ? "report" : "reports"}</span>}
-                    </p>
-                    <p className="text-sm text-muted">{[refText(h.ref), h.city, h.state, phoneLabel(h.phone)].filter(Boolean).join(" · ")}</p>
-                  </div>
-                  <form action={adminStatusAction} className="flex gap-2">
-                    <input type="hidden" name="id" value={h.id} />
-                    {h.status !== "approved" && <SubmitButton name="status" value="approved" className="btn btn-secondary" pending="…">Make live</SubmitButton>}
-                    {h.status !== "hidden" && <SubmitButton name="status" value="hidden" className="btn btn-danger" pending="…">Hide</SubmitButton>}
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )
-        )}
-      </section>
-
+      {queue.length > 0 && (
       <section className="grid gap-4" aria-labelledby="queue">
-        <h2 id="queue" className="text-xl font-semibold scroll-mt-2">Review queue</h2>
-        {queue.length === 0 && <p className="text-muted">Nothing waiting. Oldest profiles show first.</p>}
+        <h2 id="queue" className="text-xl font-semibold scroll-mt-2">Profiles to review</h2>
+        <p className="text-sm text-muted">The one waiting longest is first.</p>
         {queue.map((p) => (
           <article key={p.id} className="card p-5 grid gap-4 md:grid-cols-[auto_1fr_16rem]">
             <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={120} rounded="card" version={p.updated_at} />
@@ -196,11 +196,54 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </article>
         ))}
       </section>
+      )}
 
-      {/* Setu Sathi is a service people do: the families on it, with a number to call. */}
+      {/* Lists with nothing in them share one quiet line, so the page shows only what needs a person. */}
+      {clear.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-2xl bg-ok-soft px-4 py-3 text-sm font-semibold text-ok">
+          {clear.map((c) => <span key={c} className="inline-flex items-center gap-1.5"><Check size={15} strokeWidth={3} aria-hidden="true" />{c}</span>)}
+        </p>
+      )}
+
+      <section className="grid gap-3" aria-labelledby="find">
+        <h2 id="find" className="text-xl font-semibold">Find a profile</h2>
+        <form role="search" className="flex flex-wrap gap-2 items-end" action="/admin">
+          <div className="field grow max-w-md">
+            <label htmlFor="q">Name, city, phone or PremSetu ID (PS10234)</label>
+            <input id="q" name="q" type="search" className="input" defaultValue={q} maxLength={60} />
+          </div>
+          <button className="btn btn-secondary" type="submit">Search</button>
+          {q && <Link href="/admin" className="btn btn-quiet">Clear</Link>}
+        </form>
+        {q.trim().length >= 2 && (
+          hits.length === 0 ? <p className="text-muted">Nobody matches “{q}”.</p> : (
+            <ul className="card divide-y divide-line" aria-label="Search results">
+              {hits.map((h) => (
+                <li key={h.id} className="p-4 flex flex-wrap gap-3 items-center justify-between">
+                  <div className="grid gap-1">
+                    <p>
+                      <Link href={`/p/${h.id}`} className="font-semibold">{h.full_name}</Link>, {h.age} · {h.gender === "male" ? "Man" : "Woman"}
+                      {" "}<span className={`badge ${STATUS[h.status]![1]} ml-1`}>{STATUS[h.status]![0]}</span>
+                      {h.is_member && <span className="badge badge-ok ml-1">Member</span>}
+                      {h.reports > 0 && <span className="badge badge-warn ml-1">{h.reports} open {h.reports === 1 ? "report" : "reports"}</span>}
+                    </p>
+                    <p className="text-sm text-muted">{[refText(h.ref), h.city, h.state, phoneLabel(h.phone)].filter(Boolean).join(" · ")}</p>
+                  </div>
+                  <form action={adminStatusAction} className="flex gap-2">
+                    <input type="hidden" name="id" value={h.id} />
+                    {h.status !== "approved" && <SubmitButton name="status" value="approved" className="btn btn-secondary" pending="…">Make live</SubmitButton>}
+                    {h.status !== "hidden" && <SubmitButton name="status" value="hidden" className="btn btn-danger" pending="…">Hide</SubmitButton>}
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
+      </section>
+
+      {sathi.length > 0 && (
       <section className="grid gap-3" aria-labelledby="sathi">
         <h2 id="sathi" className="text-xl font-semibold scroll-mt-2">Setu Sathi families ({sathi.length})</h2>
-        {sathi.length === 0 ? <p className="text-muted">No running Setu Sathi plans.</p> : (
           <ul className="card divide-y divide-line">
             {sathi.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
@@ -210,35 +253,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </li>
             ))}
           </ul>
-        )}
       </section>
-
-      <section className="grid gap-3" aria-labelledby="reports">
-        <h2 id="reports" className="text-xl font-semibold scroll-mt-2">Open reports</h2>
-        {o.reports.length === 0 ? <p className="text-muted">No open reports.</p> : (
-          <ul className="card divide-y divide-line">
-            {o.reports.map((r) => (
-              <li key={r.id} className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-start">
-                <div className="grid gap-1">
-                  <p>
-                    <Link href={`/p/${r.reported_id}`} className="font-semibold">{r.name}</Link>{" "}
-                    <span className="text-sm text-muted">· {when(r.created_at)} · profile {r.status.replace("_", " ")}</span>
-                    {r.same > 1 && <span className="badge badge-warn ml-2">{r.same} open reports</span>}
-                  </p>
-                  <p>{r.reason}</p>
-                </div>
-                <form action={adminReportAction} className="flex flex-wrap gap-2 items-center">
-                  <input type="hidden" name="id" value={r.id} />
-                  <label htmlFor={`rnote-${r.id}`} className="sr-only">Note</label>
-                  <input id={`rnote-${r.id}`} name="note" className="input w-40" maxLength={300} placeholder="Note" />
-                  <SubmitButton name="decision" value="dismiss" className="btn btn-secondary" pending="…">Dismiss</SubmitButton>
-                  <SubmitButton name="decision" value="hide" className="btn btn-danger" pending="…">Hide profile</SubmitButton>
-                </form>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      )}
 
       <div className="grid gap-8 lg:grid-cols-2">
         <section className="grid gap-3" aria-labelledby="payments">
@@ -267,7 +283,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <ul className="card divide-y divide-line text-sm max-h-[28rem] overflow-y-auto" tabIndex={0} aria-label="Audit log entries">
             {o.audit.map((a, i) => (
               <li key={i} className="p-3 flex gap-3 justify-between">
-                <span><span className="font-semibold">{a.action}</span> {a.detail && Object.keys(a.detail).length ? <span className="text-muted">{JSON.stringify(a.detail)}</span> : null}</span>
+                <span><span className="font-semibold">{a.action}</span> {a.detail && Object.keys(a.detail).length ? <span className="text-muted">{Object.entries(a.detail).filter(([, x]) => x !== null && x !== "").map(([k, x]) => `${k.replace(/_/g, " ")}: ${typeof x === "object" ? JSON.stringify(x) : String(x)}`).join(" · ")}</span> : null}</span>
                 <span className="text-muted whitespace-nowrap">{when(a.at)}</span>
               </li>
             ))}

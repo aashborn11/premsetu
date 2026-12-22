@@ -2327,3 +2327,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The payment pages show the plan's picture, its name and the exact amount, with "Paid once. Never renews by itself." The real gateway's page was English only; it now follows the reader's language, errors included.
 - Deleting an account: the account goes first and the photo files last, and if the delete fails the person sees an error instead of "deleted".
 - The picture run also covers eight moments behind a tap: the match, after paying, menus, open filters, a worked Guna Milan, the test payment.
+
+## Round 390: one truth about checks, and a calmer Admin
+- **Found on the second pass:** "Why PremSetu" promised an ID check, a live photo and a call with a parent, while the Terms said "we do not verify identity documents". Both now follow one switch, `idChecks` in `lib/business.ts` (on: the promises stay and the Terms and Privacy Policy describe them, with no copies kept; off: every page says only that a person reads each profile, photo and edit). **The owner must choose before the first real member** (GO-LIVE step 4), and a lawyer should read the new lines.
+- The safety page promised action "within a day"; it now matches the Terms (normally one working day).
+- **Admin:** what needs a person comes first (reports, then UPI payments, call backs, profiles to review); empty lists share one green line; the log reads as words, not code.

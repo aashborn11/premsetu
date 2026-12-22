@@ -82,7 +82,7 @@ async function run(look, who) {
       await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
       await new Promise((r) => setTimeout(r, 450));
       // The tab bar is fixed: on a full-page picture it would float in the middle.
-      await p.evaluate(() => document.querySelectorAll('[data-tabbar]').forEach((e) => { e.style.display = 'none'; }));
+      await p.evaluate(() => document.querySelectorAll('[data-tabbar],[data-sticky-act]').forEach((e) => { e.style.display = 'none'; }));
       await p.screenshot({ path: `shots/gallery/${look}-${name}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
       row.height = await p.evaluate(() => document.documentElement.scrollHeight);
       if (viewport.isMobile) {
