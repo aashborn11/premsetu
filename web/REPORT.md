@@ -2237,3 +2237,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Unit 80, browser checks 63 pass.
 
 - Under the kundali, one card: See whose gunas match yours best. Members go to Browse sorted by most gunas; others see the membership page.
+
+- In the narrow side houses of the kundali chart, planets now stand one under another instead of crossing the lines; the same layout is used on the page and in the Hindi picture.
+- Unit 80, browser checks 63 pass.

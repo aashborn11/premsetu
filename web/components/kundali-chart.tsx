@@ -1,5 +1,6 @@
 import { BODIES, signOf, type Chart } from "@/lib/astro/ephem";
 import { bodyShort } from "@/lib/astro/names";
+import { housePlaces } from "@/lib/astro/houses";
 
 // North Indian chart: house 1 is the top diamond and the houses run anticlockwise.
 // [x, y] of each house's label area in a 300 × 300 box.
@@ -26,11 +27,12 @@ export function KundaliChart({ chart, lang, title }: { chart: Chart; lang: strin
       </g>
       {SPOT.map(([x, y], h) => {
         const items = inHouse[h]!;
+        const place = housePlaces(h, items.length, x, y);
         return (
           <g key={h} textAnchor="middle" fontFamily="inherit">
-            <text x={x} y={y - (items.length > 2 ? 18 : 10)} fontSize="11" fill="var(--color-muted)">{((first + h) % 12) + 1}</text>
+            <text x={place.label[0]} y={place.label[1]} fontSize="11" fill="var(--color-muted)">{((first + h) % 12) + 1}</text>
             {items.map((s, i) => (
-              <text key={s} x={x + ((i % 2) - (items.length > 1 ? 0.5 : 0)) * 26} y={y + 6 + Math.floor(i / 2) * 15}
+              <text key={s} x={place.items[i]![0]} y={place.items[i]![1]}
                 fontSize="13" fontWeight="700" fill={s === "Asc" || s === "लग्न" ? "var(--color-rose)" : "var(--color-ink)"}>{s}</text>
             ))}
           </g>

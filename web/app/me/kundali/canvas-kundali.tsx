@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ImageDown } from "lucide-react";
 import { shareBlob, wrap } from "../biodata/canvas-image";
+import { housePlaces } from "@/lib/astro/houses";
 
 /** The kundali picture's content, already in Hindi: worked out on the server, drawn on the phone. */
 export type KundaliPicture = {
@@ -47,14 +48,16 @@ async function draw(d: KundaliPicture): Promise<Blob | null> {
   ctx.stroke();
   SPOT.forEach(([hx, hy], h) => {
     const items = d.houses[h] ?? [];
-    const cx = x0 + hx * s, cy = y + hy * s;
+    const place = housePlaces(h, items.length, hx, hy);
+    // housePlaces gives text baselines in the 300 box; this canvas draws from the top of the text.
+    ctx.textBaseline = "alphabetic";
     ctx.fillStyle = MUTED; ctx.font = f(22);
-    ctx.fillText(String(d.signs[h]), cx, cy - (items.length > 2 ? 60 : 40));
+    ctx.fillText(String(d.signs[h]), x0 + place.label[0] * s, y + place.label[1] * s);
     items.forEach((it, i) => {
       ctx.fillStyle = it === d.asc ? ROSE : INK; ctx.font = f(26, true);
-      const dx = ((i % 2) - (items.length > 1 ? 0.5 : 0)) * 56;
-      ctx.fillText(it, cx + dx, cy - 10 + Math.floor(i / 2) * 36);
+      ctx.fillText(it, x0 + place.items[i]![0] * s, y + place.items[i]![1] * s);
     });
+    ctx.textBaseline = "top";
   });
   y += C + 40;
 
