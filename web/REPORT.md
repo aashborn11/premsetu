@@ -2242,3 +2242,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Unit 80, browser checks 63 pass.
 
 - The English kundali picture now places planets exactly as the page and the Hindi picture do, so nothing crosses the chart lines.
+
+- New check: app code may not use raw HTML or eval/new Function (none today), so everything people type is always shown as plain text. Unit 81 pass.

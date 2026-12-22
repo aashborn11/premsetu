@@ -36,3 +36,9 @@ test(".env.example lists every setting in lib/env.ts", () => {
   const missing = keys.filter((k) => k !== "PREMSETU_DEMO" && !new RegExp(`^#?\\s*${k}=`, "m").test(ex));
   assert.deepEqual(missing, [], "add these to .env.example");
 });
+
+test("no raw HTML or code built from strings in the app (React escapes everything else)", () => {
+  const code = tracked.filter((f) => /^(app|components|lib)\/.*\.(ts|tsx)$/.test(f));
+  const bad = code.filter((f) => /dangerouslySetInnerHTML|\beval\(|new Function\(/.test(readFileSync(f, "utf8")));
+  assert.deepEqual(bad, []);
+});
