@@ -4,7 +4,7 @@ import { babaReady } from "@/lib/astro/baba";
 import { redirect } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
 import { currentViewer } from "@/lib/session";
-import { getT, getLang } from "@/lib/i18n";
+import { getT } from "@/lib/i18n";
 import { relLabel } from "@/lib/i18n-dict";
 import { RELIGIONS } from "@/lib/fields";
 import { Toran, Rangoli, Petals } from "@/components/festive";
@@ -119,7 +119,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </ul>
       </section>
 
-      <KundaliTeaser t={t} lang={await getLang()} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaSoon={!babaReady()} />
+      <KundaliTeaser t={t} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaSoon={!babaReady()} />
 
       {/* How it works: five pictures in arched windows. A row to swipe on phones, side by side on wide screens. */}
       <section className="py-8 md:py-12 grid gap-7" aria-labelledby="steps">

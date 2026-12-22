@@ -65,7 +65,7 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
         <PrintButton label={t("bio.print")} />
       </div>
 
-      <article className="bio-sheet card relative overflow-hidden px-6 pb-7 pt-16 md:px-9 grid gap-6" aria-labelledby="gr-h">
+      <article className="bio-sheet card relative overflow-hidden px-6 pb-7 pt-24 md:px-9 grid gap-6" aria-labelledby="gr-h">
         <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[16px] border border-gold/70" />
         <Toran id="gr-toran" className="absolute inset-x-0 top-0" />
         <header className="grid gap-1 text-center">

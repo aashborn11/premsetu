@@ -88,8 +88,8 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
             <span className="sr-only">{t("sc.noPhoto")}</span>
           </span>
         ) : !(isMember && card.photo_shown) && (
-          <span className="badge badge-glass absolute bottom-2.5 left-2.5 right-2.5 justify-center text-muted text-xs sm:text-[0.8rem]">
-            <Lock size={13} aria-hidden="true" />{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}
+          <span className="badge badge-glass absolute bottom-2 left-1.5 right-1.5 sm:bottom-2.5 sm:left-2.5 sm:right-2.5 justify-center text-muted whitespace-nowrap text-xs sm:text-[0.8rem] max-sm:px-1.5 max-sm:gap-1">
+            <Lock size={12} aria-hidden="true" className="shrink-0" />{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}
           </span>
         )}
       </div>
@@ -109,7 +109,7 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
             <span className="truncate">{place}</span>
           </p>
         )}
-        {facts && <p className="text-sm text-ink/80 line-clamp-1 sm:line-clamp-2">{facts}</p>}
+        {facts && <p className="text-sm text-ink/80 line-clamp-2">{facts}</p>}
         {card.rel === "received" && card.rcv_id ? (
           // They already said yes to you: answer right here. Accepting opens their profile with the number;
           // saying no takes a moment longer on the profile, on purpose.

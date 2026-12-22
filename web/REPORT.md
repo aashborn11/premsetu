@@ -2304,3 +2304,20 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - GitHub now runs the whole browser journey and photographs all 36 pages in 5 looks (phone, desktop, dark, Hindi) on every push, with an accessibility scan of each.
 - Accept button on a card: its spoken name now starts with the word on the button.
 - Browser checks 66 pass, unit 84 pass.
+
+## Rounds 385 and 386: pictures on every page, one header
+- Every public page, empty screen, message page and form now has its own small drawn picture (22 round ones so far), and the log in and register pages show the bridge beside the form.
+- All "My PremSetu" pages share one header: a back link, the title, one line and a picture.
+- Fixed: on the Guna report, a link labelled "My PremSetu" went to the other person's profile.
+- "Your steps together" now sits under the person's photo and name, not above them.
+
+## Round 387: link previews
+- Sharing PremSetu on WhatsApp now shows the bridge at evening; Guna Milan shows a chart under a night sky; a shared profile sits in an arch under a marigold garland (still first name, age, place and work only, never the photo).
+- The first two are fixed JPEG files of 60 to 80 KB (`scripts/art/share.mjs`): the PNG was over 800 KB, and WhatsApp skips heavy previews.
+- A hidden or unknown profile's preview no longer says "Checked by the PremSetu team".
+
+## Round 388: kundali, plans, browse
+- The kundali panel on the home page and the "Jyotish Baba is coming soon" panel show the family astrologer under a wheel of 27 petals, one for each nakshatra.
+- Plan cards have their own pictures (silver bangles, gold bangles, the Setu Sathi) and their buttons line up.
+- My PremSetu on a computer: the account box sits right under "Your profile" instead of far below an empty space.
+- Browse: less empty space at the top, facts on a card may take two lines, the photo note stays on one. The Guna report's garland no longer touches its heading.

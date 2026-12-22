@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Mark } from "@/components/mark";
 import { Toran } from "@/components/festive";
 import Link from "next/link";
-import { BadgeCheck, Check, ChevronDown, Crown, Gem, HandHeart, ReceiptText, ShieldCheck, Sparkles, X } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, ReceiptText, ShieldCheck, Sparkles, X } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { env } from "@/lib/env";
 import { rupees } from "@/lib/fields";
@@ -30,12 +31,12 @@ const FEATURES: Record<PlanId, Key[]> = {
   gold: ["pl.g0", "pl.g1", "pl.g2", "pl.g3"],
   setu_sathi: ["pl.t0", "pl.t1", "pl.t2"],
 };
-const ICON = { silver: Gem, gold: Crown, setu_sathi: HandHeart } as const;
+const ART = { silver: "silver", gold: "gold", setu_sathi: "sathi" } as const;
 // Silver, gold and a warm maroon: each card has its own colour so the three read apart at a glance.
-const TONE: Record<PlanId, { ring: string; chip: string; head: string }> = {
-  silver: { ring: "border-line-strong", chip: "bg-surface text-ink", head: "bg-gradient-to-br from-[#eef0f3] to-[#dfe3e8] dark:from-[#2c2a2a] dark:to-[#222]" },
-  gold: { ring: "border-saffron", chip: "bg-surface text-saffron-ink", head: "bg-gradient-to-br from-[#fcefd6] to-[#f3d79f] dark:from-[#3a2c17] dark:to-[#2b2112]" },
-  setu_sathi: { ring: "border-rose", chip: "bg-surface text-rose-ink", head: "bg-gradient-to-br from-[#f9e6e3] to-[#efc6c4] dark:from-[#3a1f22] dark:to-[#2a1719]" },
+const TONE: Record<PlanId, { ring: string; head: string }> = {
+  silver: { ring: "border-line-strong", head: "bg-gradient-to-br from-[#eef0f3] to-[#dfe3e8] dark:from-[#2c2a2a] dark:to-[#222]" },
+  gold: { ring: "border-saffron", head: "bg-gradient-to-br from-[#fcefd6] to-[#f3d79f] dark:from-[#3a2c17] dark:to-[#2b2112]" },
+  setu_sathi: { ring: "border-rose", head: "bg-gradient-to-br from-[#f9e6e3] to-[#efc6c4] dark:from-[#3a1f22] dark:to-[#2a1719]" },
 };
 
 function Tick({ children }: { children: React.ReactNode }) {
@@ -188,21 +189,22 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
         </div>
         <ul className="grid md:grid-cols-3 gap-4 pb-2">
           {PLAN_IDS.map((id) => {
-            const Icon = ICON[id];
             const tone = TONE[id];
             const top = id === "gold";
             const mine = !!v?.isMember && v.plan === id;
             const lower = isLowerPlan(v?.plan, !!v?.isMember, id);
             return (
-              <li key={id} data-plan={id} className={`rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid content-start ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
-                <div className={`${tone.head} px-5 pt-5 pb-4 grid gap-1 relative`}>
-                  {top && <span className="absolute top-4 right-4 badge bg-[#7a4a08] text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
-                  <span className={`grid place-items-center size-11 rounded-full ${tone.chip}`}><Icon size={22} aria-hidden="true" /></span>
-                  <h2 className="text-2xl font-semibold mt-1">{planName(id)}</h2>
+              <li key={id} data-plan={id} className={`rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid grid-rows-[auto_1fr] ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
+                <div className={`${tone.head} px-5 py-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3`}>
+                  <div className="grid gap-1 content-center">
+                  {top && <span className="badge justify-self-start bg-[#7a4a08] text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
+                  <h2 className="text-2xl font-semibold">{planName(id)}</h2>
                   <p><span className="font-display text-4xl font-semibold">{price(id)}</span> <span className="text-muted font-semibold">/ {t("pl.months", { n: PLANS[id].months })}</span></p>
+                  </div>
+                  <Mark name={ART[id]} className="size-24" eager />
                 </div>
-                <div className="p-5 grid gap-4 content-start">
-                  <ul className="grid gap-2 text-[0.95rem]">
+                <div className="p-5 grid gap-4 grid-rows-[1fr_auto]">
+                  <ul className="grid gap-2 content-start text-[0.95rem]">
                     {FEATURES[id].map((k) => <Tick key={k}>{line(k)}</Tick>)}
                   </ul>
                   {lower ? (

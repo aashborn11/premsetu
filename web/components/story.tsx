@@ -43,8 +43,8 @@ export function ProblemSection({ t }: { t: T }) {
         <h2 id="problem" className="text-3xl sm:text-4xl font-semibold">{t("st.probTitle")}</h2>
       </div>
       <ul className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        {items.map((it) => (
-          <li key={it.title}>
+        {items.map((it, i) => (
+          <li key={it.title} className={i === 2 ? "col-span-2 lg:col-span-1" : ""}>
             <details className="group h-full rounded-[20px] border border-line bg-surface p-4 sm:p-5 transition open:shadow-[var(--shadow-card)]">
               <summary className="list-none cursor-pointer grid gap-3 [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center justify-between gap-2">
@@ -172,11 +172,15 @@ export function RegisterWays({ t }: { t: T }) {
   return (
     <section className="grid gap-5 content-start lg:sticky lg:top-24" aria-labelledby="ways">
       <h2 id="ways" className="text-2xl sm:text-3xl font-semibold">{t("st.regTitle")}</h2>
-      <ul className="grid grid-cols-3 gap-3">
+      {/* Phones and tablets: three across, names only. Beside the steps on a computer: a row each, with the detail. */}
+      <ul className="grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-5">
         {ways.map((w) => (
-          <li key={w.title} className="grid justify-items-center gap-2 text-center" title={w.body}>
+          <li key={w.title} className="grid justify-items-center gap-2 text-center lg:grid-cols-[7rem_1fr] lg:items-center lg:gap-5 lg:text-left lg:justify-items-start">
             <Mark name={w.art} className="size-24 sm:size-32 lg:size-28" />
-            <span className="font-bold leading-tight">{w.title}</span>
+            <span className="grid gap-1">
+              <span className="font-bold leading-tight lg:text-lg">{w.title}</span>
+              <span className="hidden text-muted lg:block">{w.body}</span>
+            </span>
           </li>
         ))}
       </ul>

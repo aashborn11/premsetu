@@ -577,6 +577,13 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toran { filter: brightness(0.86); } }
 
 /* Pictures in arched windows (the five steps). */
+/* Night sky for the kundali panels, in both themes: plum to deep red, a few stars. */
+.night-panel { background:
+  radial-gradient(1.5px 1.5px at 12% 22%, #ffeccb 50%, transparent), radial-gradient(1px 1px at 31% 12%, #ffeccb 50%, transparent),
+  radial-gradient(1.5px 1.5px at 47% 34%, #ffeccbb0 50%, transparent), radial-gradient(1px 1px at 58% 9%, #ffeccb 50%, transparent),
+  radial-gradient(1px 1px at 8% 78%, #ffeccb90 50%, transparent), radial-gradient(1.5px 1.5px at 40% 88%, #ffeccb80 50%, transparent),
+  radial-gradient(1.5px 1.5px at 94% 14%, #ffeccb 50%, transparent), radial-gradient(1px 1px at 97% 62%, #ffeccbb0 50%, transparent),
+  linear-gradient(150deg, #2c1536 0%, #45193a 52%, #6b2136 100%); }
 .arch { border-radius: 999px 999px 1.25rem 1.25rem; overflow: hidden; border: 5px solid var(--color-surface); outline: 1px solid var(--color-gold); box-shadow: var(--shadow-card); background: var(--color-sunken); }
 
 .petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; display: none; }

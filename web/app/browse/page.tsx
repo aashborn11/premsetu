@@ -187,8 +187,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     });
 
   return (
-    <div className="container-page py-10 grid gap-8">
-      <div className="grid gap-2">
+    <div className="container-page py-7 sm:py-10 grid gap-6 sm:gap-8">
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-6 [&>.notice]:col-span-full">
         <h1 className="text-4xl font-semibold">{title}</h1>
         {segs.length > 0 && (
           <nav aria-label={t("browse.seg")} className="justify-self-start inline-flex rounded-full border border-line-strong bg-surface p-1 my-1">
@@ -201,7 +201,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           </nav>
         )}
         {/* Most people browse; the few with an ID from a relative open this small box. Open when the last ID was wrong. */}
-        <details className="text-sm" open={!!noid}>
+        <details className="text-sm max-sm:-mt-1 sm:col-start-2 sm:row-start-1 sm:text-right" open={!!noid}>
           <summary className="inline-flex min-h-11 items-center cursor-pointer font-semibold text-rose-ink underline underline-offset-4 decoration-rose/40 list-none [&::-webkit-details-marker]:hidden">{t("ref.find")}</summary>
           <form action="/id" method="get" className="mt-1 inline-flex gap-1.5">
             <label htmlFor="ref-q" className="sr-only">{t("ref.line")}</label>

@@ -359,6 +359,65 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
   );
 
+  // Plan help and account links. Phones: after the people. Computers: right under "Your profile", in its column.
+  const side = (
+    <div className="grid gap-4">
+          {/* Setu Sathi: the plan comes with a person from our team, one tap away. */}
+          {v.isMember && v.plan === "setu_sathi" && (
+            <div className="card p-5 grid gap-3 bg-marigold-soft/60 !border-gold/60">
+              <h2 className="font-sans tracking-normal font-bold flex items-center gap-2"><HeartHandshake size={18} className="text-saffron-ink" aria-hidden="true" />{t("ss.title")}</h2>
+              <p className="text-muted">{t("ss.body")}</p>
+              <div className="flex flex-wrap gap-2">
+                <a href={`tel:${BUSINESS.phone.replace(/\s/g, "")}`} className="btn btn-secondary btn-sm"><Phone size={16} aria-hidden="true" />{t("ss.call")}</a>
+                <a href={`https://wa.me/${BUSINESS.phone.replace(/\D/g, "")}?text=${encodeURIComponent(t("ss.wa", { name: p.full_name.trim().split(/\s+/)[0] ?? "" }))}`}
+                  className="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" />{t("ss.whatsapp")}</a>
+              </div>
+              {/* Busy at work in office hours? One tap and the team calls the family back. */}
+              {callbackAt ? (
+                <p className="text-sm font-semibold text-ok flex items-center gap-1.5" role={callback ? "status" : undefined}>
+                  <Check size={16} aria-hidden="true" />{t("ss.cbAsked", { when: ago(t, callbackAt) })}
+                </p>
+              ) : (
+                <form action={requestCallbackAction}>
+                  <button className="btn btn-secondary btn-sm min-h-11 w-full"><Phone size={16} aria-hidden="true" />{t("ss.cbAsk")}</button>
+                </form>
+              )}
+            </div>
+          )}
+          {!v.isMember && (
+            <div className="card p-5 grid gap-3 bg-blush !border-rose/30">
+              <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
+              <p className="text-muted">{t("me.memberPitch", { price: rupees(pricePaise("silver")) })}</p>
+              <Link href="/membership" className="btn btn-primary">{t("me.become")}</Link>
+            </div>
+          )}
+          <div className="card p-2 grid text-sm">
+            <div className="px-3 pt-3 pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-sans tracking-normal font-bold text-base">{t("me.accountBox")}</h2>
+                {v.isMember && (
+                  <span className="badge badge-ok" title={p.member_since ? t("me.since", { date: new Date(p.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) }) : undefined}>
+                    {v.plan ? t(`pl.${v.plan}`) : t("me.member")}
+                  </span>
+                )}
+              </div>
+              <p className="text-muted truncate">{v.email}</p>
+            </div>
+            {[
+              { href: "/me/activity", label: t("ev.title"), Icon: Bell },
+              { href: "/me/kundali", label: t("kd.title"), Icon: Sparkles },
+              { href: "/me/saved", label: t("me.shortlist"), Icon: Heart },
+              { href: "/me/account", label: t("me.account"), Icon: UserCog },
+              { href: "/safety", label: t("me.safety"), Icon: Shield },
+            ].map(({ href, label, Icon }) => (
+              <Link key={href} href={href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink font-semibold no-underline hover:bg-sunken">
+                <Icon size={17} className="text-rose" aria-hidden="true" />{label}<ChevronRight size={16} className="ml-auto text-muted" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+    </div>
+  );
+
   return (
     <>
     <Toran id="me-toran" className="opacity-80" />
@@ -418,7 +477,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               { id: "sent-h", label: t("me.statSent"), n: ints.sent.length, panel: sentSection },
             ]} />
           )}
-          <section className="card p-6 grid gap-4 lg:col-start-2! lg:row-span-2 lg:p-5" aria-labelledby="profile-h">
+          <div className="grid gap-6 lg:col-start-2! lg:row-span-3">
+          <section className="card p-6 grid gap-4 lg:p-5" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
               <span className="rounded-full p-[3px] shrink-0" style={{ background: `conic-gradient(var(--color-rose) ${percent * 3.6}deg, var(--color-line) 0)` }}>
                 <span className="block rounded-full ring-[3px] ring-surface">
@@ -479,6 +539,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               )}
             </div>
           </section>
+          <div className="max-lg:hidden">{side}</div>
+          </div>
 
           {fresh && nextSteps}
 
@@ -544,61 +606,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <RecentlyViewed viewer={v.id} s={pick(lang as Lang, RECENT_KEYS)} />
         </div>
 
-        <aside className="grid gap-4 lg:col-start-2">
-          {/* Setu Sathi: the plan comes with a person from our team, one tap away. */}
-          {v.isMember && v.plan === "setu_sathi" && (
-            <div className="card p-5 grid gap-3 bg-marigold-soft/60 !border-gold/60">
-              <h2 id="sathi-h" className="font-sans tracking-normal font-bold flex items-center gap-2"><HeartHandshake size={18} className="text-saffron-ink" aria-hidden="true" />{t("ss.title")}</h2>
-              <p className="text-muted">{t("ss.body")}</p>
-              <div className="flex flex-wrap gap-2">
-                <a href={`tel:${BUSINESS.phone.replace(/\s/g, "")}`} className="btn btn-secondary btn-sm"><Phone size={16} aria-hidden="true" />{t("ss.call")}</a>
-                <a href={`https://wa.me/${BUSINESS.phone.replace(/\D/g, "")}?text=${encodeURIComponent(t("ss.wa", { name: p.full_name.trim().split(/\s+/)[0] ?? "" }))}`}
-                  className="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" />{t("ss.whatsapp")}</a>
-              </div>
-              {/* Busy at work in office hours? One tap and the team calls the family back. */}
-              {callbackAt ? (
-                <p className="text-sm font-semibold text-ok flex items-center gap-1.5" role={callback ? "status" : undefined}>
-                  <Check size={16} aria-hidden="true" />{t("ss.cbAsked", { when: ago(t, callbackAt) })}
-                </p>
-              ) : (
-                <form action={requestCallbackAction}>
-                  <button className="btn btn-secondary btn-sm min-h-11 w-full"><Phone size={16} aria-hidden="true" />{t("ss.cbAsk")}</button>
-                </form>
-              )}
-            </div>
-          )}
-          {!v.isMember && (
-            <div className="card p-5 grid gap-3 bg-blush !border-rose/30">
-              <h2 className="font-sans tracking-normal font-bold">{t("me.membership")}</h2>
-              <p className="text-muted">{t("me.memberPitch", { price: rupees(pricePaise("silver")) })}</p>
-              <Link href="/membership" className="btn btn-primary">{t("me.become")}</Link>
-            </div>
-          )}
-          <div className="card p-2 grid text-sm">
-            <div className="px-3 pt-3 pb-2">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-sans tracking-normal font-bold text-base">{t("me.accountBox")}</h2>
-                {v.isMember && (
-                  <span className="badge badge-ok" title={p.member_since ? t("me.since", { date: new Date(p.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) }) : undefined}>
-                    {v.plan ? t(`pl.${v.plan}`) : t("me.member")}
-                  </span>
-                )}
-              </div>
-              <p className="text-muted truncate">{v.email}</p>
-            </div>
-            {[
-              { href: "/me/activity", label: t("ev.title"), Icon: Bell },
-              { href: "/me/kundali", label: t("kd.title"), Icon: Sparkles },
-              { href: "/me/saved", label: t("me.shortlist"), Icon: Heart },
-              { href: "/me/account", label: t("me.account"), Icon: UserCog },
-              { href: "/safety", label: t("me.safety"), Icon: Shield },
-            ].map(({ href, label, Icon }) => (
-              <Link key={href} href={href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink font-semibold no-underline hover:bg-sunken">
-                <Icon size={17} className="text-rose" aria-hidden="true" />{label}<ChevronRight size={16} className="ml-auto text-muted" aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        </aside>
+        <aside className="lg:hidden">{side}</aside>
       </div>
     </div>
     </>

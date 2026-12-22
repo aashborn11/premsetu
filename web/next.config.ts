@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   serverExternalPackages: ["pg", "@electric-sql/pglite"],
   // Demo mode builds its database from these files at start-up.
-  outputFileTracingIncludes: { "/**": ["./supabase/**/*.sql", "./supabase/demo-photos/*.webp", "./node_modules/@electric-sql/pglite/dist/**/*"] },
+  outputFileTracingIncludes: { "/**": ["./supabase/**/*.sql", "./supabase/demo-photos/*.webp", "./public/art/scenes/share-card.jpg", "./public/fonts/*.woff", "./public/brand/*.png", "./node_modules/@electric-sql/pglite/dist/**/*"] },
   turbopack: { root: import.meta.dirname },
   async headers() {
     return [

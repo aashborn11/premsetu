@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Sparkles, Send, ScrollText } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
@@ -80,13 +81,15 @@ export function BabaPanel({ strings, ready, left: startLeft, reading: savedReadi
 
   if (!ready) {
     return (
-      <section className="card p-5 grid gap-2 text-center justify-items-center bg-marigold-soft/60">
-        <Sparkles size={26} className="text-saffron-ink" aria-hidden="true" />
-        <p className="font-semibold">{t("bb.soon")}</p>
-        <div className="flex flex-wrap justify-center gap-2 pt-1">
-          <Link href="/browse" className="btn btn-secondary btn-sm">{t("bb.soonBrowse")}</Link>
-          <Link href="/guna-milan" className="btn btn-secondary btn-sm">{t("bb.soonCalc")}</Link>
+      <section className="night-panel rounded-[22px] overflow-hidden text-white grid gap-3 text-center justify-items-center px-5 pt-6 sm:grid-cols-[1fr_15rem] sm:gap-6 sm:text-left sm:justify-items-start sm:px-7 sm:pt-5">
+        <div className="grid gap-3 justify-items-center sm:justify-items-start sm:self-center sm:pb-5">
+          <p className="font-display text-2xl font-semibold leading-snug">{t("bb.soon")}</p>
+          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+            <Link href="/browse" className="btn btn-on-dark btn-sm min-h-11">{t("bb.soonBrowse")}</Link>
+            <Link href="/guna-milan" className="btn btn-on-dark btn-sm min-h-11">{t("bb.soonCalc")}</Link>
+          </div>
         </div>
+        <Image src="/art/scenes/astrologer.webp" alt="" width={720} height={720} sizes="15rem" className="h-auto w-56 sm:w-full sm:self-end" />
       </section>
     );
   }
