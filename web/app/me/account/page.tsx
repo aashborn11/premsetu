@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MeHead } from "@/components/me-head";
-import { getEmailPrefs, getHideViews, getMyProfile, myBlocks } from "@/lib/data";
+import { getEmailPrefs, getHideViews, getMyProfile, getPrefs, myBlocks } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { AutoSave } from "@/components/auto-save";
 import { emailPrefsAction, photoVisibilityAction, unblockAction, viewPrefsAction } from "@/app/actions";
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ photo?: string; email?: string; views?: string }> }) {
   const v = await requireViewer("/me/account");
-  const [{ photo, email, views }, blocks, me, mail, hideViews] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id), getEmailPrefs(v.id), getHideViews(v.id)]);
+  const [{ photo, email, views }, blocks, me, mail, hideViews, prefs] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id), getEmailPrefs(v.id), getHideViews(v.id), getPrefs(v.id)]);
   const vis = me?.photo_visibility ?? "members";
   const [t, lang] = [await getT(), await getLang()];
   const theme = themeFromCookie((await cookies()).get("theme")?.value);
@@ -69,6 +69,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <span className="text-sm text-muted">{t("em.onInterestD", { email: v.email })}</span>
               </span>
               <input type="checkbox" role="switch" name="on_interest" defaultChecked={mail.on_interest} className="switch mt-0.5" />
+            </label>
+            <label className="flex gap-4 items-start justify-between cursor-pointer rounded-2xl bg-page p-4">
+              <span className="grid gap-0.5 order-first">
+                <span className="font-semibold">{t("em.onPeople")}</span>
+                <span className="text-sm text-muted">{t(prefs ? "em.onPeopleD" : "em.onPeopleNo")}</span>
+              </span>
+              <input type="checkbox" role="switch" name="on_people" defaultChecked={mail.on_people} className="switch mt-0.5" />
             </label>
             <AutoSave label={t("pv.save")} saving={t("common.saving")} />
           </form>

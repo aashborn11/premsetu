@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildMemberMail, buildResetMail, buildReviewMail, buildSecurityMail, buildUpiAlert, who } from "../../lib/mail-text.ts";
+import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildResetMail, buildReviewMail, buildSecurityMail, buildUpiAlert, who } from "../../lib/mail-text.ts";
 
 const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
 
@@ -75,7 +75,8 @@ test("every email has the same shape: one heading, pictures with an empty alt fr
   const s = "https://x.test/";
   const all = [buildMail("interest", "a@b.co", kavya, s), buildMail("match", "a@b.co", kavya, s), buildMemberMail("a@b.co", s), buildDigestMail("a@b.co", 2, s),
     buildReviewMail("a@b.co", s, "live"), buildReviewMail("a@b.co", s, "sent_back"), buildSecurityMail("a@b.co", s, "password"), buildSecurityMail("a@b.co", s, "deleted"),
-    buildResetMail("a@b.co", s, "https://x.test/reset?t=1"), buildExistingAccountMail("a@b.co", s), buildUpiAlert("a@b.co", s, "Priya", "123", "₹499"), buildCallbackAlert("a@b.co", s, "Rohan", "PS1")];
+    buildResetMail("a@b.co", s, "https://x.test/reset?t=1"), buildExistingAccountMail("a@b.co", s), buildPeopleMail("a@b.co", 2, s), buildPlanEndMail("a@b.co", "gold", "2027-01-05T10:00:00Z", s), buildPlanEndMail("a@b.co", "silver", "2027-01-05T10:00:00Z", s),
+    buildUpiAlert("a@b.co", s, "Priya", "123", "₹499"), buildCallbackAlert("a@b.co", s, "Rohan", "PS1")];
   for (const m of all) {
     assert.equal(m.html.match(/<h1/g)?.length, 1, m.subject);
     assert.equal(m.html.match(/background:#c2185b/g)?.length, 1, m.subject);
@@ -85,4 +86,17 @@ test("every email has the same shape: one heading, pictures with an empty alt fr
     }
     assert.doesNotMatch(m.html, /<script|undefined|\/\/art/);
   }
+});
+
+test("plan ending: names the plan and the day in India, says nothing is charged", () => {
+  const m = buildPlanEndMail("a@b.co", "gold", "2027-01-05T20:00:00Z", "https://x.test"); // 1:30 am on the 6th in India
+  assert.equal(m.subject, "Your Gold plan ends on 6 January");
+  assert.match(m.text, /nothing will be charged/);
+  assert.ok(m.text.includes("6 जनवरी") && m.text.includes("https://x.test/membership?pick=gold"));
+});
+
+test("weekly new people: a count, and how to stop it", () => {
+  assert.equal(buildPeopleMail("a@b.co", 1, "https://x.test").subject, "1 new person fits what you are looking for");
+  const m = buildPeopleMail("a@b.co", 4, "https://x.test/");
+  assert.ok(m.text.startsWith("4 new people fit") && m.text.includes("https://x.test/me/account#email"));
 });

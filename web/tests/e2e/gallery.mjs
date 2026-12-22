@@ -19,6 +19,7 @@ const P = { firstName: 'Kavya', age: 26, city: 'Jaipur' };
 const LETTERS = {
   interest: () => M.buildMail('interest', 'a@b.co', P, BASE), match: () => M.buildMail('match', 'a@b.co', P, BASE), member: () => M.buildMemberMail('a@b.co', BASE),
   digest: () => M.buildDigestMail('a@b.co', 3, BASE), live: () => M.buildReviewMail('a@b.co', BASE, 'live'), back: () => M.buildReviewMail('a@b.co', BASE, 'sent_back'),
+  people: () => M.buildPeopleMail('a@b.co', 4, BASE), planend: () => M.buildPlanEndMail('a@b.co', 'gold', new Date(Date.now() + 6 * 864e5), BASE),
   password: () => M.buildSecurityMail('a@b.co', BASE, 'password'), existing: () => M.buildExistingAccountMail('a@b.co', BASE),
 };
 const MAILS = Object.keys(LETTERS);
@@ -115,6 +116,12 @@ async function run(look, who) {
           return r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && cs.display !== 'inline' && (r.height < 32 || r.width < 32);
         }).map((e) => (e.innerText || e.getAttribute('aria-label') || e.className).trim().slice(0, 40)).slice(0, 12));
       }
+      // Anything that sticks out of its card (sideways scroll does not catch it when there is room beside the card).
+      row.poke = await p.evaluate(() => [...document.querySelectorAll('.card a, .card button, .card p, .card h2, .card h3, .card input, .card select')].filter((e) => {
+        const r = e.getBoundingClientRect(), c = e.closest('.card').getBoundingClientRect();
+        if (!r.width || !c.width || e.closest('.overflow-x-auto, .sr-only, .overflow-hidden')) return false;
+        return r.right > c.right + 2 || r.left < c.left - 2;
+      }).map((e) => (e.innerText || e.id || e.className).trim().slice(0, 40)).slice(0, 5));
       await p.evaluate(AXE);
       // Emails and the drawn pictures are not pages: they need no landmarks.
       const bare = /^(mail|pic)-/.test(name) ? ['region', 'landmark-one-main', 'page-has-heading-one'] : [];
@@ -134,7 +141,7 @@ await writeFile('shots/gallery/audit.json', JSON.stringify(audit, null, 1));
 
 let bad = 0;
 for (const r of audit) {
-  const notes = [r.failed && `FAILED ${r.failed}`, r.over > 1 && `sideways ${r.over}px`, r.errors?.length && `console: ${r.errors.join(' | ')}`,
+  const notes = [r.failed && `FAILED ${r.failed}`, r.over > 1 && `sideways ${r.over}px`, r.poke?.length && `sticks out of its card: ${r.poke.join(' | ')}`, r.errors?.length && `console: ${r.errors.join(' | ')}`,
     ...(r.axe ?? []).map((v) => `axe ${v.impact} ${v.id} ×${v.n}: ${v.first[0]}`)].filter(Boolean);
   if (notes.length) { bad++; console.log(`${r.look} ${r.path}\n   ${notes.join('\n   ')}`); }
 }

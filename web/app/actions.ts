@@ -268,7 +268,7 @@ export async function photoVisibilityAction(form: FormData) {
 
 export async function emailPrefsAction(form: FormData) {
   const v = await requireViewer();
-  await setEmailPrefs(v.id, form.get("on_interest") === "on");
+  await setEmailPrefs(v.id, form.get("on_interest") === "on", form.get("on_people") === "on");
   revalidatePath("/me/account");
   redirect("/me/account?email=saved#email");
 }

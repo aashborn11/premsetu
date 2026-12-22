@@ -229,15 +229,15 @@ export async function setMyPhotoPath(uid: string, path: string | null) {
 }
 
 /** A privacy setting: does not send a live profile back to review (see profiles_guard). */
-export async function getEmailPrefs(uid: string): Promise<{ on_interest: boolean }> {
-  const [r] = await asUser(uid, (q) => q<{ on_interest: boolean }>(`select on_interest from public.email_prefs where id = auth.uid()`));
-  return r ?? { on_interest: true };
+export async function getEmailPrefs(uid: string): Promise<{ on_interest: boolean; on_people: boolean }> {
+  const [r] = await asUser(uid, (q) => q<{ on_interest: boolean; on_people: boolean }>(`select on_interest, on_people from public.email_prefs where id = auth.uid()`));
+  return r ?? { on_interest: true, on_people: false };
 }
 
-export async function setEmailPrefs(uid: string, onInterest: boolean) {
+export async function setEmailPrefs(uid: string, onInterest: boolean, onPeople: boolean) {
   await asUser(uid, (q) => q(
-    `insert into public.email_prefs (id, on_interest) values (auth.uid(), $1)
-     on conflict (id) do update set on_interest = excluded.on_interest`, [onInterest]));
+    `insert into public.email_prefs (id, on_interest, on_people) values (auth.uid(), $1, $2)
+     on conflict (id) do update set on_interest = excluded.on_interest, on_people = excluded.on_people`, [onInterest, onPeople]));
 }
 
 export async function setPhotoVisibility(uid: string, vis: "members" | "matches") {
@@ -955,6 +955,8 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
   // Two server-only records about you, read by the server for you alone (uid comes from your session).
   const server = await asService(async (q) => ({
     last_reminder_email: (await q<{ at: string }>(`select last_sent as at from public.digest_log where user_id = $1`, [uid]))[0]?.at ?? null,
+    other_emails: (await q<{ j: unknown }>(`select jsonb_build_object('last_weekly_new_people_email', people_at, 'last_plan_ending_email_was_for', plan_for) as j
+      from public.mail_log where user_id = $1`, [uid]))[0]?.j ?? null,
     interests_sent_last_7_days: (await q<{ j: unknown }>(
       `select jsonb_build_object('to', to_id, 'sent', at) as j from public.interest_sends where from_id = $1 order by at`, [uid])).map((r) => r.j),
   }));

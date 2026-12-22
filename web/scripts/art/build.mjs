@@ -37,7 +37,7 @@ const JOBS = {
   toran: () => [toranTile(), 88],
   // pictures for the emails (public/art/mail): PNG, because some mail apps do not show WebP
   "mail/garland": () => [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1008 96" width="1040" height="99"><rect width="1008" height="96" fill="#fff6ea"/>${[0, 1, 2].map((i) => inset(toranTile(), i * 336, 0, 336, 96)).join("")}</svg>`, 80, "png"],
-  ...Object.fromEntries(["letter", "match", "checked", "papers", "bell", "key", "private", "gold"].map((k) => [`mail/mark-${k}`, () => [M[k](), 80, "png", 168]])),
+  ...Object.fromEntries(["letter", "match", "checked", "papers", "bell", "key", "private", "gold", "silver"].map((k) => [`mail/mark-${k}`, () => [M[k](), 80, "png", 168]])),
 };
 
 const want = process.argv.slice(2);

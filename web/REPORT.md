@@ -2356,3 +2356,9 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - On Hindi pages, cities, kinds of work and mother tongues now show in Hindi ("पुणे, महाराष्ट्र", "सॉफ़्टवेयर इंजीनियर"), on cards, profiles, biodata, activity and the shortlist. Anything not on our lists stays as the person wrote it. `lib/words.ts`, `lib/tongues.ts`.
 - The edit form suggests cities, work and languages while typing, and stores one spelling ("मेरठ", "bangalore"), so "both in ..." and filters match more people.
 - **Bug found:** Activity's "Today" followed the server's clock (UTC), so before 5:30 in the morning it showed yesterday's news as today's. It now follows the day in India.
+
+## Round 395: two useful emails
+- **New people, once a week:** a switch in Account (off until the member turns it on, with a small link under "Suggested for you"). A count of people who first went live since the last email and fit the preferences; never a name.
+- **Your plan ends in a week:** once per plan period. Plans never renew by themselves, so until now a member found out only by opening the site.
+- Both go out with the existing daily job (needs `CRON_SECRET` and Resend). Migration 20261231000023, `tests/db/round395.test.mjs`. Privacy policy and "Download my data" updated.
+- **Bug found:** on a computer, the "Biodata" button on My PremSetu stuck out of its card. Fixed, and the picture run now flags anything that sticks out of a card.

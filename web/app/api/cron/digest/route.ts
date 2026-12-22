@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
-import { sendDigests } from "@/lib/notify";
+import { sendDaily } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -17,6 +17,6 @@ export async function GET(req: Request) {
   const noStore = { headers: { "cache-control": "no-store" } };
   if (!secret) return NextResponse.json({ error: "off" }, { status: 503, ...noStore });
   if (!same(req.headers.get("authorization") ?? "", `Bearer ${secret}`)) return NextResponse.json({ error: "no" }, { status: 401, ...noStore });
-  const sent = await sendDigests();
+  const sent = await sendDaily();
   return NextResponse.json({ sent }, noStore);
 }

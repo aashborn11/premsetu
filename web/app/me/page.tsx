@@ -5,7 +5,7 @@ import { refText } from "@/lib/ref";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { countForPrefs, getMyProfile, myOpenCallback, getPrefs, missingFields, myExtraPaths, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { countForPrefs, getMyProfile, myOpenCallback, getEmailPrefs, getPrefs, missingFields, myExtraPaths, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
 import { Mark } from "@/components/mark";
 import { SuggestionCard } from "@/components/suggestion-card";
@@ -19,7 +19,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { MeTabs } from "@/components/me-tabs";
-import { Bell, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog, UsersRound } from "lucide-react";
+import { Bell, Mail, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog, UsersRound } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { pick, listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
@@ -102,7 +102,7 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
 
 export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string; callback?: string }> }) {
   const [{ paid, blocked, reset, registered, callback }, v] = await Promise.all([searchParams, requireViewer()]);
-  const [p, ints, prefs, birth] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id), myBirth(v.id)]);
+  const [p, ints, prefs, birth, mail] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id), myBirth(v.id), getEmailPrefs(v.id)]);
   const callbackAt = v.isMember && v.plan === "setu_sathi" ? await myOpenCallback(v.id) : null;
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
   const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
@@ -501,7 +501,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 </div>
                 <p className="text-sm text-muted">{t("ref.yours")}: <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
               </div>
-              <div className="grid grid-cols-3 gap-2 w-full sm:flex sm:w-auto [&>a]:px-2 sm:[&>a]:px-4 [&_svg]:shrink-0">
+              <div className="grid grid-cols-3 gap-2 w-full sm:max-lg:flex sm:max-lg:w-auto [&>a]:px-2 sm:max-lg:[&>a]:px-4 lg:[&>a]:gap-1.5 lg:[&>a]:text-sm [&_svg]:shrink-0">
                 <Link href="/me/edit" className="btn btn-secondary"><Pencil size={16} aria-hidden="true" />{t("me.edit")}</Link>
                 <Link href={`/p/${p.id}`} className="btn btn-secondary"><Eye size={17} aria-hidden="true" />{t("me.view")}</Link>
                 <Link href="/me/biodata" className="btn btn-secondary"><FileText size={16} aria-hidden="true" />{t("me.bio")}</Link>
@@ -606,6 +606,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                   </li>
                 )}
               </ul>
+            )}
+            {prefs && p.status === "approved" && !mail.on_people && (
+              <Link href="/me/account#email" className="inline-flex w-fit items-center gap-2 min-h-9 text-sm font-semibold no-underline hover:underline"><Mail size={16} aria-hidden="true" />{t("me.weekly")}</Link>
             )}
             {v.seeking && suggested.length > 0 && <GoneSweep viewer={v.id} listId="suggest-list" />}
           </section>

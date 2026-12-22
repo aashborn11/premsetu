@@ -35,7 +35,7 @@ export default async function ContactPage() {
           <span className="text-sm text-muted">{t("reg.helpHours")}.</span>
         </a>
         <section className="card p-5 grid gap-1 sm:col-span-2" aria-labelledby="c-addr">
-          <h2 id="c-addr" className="font-semibold flex gap-2 items-center"><MapPin size={18} aria-hidden="true" /> {t("ct.address")}</h2>
+          <h2 id="c-addr" className="font-sans tracking-normal font-semibold flex gap-2 items-center"><MapPin size={18} aria-hidden="true" /> {t("ct.address")}</h2>
           <address className="not-italic">
             {BUSINESS.owner} (proprietor, {BUSINESS.trade})<br />
             {BUSINESS.addressLines[0]}<br />

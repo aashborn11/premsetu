@@ -63,7 +63,7 @@ export function buildReviewMail(to: string, site: string, news: ReviewNews): Mai
 type Letter = {
   to: string; site: string; subject: string; en: string[]; hi?: string[]; link: string; label: string;
   /** One of public/art/mail/mark-*.png. */
-  art?: "letter" | "match" | "checked" | "papers" | "bell" | "key" | "private" | "gold";
+  art?: "letter" | "match" | "checked" | "papers" | "bell" | "key" | "private" | "gold" | "silver";
   /** A second, quieter link. */
   more?: { href: string; label: string };
   foot?: string[];
@@ -129,6 +129,33 @@ export function buildDigestMail(to: string, waiting: number, site: string): Mail
   const foot = [footEn, footHi];
   const subject = waiting === 1 ? "1 family is waiting for your answer" : `${waiting} families are waiting for your answer`;
   return letter({ to, site, subject, art: "bell", en, hi, link, label: "Answer now", foot });
+}
+
+/** Once a week, only for members who switched it on: new people who fit. Count only, no names. */
+export function buildPeopleMail(to: string, n: number, site: string): Mail {
+  const base = site.replace(/\/$/, "");
+  const settings = `${base}/me/account#email`;
+  const one = n === 1;
+  return letter({
+    to, site, art: "match", subject: one ? "1 new person fits what you are looking for" : `${n} new people fit what you are looking for`,
+    en: [one ? "1 new person fits what you are looking for." : `${n} new people fit what you are looking for.`, "They joined PremSetu this week. See them first, and send interest if you like someone."],
+    hi: [one ? "आपकी पसंद का 1 नया व्यक्ति आया है।" : `आपकी पसंद के ${n} नए लोग आए हैं।`, "वे इसी हफ़्ते PremSetu से जुड़े हैं। सबसे पहले देखें, और कोई पसंद आए तो रुचि भेजें।"],
+    link: `${base}/me#suggested-h`, label: "See them",
+    foot: [`You switched this weekly email on. To stop it: ${settings}`, `यह साप्ताहिक ईमेल आपने चालू किया था। बंद करने के लिए: ${settings}`],
+  });
+}
+
+/** A week before a plan ends. Plans never renew by themselves, so this is the only notice. */
+export function buildPlanEndMail(to: string, plan: "silver" | "gold" | "setu_sathi", until: string | Date, site: string): Mail {
+  const base = site.replace(/\/$/, "");
+  const [en, hi] = { silver: ["Silver", "सिल्वर"], gold: ["Gold", "गोल्ड"], setu_sathi: ["Setu Sathi", "सेतु साथी"] }[plan] as [string, string];
+  const day = (lang: string) => new Date(until).toLocaleDateString(lang, { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+  return letter({
+    to, site, art: plan === "setu_sathi" ? "letter" : plan, subject: `Your ${en} plan ends on ${day("en-IN")}`,
+    en: [`Your ${en} plan ends on ${day("en-IN")}.`, "It does not renew by itself, and nothing will be charged.", "Your profile stays live and you can still accept interest. To keep seeing full profiles and sending interest, choose a plan again: the new time is added to what is left."],
+    hi: [`आपका ${hi} प्लान ${day("hi-IN")} को खत्म हो रहा है।`, "यह अपने आप रिन्यू नहीं होता, और कोई पैसा नहीं कटेगा।", "आपकी प्रोफ़ाइल लाइव रहेगी और आप रुचि स्वीकार कर सकेंगे। पूरी प्रोफ़ाइल देखते रहने और रुचि भेजने के लिए फिर से प्लान चुनें: नया समय बचे हुए समय में जुड़ जाएगा।"],
+    link: `${base}/membership?pick=${plan}`, label: "See plans",
+  });
 }
 
 /** Tells the team a Setu Sathi family asked to be called back. No phone number in the mail: it is in Admin. */

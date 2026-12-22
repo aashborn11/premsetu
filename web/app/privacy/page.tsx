@@ -50,7 +50,8 @@ export default function Page() {
           <li>Interest you send and receive, with any short note, and whether it was accepted.</li>
           <li>Your shortlist, the people you blocked, and reports you file.</li>
           <li>The <strong>date</strong> you were last active (never the time).</li>
-          <li>Your email setting (whether you want interest and match emails).</li>
+          <li>Your email settings (interest and match emails, and the weekly email about new people, which is off until you
+            switch it on), and when we last sent you a reminder.</li>
           <li>Which live profiles you opened and when (one line per profile, removed after 90 days), unless you turn
             &quot;Let people see that I viewed their profile&quot; off in Account. Your setting for this is kept too.</li>
           <li>If we send your profile back for a change: what we asked for, until the profile is approved.</li>
@@ -91,8 +92,9 @@ export default function Page() {
             password guessing, spam and fraud): to provide the service you asked for safely.</li>
           <li><strong>Membership and payments</strong> (confirming payments, keeping records for accounts and tax): to
             provide what you paid for and to meet legal obligations.</li>
-          <li><strong>Emails</strong> about interest you receive, matches, our answer on your profile, your membership, and important changes to
-            these terms. We do not send marketing email and you can switch interest and match emails off.</li>
+          <li><strong>Emails</strong> about interest you receive, matches, our answer on your profile, your membership (also a week before
+            a plan ends), and important changes to these terms; and, only if you switch it on, a weekly count of new
+            people who fit. We do not send marketing email, and you can switch interest, match and weekly emails off.</li>
           <li><strong>Legal</strong>: to answer lawful requests from courts, police and other authorities, as Indian law
             requires.</li>
         </ul>

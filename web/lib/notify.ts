@@ -3,7 +3,7 @@ import { asOwner, asService } from "./db";
 import { env } from "./env";
 import { sendMail } from "./mail";
 import { buildSecurityMail } from "./mail-text";
-import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildReviewMail, buildUpiAlert, type MailKind, type Person, type ReviewNews } from "./mail-text";
+import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildReviewMail, buildUpiAlert, type Mail, type MailKind, type Person, type ReviewNews } from "./mail-text";
 import { rupees } from "./fields";
 import { refText } from "./ref";
 
@@ -113,20 +113,35 @@ export async function notifyCallbackSafely(uid: string) {
   }
 }
 
-/** Daily job: one reminder per person with interest waiting over a day (at most every 3 days). Returns how many went. */
-export async function sendDigests(): Promise<number> {
-  const due = await asService((q) => q<{ user_id: string; waiting: number }>(`select user_id, waiting from public.digest_due(500)`));
+/** Sends one email per row that is due and marks it sent. One failing address does not stop the rest. */
+async function sendEach<R extends { user_id: string }>(what: string, due: R[], build: (to: string, r: R) => Mail, mark: [sql: string, params: (r: R) => unknown[]]): Promise<number> {
   let sent = 0;
-  for (const d of due) {
+  for (const r of due) {
     try {
-      const to = await emailOf(d.user_id);
+      const to = await emailOf(r.user_id);
       if (!to) continue;
-      await sendMail(buildDigestMail(to, d.waiting, env().SITE_URL));
-      await asService((q) => q(`select public.digest_sent($1)`, [d.user_id]));
+      await sendMail(build(to, r));
+      await asService((q) => q(mark[0], mark[1](r)));
       sent++;
     } catch (e) {
-      console.error("[digest] one reminder failed:", (e as Error).message);
+      console.error(`[daily] one ${what} email failed:`, (e as Error).message);
     }
   }
   return sent;
+}
+
+/** The daily job: interest waiting over a day (at most every 3 days), plans that end within a week (once), and, for members
+    who switched it on, new people who fit (once a week). Returns how many of each went. */
+export async function sendDaily(): Promise<{ interest: number; plans: number; people: number }> {
+  const site = env().SITE_URL;
+  const [waiting, ending, people] = await asService(async (q) => [
+    await q<{ user_id: string; waiting: number }>(`select user_id, waiting from public.digest_due(500)`),
+    await q<{ user_id: string; plan: "silver" | "gold" | "setu_sathi"; until: string }>(`select user_id, plan, until from public.plan_end_due()`),
+    await q<{ user_id: string; fresh: number }>(`select user_id, fresh from public.people_due()`),
+  ] as const);
+  return {
+    interest: await sendEach("reminder", waiting, (to, r) => buildDigestMail(to, r.waiting, site), [`select public.digest_sent($1)`, (r) => [r.user_id]]),
+    plans: await sendEach("plan", ending, (to, r) => buildPlanEndMail(to, r.plan, r.until, site), [`select public.mail_sent($1, $2)`, (r) => [r.user_id, r.until]]),
+    people: await sendEach("weekly", people, (to, r) => buildPeopleMail(to, r.fresh, site), [`select public.mail_sent($1)`, (r) => [r.user_id]]),
+  };
 }
