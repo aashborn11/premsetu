@@ -1166,7 +1166,7 @@ await check('Jyotish Baba API: other sites, wrong body types and visitors are tu
   await p.browserContext().close();
 });
 
-await check('Hindi biodata: the picture is drawn on the phone and comes out as a PNG', async () => {
+await check('Hindi biodata and kundali: the pictures are drawn on the phone and come out as PNGs', async () => {
   const p = await fresh();
   await p.evaluateOnNewDocument(() => {
     const orig = URL.createObjectURL;
@@ -1175,12 +1175,15 @@ await check('Hindi biodata: the picture is drawn on the phone and comes out as a
   });
   await login(p, 'rohan@premsetu.test');
   await p.setCookie({ name: 'lang', value: 'hi', url: BASE });
-  await go(p, '/me/biodata');
-  const clicked = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('फ़ोटो बनाकर')); b?.click(); return !!b; });
-  assert(clicked, 'no picture button on the Hindi biodata');
-  await p.waitForFunction(() => window.__blob, { timeout: 15000 });
-  const info = await p.evaluate(async () => { const b = window.__blob; const head = new Uint8Array(await b.slice(0, 4).arrayBuffer()); return { type: b.type, size: b.size, png: head[1] === 0x50 && head[2] === 0x4e }; });
-  assert(info.png && info.size > 50000, `not a real picture: ${JSON.stringify(info)}`);
+  for (const [path, words] of [['/me/biodata', 'फ़ोटो बनाकर'], ['/me/kundali', 'तस्वीर में भेजें']]) {
+    await go(p, path);
+    await p.evaluate(() => { window.__blob = null; });
+    const clicked = await p.evaluate((w) => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes(w)); b?.click(); return !!b; }, words);
+    assert(clicked, `no picture button on the Hindi ${path}`);
+    await p.waitForFunction(() => window.__blob, { timeout: 15000 });
+    const info = await p.evaluate(async () => { const b = window.__blob; const head = new Uint8Array(await b.slice(0, 4).arrayBuffer()); return { size: b.size, png: head[1] === 0x50 && head[2] === 0x4e }; });
+    assert(info.png && info.size > 50000, `${path}: not a real picture: ${JSON.stringify(info)}`);
+  }
   await p.browserContext().close();
 });
 

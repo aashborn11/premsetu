@@ -2228,3 +2228,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Fixed a hole: send, take back and send again could repeat without limit, emailing the other person each time. Every send now counts towards the daily limit, and a repeat send to the same person within 7 days is not emailed again.
 - Privacy page says the send record is kept for 7 days.
 - Database tests 155, browser checks 63 pass.
+
+- On the Hindi site, Send kundali as a picture is now drawn on the phone: the North Indian chart with Hindi planet names, birth date, time and city in Hindi, and the main facts (Rashi, Nakshatra, Lagna, Mangal dosha, running dasha) one per row.
+- English keeps the server picture.
+- Browser check now makes both Hindi pictures. Browser checks 63 pass.

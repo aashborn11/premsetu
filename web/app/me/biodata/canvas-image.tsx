@@ -19,7 +19,7 @@ function load(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** Splits text into lines that fit, at spaces (Hindi and English both break at spaces). */
-function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, limit = 99): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, limit = 99): string[] {
   const out: string[] = [];
   let line = "";
   for (const word of text.replace(/\s+/g, " ").trim().split(" ")) {
@@ -137,6 +137,20 @@ async function draw(d: BioPicture): Promise<Blob | null> {
   return new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
 }
 
+/** Hands a picture to the phone's share sheet (WhatsApp is one tap from there), or downloads it where sharing files is not possible. */
+export async function shareBlob(blob: Blob, file: string) {
+  const f = new File([blob], file, { type: "image/png" });
+  if (navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); } catch { /* closed the sheet */ }
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = file;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** Same as the server picture button, but drawn on the phone. */
 export function CanvasImageButton({ data, file, label, busy, className = "btn btn-primary" }: { data: BioPicture; file: string; label: string; busy: string; className?: string }) {
   const [working, setWorking] = useState(false);
@@ -144,17 +158,7 @@ export function CanvasImageButton({ data, file, label, busy, className = "btn bt
     setWorking(true);
     try {
       const blob = await draw(data);
-      if (!blob) return;
-      const f = new File([blob], file, { type: "image/png" });
-      if (navigator.canShare?.({ files: [f] })) {
-        try { await navigator.share({ files: [f] }); } catch { /* closed the sheet */ }
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = file;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      }
+      if (blob) await shareBlob(blob, file);
     } finally {
       setWorking(false);
     }
