@@ -28,8 +28,6 @@ const GUARDS: Record<string, [boolean, boolean, string]> = {
   "app/api/photo/[id]/route.ts": [false, false, "the database decides who may see each photo"],
   "app/auth/confirm/route.ts": [false, false, "single-use token from the email; same-site next"],
   "app/id/route.ts": [false, true, "public cards only; limited per network"],
-  "app/me/biodata/image/route.tsx": [true, true, "your own profile; drawn on the server, so limited"],
-  "app/me/kundali/image/route.tsx": [true, true, "your own chart; drawn on the server, so limited"],
 };
 
 test("every route is listed with its guard", () => {

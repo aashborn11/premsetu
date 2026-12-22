@@ -32,8 +32,18 @@ const PAGES = [
   ['browse-filters', '/browse', '', async (p) => { await p.click('[aria-controls=filters-panel]'); await p.evaluate(() => document.querySelectorAll('#filters-panel details').forEach((d) => { d.open = true; })); }],
   ['menu', '/', '', (p) => p.evaluate(() => { const d = document.querySelector('header details[data-menu]'); if (d) d.open = true; })],
   ['me-menu', '/me', 'rohan', (p) => p.evaluate(() => { const d = document.querySelector('header details[data-menu]'); if (d) d.open = true; })],
+  ['pic-biodata', '/me/biodata?phone=1', 'rohan', (p) => picture(p, 'picture|फ़ोटो बनाकर')], ['pic-kundali', '/me/kundali', 'rohan', (p) => picture(p, 'picture|तस्वीर')],
   ['pay', '/membership', 'rohan', async (p) => { await tap(p, 'gold|गोल्ड|months|महीने', 'main form button'); await p.waitForFunction(() => location.pathname.startsWith('/pay/'), { timeout: 15000 }); }],
 ];
+/** Presses a "send as a picture" button and shows only the picture it drew. */
+async function picture(p, words) {
+  await p.evaluate(() => { navigator.canShare = undefined; HTMLAnchorElement.prototype.click = () => {};
+    URL.createObjectURL = (b) => { const r = new FileReader(); r.onload = () => { window.__pic = r.result; }; r.readAsDataURL(b); return 'blob:none'; }; });
+  await tap(p, words);
+  await p.waitForFunction(() => window.__pic, { timeout: 15000 });
+  await p.evaluate(() => { const i = document.createElement('img'); i.src = window.__pic; i.alt = 'picture'; i.style.width = '100%'; document.body.replaceChildren(i); });
+  await new Promise((r) => setTimeout(r, 300));
+}
 /** Presses the first button whose words match, and waits a moment for what it opens. */
 async function tap(p, words, sel = 'main button') {
   const ok = await p.evaluate((w, q) => { const b = [...document.querySelectorAll(q)].find((x) => new RegExp(w, 'i').test(x.innerText)); b?.click(); return !!b; }, words, sel);

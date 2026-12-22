@@ -21,8 +21,7 @@ import { KundaliChart } from "@/components/kundali-chart";
 import { Toran } from "@/components/festive";
 import { BirthForm } from "./birth-form";
 import { BabaPanel } from "./baba";
-import { ShareImageButton } from "../biodata/share-image";
-import { CanvasKundaliButton, type KundaliPicture } from "./canvas-kundali";
+import { KundaliPictureButton, type KundaliPicture } from "./canvas-kundali";
 import { bodyShort } from "@/lib/astro/names";
 import { cityById } from "@/lib/astro/cities";
 import { askedToday, askerOf, babaReady, dailyLimit, readingKey, savedReading } from "@/lib/astro/baba";
@@ -68,18 +67,19 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
     // The running Vimshottari period, worked out in code: the planet "in charge" now and until when.
     ...(dasha ? [{ icon: Hourglass, label: t("kd.dasha"), value: t("kd.dashaNow", { maha: bodyName(dasha.maha.lord, lang), antar: bodyName(dasha.antar.lord, lang), to: month(dasha.antar.to) }), wide: true }] : []),
   ];
-  // Hindi: the picture is drawn on the phone, which joins Devanagari letters correctly (the server's renderer cannot).
+  // The picture is drawn on the phone, in the reader's language (see ../paper.ts).
   let picture: KundaliPicture | null = null;
-  if (lang === "hi" && k && birth && facts) {
+  if (k && birth && facts) {
+    const hi = lang === "hi", asc = hi ? "लग्न" : "Asc", loc = hi ? "hi-IN" : "en-IN";
     const first = signOf(k.chart.asc ?? k.chart.lon.moon);
     const houses: string[][] = Array.from({ length: 12 }, () => []);
-    for (const b of BODIES) houses[(signOf(k.chart.lon[b]) - first + 12) % 12]!.push(bodyShort(b, "hi"));
-    if (k.chart.asc !== null) houses[0]!.unshift("लग्न");
-    const date = new Date(`${birth.dob}T12:00:00Z`).toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    const time = birth.time ? new Date(`2000-01-01T${birth.time}:00Z`).toLocaleTimeString("hi-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" }) : t("kd.noTimeShort");
+    for (const b of BODIES) houses[(signOf(k.chart.lon[b]) - first + 12) % 12]!.push(bodyShort(b, lang));
+    if (k.chart.asc !== null) houses[0]!.unshift(asc);
+    const date = new Date(`${birth.dob}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const time = birth.time ? new Date(`2000-01-01T${birth.time}:00Z`).toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" }) : t("kd.noTimeShort");
     picture = {
-      brand: "प्रेम सेतु", title: t("kd.title"), name: me?.full_name ?? "", sub: [date, time, cityById(birth.place)?.hi].filter(Boolean).join(" · "),
-      signs: Array.from({ length: 12 }, (_, h) => ((first + h) % 12) + 1), houses, asc: k.chart.asc !== null ? "लग्न" : null,
+      brand: hi ? "प्रेम सेतु" : "PremSetu", title: t("hk.eyebrow"), name: me?.full_name ?? "", sub: [date, time, hi ? cityById(birth.place)?.hi : cityById(birth.place)?.name].filter(Boolean).join(" · "),
+      signs: Array.from({ length: 12 }, (_, h) => ((first + h) % 12) + 1), houses, asc: k.chart.asc !== null ? asc : null,
       facts: facts.map((x) => [x.label, x.value] as [string, string]), footer: t("kd.picFooter"),
     };
   }
@@ -132,9 +132,7 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
             <section className="card p-5 grid gap-4" aria-labelledby="chart-h">
               <h2 id="chart-h" className="sr-only">{t("kd.chartLabel")}</h2>
               <KundaliChart chart={k.chart} lang={lang} title={t("kd.chartLabel")} />
-              {picture
-                ? <CanvasKundaliButton data={picture} label={t("kd.sendPic")} busy={t("bio.imageBusy")} className="btn btn-primary w-full max-w-[22rem] mx-auto" />
-                : <ShareImageButton href="/me/kundali/image" file="kundali.png" label={t("kd.sendPic")} busy={t("bio.imageBusy")} className="btn btn-primary w-full max-w-[22rem] mx-auto" />}
+              {picture && <KundaliPictureButton data={picture} file="kundali.png" label={t("kd.sendPic")} busy={t("bio.imageBusy")} failed={t("bio.imageFailed")} className="btn btn-primary w-full max-w-[22rem] mx-auto" />}
               {!k.timeKnown && <p className="text-sm text-muted text-center">{t("kd.noTime")}</p>}
               <details className="group">
                 <summary className="cursor-pointer text-sm font-semibold text-rose-ink">{t("kd.planets")}</summary>

@@ -28,8 +28,6 @@ export const LIMITS = {
   photoUpload: { max: 30, window: 24 * 60 * 60 },
   /** Profile saves: a live profile goes back to the team on each change, so endless saves would flood review. */
   profileSave: { max: 60, window: 60 * 60 },
-  /** Biodata and kundali pictures are drawn on the server: plenty for sharing, not for scripts. */
-  imageDraw: { max: 60, window: 60 * 60 },
   /** Coming back from the payment page asks the gateway each time: a few checks per order are enough. */
   payReturn: { max: 20, window: 60 * 60 },
 } as const;

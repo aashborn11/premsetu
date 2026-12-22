@@ -60,9 +60,26 @@ export async function deletePhoto(path: string, ownerId: string) {
   }
 }
 
+/** The bytes themselves, never a link to another address. For the owner's own biodata picture: a browser refuses to
+    export a canvas that holds a picture from another site, which is what a storage link is. */
+export async function photoBytes(path: string): Promise<{ bytes: Buffer; type: string } | null> {
+  if (env().PREMSETU_MODE !== "supabase") {
+    const p = await readPhoto(path);
+    return p && "bytes" in p ? p : null;
+  }
+  if (!PHOTO_PATH.test(path)) return null;
+  const { data } = await (await storage()).download(path);
+  if (!data) return null;
+  const bytes = Buffer.from(await data.arrayBuffer());
+  const kind = sniffImage(bytes);
+  return kind ? { bytes, type: kind.type } : null;
+}
+
+const PHOTO_PATH = /^[0-9a-f-]{36}\/(main|extra)-\d+\.(jpg|png|webp)$/;
+
 /** Returns either a short-lived URL to redirect to, or the bytes to send. */
 export async function readPhoto(path: string): Promise<{ url: string } | { bytes: Buffer; type: string } | null> {
-  if (!/^[0-9a-f-]{36}\/(main|extra)-\d+\.(jpg|png|webp)$/.test(path)) return null;
+  if (!PHOTO_PATH.test(path)) return null;
   if (env().PREMSETU_MODE === "supabase") {
     const { data } = await (await storage()).createSignedUrl(path, 60);
     return data ? { url: data.signedUrl } : null;

@@ -89,7 +89,7 @@ Plain notes on how the site is protected, what was tested, and what is still ope
   - Tried questions that start with a marriage word and then ask for something else. Four got through the filter (they would still have been refused by the AI's own instructions, but each would have cost a paid AI call): maths homework, an essay request in Hindi, "write a 2000 word story", and share tips "for my wedding savings". The filter now also refuses maths and school work, writing jobs ("write/compose/make … a story, poem, letter, essay, speech"), word counts, share trading and investing, the same requests in Hindi (निबंध, कहानी, कविता, गणित, शेयर बाज़ार…), and padded filler. Ordinary questions such as "Will I have a love story with someone from my office?" still pass. Tested.
 
 - **Round 269: kundali picture**
-  - The new "Send kundali as a picture" (`/me/kundali/image`) shows birth date, time and place, so it is only for the signed-in person's own kundali, only after registration, never cached, and cannot be shown inside another site. Tested: visitor 401, own account 200.
+  - The new "Send kundali as a picture" shows birth date, time and place, so it is only for the signed-in person's own kundali, and only after registration. Since Round 391 it is drawn on the phone (no server address returns it at all).
 
 - **Round 276: privacy promises match what the site does**
   - "Download my data" now also includes your birth time and place, how many Jyotish Baba questions you asked each day, and your saved readings.

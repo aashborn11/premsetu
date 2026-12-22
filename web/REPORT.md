@@ -2334,3 +2334,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - **Admin:** what needs a person comes first (reports, then UPI payments, call backs, profiles to review); empty lists share one green line; the log reads as words, not code.
 - Privacy policy: now names the fields added since it was written (parents' work, brothers and sisters, short answers, all preference choices), the look and text-size cookies, and what stays only on the person's own device.
 - "Recently viewed" no longer asks for photos a non-member may not see. After paying, the notice shows the plan's picture.
+
+## Round 391: the pictures families pass around
+- The biodata and kundali pictures are redrawn as proper sheets: a garland across the top, a double gold edge, the photo in an arch, the site's heading font, a code that opens the profile. Same look in English and Hindi, because both are now drawn on the phone (`app/me/paper.ts`); the two server picture routes are gone.
+- **Bugs found:** (1) WebP photos were left out of the English biodata picture; (2) once photos live in Supabase, the Hindi picture with a photo would have failed silently (a browser will not export a picture made from another site's image), so the owner's own photo now also comes as bytes from this site; (3) a photo link lives 60 seconds but the browser was told to remember the redirect for 5 minutes, which would have shown broken photos.
+- If a picture cannot be made, the person is told.

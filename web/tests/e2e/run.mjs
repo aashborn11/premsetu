@@ -1023,11 +1023,26 @@ await check('free Guna Milan: one tap shows an example result', async () => {
   await clickButton(anon, 'Show me an example');
   await anon.waitForFunction(() => /\d+(\.5)?\s*\/36/.test(document.querySelector('[aria-live=polite]')?.innerText ?? ''), { timeout: 5000 });
 });
-await check('kundali picture: signed in and registered only', async () => {
-  const anonStatus = await anon.evaluate(async () => (await fetch('/me/kundali/image')).status);
-  assert(anonStatus === 401, `visitor got ${anonStatus}`);
-  const own = await rohan.evaluate(async () => { const r = await fetch('/me/kundali/image'); return `${r.status} ${r.headers.get('content-type')}`; });
-  assert(own.startsWith('200 image/png'), `own kundali picture: ${own}`);
+/** Presses a "send as a picture" button and returns the size of the picture the phone drew. */
+async function pictureFrom(page, path, label) {
+  await go(page, path);
+  await page.evaluate(() => {
+    window.__pic = null; navigator.canShare = undefined;
+    URL.createObjectURL = (b) => { createImageBitmap(b).then((i) => { window.__pic = { w: i.width, h: i.height, bytes: b.size, type: b.type }; }); return 'blob:none'; };
+    HTMLAnchorElement.prototype.click = () => {};
+  });
+  await clickButton(page, label);
+  await page.waitForFunction(() => window.__pic, { timeout: 15000 });
+  return page.evaluate(() => window.__pic);
+}
+await check('kundali and biodata pictures are drawn on the phone, photo included', async () => {
+  for (const [path, label] of [['/me/kundali', 'Send kundali as a picture'], ['/me/biodata', 'Send as a picture']]) {
+    const pic = await pictureFrom(rohan, path, label);
+    assert(pic.w === 1080 && pic.h >= 1200 && pic.bytes > 60000 && pic.type === 'image/png', `${path}: ${JSON.stringify(pic)}`);
+  }
+  // The photo comes as bytes from this site for its owner only.
+  const own = await rohan.evaluate(async (id) => { const r = await fetch(`/api/photo/${id}?own=1`); return `${r.status} ${r.redirected} ${r.headers.get('content-type')}`; }, ROHAN);
+  assert(own.startsWith('200 false image/'), `own photo: ${own}`);
 });
 await check('members can sort Browse by most gunas first', async () => {
   await go(rohan, '/browse?sort=guna');
