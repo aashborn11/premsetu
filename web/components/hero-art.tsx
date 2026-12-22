@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-// Illustrations in public/art (drawn by scripts/demo-portraits.mjs; fictional people, not members).
+// Illustrations in public/art (drawn by scripts/art/portraits.mjs; fictional people, not members).
 /** Two arched windows, one for each family, joined by a gold bridge with the PremSetu mark at its middle. */
 export function HeroArt({ className = "" }: { className?: string }) {
   const arch = "relative overflow-hidden rounded-t-full border-[6px] border-surface bg-sunken shadow-[var(--shadow-lift)] outline outline-1 outline-offset-[5px] outline-gold";

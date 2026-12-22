@@ -2293,3 +2293,14 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
   3. Keep the guard tests green: any new server action, route, table, right or person-linked table must be added to `actions-guard`, `routes-guard`, `round362` and `round374` tests.
   4. Ideas not started: a weekly "new profiles for you" email; a Hindi share picture (the server picture maker cannot shape Hindi); Baba voice questions.
 - **Still the owner's:** SESSION_SECRET, ANTHROPIC_API_KEY (Baba), CRON_SECRET, Supabase project and all migrations up to 20261231000021, Resend, Cashfree, a lawyer's review of the policies. Prices are placeholders. Steps are in GO-LIVE.md.
+
+# Second run (from Dec 22, 2026): original pictures and a full second pass
+
+## Round 384: the pictures
+- **Home**: one big picture behind the headline: two families meeting on a garlanded bridge over a lamp-lit river. Dawn on the light theme, moonlit evening on the dark one, and its own crop for phones (55 KB). The search card sits on the water.
+- The four promises, the five steps and the closing panel are pictures too. New door garland (marigold and mango leaves) across every page top and the footer.
+- **12 new sample portraits** in the same style, clearly illustrations of fictional people.
+- Everything is drawn in code by `scripts/art/` (no image credits were available, and no real person's likeness is used). `node scripts/art/build.mjs` draws them all again.
+- GitHub now runs the whole browser journey and photographs all 36 pages in 5 looks (phone, desktop, dark, Hindi) on every push, with an accessibility scan of each.
+- Accept button on a card: its spoken name now starts with the word on the button.
+- Browser checks 66 pass, unit 84 pass.

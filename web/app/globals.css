@@ -538,3 +538,49 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
   [data-step-nav] { display: none !important; }
   [data-step-label] { display: block !important; }
 }
+
+/* ── The home picture ──────────────────────────────────────────────────────
+   Drawn by scripts/art (public/art/scenes). CSS backgrounds, so a phone or a theme only downloads its own one.
+   The top of the picture is the page colour, so the sky runs up behind the headline without an edge. */
+.hero { --scene: url("/art/scenes/home-phone-dawn.webp"); --hero-pic: 129vw; }
+@media (min-width: 48rem) { .hero { --scene: url("/art/scenes/home-wide-dawn.webp"); --hero-pic: max(45.85vw, 26rem); } }
+:root[data-theme="dark"] .hero { --scene: url("/art/scenes/home-phone-evening.webp"); }
+@media (min-width: 48rem) { :root[data-theme="dark"] .hero { --scene: url("/art/scenes/home-wide-evening.webp"); } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero { --scene: url("/art/scenes/home-phone-evening.webp"); }
+  @media (min-width: 48rem) { :root:not([data-theme="light"]) .hero { --scene: url("/art/scenes/home-wide-evening.webp"); } }
+}
+.hero-scene {
+  /* On a phone the picture ends behind the search card, so more of the bridge shows above it. */
+  position: absolute; inset-inline: 0; bottom: 6rem; z-index: -1; height: var(--hero-pic);
+  background: var(--scene) center bottom / cover no-repeat;
+  /* The water softens into the page at the very bottom. */
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 5rem); mask-image: linear-gradient(to top, transparent, #000 5rem);
+}
+/* Room for the bridge between the buttons and the search card. */
+.hero-gap { height: 72vw; }
+@media (min-width: 48rem) { .hero-scene { bottom: 0; } .hero-gap { height: max(26vw, 15rem); } }
+
+/* The door garland (one 336 × 96 repeat, centred so both ends match). */
+.toran { height: 4.25rem; background: url("/art/scenes/toran.webp") center top / auto 100% repeat-x; pointer-events: none; }
+.toran-tall { height: 5rem; }
+@media (min-width: 48rem) { .toran { height: 5rem; } .toran-tall { height: 6rem; } }
+:root[data-theme="dark"] .toran { filter: brightness(0.86); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toran { filter: brightness(0.86); } }
+
+/* Pictures in arched windows (the five steps). */
+.arch { border-radius: 999px 999px 1.25rem 1.25rem; overflow: hidden; border: 5px solid var(--color-surface); outline: 1px solid var(--color-gold); box-shadow: var(--shadow-card); background: var(--color-sunken); }
+
+.petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; display: none; }
+.petals > i { position: absolute; top: -2rem; border-radius: 60% 10% 60% 10%; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .petals { display: block; }
+  .petals > i { animation: petal linear infinite; }
+}
+@keyframes petal {
+  0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 0; }
+  8% { opacity: 0.85; }
+  50% { transform: translate3d(2.5rem, 24rem, 0) rotate(200deg); }
+  90% { opacity: 0.6; }
+  100% { transform: translate3d(-1rem, 50rem, 0) rotate(420deg); opacity: 0; }
+}

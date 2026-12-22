@@ -3,37 +3,9 @@
  * divider and a few floating petals. All decorative (aria-hidden), all in the palette's soft tones.
  */
 
-/** A toran (door garland): a swag of string with mango leaves and strands of marigolds, repeated across. */
-export function Toran({ className = "", id = "toran", tall = false }: { className?: string; id?: string; tall?: boolean }) {
-  const h = tall ? 78 : 58;
-  return (
-    <svg aria-hidden="true" focusable="false" className={`block w-full pointer-events-none ${className}`} height={h} preserveAspectRatio="xMidYMin slice">
-      <defs>
-        <g id={`${id}-flower`}>
-          <circle r="6.6" fill="#eeb04c" />
-          <circle r="4.8" fill="none" stroke="#d47a28" strokeWidth="2" strokeDasharray="1.6 1.2" />
-          <circle r="2.4" fill="#e39a33" />
-          <circle r="1.2" fill="#a9521c" />
-        </g>
-        <path id={`${id}-leaf`} d="M0 0 C -8 9 -7 20 0 27 C 7 20 8 9 0 0 Z" fill="#6f9a6f" />
-        <pattern id={`${id}-p`} width="84" height={h} patternUnits="userSpaceOnUse">
-          {/* the string, sagging between two knots */}
-          <path d="M0 5 Q42 20 84 5" fill="none" stroke="#c9973f" strokeWidth="1.4" />
-          {/* leaves hang from the knots (half at each edge, so the tiles join into whole leaves) */}
-          <use href={`#${id}-leaf`} x="0" y="5" />
-          <use href={`#${id}-leaf`} x="84" y="5" />
-          <path d="M0 7 L0 28 M84 7 L84 28" stroke="#3f6a48" strokeWidth="0.9" opacity="0.55" />
-          {/* a strand of marigolds from the middle of the swag */}
-          <line x1="42" y1="12" x2="42" y2={tall ? 70 : 52} stroke="#c9973f" strokeWidth="0.9" />
-          <use href={`#${id}-flower`} x="42" y="21" />
-          <use href={`#${id}-flower`} x="42" y="35" />
-          {tall ? <><use href={`#${id}-flower`} x="42" y="49" /><circle cx="42" cy="60" r="3" fill="#d98c8c" /><path d="M42 63 l-2.5 7 h5 z" fill="#c9973f" /></>
-            : <><circle cx="42" cy="46" r="2.6" fill="#d98c8c" /><path d="M42 49 l-2 5 h4 z" fill="#c9973f" /></>}
-        </pattern>
-      </defs>
-      <rect width="100%" height={h} fill={`url(#${id}-p)`} />
-    </svg>
-  );
+/** A toran: the marigold and mango-leaf garland of an Indian doorway, repeated across (picture: scripts/art). */
+export function Toran({ className = "", tall = false }: { className?: string; /** Kept for callers; the picture needs no id. */ id?: string; tall?: boolean }) {
+  return <div aria-hidden="true" className={`toran ${tall ? "toran-tall" : ""} ${className}`} />;
 }
 
 /** A small rangoli flower between two hairlines: a quiet section divider. */
@@ -66,17 +38,18 @@ export function Diya({ size = 28, className = "" }: { size?: number; className?:
   );
 }
 
-/** A few marigold petals drifting behind a hero (very soft). */
+/** A few marigold petals drifting down in front of a picture. Still (and unseen) when motion is reduced. */
 export function Petals({ className = "" }: { className?: string }) {
-  const p: [number, number, number, string][] = [
-    [8, 18, 20, "#e9a23b"], [18, 70, -30, "#d98c8c"], [30, 30, 50, "#e9a23b"], [70, 12, -10, "#d98c8c"],
-    [82, 62, 35, "#e9a23b"], [92, 28, -45, "#d98c8c"], [55, 82, 15, "#e9a23b"], [44, 8, 70, "#d98c8c"],
+  // left %, delay s, duration s, size px, colour
+  const p: [number, number, number, number, string][] = [
+    [6, 0, 15, 9, "#ef9f2f"], [19, -7, 18, 7, "#d9486a"], [33, -3, 16, 8, "#f6bf4a"], [47, -11, 20, 7, "#ef9f2f"],
+    [61, -5, 17, 9, "#d9486a"], [74, -13, 19, 7, "#f6bf4a"], [86, -9, 16, 8, "#ef9f2f"], [95, -2, 21, 7, "#d9486a"],
   ];
   return (
-    <svg aria-hidden="true" className={`absolute inset-0 w-full h-full pointer-events-none ${className}`} preserveAspectRatio="none" viewBox="0 0 100 100">
-      {p.map(([x, y, r, c], i) => (
-        <ellipse key={i} cx={x} cy={y} rx="0.9" ry="1.7" fill={c} opacity="0.35" transform={`rotate(${r} ${x} ${y})`} />
+    <div aria-hidden="true" className={`petals ${className}`}>
+      {p.map(([x, d, t, s, c]) => (
+        <i key={x} style={{ left: `${x}%`, width: s, height: s * 1.7, background: c, animationDelay: `${d}s`, animationDuration: `${t}s` }} />
       ))}
-    </svg>
+    </div>
   );
 }

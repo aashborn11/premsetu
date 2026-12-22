@@ -2,20 +2,19 @@ import Link from "next/link";
 import { KundaliTeaser } from "@/components/kundali-teaser";
 import { babaReady } from "@/lib/astro/baba";
 import { redirect } from "next/navigation";
-import { ArrowRight, BadgeCheck, Flower2, HeartHandshake, Lock, Search, UserPlus, Users, Heart } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { currentViewer } from "@/lib/session";
 import { getT, getLang } from "@/lib/i18n";
 import { relLabel } from "@/lib/i18n-dict";
 import { RELIGIONS } from "@/lib/fields";
-import { Toran, Rangoli, Diya } from "@/components/festive";
-import { HeroArt } from "@/components/hero-art";
+import { Toran, Rangoli, Petals } from "@/components/festive";
 import Image from "next/image";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
-// Illustrations in public/art (drawn by scripts/demo-portraits.mjs; fictional people, not members).
+// Every picture here is drawn in code by scripts/art (fictional people, never members).
 const QS_RANGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 const QS_RELIGIONS = RELIGIONS.filter((r) => r !== "Other");
 
@@ -25,17 +24,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   if (viewer?.hasProfile) redirect("/me");
 
   const promises = [
-    { icon: BadgeCheck, label: t("home.p1"), tone: "bg-marigold-soft text-saffron-ink", ring: "border-saffron/70" },
-    { icon: Lock, label: t("home.p2"), tone: "bg-rose-soft text-rose", ring: "border-rose/40" },
-    { icon: Users, label: t("home.p3"), tone: "bg-leaf-soft text-ok", ring: "border-leaf/50" },
-    { icon: Flower2, label: t("home.p4"), tone: "bg-sunken text-rose-ink", ring: "border-gold" },
+    { art: "checked", label: t("home.p1") },
+    { art: "private", label: t("home.p2") },
+    { art: "families", label: t("home.p3") },
+    { art: "everyone", label: t("home.p4") },
   ];
   const steps = [
-    { icon: UserPlus, label: t("st.s1t") },
-    { icon: BadgeCheck, label: t("st.s2t") },
-    { icon: Heart, label: t("st.s3t") },
-    { icon: Users, label: t("st.s4t") },
-    { icon: HeartHandshake, label: t("st.s5t") },
+    { art: "register", label: t("st.s1t") },
+    { art: "verify", label: t("st.s2t") },
+    { art: "shortlist", label: t("st.s3t") },
+    { art: "meet", label: t("st.s4t") },
+    { art: "rishta", label: t("st.s5t") },
   ];
 
   return (
@@ -46,28 +45,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
       )}
 
-      {/* Hero: the tagline, two families joined by a bridge, and the search right there. */}
-      <section className="relative overflow-hidden bg-glow">
-        <Toran id="hero-toran" tall className="opacity-90" />
-        <div className="container-page relative grid gap-8 pt-6 pb-10 md:pt-10 md:pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div className="grid gap-4 sm:gap-5 justify-items-start">
-            <p className="font-display text-xl sm:text-2xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
-            <h1 className="text-[2.6rem] leading-[1.04] sm:text-6xl lg:text-[4.2rem] font-semibold text-brand-ink">{t("home.title")}</h1>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
-              <Link href="/browse" className="btn btn-secondary btn-lg">{t("home.ctaLook")}</Link>
-            </div>
-            <Link href="/membership" className="text-sm text-muted underline decoration-gold/70 underline-offset-4 hover:text-brand-ink">
-              {t("home.priceLine", { reg: rupees(pricePaise("registration")), from: rupees(pricePaise("silver")) })}
-            </Link>
+      {/* Hero: the tagline over the bridge picture (dawn, or evening in the dark theme), and the search on the water. */}
+      <section className="hero relative isolate overflow-hidden">
+        <div aria-hidden="true" className="hero-scene" />
+        <Petals />
+        <Toran id="hero-toran" tall className="relative opacity-95" />
+        <div className="container-page relative grid justify-items-center gap-3 pt-3 text-center sm:gap-4 md:pt-4">
+          <p className="font-display text-xl text-tagline sm:text-2xl" lang="hi">रिश्तों का प्रेम सेतु</p>
+          <h1 className="max-w-[11ch] text-[2.7rem] leading-[1.02] font-semibold text-brand-ink sm:max-w-none sm:text-5xl lg:text-[4rem]">{t("home.title")}</h1>
+          <div className="flex flex-wrap justify-center gap-2.5 pt-1 sm:gap-3">
+            <Link href="/register" className="btn btn-primary btn-lg max-sm:px-5">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/browse" className="btn btn-secondary btn-lg max-sm:px-5">{t("home.ctaLook")}</Link>
           </div>
-          <HeroArt />
         </div>
+        <div aria-hidden="true" className="hero-gap" />
 
         {/* One search bar: who, age, faith, go. A plain GET form to /browse. */}
         <div className="container-page relative pb-6 md:pb-8">
           <form action="/browse" method="get" aria-label={t("home.qs.title")}
-            className="grid gap-3 rounded-[24px] border border-gold/60 bg-surface/95 p-3 sm:p-4 shadow-[var(--shadow-lift)] md:grid-cols-[1.25fr_1fr_1fr_auto] md:items-center">
+            className="grid gap-3 rounded-[24px] border border-gold/60 bg-surface p-3 sm:p-4 shadow-[var(--shadow-lift)] md:grid-cols-[1.25fr_1fr_1fr_auto] md:items-center">
             <div className="seg" role="radiogroup" aria-label={t("home.qs.for")}>
               <label><input type="radio" name="seek" value="female" defaultChecked />{t("reg.bride")}</label>
               <label><input type="radio" name="seek" value="male" />{t("reg.groom")}</label>
@@ -90,62 +86,56 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </div>
             <button type="submit" className="btn btn-primary btn-lg w-full md:w-auto"><Search size={18} aria-hidden="true" />{t("home.qs.go")}</button>
           </form>
-          {/* Families often pass on a PremSetu ID (PS10234) by phone or on a printed biodata. */}
-          <details className="mt-3 text-center group">
-            <summary className="inline-flex min-h-11 items-center cursor-pointer text-sm font-semibold text-rose-ink underline underline-offset-4 decoration-rose/40 list-none [&::-webkit-details-marker]:hidden">{t("ref.find")}</summary>
-            <form action="/id" method="get" className="mt-2 inline-flex gap-2">
-              <label htmlFor="home-ref" className="sr-only">{t("ref.line")}</label>
-              <input id="home-ref" name="q" className="input !min-h-11 !py-1.5 w-36 uppercase tracking-wide" placeholder={t("ref.ph")}
-                     autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={14} required />
-              <button type="submit" className="btn btn-secondary btn-sm min-h-11">{t("ref.go")}</button>
-            </form>
-          </details>
         </div>
       </section>
 
-      {/* Four promises: an icon and a few words each. */}
-      <section className="container-page pt-8 pb-10 md:pt-10 md:pb-12" aria-label={t("home.promises")}>
-        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8">
+      <div className="container-page flex flex-wrap items-center justify-center gap-x-6 text-center">
+        <Link href="/membership" className="inline-flex min-h-11 items-center text-sm text-muted underline decoration-gold/70 underline-offset-4 hover:text-brand-ink">
+          {t("home.priceLine", { reg: rupees(pricePaise("registration")), from: rupees(pricePaise("silver")) })}
+        </Link>
+        {/* Families often pass on a PremSetu ID (PS10234) by phone or on a printed biodata. */}
+        <details className="group">
+          <summary className="inline-flex min-h-11 items-center cursor-pointer text-sm font-semibold text-rose-ink underline underline-offset-4 decoration-rose/40 list-none [&::-webkit-details-marker]:hidden">{t("ref.find")}</summary>
+          <form action="/id" method="get" className="mt-1 mb-2 inline-flex gap-2">
+            <label htmlFor="home-ref" className="sr-only">{t("ref.line")}</label>
+            <input id="home-ref" name="q" className="input !min-h-11 !py-1.5 w-36 uppercase tracking-wide" placeholder={t("ref.ph")}
+                   autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={14} required />
+            <button type="submit" className="btn btn-secondary btn-sm min-h-11">{t("ref.go")}</button>
+          </form>
+        </details>
+      </div>
+
+      {/* Four promises: a small picture and a few words each. */}
+      <section className="container-page pt-8 pb-14 md:pt-10 md:pb-20" aria-label={t("home.promises")}>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
           {promises.map((p) => (
-            <li key={p.label} className="grid justify-items-center gap-3 text-center">
-              <span className={`relative grid place-items-center size-24 sm:size-28 rounded-full ${p.tone}`} aria-hidden="true">
-                <span className={`absolute inset-2 rounded-full border-2 border-dashed ${p.ring}`} />
-                <p.icon size={36} strokeWidth={1.6} />
-              </span>
+            <li key={p.label} className="grid justify-items-center content-start gap-3 text-center">
+              <Image src={`/art/scenes/mark-${p.art}.webp`} alt="" width={176} height={176} className="size-32 sm:size-44" />
               <span className="font-display text-lg sm:text-xl font-semibold leading-snug max-w-[12rem]">{p.label}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* Every community: a row of illustrated faces (art, not members). */}
-      <section className="container-page pb-12 md:pb-16 grid justify-items-center gap-4" aria-label={t("home.p4")}>
-        <div aria-hidden="true" className="flex -space-x-4 sm:-space-x-5">
-          {["rohan", "sneha", "karan", "aditi", "joseph", "arjun"].map((a, i) => (
-            <span key={a} className={`relative size-[min(4rem,15vw)] sm:size-20 overflow-hidden rounded-full border-4 border-surface shadow-[var(--shadow-card)] ${i % 2 ? "translate-y-2" : ""}`}>
-              <Image src={`/art/${a}.webp`} alt="" fill sizes="5rem" className="object-cover object-top scale-125 origin-top" />
-            </span>
-          ))}
-        </div>
-      </section>
-
       <KundaliTeaser t={t} lang={await getLang()} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaSoon={!babaReady()} />
 
-      <Rangoli />
-
-      {/* How it works: five steps on a garland. */}
-      <section className="container-page py-12 md:py-16 grid gap-8" aria-labelledby="steps">
-        <h2 id="steps" className="text-3xl sm:text-4xl font-semibold text-center">{t("home.how")}</h2>
-        <ol className="relative grid grid-cols-5 gap-1 sm:gap-4">
-          <span aria-hidden="true" className="absolute left-[10%] right-[10%] top-7 sm:top-9 border-t-2 border-dotted border-saffron" />
+      {/* How it works: five pictures in arched windows. A row to swipe on phones, side by side on wide screens. */}
+      <section className="py-8 md:py-12 grid gap-7" aria-labelledby="steps">
+        <div className="container-page grid justify-items-center gap-4">
+          <Rangoli />
+          <h2 id="steps" className="text-3xl sm:text-4xl font-semibold text-center">{t("home.how")}</h2>
+        </div>
+        <ol className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pt-1.5 pb-3 lg:mx-auto lg:w-full lg:max-w-[74rem] lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible">
           {steps.map((s, i) => (
-            <li key={s.label} className="relative">
-              <Link href={`/how-it-works#step-${i + 1}`} className="group grid justify-items-center gap-2 text-center no-underline text-ink">
-                <span className="grid place-items-center size-14 sm:size-18 rounded-full bg-surface border-2 border-gold text-rose shadow-[var(--shadow-card)] transition group-hover:bg-action group-hover:border-action group-hover:text-white group-hover:-translate-y-0.5" aria-hidden="true">
-                  <s.icon size={24} strokeWidth={1.8} />
+            <li key={s.label} className="w-[min(58vw,14rem)] shrink-0 snap-start lg:w-auto">
+              <Link href={`/how-it-works#step-${i + 1}`} className="group grid justify-items-center gap-3 text-center no-underline text-ink">
+                <span className="arch block w-full transition group-hover:-translate-y-1 group-hover:shadow-[var(--shadow-lift)]">
+                  <Image src={`/art/scenes/step-${s.art}.webp`} alt="" width={600} height={720} sizes="(min-width: 1024px) 14rem, 58vw" className="block h-auto w-full" />
                 </span>
-                <span className="text-xs font-bold text-saffron-ink">{i + 1}</span>
-                <span className="text-sm sm:text-lg font-semibold leading-tight">{s.label}</span>
+                <span className="flex items-baseline gap-2">
+                  <span className="font-display text-xl font-semibold text-saffron-ink">{i + 1}</span>
+                  <span className="text-lg font-bold leading-tight">{s.label}</span>
+                </span>
               </Link>
             </li>
           ))}
@@ -155,14 +145,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </p>
       </section>
 
-      {/* Closing: a sandalwood panel under a toran. */}
+      {/* Closing: the evening the profile gets made. */}
       {!viewer && (
         <section className="container-page pb-16 md:pb-20">
-          <div className="relative overflow-hidden rounded-[28px] bg-sand text-sand-ink border border-gold/60">
-            <div className="grid gap-4 justify-items-center text-center px-6 py-10 sm:py-12">
-              <span className="flex items-end gap-6"><Diya size={30} /><Diya size={40} /><Diya size={30} /></span>
+          <div className="overflow-hidden rounded-[28px] border border-gold/60 bg-sand text-sand-ink md:grid md:grid-cols-[1.15fr_1fr] md:items-center">
+            <Image src="/art/scenes/closing-evening.webp" alt="" width={1200} height={800} sizes="(min-width: 768px) 40rem, 100vw" className="block h-full w-full object-cover" />
+            <div className="grid justify-items-center gap-4 px-6 py-9 text-center md:justify-items-start md:px-10 md:text-left">
               <p className="font-display text-xl text-tagline" lang="hi">रिश्तों का प्रेम सेतु</p>
-              <h2 className="text-3xl sm:text-4xl font-semibold max-w-xl">{t("home.ctaTitle")}</h2>
+              <h2 className="text-3xl lg:text-4xl font-semibold">{t("home.ctaTitle")}</h2>
               <Link href="/register" className="btn btn-primary btn-lg">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
             </div>
           </div>

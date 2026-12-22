@@ -107,7 +107,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - People without a visible photo get `<Portrait>` (muted paper tone + arch + initials, same colours per id); every person
   in a list uses the one photo-first card (`SuggestionCard`, wrapped by `ProfileCard`).
 - Phones and tablets (below `lg`, 1024px), signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`); the header uses the compact menu there too.
-- Imagery: the demo's sample people have illustrated portraits (`scripts/demo-portraits.mjs` → `supabase/demo-photos/`,
+- Imagery: the demo's sample people have illustrated portraits (`scripts/art/portraits.mjs` → `supabase/demo-photos/`,
   set by `demo-seed.sql`, served by `readPhoto` in demo mode only, through the normal photo rules). Never a real person's
   photo as a sample member. Every image's source goes in `CREDITS.md`. Avoid gradient blobs, sparkle badges and emoji.
 - The story (problem → Setu Verified → five steps → meet in person → privacy → membership): blocks in `components/story.tsx`,

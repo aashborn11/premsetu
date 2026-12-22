@@ -1,0 +1,102 @@
+// Takes a picture of every page and checks each one, for a design review: full-page screenshots on a phone and a
+// desktop (light), plus the phone in dark and in Hindi, and for each page an axe scan, sideways scroll at 360px,
+// console errors and tap targets under 24px. Run against start:demo: node tests/e2e/gallery.mjs
+// ONLY=home,browse limits it to some pages; SETS=phone,dark limits the looks. Output: shots/gallery/.
+import puppeteer from 'puppeteer-core';
+import { existsSync, mkdirSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
+
+const BASE = process.env.BASE ?? 'http://localhost:3000';
+const PW = 'PremSetu@123';
+const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find((p) => p && existsSync(p));
+const AXE = await readFile(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+const id = (n) => `00000000-0000-4000-8000-00000000${n}`;
+const [ROHAN, ADITI, SNEHA] = [id(1001), id(2001), id(2002)];
+
+/** [name, path, who is signed in ('' = a visitor)] */
+const PAGES = [
+  ['home', '/', ''], ['browse', '/browse', ''], ['how', '/how-it-works', ''], ['verified', '/verified', ''],
+  ['guna-milan', '/guna-milan', ''], ['membership', '/membership', ''], ['register', '/register', ''], ['login', '/login', ''],
+  ['forgot', '/forgot', ''], ['about', '/about', ''], ['safety', '/safety', ''], ['contact', '/contact', ''],
+  ['terms', '/terms', ''], ['offline', '/offline', ''], ['notfound', '/no-such-page', ''], ['profile-visitor', `/p/${ADITI}`, ''],
+  ['browse-empty', '/browse?religion=Jewish&age=35-45', ''],
+  ['me', '/me', 'rohan'], ['me-browse', '/browse', 'rohan'], ['me-profile-match', `/p/${ADITI}`, 'rohan'], ['me-profile', `/p/${SNEHA}`, 'rohan'],
+  ['me-guna', `/p/${SNEHA}/guna`, 'rohan'], ['me-saved', '/me/saved', 'rohan'], ['me-activity', '/me/activity', 'rohan'],
+  ['me-kundali', '/me/kundali', 'rohan'], ['me-biodata', '/me/biodata', 'rohan'], ['me-edit', '/me/edit', 'rohan'],
+  ['me-preferences', '/me/preferences', 'rohan'], ['me-account', '/me/account', 'rohan'], ['me-own', `/p/${ROHAN}`, 'rohan'], ['me-membership', '/membership', 'rohan'],
+  ['free-me', '/me', 'arjun'], ['free-membership', '/membership', 'arjun'], ['free-profile', `/p/${SNEHA}`, 'arjun'], ['family-me', '/me', 'aditi'],
+  ['admin', '/admin', 'admin'],
+];
+const LOOKS = {
+  phone: { viewport: { width: 390, height: 844, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true } },
+  desktop: { viewport: { width: 1280, height: 860 } },
+  dark: { viewport: { width: 390, height: 844, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true }, cookies: { theme: 'dark' } },
+  'desktop-dark': { viewport: { width: 1280, height: 860 }, cookies: { theme: 'dark' } },
+  hindi: { viewport: { width: 390, height: 844, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true }, cookies: { lang: 'hi' } },
+};
+const only = process.env.ONLY?.split(',').filter(Boolean);
+const sets = (process.env.SETS?.split(',').filter(Boolean) ?? Object.keys(LOOKS)).filter((s) => LOOKS[s]);
+const pages = only?.length ? PAGES.filter(([n]) => only.includes(n)) : PAGES;
+
+mkdirSync('shots/gallery', { recursive: true });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+const audit = [];
+
+async function run(look, who) {
+  const { viewport, cookies = {} } = LOOKS[look];
+  const list = pages.filter((p) => p[2] === who);
+  if (!list.length) return;
+  const ctx = await browser.createBrowserContext();
+  const p = await ctx.newPage();
+  await p.setViewport(viewport);
+  let errors = [];
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+  p.on('pageerror', (e) => errors.push('pageerror ' + String(e).slice(0, 300)));
+  if (who) {
+    await p.goto(BASE + '/login', { waitUntil: 'networkidle0' });
+    await p.type('#email', `${who}@premsetu.test`);
+    await p.type('#password', PW);
+    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 }).catch(() => {}), p.click('main form:not([data-demo]) button[type=submit]')]);
+  }
+  for (const [name, value] of Object.entries(cookies)) await p.setCookie({ name, value, url: BASE });
+  for (const [name, path] of list) {
+    errors = [];
+    const row = { look, name, path };
+    try {
+      await p.goto(BASE + path, { waitUntil: 'networkidle0', timeout: 30000 });
+      // Scroll through once so lazy pictures load and on-scroll parts show.
+      await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
+      await new Promise((r) => setTimeout(r, 450));
+      // The tab bar is fixed: on a full-page picture it would float in the middle.
+      await p.evaluate(() => document.querySelectorAll('[data-tabbar]').forEach((e) => { e.style.display = 'none'; }));
+      await p.screenshot({ path: `shots/gallery/${look}-${name}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
+      row.height = await p.evaluate(() => document.documentElement.scrollHeight);
+      if (viewport.isMobile) {
+        row.over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        row.small = await p.evaluate(() => [...document.querySelectorAll('a,button,summary,[role=button]')].filter((e) => {
+          const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+          return r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && cs.display !== 'inline' && (r.height < 32 || r.width < 32);
+        }).map((e) => (e.innerText || e.getAttribute('aria-label') || e.className).trim().slice(0, 40)).slice(0, 12));
+      }
+      await p.evaluate(AXE);
+      row.axe = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations
+        .map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, first: v.nodes.slice(0, 3).map((x) => x.target.join(' ') + ' :: ' + (x.any[0]?.message ?? '').slice(0, 160)) })));
+      row.errors = errors;
+    } catch (e) { row.failed = String(e).slice(0, 300); }
+    audit.push(row);
+  }
+  await ctx.close();
+}
+
+const jobs = sets.flatMap((look) => ['', 'rohan', 'arjun', 'aditi', 'admin'].map((who) => () => run(look, who)));
+await Promise.all(Array.from({ length: 4 }, async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j(); }));
+await browser.close();
+await writeFile('shots/gallery/audit.json', JSON.stringify(audit, null, 1));
+
+let bad = 0;
+for (const r of audit) {
+  const notes = [r.failed && `FAILED ${r.failed}`, r.over > 1 && `sideways ${r.over}px`, r.errors?.length && `console: ${r.errors.join(' | ')}`,
+    ...(r.axe ?? []).map((v) => `axe ${v.impact} ${v.id} ×${v.n}: ${v.first[0]}`)].filter(Boolean);
+  if (notes.length) { bad++; console.log(`${r.look} ${r.path}\n   ${notes.join('\n   ')}`); }
+}
+console.log(`\n${audit.length} page views, ${bad} with something to look at`);

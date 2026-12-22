@@ -12,5 +12,12 @@
       "path": "/api/cron/digest",
       "schedule": "30 3 * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "wip": false,
+      "ci-shots-gallery": false,
+      "ci-shots-journey": false
+    }
+  }
 }

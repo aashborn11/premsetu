@@ -2,7 +2,8 @@
 
 | Asset | Where | Source and licence |
 |---|---|---|
-| Illustrated portraits of the sample people (12) | `supabase/demo-photos/*.webp` (demo profile photos), `public/art/*.webp` (home page) | Original artwork for PremSetu, drawn in code by `scripts/demo-portraits.mjs`. The people are fictional; no real person's likeness is used. Owned by the project. |
+| Every scene, step picture, medallion and garland | `public/art/scenes/*.webp` | Original artwork for PremSetu, drawn in code by `scripts/art/` (run `node scripts/art/build.mjs`). No stock art, no generated photos, no real people. Owned by the project. |
+| Illustrated portraits of the sample people (12) | `supabase/demo-photos/*.webp` (demo profile photos), `public/art/*.webp` (site pictures) | Original artwork for PremSetu, drawn in code by `scripts/art/portraits.mjs`. The people are fictional; no real person's likeness is used. Owned by the project. |
 | Placeholder for people without a photo | `components/portrait.tsx` | Original (SVG in code). |
 | Logo, emblem and app icons | `public/brand/*`, `app/icon.png`, `app/apple-icon.png`, used by `components/logo.tsx` and the link previews | PremSetu's own logo, supplied by the owner (Dec 2026); cut out and resized from his artwork, not redrawn. Owned by the project. |
 | Icons | `lucide-react` | ISC licence. |

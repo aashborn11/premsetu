@@ -68,7 +68,7 @@ export async function readPhoto(path: string): Promise<{ url: string } | { bytes
     return data ? { url: data.signedUrl } : null;
   }
   // Demo site: the sample people's illustrated portraits ship with the app (supabase/demo-photos,
-  // drawn by scripts/demo-portraits.mjs). The database has already said this viewer may see them.
+  // drawn by scripts/art/portraits.mjs). The database has already said this viewer may see them.
   const sample = isDemo() && /^(00000000-0000-4000-8000-0000000\d{5})\/main-1\.webp$/.exec(path);
   if (sample) {
     try {

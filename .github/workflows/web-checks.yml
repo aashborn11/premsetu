@@ -1,5 +1,7 @@
 # Runs on every push and pull request that touches the web app: types, lint, unit tests and the
 # database access-rule tests (real Postgres, each role). A failing security rule shows up here first.
+# The browser job runs the whole journey in Chrome against the demo build, then takes a picture of every page
+# (artifact "gallery"). The branch "wip" is for checking work in progress: Vercel skips it (web/vercel.json).
 name: web checks
 on:
   push:
@@ -26,3 +28,51 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:db
+  browser:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only for the ci-shots branches below
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [journey, gallery]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: sudo apt-get install -y -qq fonts-noto-core > /dev/null && fc-cache -f # Hindi letters, as phones have
+      - run: npx next build
+      - name: Start the demo
+        run: |
+          (npm run start:demo > server.log 2>&1 &)
+          for i in $(seq 60); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 1; done
+      - if: matrix.part == 'journey'
+        run: npm run test:e2e
+      - if: matrix.part == 'gallery'
+        run: node tests/e2e/gallery.mjs
+      - if: always()
+        run: tail -n 40 server.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.part }}
+          path: web/shots
+          retention-days: 3
+      # On the "wip" branch only: keep the latest pictures and output on the throwaway branches "ci-shots-*" (one commit,
+      # replaced each time), so a review can fetch them with git. Vercel skips that branch too.
+      - if: always() && github.ref == 'refs/heads/wip'
+        run: |
+          d=$(mktemp -d); cp -r shots "$d/shots" 2>/dev/null || true; cp server.log "$d/"
+          mkdir -p "$d/web"; echo '{"git":{"deploymentEnabled":false}}' | tee "$d/vercel.json" > "$d/web/vercel.json"
+          echo "$GITHUB_SHA" > "$d/sha"
+          cd "$d"; git init -q -b "ci-shots-${{ matrix.part }}"; git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "ci-shots-${{ matrix.part }}"
