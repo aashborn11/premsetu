@@ -165,6 +165,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 367 (password before deleting).** Deleting an account now needs your password as well as typing DELETE, so a phone left signed in, or a stolen session, cannot remove someone's profile. Wrong tries count towards the same 15-minute lock as logins. Browser check: a wrong password is refused, the right one deletes.
 
+- **Round 372 (sign out on other phones).** The account page now has one button that ends every other signed-in phone or computer, for a lost phone or a shared computer; this one stays in. On Supabase it uses Supabase's own sign-out of other sessions; in local and demo mode a session counter is part of the cookie signature. Browser check: the other browser goes to the login page, this one stays.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

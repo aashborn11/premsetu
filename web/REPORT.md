@@ -2244,3 +2244,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The English kundali picture now places planets exactly as the page and the Hindi picture do, so nothing crosses the chart lines.
 
 - New check: app code may not use raw HTML or eval/new Function (none today), so everything people type is always shown as plain text. Unit 81 pass.
+
+- Account page, under Password: one button signs you out everywhere except the phone you are using, for a lost phone or a borrowed one. English and Hindi.
+- Unit 81, database 155, browser checks 64 pass.

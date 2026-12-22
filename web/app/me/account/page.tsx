@@ -1,5 +1,5 @@
 import { EmptyState } from "@/components/empty-state";
-import { CHANGE_PW_KEYS, DELETE_KEYS } from "@/lib/i18n-keys";
+import { CHANGE_PW_KEYS, DELETE_KEYS, SIGN_OUT_OTHERS_KEYS } from "@/lib/i18n-keys";
 import { pick } from "@/lib/i18n-dict";
 import { Ban, ChevronDown, Download, Eye, EyeOff, Globe, HeartHandshake, KeyRound, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -12,6 +12,7 @@ import { emailPrefsAction, photoVisibilityAction, unblockAction, viewPrefsAction
 import { SubmitButton } from "@/components/submit-button";
 import { DeleteForm } from "./delete-form";
 import { PasswordForm } from "./password-form";
+import { SignOutOthers } from "./sign-out-others";
 import { getLang, getT } from "@/lib/i18n";
 import { cookies } from "next/headers";
 import { ThemePicker } from "@/components/theme-toggle";
@@ -141,6 +142,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
         <Fold id="pw" icon={KeyRound} title={t("cp.title")} hint={t("cp.hint")}>
           <PasswordForm strings={pick(lang, CHANGE_PW_KEYS)} />
+          <SignOutOthers strings={pick(lang, SIGN_OUT_OTHERS_KEYS)} />
           <p className="text-sm text-muted">{t("cp.forgot")}</p>
         </Fold>
 

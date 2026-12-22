@@ -38,3 +38,6 @@ export const CHANGE_PW_KEYS = ["common.saving", "cp.current", "cp.submit", "rp.n
 
 /** "Ask Baba about this match" on the Guna Milan card. */
 export const MATCH_BABA_KEYS = ["gb.ask", "gb.title", "gb.note", "bb.writing", "bb.daily", "bb.slow", "bb.soon", "bb.error", "gm.addMine", "ls.listen", "ls.stop", "nav.membership"] as const satisfies readonly Key[];
+
+/** "Sign out on other phones" on the account page. */
+export const SIGN_OUT_OTHERS_KEYS = ["so.btn", "so.hint", "common.saving"] as const satisfies readonly Key[];

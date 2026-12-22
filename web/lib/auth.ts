@@ -41,8 +41,9 @@ function sign(payload: string) {
 
 // The signature also covers a fingerprint of the password hash: changing or resetting the password
 // signs out every other browser (their cookies no longer verify).
-const fingerprint = (stored: string | null) => createHash("sha256").update(stored ?? "").digest("base64url");
-const sessionSig = (uid: string, exp: string, stored: string | null) => sign(`${uid}.${exp}.${fingerprint(stored)}`);
+// It also covers a session counter, so "Sign out on other phones" can end them without a password change.
+const fingerprint = (stored: string | null, epoch: number) => createHash("sha256").update(`${stored ?? ""}#${epoch}`).digest("base64url");
+const sessionSig = (uid: string, exp: string, stored: string | null, epoch: number) => sign(`${uid}.${exp}.${fingerprint(stored, epoch)}`);
 
 function parseLocalCookie(value: string | undefined): { uid: string; exp: string; sig: string } | null {
   if (!value) return null;
@@ -52,15 +53,16 @@ function parseLocalCookie(value: string | undefined): { uid: string; exp: string
   return { uid, exp, sig };
 }
 
-function sessionValid(c: { uid: string; exp: string; sig: string }, stored: string | null) {
-  const expected = Buffer.from(sessionSig(c.uid, c.exp, stored));
+function sessionValid(c: { uid: string; exp: string; sig: string }, stored: string | null, epoch: number) {
+  const expected = Buffer.from(sessionSig(c.uid, c.exp, stored, epoch));
   const given = Buffer.from(c.sig);
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
 async function setLocalCookie(uid: string, stored: string | null) {
   const exp = String(Math.floor(Date.now() / 1000) + MAX_AGE);
-  (await cookies()).set(COOKIE, `${uid}.${exp}.${sessionSig(uid, exp, stored)}`, {
+  const [row] = await asOwner((q) => q<{ session_epoch: number }>("select session_epoch from auth.users where id = $1", [uid]));
+  (await cookies()).set(COOKIE, `${uid}.${exp}.${sessionSig(uid, exp, stored, row?.session_epoch ?? 0)}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -93,8 +95,9 @@ export async function getUser(): Promise<SessionUser | null> {
   const c = parseLocalCookie((await cookies()).get(COOKIE)?.value);
   if (!c) return null;
   const [row] = await asOwner((q) =>
-    q<{ id: string; email: string; encrypted_password: string | null }>("select id, email, encrypted_password from auth.users where id = $1", [c.uid]));
-  return row && sessionValid(c, row.encrypted_password) ? { id: row.id, email: row.email } : null;
+    q<{ id: string; email: string; encrypted_password: string | null; session_epoch: number }>(
+      "select id, email, encrypted_password, session_epoch from auth.users where id = $1", [c.uid]));
+  return row && sessionValid(c, row.encrypted_password, row.session_epoch) ? { id: row.id, email: row.email } : null;
 }
 
 /**
@@ -179,7 +182,7 @@ async function checkCredentials(mail: string, password: string): Promise<AuthRes
 // Local mode: a stateless link token "<uid>.<expiry>.<sig>". The signature covers a fingerprint of the
 // current password hash, so the link stops working once the password changes (single use) or after 1 hour.
 const RESET_TTL = 60 * 60;
-const resetSig = (uid: string, exp: number, stored: string | null) => sign(`reset:${uid}.${exp}.${fingerprint(stored)}`);
+const resetSig = (uid: string, exp: number, stored: string | null) => sign(`reset:${uid}.${exp}.${fingerprint(stored, 0)}`);
 
 async function storedHash(uid: string) {
   const [row] = await asOwner((q) => q<{ encrypted_password: string | null }>("select encrypted_password from auth.users where id = $1", [uid]));
@@ -301,6 +304,17 @@ export async function confirmPassword(userId: string, email: string, current: st
   const ok = !!row && (await checkPassword(current, row.encrypted_password));
   await noteLogin(key, ok);
   return ok ? "ok" : "wrong";
+}
+
+/** Ends every other signed-in browser and phone; this one stays signed in. */
+export async function signOutOthers(userId: string) {
+  if (env().PREMSETU_MODE === "supabase") {
+    await (await supabase()).auth.signOut({ scope: "others" });
+    return;
+  }
+  const [row] = await asOwner((q) => q<{ encrypted_password: string | null }>(
+    "update auth.users set session_epoch = session_epoch + 1 where id = $1 returning encrypted_password", [userId]));
+  if (row) await setLocalCookie(userId, row.encrypted_password);
 }
 
 export async function signOut() {

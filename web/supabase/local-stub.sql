@@ -8,7 +8,9 @@ create table auth.users (
   email text,
   phone text,
   encrypted_password text,
-  raw_user_meta_data jsonb
+  raw_user_meta_data jsonb,
+  -- Local mode only: raised by "Sign out on other phones", so every other browser's cookie stops verifying.
+  session_epoch int not null default 0
 );
 create function auth.uid() returns uuid language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''),

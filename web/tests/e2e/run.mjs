@@ -984,6 +984,24 @@ await check('change password: other browsers are signed out, this one stays in',
   await go(other, '/me');
   assert(other.url().includes('/login'), 'the other browser is still signed in');
 });
+await check('sign out on other phones: the other browser is signed out, this one stays in', async () => {
+  const other = await fresh();
+  await go(other, '/login');
+  await other.type('#email', NEW_EMAIL);
+  await other.type('#password', 'Kavya9012');
+  await submit(other);
+  await go(other, '/me');
+  assert(!other.url().includes('/login'), 'the other browser could not sign in');
+  await go(kavya, '/me/account');
+  await openFolds(kavya);
+  await clickButton(kavya, 'Sign out on other phones');
+  await kavya.waitForFunction(() => document.body.innerText.includes('Signed out on every other phone'), { timeout: 10000 });
+  await go(kavya, '/me');
+  assert(!kavya.url().includes('/login'), 'this browser was signed out too');
+  await go(other, '/me');
+  assert(other.url().includes('/login'), 'the other browser is still signed in');
+  await other.browserContext().close();
+});
 await check('deleting the account removes the profile', async () => {
   await go(kavya, '/me/account');
   await openFolds(kavya);

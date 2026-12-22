@@ -28,7 +28,8 @@ const PUBLIC: Record<string, string> = {
 // (one row per pair, daily interest limit by plan, one open call-back), so no rate limit is needed.
 const NO_LIMIT_NEEDED: Record<string, string> = {
   changePasswordAction: "wrong current passwords lock the account for 15 minutes",
-  deleteAccountAction: "ends the account",
+  deleteAccountAction: "ends the account; needs the password",
+  signOutOthersAction: "only ends your own other sessions",
   savePromptsAction: "three fixed slots",
   removeExtraPhotoAction: "only removes",
   removePhotoAction: "only removes",

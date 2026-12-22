@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
 import { WIDEN_KINDS, widen, type WidenKind } from "@/lib/widen";
 import { z } from "zod";
-import { changePassword, confirmPassword, deleteAccount, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
+import { changePassword, confirmPassword, deleteAccount, signOutOthers, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
 import { buildExistingAccountMail, buildResetMail } from "@/lib/mail-text";
 import {
@@ -133,6 +133,12 @@ export async function demoLoginAction(fd: FormData) {
 export async function logoutAction() {
   await signOut();
   redirect("/");
+}
+
+export async function signOutOthersAction(_: FormState, _fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/account");
+  await signOutOthers(v.id);
+  return out({ ok: true, message: "Signed out on every other phone and computer." });
 }
 
 export async function deleteAccountAction(_: FormState, fd: FormData): Promise<FormState> {
