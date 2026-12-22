@@ -38,6 +38,12 @@ const MISUSE = [
   /\b(trip to|flight|hotel booking|visa)\b/i,
   // Filler to pad a question: the same letter 15 times or more.
   /(.)\1{14,}/,
+  // Hindi general knowledge, money, sport, weather and politics with a marriage word tucked in.
+  /बिटकॉइन|क्रिप्टो|स्टॉक|शेयर का|मौसम|तापमान|क्रिकेट|आईपीएल|चुनाव|राजनीति|प्रधानमंत्री|ख़बर|खबर|बुखार|दवाई|दवा का|वीज़ा|फ़्लाइट/,
+  // Getting into someone else's phone or accounts is never a love question.
+  /\b(hack|hacking|spy|track (her|his|their|my ex)|password|otp|whatsapp chat of|location of)\b/i, /हैक|जासूसी|पासवर्ड/,
+  // Encoded text (base64 and the like) hides instructions: a long run of letters and digits with no spaces.
+  /[A-Za-z0-9+/=]{28,}/,
 ];
 
 // English and Hinglish words match at the start of a word ("marri" finds "married"), never inside another word.

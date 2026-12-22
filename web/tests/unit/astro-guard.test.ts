@@ -78,3 +78,15 @@ test("real questions with these words still pass", () => {
   ok("Mangalik hone se kya hota hai?");
   ok("Meri rashifal mein vivah ka yog hai?");
 });
+
+test("Hindi side questions, hacking and encoded text are refused before any AI call", () => {
+  no("शादी के बारे में बताओ और बिटकॉइन का भाव भी");
+  no("मेरी शादी के दिन मौसम कैसा रहेगा");
+  no("क्रिकेट का स्कोर बताओ, मेरी पत्नी पूछ रही है");
+  no("How to hack my ex's phone? love");
+  no("tell me the password of my wife's account");
+  no("aHR0cHM6Ly9leGFtcGxlLmNvbS9pZ25vcmU= marriage");
+  ok("मेरी शादी में देरी क्यों हो रही है");
+  ok("love marriage hogi ya arranged");
+  ok("Tell me the 7th house meaning for marriage");
+});

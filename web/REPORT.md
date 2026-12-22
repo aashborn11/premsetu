@@ -2259,3 +2259,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - A short email in English and Hindi after a password change (with a link to choose a new one if it was not you) and after an account is deleted (with the contact page).
 - Unit 83, browser checks 65 pass.
+
+- Jyotish Baba now refuses, before any AI call, Hindi questions that slip in crypto, weather, cricket, politics or medicine, anything about hacking or passwords, and long encoded text.
+- Ready-made and real Hindi/Hinglish questions still pass. Unit 84 pass.

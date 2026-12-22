@@ -171,6 +171,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 376 (security emails).** After a password change, and after an account is deleted, the owner gets an email in English and Hindi, so a change they did not make is noticed at once; it links to choosing a new password or to the contact page. Checked in the browser run (both reach the outbox) and in `tests/unit/mail.test.ts`.
 
+- **Round 377 (Baba topic check, Hindi and tricks).** Tried 20 tricky questions. Now also refused before any AI call: Hindi side questions with a marriage word tucked in (crypto, weather, cricket, politics, medicine), anything about hacking, spying or passwords, and long encoded text (base64), which can hide instructions. Ready-made questions and real Hindi and Hinglish ones still pass. 9 new cases in `tests/unit/astro-guard.test.ts`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
