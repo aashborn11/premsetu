@@ -36,9 +36,11 @@ export default function Page() {
             for, date of birth, and who created the profile (self, parent, sibling, relative or friend).</li>
           <li><strong>Contact:</strong> mobile number.</li>
           <li><strong>Profile:</strong> religion, community, mother tongue, city, state, education, profession, annual
-            income, height, marital status, diet, family type, manglik status, and the &quot;About&quot; text.</li>
+            income, height, marital status, diet, family type, parents&apos; work, brothers and sisters, manglik status, the
+            &quot;About&quot; text and your answers to the short questions.</li>
           <li><strong>Photos:</strong> one main photo and up to four more, and your choice of who may see them.</li>
-          <li><strong>Partner preferences:</strong> age range, religions, marital status and states you are looking for.</li>
+          <li><strong>Partner preferences:</strong> the age range, religions, marital status, states, community, smallest height,
+            and manglik or vegetarian choices you set for the person you are looking for.</li>
           <li><strong>Kundali (optional):</strong> your birth time (or that you don&apos;t know it) and your birth place,
             chosen from our list of cities. With your date of birth, we use them to work out your kundali and Guna Milan.</li>
           <li><strong>Consent record:</strong> the date and time you agreed to these terms.</li>
@@ -53,11 +55,14 @@ export default function Page() {
             &quot;Let people see that I viewed their profile&quot; off in Account. Your setting for this is kept too.</li>
           <li>For Setu Sathi members: when you asked us to call you back, and when we did.</li>
           <li>When you sent each interest and to whom, kept for 7 days even if you take it back, so the daily limit works.</li>
-          <li>Your language choice, kept in a cookie in your browser.</li>
+          <li>Your language, light or dark look and text size, kept in cookies in your browser.</li>
+          <li>Kept <strong>only on your own phone or computer</strong>, and never sent to us: profiles you looked at
+            recently, your private notes about people, the ones you tapped &quot;Not now&quot; on, and the steps you ticked with a match.</li>
           <li><strong>Jyotish Baba</strong> (when it is switched on): the questions you ask, how many you asked each day,
             and your written kundali reading and match readings, saved so you can read them again without asking twice.</li>
           <li>For security: a one-way fingerprint of an email address after wrong passwords (to stop password guessing),
-            kept for 15 minutes; and, by our hosting providers, routine server logs such as IP address and browser type.</li>
+            kept for 15 minutes; a one-way fingerprint of your account or network address, to stop floods of sign-ups,
+            uploads or messages, kept for a day or two; and, by our hosting providers, routine server logs such as IP address and browser type.</li>
         </ul>
         <p><strong>When you pay:</strong></p>
         <ul>
@@ -191,8 +196,8 @@ export default function Page() {
 
       <PolicySection title="9. Cookies">
         <p>
-          We use only cookies that PremSetu needs to work: one that keeps you logged in, and one that remembers your
-          language. We do not use advertising or tracking cookies. Clearing cookies logs you out.
+          We use only cookies that PremSetu needs to work: one that keeps you logged in, and ones that remember your
+          language, light or dark look and text size. We do not use advertising or tracking cookies. Clearing cookies logs you out.
         </p>
       </PolicySection>
 
