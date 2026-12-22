@@ -4,6 +4,7 @@ import { siteUrl } from "@/lib/env";
 import { refText } from "@/lib/ref";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
 import { Phone } from "lucide-react";
 import { getMyProfile } from "@/lib/data";
@@ -51,11 +52,8 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
   } : null;
 
   return (
-    <div className="container-narrow max-w-3xl py-10 grid gap-5">
-      <div className="grid gap-2 print:hidden">
-        <Link href="/me" className="text-sm">{t("common.back")}</Link>
-        <h1 className="text-3xl font-semibold">{t("bio.title")}</h1>
-      </div>
+    <div className="container-narrow max-w-3xl pt-6 pb-10 grid gap-5">
+      <MeHead back={t("common.back")} title={t("bio.title")} art="papers" className="print:hidden" />
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center print:hidden [&>*:first-child]:col-span-2 [&>*]:justify-center [&>*]:whitespace-normal [&>*]:text-center [&_svg]:shrink-0">
         {picture
           ? <CanvasImageButton data={picture} file={fileName} label={t("bio.image")} busy={t("bio.imageBusy")} />

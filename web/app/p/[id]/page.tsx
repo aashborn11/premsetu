@@ -307,10 +307,6 @@ export default async function ProfilePage({ params, searchParams }: {
             </p>
           </section>
         )}
-        {interest === "matched" && (
-          <RishtaSteps id={p.id} title={t("rs.title")} doneLabel={t("rs.done")}
-            steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} />
-        )}
         {refused && interest === "none" && (
           <p className="notice notice-warn" role="alert">
             {refused === "note" ? t("err.contact") : t("p.refused")}
@@ -396,6 +392,11 @@ export default async function ProfilePage({ params, searchParams }: {
             )}
           </div>
         </div>
+        {/* The person first; how far the two families have come sits right under them. */}
+        {interest === "matched" && (
+          <RishtaSteps id={p.id} title={t("rs.title")} doneLabel={t("rs.done")}
+            steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} />
+        )}
         {(shared.length > 0 || fit.length > 0) && (
           <section className="relative overflow-hidden rounded-[20px] bg-blush border border-rose/20 p-5 grid gap-4" aria-labelledby={shared.length ? "common" : "fit"}>
             {shared.length > 0 && (

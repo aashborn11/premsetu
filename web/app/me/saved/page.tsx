@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NOTE_KEYS } from "@/lib/i18n-keys";
 import Link from "next/link";
+import { MeHead } from "@/components/me-head";
 import { z } from "zod";
 import { browse, compareProfiles, getMyProfile, getPrefs, myShortlist, suggestions, type Card, type Profile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
@@ -95,11 +96,8 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <div className="container-page py-10 grid gap-6">
-      <div className="grid gap-2">
-        <Link href="/me" className="text-sm">{t("common.back")}</Link>
-        <h1 className="text-3xl font-semibold">{t("me.shortlist")}</h1>
-        <p className="text-muted">{t("sl.lead")}</p>
+    <div className="container-page pt-6 pb-10 grid gap-6">
+      <MeHead back={t("common.back")} title={t("me.shortlist")} lead={t("sl.lead")} art={cards.length > 0 ? "saved" : undefined}>
         {cards.length > 0 && (
           <ShareListButton className="btn btn-secondary btn-sm justify-self-start mt-1" label={t("sl.family")}
             intro={t("sl.familyIntro")} outro={cards.length > 1 ? t("sl.familyOutro") : ""}
@@ -109,7 +107,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
               path: `/p/${c.id}`,
             }))} />
         )}
-      </div>
+      </MeHead>
       {cards.length === 0 ? (
         <div className="card px-6">
           <EmptyState art="saved" title={t("empty.slTitle")}

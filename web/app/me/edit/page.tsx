@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EDIT_KEYS, EDIT_PREFIXES } from "@/lib/i18n-keys";
 import Link from "next/link";
+import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
 import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields, NEEDED_FIELDS, type NeededField } from "@/lib/data";
 import { removeExtraPhotoAction } from "@/app/actions";
@@ -39,14 +40,10 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
   };
 
   return (
-    <div className="container-narrow max-w-3xl py-8 md:py-10 grid gap-6">
-      <div className="grid gap-2">
-        <Link href="/me" className="text-sm">{t("common.back")}</Link>
-        <h1 className="text-4xl font-semibold">{welcome ? t("ed.welcome") : p.managed_by !== "self" ? t("ed.titleFor", { name: p.full_name.split(" ")[0]! }) : t("ed.title")}</h1>
-        {p.status === "approved" && (
-          <p className="text-muted">{t("ed.live")}</p>
-        )}
-      </div>
+    <div className="container-narrow max-w-3xl pt-6 pb-10 grid gap-6">
+      <MeHead back={t("common.back")} art="papers"
+        title={welcome ? t("ed.welcome") : p.managed_by !== "self" ? t("ed.titleFor", { name: p.full_name.split(" ")[0]! }) : t("ed.title")}
+        lead={p.status === "approved" ? t("ed.live") : undefined} />
 
       <nav aria-label={t("ed.jump")} className="sticky top-[4.25rem] z-20 -mx-1 px-1 py-2 bg-page/90 backdrop-blur flex gap-2 overflow-x-auto">
         {([["#photo-h", t("ed.photo")], ...(p.photo_path ? [["#more-h", t("ed.more")]] : []), ["#details", t("ed.details")], ["#prompts-h", t("pq.title")]] as [string, string][]).map(([href, label]) => (

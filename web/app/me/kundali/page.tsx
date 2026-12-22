@@ -3,6 +3,7 @@ import { BABA_EXTRA, BABA_PREFIXES, BIRTH_KEYS } from "@/lib/i18n-keys";
 import { pick, pickPrefix } from "@/lib/i18n-dict";
 import { ListenButton } from "@/components/listen-button";
 import Link from "next/link";
+import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
 import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock, Hourglass, Sparkles, ChevronRight } from "lucide-react";
 import { requireViewer } from "@/lib/session";
@@ -87,12 +88,10 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="bg-glow min-h-[60vh]">
-      <Toran id="kd-toran" className="opacity-80" />
-      <div className="container-page max-w-3xl py-6 md:py-10 grid gap-6">
-        <div className="grid gap-1">
-          <Link href="/me" className="text-sm">{t("common.back")}</Link>
-          <h1 className="text-3xl md:text-4xl font-semibold">{showForm ? (forName ? t("kd.birthTitleFor", { name: forName }) : t("kd.birthTitle")) : forName ? t("kd.titleFor", { name: forName }) : t("kd.title")}</h1>
-        </div>
+      <Toran />
+      <div className="container-page max-w-3xl pt-2 pb-10 grid gap-6">
+        <MeHead back={t("common.back")} art="guna"
+          title={showForm ? (forName ? t("kd.birthTitleFor", { name: forName }) : t("kd.birthTitle")) : forName ? t("kd.titleFor", { name: forName }) : t("kd.title")} />
 
         {showForm ? (
           <div className="card p-5 md:p-7">

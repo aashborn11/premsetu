@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MeHead } from "@/components/me-head";
 import { Bell, HeartHandshake, Inbox, Send, Heart, CircleSlash, ChevronRight, Eye } from "lucide-react";
 import { myActivity, myViewCount, myViewers, type ActivityRow } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
@@ -111,14 +112,9 @@ export default async function ActivityPage() {
 
   return (
     <div className="bg-glow min-h-[60vh]">
-      <Toran id="act-toran" className="opacity-80" />
-      <div className="container-page max-w-2xl py-6 md:py-10 grid gap-5">
-        <div className="grid gap-1">
-          <Link href="/me" className="text-sm">{t("common.back")}</Link>
-          <h1 className="text-3xl md:text-4xl font-semibold flex items-center gap-2.5">
-            <Bell size={26} className="text-saffron" aria-hidden="true" />{t("ev.title")}
-          </h1>
-        </div>
+      <Toran />
+      <div className="container-page max-w-2xl pt-2 pb-10 grid gap-5">
+        <MeHead back={t("common.back")} title={t("ev.title")} art="bell" />
         {/* Who viewed my profile: members see who (last 30 days); others see how many this week. */}
         {viewers.length > 0 ? (
           <section className="card p-5 grid gap-3" aria-labelledby="views-h">

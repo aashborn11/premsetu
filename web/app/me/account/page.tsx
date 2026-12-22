@@ -5,6 +5,7 @@ import { Ban, ChevronDown, Download, Eye, EyeOff, Globe, HeartHandshake, KeyRoun
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MeHead } from "@/components/me-head";
 import { getEmailPrefs, getHideViews, getMyProfile, myBlocks } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { AutoSave } from "@/components/auto-save";
@@ -31,11 +32,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const [t, lang] = [await getT(), await getLang()];
   const theme = themeFromCookie((await cookies()).get("theme")?.value);
   return (
-    <div className="container-narrow py-10 grid gap-6">
-      <div className="grid gap-2">
-        <Link href="/me" className="text-sm">{t("common.back")}</Link>
-        <h1 className="text-3xl font-semibold">{t("me.account")}</h1>
-      </div>
+    <div className="container-narrow pt-6 pb-10 grid gap-6">
+      <MeHead back={t("common.back")} title={t("me.account")} art="private" />
 
       {me && (
         <section className="card p-6 grid gap-3" aria-labelledby="photo-vis">

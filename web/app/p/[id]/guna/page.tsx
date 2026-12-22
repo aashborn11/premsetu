@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackLink } from "@/components/me-head";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { TriangleAlert } from "lucide-react";
@@ -39,7 +39,7 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
   if (r === "theirs_missing") {
     return (
       <div className="container-narrow max-w-2xl py-10 grid gap-4">
-        <Link href={`/p/${id}`} className="text-sm">{t("common.back")}</Link>
+        <BackLink href={`/p/${id}`}>{them}</BackLink>
         <p className="text-muted">{t("gm.theirsMissing", { name: them })}</p>
       </div>
     );
@@ -61,7 +61,7 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
   return (
     <div className="container-narrow max-w-3xl py-8 grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/p/${id}`} className="text-sm">← {them}</Link>
+        <BackLink href={`/p/${id}`}>{them}</BackLink>
         <PrintButton label={t("bio.print")} />
       </div>
 

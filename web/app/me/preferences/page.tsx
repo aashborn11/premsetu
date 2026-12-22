@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PREFS_KEYS, PREFS_PREFIXES } from "@/lib/i18n-keys";
 import { pickPrefix } from "@/lib/i18n-dict";
 import Link from "next/link";
+import { MeHead } from "@/components/me-head";
 import { countForPrefs, getPrefs } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { PrefsForm } from "./prefs-form";
@@ -24,12 +25,8 @@ export default async function PreferencesPage() {
   const fit = await countForPrefs(v, { age_min: d.ageMin, age_max: d.ageMax, religions: d.religions, states: d.states, marital: d.marital,
     no_manglik: d.noManglik, min_height: d.minHeight, community: d.community || null, veg_only: d.vegOnly });
   return (
-    <div className="container-narrow max-w-3xl py-10 grid gap-6">
-      <div className="grid gap-2">
-        <Link href="/me" className="text-sm">{t("common.back")}</Link>
-        <h1 className="text-3xl font-semibold">{t("pr.title")}</h1>
-        <p className="text-muted">{t("pr.lead")}</p>
-      </div>
+    <div className="container-narrow max-w-3xl pt-6 pb-10 grid gap-6">
+      <MeHead back={t("common.back")} title={t("pr.title")} lead={t("pr.lead")} art="prefs" />
       <div className="card p-5 md:p-7">
         <PrefsForm d={d} fit={fit} isMember={v.isMember} lang={lang} strings={pickPrefix(lang, PREFS_PREFIXES, PREFS_KEYS)} />
       </div>
