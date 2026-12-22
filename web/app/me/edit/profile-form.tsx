@@ -109,18 +109,24 @@ export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: La
       </Section>
 
       <Section title={t("ed.relFam")} empty={t("ed.notSet")} cols
-        summary={sum(pick(religions, "religion"), v.motherTongue ?? "", pick(opts(FAMILY, "opt."), "familyType"), pick(opts(DIETS, "opt."), "diet"))}
-        open={openIf(["religion", "community", "motherTongue", "familyType", "fatherWork", "motherWork", "brothers", "sisters", "diet", "manglik"])}>
+        summary={sum(pick(religions, "religion"), v.motherTongue ?? "", pick(opts(DIETS, "opt."), "diet"))}
+        open={openIf(["religion", "community", "motherTongue", "diet", "manglik"])}>
         {select("religion", t("p.religion"), religions)}
         {text("community", t("ed.community"), { hint: t("ed.communityHint") })}
         {text("motherTongue", t("p.tongue"), { ph: "Hindi" })}
+        {chips("diet", t("p.diet"), opts(DIETS, "opt."))}
+        {chips("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
+      </Section>
+
+      {/* All optional: folded shut, so a new profile's form stays short. */}
+      <Section title={t("p.family")} empty={t("ed.notSet")} cols
+        summary={sum(pick(opts(FAMILY, "opt."), "familyType"), v.fatherWork ?? "", v.motherWork ?? "")}
+        open={["familyType", "fatherWork", "motherWork", "brothers", "sisters"].some((k) => !!err(k))}>
         {chips("familyType", t("p.family"), opts(FAMILY, "opt."))}
         {text("fatherWork", t("ed.fatherWork"), { ph: t("ed.fatherPh") })}
         {text("motherWork", t("ed.motherWork"), { ph: t("ed.motherPh") })}
         {chips("brothers", t("ed.brothers"), COUNTS)}
         {chips("sisters", t("ed.sisters"), COUNTS)}
-        {chips("diet", t("p.diet"), opts(DIETS, "opt."))}
-        {chips("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
       </Section>
 
       <Section title={t("ed.where")} empty={t("ed.notSet")} cols summary={sum(v.city ?? "", v.state ?? "")} open={openIf(["city", "state"])}>

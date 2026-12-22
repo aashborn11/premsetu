@@ -2275,3 +2275,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - No lint warnings left.
 - GO-LIVE.md notes the call-back list in Admin and which emails need Resend.
+
+- Family details (family type, parents' work, brothers and sisters) now have their own section in the editor, folded shut until opened, so a new profile's form is shorter. The section before it is now Religion and lifestyle.
+- Browser checks 66 pass.
