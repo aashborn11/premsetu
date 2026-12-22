@@ -11,16 +11,20 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Uploads**: 5 MB cap, file type checked by its bytes (JPG/PNG/WebP), stored only in the owner's folder.
 - **Redirects**: `?next=` and the language switch only go to paths on this site.
 
-## Tests run on Dec 21
+## Tests run (latest: Dec 22)
 | Check | Result |
 |---|---|
 | `npm audit` (production packages) | 0 known vulnerabilities |
-| Database rule tests (71, real Postgres, each role) | all pass |
-| Browser journey test (49 checks, headless Chrome) | all pass |
-| Unit tests | all pass |
-| Search for raw HTML injection (`dangerouslySetInnerHTML`) | none |
+| Database rule tests (155, real Postgres, each role) | all pass |
+| Browser journey test (66 checks, headless Chrome) | all pass |
+| Unit tests (84) | all pass |
+| Accessibility (axe) on the main pages, light and dark | no problems |
+| Content Security Policy while clicking through 24 pages | no violations |
+| Git history scanned for keys and tokens | none found |
+| Search for raw HTML injection (`dangerouslySetInnerHTML`, `eval`, `new Function`) | none, and a test keeps it that way |
 | Review of every database query for values pasted into SQL (injection) | none: every value is a `$n` parameter; only fixed column names and sort orders are built in code |
-| Review of every server action for a login check | all member actions call `requireViewer`, admin actions `requireAdmin`; the public ones (sign-up, login, reset) are rate-limited or need a one-time token |
+| Every server action and route checked for its login and rate limit | listed one by one in `tests/unit/actions-guard.test.ts` and `tests/unit/routes-guard.test.ts`; a new one fails the test until it is listed |
+| Every database right for visitors and members | exact snapshot in `tests/db/round362.test.mjs` |
 
 ## Fixed on Dec 21
 - **Round 222**

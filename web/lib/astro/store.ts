@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { asService, asUser } from "../db";
 import { chart, nakshatraOf, padaOf, signOf, type Chart } from "./ephem";
 import { gunaMilan, manglik, type GunaResult } from "./koota";
@@ -65,7 +66,9 @@ export type MatchResult = GunaResult & { me: Kundali; them: Their; brideIsMe: bo
  * already lets you see in full (checked as you). Their birth details are read by the server and
  * never sent to the browser: you get the scores, their Moon sign and nakshatra, nothing more.
  */
-export async function matchWith(uid: string, otherId: string): Promise<MatchResult | "no_access" | "mine_missing" | "theirs_missing"> {
+// Asked twice on a profile page (the Guna Milan card and the note openers): worked out once per request.
+export const matchWith = cache(matchWithUncached);
+async function matchWithUncached(uid: string, otherId: string): Promise<MatchResult | "no_access" | "mine_missing" | "theirs_missing"> {
   const visible = await asUser(uid, (q) => q<{ ok: boolean }>(
     `select public.is_member() and exists (select 1 from public.profiles where id = $1 and status = 'approved' and id <> auth.uid()) as ok`, [otherId]));
   if (!visible[0]?.ok) return "no_access";

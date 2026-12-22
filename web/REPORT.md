@@ -2268,3 +2268,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Browser checks 66 pass; no accessibility problems in light or dark.
 
 - If Jyotish Baba has already explained this match, the printable report includes that reading too. Nothing new is asked of the AI on the report page.
+
+- A profile page asked for the Guna Milan twice (card and note openers); it is now worked out once per request.
+- SECURITY.md's tests table brought up to date: database 155, browser 66, unit 84, axe, CSP, key scan, action, route and rights checks.
+- Browser checks 66 pass.
