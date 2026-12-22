@@ -142,6 +142,24 @@ test("the team: queue, sending back, search, and a full copy of a member's data"
   assert.ok(JSON.stringify(x).includes("Rohan Mehta"));
 });
 
+test("kundali and Jyotish Baba: birth details, scores, questions a day, saved readings", async () => {
+  const s = await import("../../lib/astro/store.ts");
+  const b = await import("../../lib/astro/baba.ts");
+  await s.saveMyBirth(KARAN, { time: "06:45", place: "delhi" });
+  assert.equal((await s.myBirth(KARAN))?.place, "delhi");
+  assert.ok((await s.gunaScores(ROHAN, [ADITI, SNEHA])).size > 0);
+  const v = await who(KARAN);
+  const before = await b.askedToday(KARAN);
+  assert.equal(await b.takeQuestion(v), true);
+  assert.equal(await b.askedToday(KARAN), before + 1);
+  await b.giveBack(KARAN);
+  assert.equal(await b.askedToday(KARAN), before);
+  assert.equal(await b.savedReading(KARAN, "k1", "en"), null);
+  await b.saveReading(KARAN, "k1", "en", "A calm year.");
+  await b.saveReading(KARAN, "k1", "en", "A calm and busy year.");
+  assert.equal(await b.savedReading(KARAN, "k1", "en"), "A calm and busy year.");
+});
+
 test("every email: the site's own queries find the right person and nothing fails", async () => {
   const n = await import("../../lib/notify.ts");
   const { OUTBOX } = await import("../../lib/mail.ts");
