@@ -13,6 +13,17 @@ const AXE = await readFile(new URL('../../node_modules/axe-core/axe.min.js', imp
 const id = (n) => `00000000-0000-4000-8000-00000000${n}`;
 const [ROHAN, ADITI, SNEHA] = [id(1001), id(2001), id(2002)];
 
+/** The emails, drawn in the page so their pictures load from this server. */
+const M = await import('../../lib/mail-text.ts');
+const P = { firstName: 'Kavya', age: 26, city: 'Jaipur' };
+const LETTERS = {
+  interest: () => M.buildMail('interest', 'a@b.co', P, BASE), match: () => M.buildMail('match', 'a@b.co', P, BASE), member: () => M.buildMemberMail('a@b.co', BASE),
+  digest: () => M.buildDigestMail('a@b.co', 3, BASE), live: () => M.buildReviewMail('a@b.co', BASE, 'live'), back: () => M.buildReviewMail('a@b.co', BASE, 'sent_back'),
+  password: () => M.buildSecurityMail('a@b.co', BASE, 'password'), existing: () => M.buildExistingAccountMail('a@b.co', BASE),
+};
+const MAILS = Object.keys(LETTERS);
+async function mail(p, kind) { await p.setContent(LETTERS[kind]().html, { waitUntil: 'networkidle0' }); }
+
 /** [name, path, who is signed in ('' = a visitor)] */
 const PAGES = [
   ['home', '/', ''], ['browse', '/browse', ''], ['how', '/how-it-works', ''], ['verified', '/verified', ''],
@@ -25,7 +36,9 @@ const PAGES = [
   ['me-kundali', '/me/kundali', 'rohan'], ['me-biodata', '/me/biodata', 'rohan'], ['me-edit', '/me/edit', 'rohan'],
   ['me-preferences', '/me/preferences', 'rohan'], ['me-account', '/me/account', 'rohan'], ['me-own', `/p/${ROHAN}`, 'rohan'], ['me-membership', '/membership', 'rohan'],
   ['free-me', '/me', 'arjun'], ['free-membership', '/membership', 'arjun'], ['free-profile', `/p/${SNEHA}`, 'arjun'], ['family-me', '/me', 'aditi'],
-  ['admin', '/admin', 'admin'],
+  ['admin', '/admin', 'admin'], ['back-me', '/me', 'meera'], ['back-edit', '/me/edit', 'meera'],
+  ['admin-back', '/admin', 'admin', (p) => p.evaluate(() => { const d = document.querySelector('main article details'); if (d) d.open = true; })],
+  ...MAILS.map((k) => [`mail-${k}`, '/about', '', (p) => mail(p, k)]),
   // Moments that need a tap or a special address first.
   ['me-matched', `/p/${ADITI}?matched=1`, 'rohan'], ['me-paid', '/me?paid=1', 'rohan'], ['free-registered', '/me?registered=1', 'arjun'],
   ['guna-result', '/guna-milan', '', (p) => tap(p, 'example|उदाहरण')],
@@ -103,8 +116,10 @@ async function run(look, who) {
         }).map((e) => (e.innerText || e.getAttribute('aria-label') || e.className).trim().slice(0, 40)).slice(0, 12));
       }
       await p.evaluate(AXE);
-      row.axe = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations
-        .map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, first: v.nodes.slice(0, 3).map((x) => x.target.join(' ') + ' :: ' + (x.any[0]?.message ?? '').slice(0, 160)) })));
+      // Emails and the drawn pictures are not pages: they need no landmarks.
+      const bare = /^(mail|pic)-/.test(name) ? ['region', 'landmark-one-main', 'page-has-heading-one'] : [];
+      row.axe = await p.evaluate(async (off) => (await window.axe.run(document, { resultTypes: ['violations'], rules: Object.fromEntries(off.map((r) => [r, { enabled: false }])) })).violations
+        .map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, first: v.nodes.slice(0, 3).map((x) => x.target.join(' ') + ' :: ' + (x.any[0]?.message ?? '').slice(0, 160)) })), bare);
       row.errors = errors;
     } catch (e) { row.failed = String(e).slice(0, 300); }
     audit.push(row);
@@ -112,7 +127,7 @@ async function run(look, who) {
   await ctx.close();
 }
 
-const jobs = sets.flatMap((look) => ['', 'rohan', 'arjun', 'aditi', 'admin'].map((who) => () => run(look, who)));
+const jobs = sets.flatMap((look) => ['', 'rohan', 'arjun', 'aditi', 'meera', 'admin'].map((who) => () => run(look, who)));
 await Promise.all(Array.from({ length: 4 }, async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j(); }));
 await browser.close();
 await writeFile('shots/gallery/audit.json', JSON.stringify(audit, null, 1));

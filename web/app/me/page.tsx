@@ -4,7 +4,7 @@ import { refText } from "@/lib/ref";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { countForPrefs, getMyProfile, myOpenCallback, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { countForPrefs, getMyProfile, myOpenCallback, getPrefs, missingFields, myExtraPaths, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
 import { Mark } from "@/components/mark";
 import { SuggestionCard } from "@/components/suggestion-card";
@@ -24,6 +24,7 @@ import { RecentlyViewed } from "@/components/recently-viewed";
 import { pick, listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
+import { ReviewReplyCard } from "@/components/review-reply";
 import { Toran, Diya } from "@/components/festive";
 import { ago, daysUntil } from "@/lib/ago";
 import { pricePaise } from "@/lib/plans";
@@ -128,6 +129,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     );
   }
   const missing = missingFields(p);
+  const reply = p.status === "draft" ? await myReviewReply(v.id) : null;
   const TOTAL_FIELDS = 9;
   // Name, gender, date of birth and phone came with sign-up: they count, so a new profile starts above zero.
   const BASICS = 4;
@@ -149,7 +151,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     : <Link href="/membership#registration" className="btn btn-primary btn-wrap">{t("me.regNeeded", { price: rupees(pricePaise("registration")) })}</Link>;
 
   const status = {
-    draft: missing.length
+    draft: reply ? { badge: "badge-warn", text: t("me.st.back"), body: "" } : missing.length
       ? { badge: "badge-muted", text: t("me.st.draft"), body: t(missing.length === 1 ? "me.st.draftOne" : "me.st.draftLeft", { n: missing.length, field: listText(t, missing) }) }
       : { badge: "badge-warn", text: t("me.st.ready"), body: t("me.st.readyBody") },
     pending_review: { badge: "badge-warn", text: t("me.st.pending"), body: t("me.st.pendingBody") },
@@ -467,6 +469,8 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           {t("me.blockedA")} <Link href="/me/account">{t("me.account")}</Link>.
         </p>
       )}
+
+      {reply && <ReviewReplyCard reply={reply} editedAt={p.updated_at} ready={!missing.length} className="max-w-3xl" />}
 
       {/* Desktop: the main column flattens into the outer grid so "Your profile" can sit in the right-hand
           column next to the people tabs, instead of leaving that column mostly empty. Phones keep one column. */}

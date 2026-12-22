@@ -1,3 +1,4 @@
+import { tongueText } from "@/lib/tongues";
 import { heightText, incomeText, optLabel, relLabel, siblingsText, type T } from "@/lib/i18n-dict";
 import { placeText } from "@/lib/fields";
 import type { Profile } from "@/lib/data";
@@ -13,7 +14,7 @@ export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" |
       [t("p.lives"), placeText(p.city, p.state, lang) || null],
       [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.height"), heightText(t, p.height_cm)],
-      [t("p.tongue"), p.mother_tongue],
+      [t("p.tongue"), tongueText(lang, p.mother_tongue)],
     ] },
     { title: t("p.secWork"), rows: [
       [t("p.education"), p.education],

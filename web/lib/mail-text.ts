@@ -31,40 +31,79 @@ export function buildMail(kind: MailKind, to: string, other: Person, site: strin
   const footEn = `You get this email because you have a PremSetu profile. To stop these emails: ${settings}`;
   const footHi = `यह ईमेल आपको इसलिए मिला क्योंकि PremSetu पर आपकी प्रोफ़ाइल है। ये ईमेल बंद करने के लिए: ${settings}`;
 
-  const text = [...en.lines, link, "", ...hi, "", "—", footEn, footHi].join("\n");
-  const p = (s: string, style = "") => `<p style="margin:0 0 12px;${style}">${esc(s)}</p>`;
-  const html = `<!doctype html><html><body style="margin:0;background:#fbf8f6;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1f1a1c">
-<div style="max-width:520px;margin:0 auto;padding:24px">
-<p style="margin:0 0 20px;font-weight:700;color:#9b2d40">PremSetu</p>
-${en.lines.map((l) => p(l)).join("\n")}
-<p style="margin:20px 0 28px"><a href="${esc(link)}" style="background:#9b2d40;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Open PremSetu</a></p>
-<div lang="hi" style="line-height:1.7">${hi.map((l) => p(l)).join("\n")}</div>
-<hr style="border:none;border-top:1px solid #e7dfdb;margin:20px 0">
-${p(footEn, "font-size:13px;color:#5e5458")}
-<div lang="hi">${p(footHi, "font-size:13px;color:#5e5458")}</div>
-</div></body></html>`;
-  return { to, subject: en.subject, text, html };
+  return letter({ to, site, subject: en.subject, art: kind === "interest" ? "letter" : "match", en: en.lines, hi, link, label: "Open PremSetu", foot: [footEn, footHi] });
 }
 
-const shell = (body: string) => `<!doctype html><html><body style="margin:0;background:#fbf8f6;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#1f1a1c">
-<div style="max-width:520px;margin:0 auto;padding:24px">
-<p style="margin:0 0 20px;font-weight:700;color:#9b2d40">PremSetu</p>
-${body}
-</div></body></html>`;
-const para = (s: string, style = "") => `<p style="margin:0 0 12px;${style}">${esc(s)}</p>`;
-const button = (href: string, label: string) =>
-  `<p style="margin:20px 0 28px"><a href="${esc(href)}" style="background:#9b2d40;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">${esc(label)}</a></p>`;
+/** What the team decided about a profile, as admin_review() says it. */
+export type ReviewNews = "live" | "changes_live" | "sent_back";
+
+/** To the member, when the team has read their profile. The reasons stay on the site: inboxes are often shared. */
+export function buildReviewMail(to: string, site: string, news: ReviewNews): Mail {
+  const base = site.replace(/\/$/, "");
+  const m = {
+    live: {
+      subject: "Your PremSetu profile is live", path: "/browse", label: "Meet people", art: "checked" as const,
+      en: ["Your profile is live.", "Our team read it and members can find you now. Set who you are looking for, and we suggest people every day."],
+      hi: ["आपकी प्रोफ़ाइल लाइव है।", "हमारी टीम ने इसे पढ़ लिया है और अब सदस्य आपको देख सकते हैं। बताएँ कि आप किसे ढूँढ रहे हैं, हम रोज़ लोग सुझाएँगे।"],
+    },
+    changes_live: {
+      subject: "Your changes are live on PremSetu", path: "/me", label: "See your profile", art: "checked" as const,
+      en: ["Your changes are live.", "Our team read them, and members can find your profile again."],
+      hi: ["आपके बदलाव लाइव हैं।", "हमारी टीम ने उन्हें पढ़ लिया है, और सदस्य आपकी प्रोफ़ाइल फिर से देख सकते हैं।"],
+    },
+    sent_back: {
+      subject: "Your PremSetu profile needs a small change", path: "/me", label: "See what to change", art: "papers" as const,
+      en: ["Your profile needs a small change before it goes live.", "Open PremSetu to see what our team asked for. Fix it, send it again, and we will read it again."],
+      hi: ["लाइव होने से पहले आपकी प्रोफ़ाइल में एक छोटा बदलाव चाहिए।", "हमारी टीम ने क्या कहा है, यह देखने के लिए PremSetu खोलें। उसे ठीक करके दोबारा भेजें, हम फिर पढ़ेंगे।"],
+    },
+  }[news];
+  return letter({ to, site, subject: m.subject, art: m.art, en: m.en, hi: m.hi, link: base + m.path, label: m.label });
+}
+
+type Letter = {
+  to: string; site: string; subject: string; en: string[]; hi?: string[]; link: string; label: string;
+  /** One of public/art/mail/mark-*.png. */
+  art?: "letter" | "match" | "checked" | "papers" | "bell" | "key" | "private" | "gold";
+  /** A second, quieter link. */
+  more?: { href: string; label: string };
+  foot?: string[];
+};
+
+const SANS = "font-family:'Segoe UI',Roboto,'Noto Sans Devanagari','Nirmala UI',Arial,sans-serif";
+
+/** One look for every email: the garland, a picture, a big first line, one button, Hindi underneath.
+    Tables and inline styles, because that is what mail apps understand; it still reads well with pictures off. */
+function letter({ to, site, subject, art, en, hi = [], link, label, more, foot = [] }: Letter): Mail {
+  const base = site.replace(/\/$/, "");
+  const text = [...en, link, ...(more ? [more.href] : []), ...(hi.length ? ["", ...hi] : []), ...(foot.length ? ["", "—", ...foot] : [])].join("\n");
+  const [head = "", ...rest] = en;
+  const [hiHead = "", ...hiRest] = hi;
+  const p = (s: string, style: string) => `<p style="margin:0 0 12px;${style}">${esc(s)}</p>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#fff6ea;${SANS};color:#2a1a1f">
+<div style="display:none;max-height:0;overflow:hidden">${esc(rest[0] ?? "")}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff6ea"><tr><td align="center" style="padding:0 14px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">
+<tr><td align="center" style="font-size:0;line-height:0"><img src="${esc(base)}/art/mail/garland.png" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border:0"></td></tr>
+<tr><td align="center" style="padding:14px 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;letter-spacing:-.01em"><a href="${esc(base)}" style="color:#9b1b45;text-decoration:none">PremSetu</a></td></tr>
+<tr><td style="background:#ffffff;border:1px solid #f0e0d2;border-radius:24px;padding:28px 26px 24px">
+${art ? `<p style="margin:0 0 14px;font-size:0;line-height:0"><img src="${esc(base)}/art/mail/mark-${art}.png" width="84" height="84" alt="" style="display:block;border:0"></p>\n` : ""}<h1 style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;font-weight:700;color:#2a1a1f">${esc(head)}</h1>
+${rest.map((l) => p(l, "font-size:16px;line-height:1.6;color:#4d3b42")).join("\n")}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 ${more ? "14px" : "24px"}"><tr><td style="background:#c2185b;border-radius:999px"><a href="${esc(link)}" style="display:inline-block;padding:13px 26px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(label)}</a></td></tr></table>
+${more ? `<p style="margin:0 0 24px;font-size:15px"><a href="${esc(more.href)}" style="color:#9b1b45">${esc(more.label)}</a></p>\n` : ""}${hi.length ? `<div lang="hi" style="border-top:1px solid #f0e0d2;padding-top:18px">${p(hiHead, "font-size:17px;line-height:1.6;font-weight:700")}
+${hiRest.map((l) => p(l, "font-size:15px;line-height:1.75;color:#4d3b42")).join("\n")}</div>` : ""}
+</td></tr>
+${foot.length ? `<tr><td style="padding:18px 12px 0;text-align:center">${foot.map((l, i) => `<p${i % 2 ? ' lang="hi"' : ""} style="margin:0 0 6px;font-size:12.5px;line-height:1.6;color:#6b5760">${esc(l)}</p>`).join("\n")}</td></tr>\n` : ""}</table></td></tr></table>
+</body></html>`;
+  return { to, subject, text, html };
+}
 
 /** To the member, when their payment is confirmed (UPI after the team's check). Always sent: it is about their purchase. */
 export function buildMemberMail(to: string, site: string): Mail {
   const link = `${site.replace(/\/$/, "")}/browse`;
   const en = ["Your PremSetu membership is now on.", "You can see full profiles and photos, send interest, and see the phone number of anyone you match with, until your plan ends."];
   const hi = ["आपकी PremSetu सदस्यता अब चालू है।", "अब आप पूरी प्रोफ़ाइल और फ़ोटो देख सकते हैं, रुचि भेज सकते हैं, और जिनसे मैच हो उनका फ़ोन नंबर देख सकते हैं, जब तक आपका प्लान चलता है।"];
-  const text = [...en, link, "", ...hi].join("\n");
-  const html = shell(`${en.map((l) => para(l)).join("\n")}
-${button(link, "Browse profiles")}
-<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
-  return { to, subject: "Your PremSetu membership is on", text, html };
+  return letter({ to, site, subject: "Your PremSetu membership is on", art: "gold", en, hi, link, label: "Browse profiles" });
 }
 
 /** To the team, when someone sends a UPI payment to check. First name and UTR only. */
@@ -72,7 +111,7 @@ export function buildUpiAlert(to: string, site: string, firstName: string, utr: 
   const link = `${site.replace(/\/$/, "")}/admin#upi`;
   const first = firstName.trim().split(/\s+/)[0] ?? "";
   const lines = [`${first} says they paid ${rupeesText} by UPI.`, `UTR: ${utr}`, "Find it in the bank statement, then confirm or refuse it in Admin."];
-  return { to, subject: `UPI payment to check: ${utr}`, text: [...lines, link].join("\n"), html: shell(`${lines.map((l) => para(l)).join("\n")}\n${button(link, "Open Admin")}`) };
+  return letter({ to, site, subject: `UPI payment to check: ${utr}`, en: lines, link, label: "Open Admin" });
 }
 
 /** Daily reminder: interest is waiting for an answer. Count only, no names (inboxes are often shared). */
@@ -89,12 +128,7 @@ export function buildDigestMail(to: string, waiting: number, site: string): Mail
   const footEn = `To stop these emails: ${settings}`, footHi = `ये ईमेल बंद करने के लिए: ${settings}`;
   const foot = [footEn, footHi];
   const subject = waiting === 1 ? "1 family is waiting for your answer" : `${waiting} families are waiting for your answer`;
-  const text = [...en, link, "", ...hi, "", "—", ...foot].join("\n");
-  const html = shell(`${en.map((l) => para(l)).join("\n")}
-${button(link, "Answer now")}
-<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>
-<p style="margin:16px 0 0;font-size:12px;color:#6b5f63">${esc(footEn)}<br>${esc(footHi)}</p>`);
-  return { to, subject, text, html };
+  return letter({ to, site, subject, art: "bell", en, hi, link, label: "Answer now", foot });
 }
 
 /** Tells the team a Setu Sathi family asked to be called back. No phone number in the mail: it is in Admin. */
@@ -102,7 +136,7 @@ export function buildCallbackAlert(to: string, site: string, firstName: string, 
   const link = `${site.replace(/\/$/, "")}/admin#callbacks`;
   const first = firstName.trim().split(/\s+/)[0] ?? "";
   const lines = [`${first} (${refText}) asked us to call them back.`, "Their number is in Admin. Mark it done after the call."];
-  return { to, subject: `Call back: ${refText}`, text: [...lines, link].join("\n"), html: shell(`${lines.map((l) => para(l)).join("\n")}\n${button(link, "Open Admin")}`) };
+  return letter({ to, site, subject: `Call back: ${refText}`, en: lines, link, label: "Open Admin" });
 }
 
 /** A notice after a change only the account owner should make: if it was not them, they can act at once. */
@@ -117,22 +151,17 @@ export function buildSecurityMail(to: string, site: string, kind: "password" | "
     ? ["आपका PremSetu पासवर्ड अभी बदला गया, और बाकी फ़ोन और कंप्यूटर से साइन आउट कर दिया गया।", "अगर यह आपने किया, तो कुछ और करने की ज़रूरत नहीं।", "अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें और हमें लिखें।"]
     : ["आपके कहने पर आपका PremSetu खाता और प्रोफ़ाइल हटा दिए गए।", "आपकी प्रोफ़ाइल, फ़ोटो, रुचियाँ और नोट हट गए हैं। पेमेंट के रिकॉर्ड कानून के मुताबिक आपके नाम के बिना रहते हैं।", "अगर आपने यह नहीं कहा था, तो हमें तुरंत लिखें।"];
   const link = kind === "password" ? forgot : contact;
-  const text = [...en, link, "", ...hi].join("\n");
-  const html = shell(`${en.map((l) => para(l)).join("\n")}
-${button(link, kind === "password" ? "Choose a new password" : "Write to us")}
-<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
-  return { to, subject: kind === "password" ? "Your PremSetu password was changed" : "Your PremSetu account was deleted", text, html };
+  return letter({
+    to, site, subject: kind === "password" ? "Your PremSetu password was changed" : "Your PremSetu account was deleted", art: kind === "password" ? "key" : "private",
+    en, hi, link, label: kind === "password" ? "Choose a new password" : "Write to us",
+  });
 }
 
 /** The "choose a new password" link (local mode; Supabase sends its own). Works once, for 1 hour. */
-export function buildResetMail(to: string, link: string): Mail {
+export function buildResetMail(to: string, site: string, link: string): Mail {
   const en = ["Someone (we hope you) asked to reset your PremSetu password.", "Open this link within 1 hour to choose a new one. It works once.", "If it wasn't you, ignore this email: your password stays the same."];
   const hi = ["किसी ने (उम्मीद है आपने) PremSetu का पासवर्ड बदलने को कहा है।", "नया पासवर्ड चुनने के लिए यह लिंक 1 घंटे के अंदर खोलें। यह एक ही बार चलता है।", "अगर यह आप नहीं थे, तो इस ईमेल को अनदेखा करें: आपका पासवर्ड नहीं बदलेगा।"];
-  const text = [...en, link, "", ...hi].join("\n");
-  const html = shell(`${en.map((l) => para(l)).join("\n")}
-${button(link, "Choose a new password")}
-<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
-  return { to, subject: "Reset your PremSetu password", text, html };
+  return letter({ to, site, subject: "Reset your PremSetu password", art: "key", en, hi, link, label: "Choose a new password" });
 }
 
 /** Sent when someone signs up with an email that already has an account, so the page never says so. */
@@ -142,10 +171,5 @@ export function buildExistingAccountMail(to: string, site: string): Mail {
   const forgot = `${root}/forgot`;
   const en = ["Someone (we hope you) tried to register on PremSetu with this email.", "You already have an account, so nothing new was made. Log in, or choose a new password if you forgot it.", "If it wasn't you, ignore this email: your account is safe."];
   const hi = ["किसी ने (उम्मीद है आपने) इस ईमेल से PremSetu पर रजिस्टर करने की कोशिश की।", "आपका खाता पहले से है, इसलिए कोई नया खाता नहीं बना। लॉग इन करें, या पासवर्ड भूल गए हों तो नया चुनें।", "अगर यह आप नहीं थे, तो इस ईमेल को अनदेखा करें: आपका खाता सुरक्षित है।"];
-  const text = [...en, login, forgot, "", ...hi].join("\n");
-  const html = shell(`${en.map((l) => para(l)).join("\n")}
-${button(login, "Log in")}
-<p style="margin:0 0 16px"><a href="${esc(forgot)}" style="color:#9b2d40">Forgot your password?</a></p>
-<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
-  return { to, subject: "You already have a PremSetu account", text, html };
+  return letter({ to, site, subject: "You already have a PremSetu account", art: "key", en, hi, link: login, label: "Log in", more: { href: forgot, label: "Forgot your password?" } });
 }

@@ -13,7 +13,7 @@ const TABLES = {
   admin_users: 'SELECT', astro_readings: 'SELECT', astro_usage: 'SELECT', audit_log: 'SELECT',
   birth_details: 'DELETE,INSERT,SELECT,UPDATE', blocks: 'DELETE,SELECT', callback_requests: 'SELECT', email_prefs: 'SELECT',
   interests: 'DELETE,SELECT', memberships: 'SELECT', partner_prefs: 'DELETE,INSERT,SELECT,UPDATE', payments: 'SELECT',
-  profile_cards: 'SELECT', profile_contacts: 'DELETE,INSERT,SELECT,UPDATE', profile_photos: 'DELETE,SELECT',
+  profile_cards: 'SELECT', profile_contacts: 'DELETE,INSERT,SELECT,UPDATE', profile_photos: 'DELETE,SELECT', review_replies: 'SELECT',
   profiles: 'DELETE,INSERT,UPDATE', reports: 'DELETE,SELECT', shortlist: 'DELETE,SELECT',
 };
 const PGCRYPTO = /^(armor|crypt|dearmor|decrypt|decrypt_iv|digest|encrypt|encrypt_iv|fips_mode|gen_random_bytes|gen_random_uuid|gen_salt|hmac|pgp_.*)$/;

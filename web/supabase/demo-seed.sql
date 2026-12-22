@@ -37,3 +37,7 @@ update public.profiles set father_work = 'Runs a hardware shop', mother_work = '
  where id = '00000000-0000-4000-8000-000000001001';
 update public.profiles set father_work = 'Doctor', mother_work = 'Doctor', brothers = 0, sisters = 0
  where id = '00000000-0000-4000-8000-000000002002';
+
+-- Meera's profile was read by the team and sent back, so the demo shows how that looks (log in as meera@premsetu.test).
+insert into public.review_replies (user_id, reasons, message, at) values
+  ('00000000-0000-4000-8000-000000002006', '{photo_face,about}', 'Hello Meera ji, we liked your first line. Two or three more lines about your family and work will help people know you.', now() - interval '2 hours');

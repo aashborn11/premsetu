@@ -3,7 +3,7 @@ import { asOwner, asService } from "./db";
 import { env } from "./env";
 import { sendMail } from "./mail";
 import { buildSecurityMail } from "./mail-text";
-import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildUpiAlert, type MailKind, type Person } from "./mail-text";
+import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildReviewMail, buildUpiAlert, type MailKind, type Person, type ReviewNews } from "./mail-text";
 import { rupees } from "./fields";
 import { refText } from "./ref";
 
@@ -75,6 +75,16 @@ export async function notifyMemberSafely(uid: string) {
     if (to) await sendMail(buildMemberMail(to, env().SITE_URL));
   } catch (e) {
     console.error("[notify] member email failed:", (e as Error).message);
+  }
+}
+
+/** The team's answer on a profile: live, changes live, or sent back. Always sent: it is about their own profile. Never throws. */
+export async function notifyReviewSafely(uid: string, news: ReviewNews) {
+  try {
+    const to = await emailOf(uid);
+    if (to) await sendMail(buildReviewMail(to, env().SITE_URL, news));
+  } catch (e) {
+    console.error(`[notify] review (${news}) email failed:`, (e as Error).message);
   }
 }
 

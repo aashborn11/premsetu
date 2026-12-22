@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { refText } from "@/lib/ref";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { REASON_ADMIN, REVIEW_REASONS } from "@/lib/review";
 import { adminBabaToday, adminCallbacks, adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
 import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
@@ -170,6 +171,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     : p.review_changes.map((k) => <span key={k} className="badge badge-warn">{CHANGE_LABEL[k] ?? k.replace(/_/g, " ")}</span>)}
                 </p>
               )}
+              {p.asked && (
+                <p className="text-sm rounded-xl bg-warn-soft px-3 py-2">
+                  <span className="font-semibold">Sent back {when(p.asked.at)}. We asked for:</span>{" "}
+                  {[...p.asked.reasons.map((r) => REASON_ADMIN[r]), p.asked.message].filter(Boolean).join(" · ") || "another look"}
+                </p>
+              )}
               {(p.father_work || p.mother_work || p.brothers != null || p.sisters != null) && (
                 <p className="text-sm text-muted">Family: {[p.father_work && `father ${p.father_work}`, p.mother_work && `mother ${p.mother_work}`,
                   p.brothers != null && `${p.brothers} brother(s)`, p.sisters != null && `${p.sisters} sister(s)`].filter(Boolean).join(" · ")}</p>
@@ -187,11 +194,33 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </div>
             <form action={adminStatusAction} className="grid gap-2 content-start">
               <input type="hidden" name="id" value={p.id} />
-              <label htmlFor={`note-${p.id}`} className="text-sm font-semibold">Note (optional)</label>
-              <input id={`note-${p.id}`} name="note" className="input" maxLength={300} placeholder="Why, for the log" />
-              <SubmitButton name="status" value="approved" pending="Saving…">Approve</SubmitButton>
-              <SubmitButton name="status" value="draft" className="btn btn-secondary" pending="Saving…">Send back to edit</SubmitButton>
+              <SubmitButton name="status" value="approved" pending="Saving…"><Check size={17} strokeWidth={2.6} aria-hidden="true" />Approve</SubmitButton>
+              <details className="rounded-2xl border border-line-strong open:bg-sunken/50 group">
+                <summary className="cursor-pointer list-none min-h-11 px-4 flex items-center justify-center gap-1.5 font-bold text-sm [&::-webkit-details-marker]:hidden">
+                  Send back to edit<ChevronDown size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="grid gap-3 px-4 pb-4">
+                  <fieldset className="grid gap-1">
+                    <legend className="text-sm font-semibold pb-1">What should they change?</legend>
+                    {REVIEW_REASONS.map((r) => (
+                      <label key={r} className="flex items-start gap-2.5 py-1 text-sm">
+                        <input type="checkbox" name="reason" value={r} defaultChecked={p.asked?.reasons.includes(r)} className="size-4.5 mt-0.5 shrink-0 accent-[var(--color-rose)]" />{REASON_ADMIN[r]}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <div className="grid gap-1">
+                    <label htmlFor={`msg-${p.id}`} className="text-sm font-semibold">Message to the member</label>
+                    <textarea id={`msg-${p.id}`} name="message" rows={3} className="input min-h-0" maxLength={300} aria-describedby={`msgh-${p.id}`} />
+                    <p id={`msgh-${p.id}`} className="text-xs text-muted">They see this and the boxes above, and get an email.</p>
+                  </div>
+                  <SubmitButton name="status" value="draft" className="btn btn-secondary" pending="Saving…">Send back</SubmitButton>
+                </div>
+              </details>
               <SubmitButton name="status" value="hidden" className="btn btn-danger" pending="Saving…">Hide</SubmitButton>
+              <div className="grid gap-1 pt-1">
+                <label htmlFor={`note-${p.id}`} className="text-sm font-semibold">Note for the log <span className="font-normal text-muted">(only the team sees it)</span></label>
+                <input id={`note-${p.id}`} name="note" className="input" maxLength={300} />
+              </div>
             </form>
           </article>
         ))}

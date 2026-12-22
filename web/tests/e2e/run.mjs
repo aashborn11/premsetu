@@ -313,13 +313,43 @@ await check('a non-member cannot send interest', async () => {
 
 // ── Admin approves ────────────────────────────────────────────────────────
 const admin = await fresh();
-await check('admin approves the profile and it is logged', async () => {
+await check('sent back with reasons: the member is emailed, sees what to change, fixes it and sends it again', async () => {
+  const since = (await mails()).length;
   await login(admin, 'admin@premsetu.test');
+  await go(admin, '/admin');
+  for (const a of await admin.$$('main article')) {
+    if (!(await a.evaluate((e) => e.innerText)).includes('Kavya Sharma')) continue;
+    await a.$eval('details', (d) => { d.open = true; });
+    await (await a.$('input[name=reason][value=about]')).click();
+    await a.$eval('textarea[name=message]', (e) => { e.value = 'Tell people a little about your parents.'; });
+    await Promise.all([afterSubmit(admin), (await a.$('button[value=draft]')).click()]);
+    break;
+  }
+  const m = await mailTo(NEW_EMAIL, 'needs a small change', since);
+  assert(!/about yourself|your parents/i.test(m.text), 'the email says what was wrong');
+  await go(kavya, '/me');
+  const card = (p) => p.$eval('[data-review-reply]', (e) => e.innerText);
+  const t = await card(kavya);
+  assert(t.includes('Write a little more about yourself') && t.includes('Tell people a little about your parents.'), `reply card: ${t}`);
+  assert(!t.includes('Send it again'), 'asked to send again before anything was changed');
+  await kavya.screenshot({ path: 'shots/03b-sent-back.png', fullPage: true });
+  await go(kavya, '/me/edit');
+  await openFolds(kavya);
+  await kavya.type('#about', ' My father runs a book shop and my mother paints.');
+  await clickButton(kavya, 'Save profile');
+  await until(kavya, () => document.querySelector('[data-review-reply]')?.innerText.includes('Send it again'));
+  await clickButton(kavya, 'Send it again');
+  await until(kavya, () => location.pathname === '/me' && document.body.innerText.includes('Being checked'));
+  assert(!(await kavya.$('[data-review-reply]')), 'the reply card is still there after sending again');
+});
+await check('admin approves the profile and it is logged', async () => {
+  const since = (await mails()).length;
   await go(admin, '/admin');
   const art = await admin.$$('main article');
   let done = false;
   for (const a of art) {
     if ((await a.evaluate((e) => e.innerText)).includes('Kavya Sharma')) {
+      assert((await a.evaluate((e) => e.innerText)).includes('We asked for'), 'the team does not see what it asked for last time');
       await a.$eval('input[name=note]', (e) => { e.value = 'e2e check'; });
       const btn = await a.$('button[value=approved]');
       await Promise.all([afterSubmit(admin), btn.click()]);
@@ -331,6 +361,7 @@ await check('admin approves the profile and it is logged', async () => {
   const t = await text(admin);
   assert(!t.includes('Kavya Sharma, 26 · Woman'), 'still in queue');
   assert(t.includes('profile.status'), 'no audit entry');
+  await mailTo(NEW_EMAIL, 'profile is live', since);
   await admin.screenshot({ path: 'shots/04-admin.png', fullPage: true });
 });
 await check('suggestion cards: members see the photo, others only that one exists', async () => {

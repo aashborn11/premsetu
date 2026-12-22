@@ -11,6 +11,7 @@ import { PEOPLE, portraitSvg } from "./portraits.mjs";
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "public", "art", "scenes");
 await mkdir(out, { recursive: true });
+await mkdir(join(out, "..", "mail"), { recursive: true });
 
 /** name → [svg text, webp quality] */
 // a finished drawing placed inside a bigger one
@@ -34,15 +35,18 @@ const JOBS = {
   "share-guna": () => [sheet(NIGHT + inset(M.guna(), 56, 75, 480, 480)), 86, "jpg"],
   "share-card": () => [sheet(`<rect width="1200" height="630" fill="#fff6ea"/>` + [0, 1, 2, 3].map((i) => inset(toranTile(), i * 336 - 72, 0, 336, 96)).join("")), 88, "jpg"],
   toran: () => [toranTile(), 88],
+  // pictures for the emails (public/art/mail): PNG, because some mail apps do not show WebP
+  "mail/garland": () => [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1008 96" width="1040" height="99"><rect width="1008" height="96" fill="#fff6ea"/>${[0, 1, 2].map((i) => inset(toranTile(), i * 336, 0, 336, 96)).join("")}</svg>`, 80, "png"],
+  ...Object.fromEntries(["letter", "match", "checked", "papers", "bell", "key", "private", "gold"].map((k) => [`mail/mark-${k}`, () => [M[k](), 80, "png", 168]])),
 };
 
 const want = process.argv.slice(2);
 for (const [name, make] of Object.entries(JOBS)) {
   if (want.length && !want.some((w) => name.startsWith(w))) continue;
-  const [svg, quality, type = "webp"] = make();
-  const file = join(out, `${name}.${type}`);
-  const pic = sharp(Buffer.from(svg), { unlimited: true });
-  await (type === "jpg" ? pic.jpeg({ quality, mozjpeg: true }) : pic.webp({ quality, effort: 6, smartSubsample: true })).toFile(file);
+  const [svg, quality, type = "webp", width] = make();
+  const file = name.startsWith("mail/") ? join(out, "..", `${name}.${type}`) : join(out, `${name}.${type}`);
+  const pic = sharp(Buffer.from(svg), { unlimited: true }).resize(width);
+  await (type === "png" ? pic.png({ palette: true, quality, effort: 10 }) : type === "jpg" ? pic.jpeg({ quality, mozjpeg: true }) : pic.webp({ quality, effort: 6, smartSubsample: true })).toFile(file);
   console.log(name, Math.round((await stat(file)).size / 1024) + " KB");
 }
 

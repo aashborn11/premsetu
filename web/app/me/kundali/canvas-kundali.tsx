@@ -24,7 +24,9 @@ async function draw(d: KundaliPicture): Promise<Blob | null> {
   const inner = W - PAD * 2;
   ctx.font = p.d(58);
   const name = d.name ? wrap(ctx, d.name, inner, 2) : [];
-  const H = 232 + name.length * 68 + 64 + C + 50 + d.facts.length * 54 + 190;
+  ctx.font = f(25, true);
+  const values = d.facts.map(([, v]) => wrap(ctx, v, inner - 320, 2)); // the running dasha can need two lines
+  const H = 232 + name.length * 68 + 64 + C + 50 + values.reduce((h, v) => h + 20 + v.length * 34, 0) + 190;
   await paintSheet(p, H);
   sheetTitle(p, d.title, 158);
 
@@ -61,11 +63,12 @@ async function draw(d: KundaliPicture): Promise<Blob | null> {
   y += C + 50;
 
   // One fact per row, so long ones (the running dasha) fit.
-  d.facts.forEach(([label, value], i) => {
-    const ry = y + i * 54;
+  let ry = y;
+  d.facts.forEach(([label], i) => {
     ctx.fillStyle = MUTED; ctx.font = f(25); ctx.fillText(wrap(ctx, label, 300, 1)[0] ?? "", PAD, ry + 10);
-    ctx.fillStyle = INK; ctx.font = f(25, true); ctx.fillText(wrap(ctx, value, inner - 320, 1)[0] ?? "", PAD + 320, ry + 10);
-    ctx.fillStyle = LINE; ctx.fillRect(PAD, ry + 51, inner, 1);
+    ctx.fillStyle = INK; ctx.font = f(25, true); values[i]!.forEach((l, k) => ctx.fillText(l, PAD + 320, ry + 10 + k * 34));
+    ry += 20 + values[i]!.length * 34;
+    ctx.fillStyle = LINE; ctx.fillRect(PAD, ry - 3, inner, 1);
   });
 
   await sheetFoot(p, H, d.brand, d.footer);

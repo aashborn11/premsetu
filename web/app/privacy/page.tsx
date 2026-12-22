@@ -53,6 +53,7 @@ export default function Page() {
           <li>Your email setting (whether you want interest and match emails).</li>
           <li>Which live profiles you opened and when (one line per profile, removed after 90 days), unless you turn
             &quot;Let people see that I viewed their profile&quot; off in Account. Your setting for this is kept too.</li>
+          <li>If we send your profile back for a change: what we asked for, until the profile is approved.</li>
           <li>For Setu Sathi members: when you asked us to call you back, and when we did.</li>
           <li>When you sent each interest and to whom, kept for 7 days even if you take it back, so the daily limit works.</li>
           <li>Your language, light or dark look and text size, kept in cookies in your browser.</li>
@@ -90,7 +91,7 @@ export default function Page() {
             password guessing, spam and fraud): to provide the service you asked for safely.</li>
           <li><strong>Membership and payments</strong> (confirming payments, keeping records for accounts and tax): to
             provide what you paid for and to meet legal obligations.</li>
-          <li><strong>Emails</strong> about interest you receive, matches, your membership, and important changes to
+          <li><strong>Emails</strong> about interest you receive, matches, our answer on your profile, your membership, and important changes to
             these terms. We do not send marketing email and you can switch interest and match emails off.</li>
           <li><strong>Legal</strong>: to answer lawful requests from courts, police and other authorities, as Indian law
             requires.</li>

@@ -2339,3 +2339,15 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The biodata and kundali pictures are redrawn as proper sheets: a garland across the top, a double gold edge, the photo in an arch, the site's heading font, a code that opens the profile. Same look in English and Hindi, because both are now drawn on the phone (`app/me/paper.ts`); the two server picture routes are gone.
 - **Bugs found:** (1) WebP photos were left out of the English biodata picture; (2) once photos live in Supabase, the Hindi picture with a photo would have failed silently (a browser will not export a picture made from another site's image), so the owner's own photo now also comes as bytes from this site; (3) a photo link lives 60 seconds but the browser was told to remember the redirect for 5 minutes, which would have shown broken photos.
 - If a picture cannot be made, the person is told.
+
+## Round 392: the team's answer reaches the member
+- **Found on the second pass:** "Send back to edit" put a profile back to draft with a note only the team could read. The member got no email and never learned what to change; an approved member was not told either.
+- The team now ticks reasons (face not clear, other people in the photo, contact details in the words, and so on) and can add a short message. The member sees them on My PremSetu and on the edit page, each one tap from the place to fix it; "Send it again" appears once something was changed. Next time the team reads the profile, it sees what it had asked for.
+- Emails: "Your profile is live", "Your changes are live" and "Your profile needs a small change" (never saying what was wrong, because inboxes are often shared).
+- Migration 20261231000022 (`review_replies`, `admin_review()`), part of "Download my data" and the privacy policy. `tests/db/round392.test.mjs`. In the demo, log in as meera@premsetu.test to see it.
+- Mother tongue: suggestions while typing, one spelling in the database ("हिंदी", "hindi" and "Hindi" now find each other), and shown in Hindi on Hindi pages.
+- On the "It's a match!" page the number and WhatsApp are shown once, not twice.
+
+## Round 393: emails that look like PremSetu
+- All emails share one design: the garland, a small picture, a clear first line, one button, Hindi underneath. They still read well with pictures switched off. `lib/mail-text.ts`, pictures in `public/art/mail` (PNG, because some mail apps do not show WebP).
+- The picture run now photographs every email.

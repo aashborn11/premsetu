@@ -1,3 +1,4 @@
+import { cleanTongue } from "./tongues";
 import { z } from "zod";
 import { hasContactDetails } from "./contact-check";
 import { isCommonPassword } from "./common-password";
@@ -83,7 +84,7 @@ export const profileSchema = z.object({
   fullName: trimmed(80).min(2, "Enter your full name.").refine((t) => !hasContactDetails(t), { message: NO_CONTACT }),
   religion: z.union([z.enum(RELIGIONS), z.literal("")]).transform((v) => v || null),
   community: shortText(60),
-  motherTongue: shortText(40),
+  motherTongue: shortText(40).transform((v) => (v ? cleanTongue(v) : v)),
   city: shortText(60),
   state: z.union([z.enum(STATES), z.literal("")]).transform((v) => v || null),
   education: shortText(80),
@@ -144,7 +145,7 @@ export const browseSchema = z.object({
   // Member-only filters (the public card has no such fields).
   marital: z.enum(["never_married", "divorced", "widowed", "awaiting_divorce"]).optional().catch(undefined),
   diet: z.enum(["veg", "non_veg", "eggetarian", "vegan"]).optional().catch(undefined),
-  tongue: z.string().trim().max(40).optional().transform((v) => v || undefined).catch(undefined),
+  tongue: z.string().trim().max(40).optional().transform((v) => (v ? cleanTongue(v) : undefined)).catch(undefined),
   /** Part of the community or caste the family wrote (members only: the public card does not show it). */
   community: z.string().trim().max(40).optional().transform((v) => v || undefined).catch(undefined),
   manglik: z.enum(["yes", "no"]).optional().catch(undefined),

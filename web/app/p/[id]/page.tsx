@@ -1,3 +1,4 @@
+import { tongueText } from "@/lib/tongues";
 import { pricePaise } from "@/lib/plans";
 import { after } from "next/server";
 import { NOTE_KEYS, WA_OPENER_KEYS } from "@/lib/i18n-keys";
@@ -214,7 +215,7 @@ export default async function ProfilePage({ params, searchParams }: {
       [t("p.lives"), placeText(p.city, p.state, await getLang()) || null],
       [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.height"), heightText(t, p.height_cm)],
-      [t("p.tongue"), p.mother_tongue],
+      [t("p.tongue"), tongueText(await getLang(), p.mother_tongue)],
     ] },
     { title: t("p.secWork"), rows: [
       [t("p.education"), p.education],
@@ -235,7 +236,7 @@ export default async function ProfilePage({ params, searchParams }: {
     [Briefcase, p.profession],
     [GraduationCap, p.education],
     [Ruler, heightText(t, p.height_cm, false)],
-    [Languages, p.mother_tongue],
+    [Languages, tongueText(await getLang(), p.mother_tongue)],
     [UtensilsCrossed, optLabel(t, p.diet)],
     [UsersRound, optLabel(t, p.family_type)],
   ];
@@ -264,7 +265,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;
   const sharedText = (c: (typeof shared)[number]) =>
     c.kind === "place" ? t("cm.place", { x: c.value })
-    : c.kind === "tongue" ? t("cm.tongue", { x: c.value })
+    : c.kind === "tongue" ? t("cm.tongue", { x: tongueText(pageLang, c.value) ?? c.value })
     : c.kind === "religion" ? relLabel(t, c.value) ?? c.value
     : optLabel(t, c.value) ?? c.value;
 
@@ -296,6 +297,7 @@ export default async function ProfilePage({ params, searchParams }: {
             )}
             <h2 id="matched-h" className="scroll-mt-28 text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
             <p className="text-lg text-white max-w-sm">{t("mt.body", { name: first! })}</p>
+            {phone && <p className="text-xl font-bold tracking-wide tabular-nums select-all">{phoneLabel(phone)}</p>}
             {phone && (
               <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-start">
                 <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark btn-wrap"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
@@ -531,7 +533,7 @@ export default async function ProfilePage({ params, searchParams }: {
 
       {!own && (
         <aside id="act" className="grid gap-4 lg:sticky lg:top-24 scroll-mt-2">
-          <div className="card p-5 grid gap-3 border-t-4 border-t-rose">
+          {!(matched === "1" && interest === "matched" && phone) && <div className="card p-5 grid gap-3 border-t-4 border-t-rose">
             {interest === "matched" ? (
               <>
                 <p className="badge badge-ok justify-self-start text-sm py-1 px-3"><HeartHandshake size={15} aria-hidden="true" />{t("p.match")}</p>
@@ -593,7 +595,7 @@ export default async function ProfilePage({ params, searchParams }: {
             ) : (
               <Link href="/membership" className="btn btn-primary">{t("p.becomeToSend")}</Link>
             )}
-          </div>
+          </div>}
           {viewer?.seeking === p.gender && (
             <div className="grid gap-2">
               <SaveButton id={p.id} saved={saved} className="btn btn-secondary w-full" />

@@ -1,3 +1,4 @@
+import { tongueText } from "@/lib/tongues";
 import type { Metadata } from "next";
 import { NOTE_KEYS } from "@/lib/i18n-keys";
 import Link from "next/link";
@@ -45,7 +46,7 @@ function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profil
   return rows.concat([
     row(t("p.education"), (x) => p(x).education),
     row(t("p.height"), (x) => heightText(t, p(x).height_cm)),
-    row(t("p.tongue"), (x) => p(x).mother_tongue, (x) => same(me?.mother_tongue, p(x).mother_tongue)),
+    row(t("p.tongue"), (x) => tongueText(lang, p(x).mother_tongue), (x) => same(me?.mother_tongue, p(x).mother_tongue)),
     row(t("p.diet"), (x) => optLabel(t, p(x).diet), (x) => same(me?.diet, p(x).diet)),
     row(t("p.family"), (x) => optLabel(t, p(x).family_type), (x) => same(me?.family_type, p(x).family_type)),
     row(t("p.marital"), (x) => optLabel(t, p(x).marital_status)),

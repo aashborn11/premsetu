@@ -1,5 +1,6 @@
 "use client";
 
+import { TONGUES } from "@/lib/tongues";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { saveProfileAction, type FormState } from "@/app/actions";
@@ -63,10 +64,11 @@ export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: La
   }, []);
   const E = ({ k }: { k: string }) => (err(k) ? <p id={`${k}-err`} className="error">{err(k)}</p> : null);
 
-  const text = (k: string, lab: string, opts: { hint?: string; ph?: string; type?: string; mode?: "numeric" | "tel" } = {}) => (
+  const text = (k: string, lab: string, opts: { hint?: string; ph?: string; type?: string; mode?: "numeric" | "tel"; list?: readonly string[] } = {}) => (
     <div className="field">
       <label htmlFor={k}>{lab}</label>
-      <input id={k} name={k} type={opts.type ?? "text"} inputMode={opts.mode} className="input" defaultValue={v[k] ?? ""} placeholder={opts.ph} {...inv(k)} />
+      <input id={k} name={k} type={opts.type ?? "text"} inputMode={opts.mode} className="input" defaultValue={v[k] ?? ""} placeholder={opts.ph} list={opts.list ? `${k}-list` : undefined} {...inv(k)} />
+      {opts.list && <datalist id={`${k}-list`}>{opts.list.map((o) => <option key={o} value={o} />)}</datalist>}
       {opts.hint && <p className="hint">{opts.hint}</p>}
       <E k={k} />
     </div>
@@ -118,7 +120,7 @@ export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: La
         open={openIf(["religion", "community", "motherTongue", "diet", "manglik"])}>
         {select("religion", t("p.religion"), religions)}
         {text("community", t("ed.community"), { hint: t("ed.communityHint") })}
-        {text("motherTongue", t("p.tongue"), { ph: "Hindi" })}
+        {text("motherTongue", t("p.tongue"), { ph: "Hindi", list: TONGUES })}
         {chips("diet", t("p.diet"), opts(DIETS, "opt."))}
         {chips("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
       </Section>

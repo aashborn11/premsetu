@@ -3,7 +3,7 @@ import { EDIT_KEYS, EDIT_PREFIXES } from "@/lib/i18n-keys";
 import Link from "next/link";
 import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
-import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields, NEEDED_FIELDS, type NeededField } from "@/lib/data";
+import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields, myReviewReply, NEEDED_FIELDS, type NeededField } from "@/lib/data";
 import { removeExtraPhotoAction } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { ExtraPhotoForm } from "./extra-photo-form";
@@ -13,6 +13,7 @@ import { PhotoForm } from "./photo-form";
 import { ProfileForm } from "./profile-form";
 import { PromptsForm } from "./prompts-form";
 import { MessageSquareQuote, Plus } from "lucide-react";
+import { ReviewReplyCard } from "@/components/review-reply";
 import { getLang, getT } from "@/lib/i18n";
 import { pickPrefix, listText } from "@/lib/i18n-dict";
 
@@ -28,6 +29,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
   if (!p) redirect("/me");
   const missing = missingFields(p);
   const extras = await extraPhotos(v.id, v.id);
+  const reply = p.status === "draft" ? await myReviewReply(v.id) : null;
   const [t, lang] = [await getT(), await getLang()];
   const editS = pickPrefix(lang, EDIT_PREFIXES, EDIT_KEYS);
   const str = (x: unknown) => (x == null ? "" : String(x));
@@ -50,6 +52,8 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
           <a key={href} href={href} className="chip chip-sm shrink-0 no-underline text-ink">{label}</a>
         ))}
       </nav>
+
+      {reply && <ReviewReplyCard reply={reply} editedAt={p.updated_at} ready={!missing.length} />}
 
       {missing.length > 0 && p.status === "draft" && (() => {
         // What is left before review, as a checklist: progress, then one chip per missing field that

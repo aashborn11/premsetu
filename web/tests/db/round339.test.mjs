@@ -16,6 +16,7 @@ before(async () => {
   await c.query(`insert into public.blocks (blocker_id, blocked_id) values ($1, $2) on conflict do nothing`, [SNEHA, ARJUN]);
   await c.query(`insert into public.reports (reporter_id, reported_id, reason) values ($1, $2, 'test')`, [SNEHA, ARJUN]);
   await c.query(`insert into public.callback_requests (user_id) values ($1)`, [SNEHA]);
+  await c.query(`insert into public.review_replies (user_id, reasons) values ($1, '{about}')`, [SNEHA]);
   await c.query(`insert into public.partner_prefs (id, age_min, age_max) values ($1, 25, 35) on conflict (id) do nothing`, [SNEHA]);
   await c.query(`insert into public.email_prefs (id, on_interest) values ($1, false) on conflict (id) do nothing`, [SNEHA]);
 });
@@ -37,6 +38,7 @@ const PRIVATE = [
   ['payments', `user_id <> auth.uid()`],
   ['profile_contacts', `id <> auth.uid() and not public.is_matched(auth.uid(), id)`],
   ['reports', `reporter_id <> auth.uid()`],
+  ['review_replies', `user_id <> auth.uid()`],
   ['shortlist', `user_id <> auth.uid()`],
 ];
 
@@ -72,7 +74,7 @@ test("a non-member cannot see anyone else's extra photos; a member sees only liv
 });
 
 test('the sweep is not empty: other people do have rows in these tables', async () => {
-  for (const t of ['shortlist', 'blocks', 'reports', 'callback_requests', 'partner_prefs', 'email_prefs', 'interests']) {
+  for (const t of ['shortlist', 'review_replies', 'blocks', 'reports', 'callback_requests', 'partner_prefs', 'email_prefs', 'interests']) {
     const { rows } = await c.query(`select count(*)::int n from public.${t}`);
     assert.ok(rows[0].n > 0, `${t} has no rows to hide`);
   }

@@ -1,4 +1,6 @@
 import "server-only";
+import type { ReviewReason, ReviewReply } from "./review";
+import type { ReviewNews } from "./mail-text";
 import { parseRef } from "./ref";
 import { demoSavedCopy } from "./demo-shortlist";
 import { asService, asUser, type Q } from "./db";
@@ -836,16 +838,27 @@ export async function markOrderFailed(orderId: string) {
 // ── Admin (each query still runs as the admin user; RLS checks is_admin) ───
 export async function adminQueue(uid: string) {
   return asUser(uid, (q) =>
-    q<Profile & { email: string | null; review_changes: string[] | null }>(
-      `select ${PROFILE_COLS}, c.changes as review_changes from public.profiles p
+    q<Profile & { email: string | null; review_changes: string[] | null; asked: ReviewReply | null }>(
+      `select ${PROFILE_COLS}, c.changes as review_changes,
+              case when r.user_id is not null then jsonb_build_object('reasons', r.reasons, 'message', r.message, 'at', r.at) end as asked
+         from public.profiles p
          left join public.admin_review_changes() c on c.id = p.id
+         left join public.review_replies r on r.user_id = p.id
         where p.status = 'pending_review' order by p.updated_at asc`,
     ),
   );
 }
 
-export async function adminSetStatus(uid: string, id: string, status: Status, note: string | null) {
-  await asUser(uid, (q) => q(`select public.admin_set_profile_status($1, $2, $3)`, [id, status, note]));
+/** The team's decision. Returns what to tell the member, if anything ("live", "changes_live" or "sent_back"). */
+export async function adminReview(uid: string, id: string, status: "approved" | "draft" | "hidden", note: string | null, reasons: ReviewReason[], message: string | null) {
+  const [r] = await asUser(uid, (q) => q<{ news: ReviewNews | null }>(`select public.admin_review($1, $2, $3, $4, $5) as news`, [id, status, note, reasons, message]));
+  return r?.news ?? null;
+}
+
+/** What the team asked this member to change, or null. Row rules: only their own. */
+export async function myReviewReply(uid: string): Promise<ReviewReply | null> {
+  const [r] = await asUser(uid, (q) => q<ReviewReply>(`select reasons, message, at from public.review_replies where user_id = $1`, [uid]));
+  return r ?? null;
 }
 
 export async function adminResolveReport(uid: string, id: string, hide: boolean, note: string | null) {
@@ -975,6 +988,8 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
         from public.blocks b where b.blocker_id = auth.uid() order by b.created_at`),
       payments: await many(`select jsonb_build_object('order', provider_order_id, 'provider', provider, 'amount_rupees', amount_paise / 100.0,
           'status', status, 'created', created_at, 'paid', paid_at, 'utr', utr, 'review_note', review_note) as j from public.payments where user_id = auth.uid() order by created_at`),
+      what_the_team_asked_you_to_change: await one(`select jsonb_build_object('reasons', reasons, 'message', message, 'sent', at) as j
+          from public.review_replies where user_id = auth.uid()`),
       birth_details: await one(`select jsonb_build_object('time', to_char(birth_time, 'HH24:MI'), 'place', birth_place, 'updated', updated_at) as j
           from public.birth_details where user_id = auth.uid()`),
       jyotish_baba_questions_per_day: await many(`select jsonb_build_object('day', day, 'asked', asked) as j

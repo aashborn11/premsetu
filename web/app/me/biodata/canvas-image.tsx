@@ -23,12 +23,14 @@ async function draw(d: BioPicture): Promise<Blob | null> {
   const about = d.about ? wrap(ctx, d.about, inner, 6) : [];
   ctx.font = p.d(29);
   const answer = d.prompt ? wrap(ctx, d.prompt.a, inner - 60, 4) : [];
-  ctx.font = f(25, true);
-  const rowH = (v: string) => Math.max(1, wrap(ctx, v, colW - labelW).length) * 34 + 20;
+  // A long label ("Mother tongue") can take two lines while its value takes one.
+  const rowH = ([label, v]: [string, string]) => {
+    ctx.font = f(24); const a = wrap(ctx, label, labelW - 12, 2).length * 30 + 22;
+    ctx.font = f(25, true); return Math.max(a, wrap(ctx, v, colW - labelW).length * 34 + 20);
+  };
   const groupsH = d.groups.reduce((h, g) => {
-    ctx.font = f(25, true);
     let gh = 48;
-    for (let i = 0; i < g.rows.length; i += 2) gh += Math.max(rowH(g.rows[i]![1]), g.rows[i + 1] ? rowH(g.rows[i + 1]![1]) : 0);
+    for (let i = 0; i < g.rows.length; i += 2) gh += Math.max(rowH(g.rows[i]!), g.rows[i + 1] ? rowH(g.rows[i + 1]!) : 0);
     return h + gh + 30;
   }, 0);
   const top = 232;
@@ -86,8 +88,7 @@ async function draw(d: BioPicture): Promise<Blob | null> {
     ctx.fillStyle = LINE; ctx.fillRect(PAD + 48 + gw, y + 18, inner - 48 - gw, 2);
     y += 48;
     for (let i = 0; i < g.rows.length; i += 2) {
-      ctx.font = f(25, true);
-      const h = Math.max(rowH(g.rows[i]![1]), g.rows[i + 1] ? rowH(g.rows[i + 1]![1]) : 0);
+      const h = Math.max(rowH(g.rows[i]!), g.rows[i + 1] ? rowH(g.rows[i + 1]!) : 0);
       for (const [j, x] of [[0, PAD], [1, PAD + colW + gap]] as const) {
         const row = g.rows[i + j];
         if (!row) continue;

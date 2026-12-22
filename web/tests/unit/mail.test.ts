@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildSecurityMail, who } from "../../lib/mail-text.ts";
+import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildMemberMail, buildResetMail, buildReviewMail, buildSecurityMail, buildUpiAlert, who } from "../../lib/mail-text.ts";
 
 const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
 
@@ -61,4 +61,28 @@ test("security notices: in both languages, with a way to act if it was not you",
   const del = buildSecurityMail("a@b.co", "https://premsetu.ulki.in", "deleted");
   assert.ok(del.text.includes("https://premsetu.ulki.in/contact") && del.text.includes("हटा दिए"));
   assert.ok(!del.html.includes("undefined"));
+});
+
+test("the team's answer on a profile: three different emails, none saying what was wrong", () => {
+  const all = (["live", "changes_live", "sent_back"] as const).map((n) => buildReviewMail("a@b.co", "https://x.test/", n));
+  assert.equal(new Set(all.map((m) => m.subject)).size, 3);
+  assert.ok(all[0]!.text.includes("https://x.test/browse") && all[2]!.text.includes("https://x.test/me\n"));
+  for (const m of all) { assert.ok(m.html.includes('lang="hi"')); assert.doesNotMatch(m.text, /photo|फ़ोटो|phone/i); }
+});
+
+test("every email has the same shape: one heading, pictures with an empty alt from our own site, one main button, no scripts", async () => {
+  const { existsSync } = await import("node:fs");
+  const s = "https://x.test/";
+  const all = [buildMail("interest", "a@b.co", kavya, s), buildMail("match", "a@b.co", kavya, s), buildMemberMail("a@b.co", s), buildDigestMail("a@b.co", 2, s),
+    buildReviewMail("a@b.co", s, "live"), buildReviewMail("a@b.co", s, "sent_back"), buildSecurityMail("a@b.co", s, "password"), buildSecurityMail("a@b.co", s, "deleted"),
+    buildResetMail("a@b.co", s, "https://x.test/reset?t=1"), buildExistingAccountMail("a@b.co", s), buildUpiAlert("a@b.co", s, "Priya", "123", "₹499"), buildCallbackAlert("a@b.co", s, "Rohan", "PS1")];
+  for (const m of all) {
+    assert.equal(m.html.match(/<h1/g)?.length, 1, m.subject);
+    assert.equal(m.html.match(/background:#c2185b/g)?.length, 1, m.subject);
+    for (const [img, src] of m.html.matchAll(/<img src="([^"]+)"[^>]*>/g)) {
+      assert.match(img, /alt=""/);
+      assert.ok(src!.startsWith("https://x.test/art/mail/") && existsSync(`public${new URL(src!).pathname}`), src);
+    }
+    assert.doesNotMatch(m.html, /<script|undefined|\/\/art/);
+  }
 });

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { notifyCallbackSafely, notifyMemberSafely, notifySafely, notifySecuritySafely, notifyUpiClaimSafely } from "@/lib/notify";
+import { notifyCallbackSafely, notifyMemberSafely, notifyReviewSafely, notifySafely, notifySecuritySafely, notifyUpiClaimSafely } from "@/lib/notify";
 import { randomUUID } from "node:crypto";
 import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
@@ -13,9 +13,10 @@ import { WIDEN_KINDS, widen, type WidenKind } from "@/lib/widen";
 import { z } from "zod";
 import { changePassword, confirmPassword, deleteAccount, signOutOthers, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
+import { REVIEW_REASONS } from "@/lib/review";
 import { buildExistingAccountMail, buildResetMail } from "@/lib/mail-text";
 import {
-  addCallback, adminCallbackDone, setHideViews, adminResolveReport, adminSetStatus, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
+  addCallback, adminCallbackDone, setHideViews, adminResolveReport, adminReview, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, getPrefs, countForPrefs, browse, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
@@ -95,7 +96,7 @@ export async function forgotPasswordAction(_: FormState, fd: FormData): Promise<
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
   if (!(await takeRate("forgotIp", await clientIp()))) return out({ errors: { email: "Too many tries from this network. Please wait a little and try again." }, values: values(fd) });
   const res = await requestPasswordReset(parsed.data.email, async (to, link) => {
-    await sendMail(buildResetMail(to, link)).catch((e) => console.error("reset mail failed", e));
+    await sendMail(buildResetMail(to, env().SITE_URL, link)).catch((e) => console.error("reset mail failed", e));
   });
   if (res.kind === "limited") return out({ errors: { email: "Too many requests for this email. Please wait 15 minutes and try again." }, values: values(fd) });
   if (res.kind === "demo") return out({ errors: { email: "This demo site does not send emails. Use one of the sample accounts on the login page." }, values: values(fd) });
@@ -245,7 +246,7 @@ export async function removePhotoAction() {
   revalidatePath("/me/edit");
 }
 
-export async function submitForReviewAction() {
+export async function submitForReviewAction(fd?: FormData) {
   const v = await requireViewer();
   // The registration fee comes first (the database refuses the review otherwise).
   if (!v.isRegistered) redirect("/membership#registration");
@@ -253,6 +254,7 @@ export async function submitForReviewAction() {
   if (!p || missingFields(p).length) redirect("/me/edit?incomplete=1");
   await setMyStatus(v.id, "pending_review");
   revalidatePath("/me");
+  if (fd?.get("then") === "me") redirect("/me"); // sent from the edit page: back to where the answer will show
 }
 
 export async function photoVisibilityAction(form: FormData) {
@@ -479,8 +481,10 @@ export async function adminStatusAction(fd: FormData) {
   const id = uuid.safeParse(fd.get("id"));
   const status = z.enum(["approved", "hidden", "draft"]).safeParse(fd.get("status"));
   if (!id.success || !status.success) return;
-  const note = String(fd.get("note") ?? "").slice(0, 300) || null;
-  await adminSetStatus(v.id, id.data, status.data, note);
+  const text = (k: string) => String(fd.get(k) ?? "").trim().slice(0, 300) || null;
+  const reasons = REVIEW_REASONS.filter((r) => fd.getAll("reason").includes(r));
+  const news = await adminReview(v.id, id.data, status.data, text("note"), reasons, text("message"));
+  if (news) after(() => notifyReviewSafely(id.data, news));
   revalidatePath("/admin");
 }
 
