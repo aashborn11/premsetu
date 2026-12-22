@@ -8,6 +8,7 @@ export const WA_OPENER_KEYS = ["wa.hello", "wa.family", "wa.call", "wa.label", "
 export const NOTE_KEYS = ["pn.title", "pn.hint", "pn.text", "pn.filter", "pn.all", "pn.family", "pn.ask", "pn.call", "pn.maybe"] as const satisfies readonly Key[];
 export const RECENT_KEYS = ["me.recent", "me.recentClear"] as const satisfies readonly Key[];
 export const REPORT_KEYS = ["p.report", "p.reportWhat", "p.reportPh", "common.sending", "p.reportSend"] as const satisfies readonly Key[];
+export const PAY_KEYS = ["pay.go", "pay.opening", "pay.noLoad", "pay.noOpen"] as const satisfies readonly Key[];
 export const UPI_KEYS = ["mem.utr", "mem.utrHint", "common.sending", "mem.utrSend"] as const satisfies readonly Key[];
 export const HIDE_KEYS = ["hd.notNow", "hd.label", "hd.done", "hd.undo", "hd.back", "hd.count1", "hd.countN", "hd.show", "hd.hideAgain", "hd.reset"] as const satisfies readonly Key[];
 export const PASSWORD_KEYS = ["pw.digit", "pw.hide", "pw.len", "pw.lower", "pw.notCommon", "pw.show", "pw.upper"] as const satisfies readonly Key[];

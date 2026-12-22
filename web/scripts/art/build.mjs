@@ -26,6 +26,8 @@ const JOBS = {
   ...Object.fromEntries(["register", "verify", "shortlist", "meet", "rishta"].map((k) => [`step-${k}`, () => [V[k](), 82]])),
   "closing-evening": () => [V.evening(), 82],
   ...Object.fromEntries(Object.keys(M).map((k) => [`mark-${k}`, () => [M[k](), 84]])),
+  // the two of them close up, for the moment both have said yes
+  "match-night": () => [scene({ light: "evening", box: [-400, -520, 800, 480], width: 1200 }), 80],
   astrologer: () => [astrologer(), 84],
   // link previews (app/**/opengraph-image.tsx draws the words over these; they must be JPEG)
   "share-evening": () => [scene({ light: "evening", box: [-800, -650, 1120, 588], width: 1200 }), 84, "jpg"],

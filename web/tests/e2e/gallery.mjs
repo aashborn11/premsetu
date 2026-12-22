@@ -26,7 +26,20 @@ const PAGES = [
   ['me-preferences', '/me/preferences', 'rohan'], ['me-account', '/me/account', 'rohan'], ['me-own', `/p/${ROHAN}`, 'rohan'], ['me-membership', '/membership', 'rohan'],
   ['free-me', '/me', 'arjun'], ['free-membership', '/membership', 'arjun'], ['free-profile', `/p/${SNEHA}`, 'arjun'], ['family-me', '/me', 'aditi'],
   ['admin', '/admin', 'admin'],
+  // Moments that need a tap or a special address first.
+  ['me-matched', `/p/${ADITI}?matched=1`, 'rohan'], ['me-paid', '/me?paid=1', 'rohan'], ['free-registered', '/me?registered=1', 'arjun'],
+  ['guna-result', '/guna-milan', '', (p) => tap(p, 'example|उदाहरण')],
+  ['browse-filters', '/browse', '', async (p) => { await p.click('[aria-controls=filters-panel]'); await p.evaluate(() => document.querySelectorAll('#filters-panel details').forEach((d) => { d.open = true; })); }],
+  ['menu', '/', '', (p) => p.evaluate(() => { const d = document.querySelector('header details[data-menu]'); if (d) d.open = true; })],
+  ['me-menu', '/me', 'rohan', (p) => p.evaluate(() => { const d = document.querySelector('header details[data-menu]'); if (d) d.open = true; })],
+  ['pay', '/membership', 'rohan', async (p) => { await tap(p, 'gold|गोल्ड|months|महीने', 'main form button'); await p.waitForFunction(() => location.pathname.startsWith('/pay/'), { timeout: 15000 }); }],
 ];
+/** Presses the first button whose words match, and waits a moment for what it opens. */
+async function tap(p, words, sel = 'main button') {
+  const ok = await p.evaluate((w, q) => { const b = [...document.querySelectorAll(q)].find((x) => new RegExp(w, 'i').test(x.innerText)); b?.click(); return !!b; }, words, sel);
+  if (!ok) throw new Error(`no button for "${words}"`);
+  await new Promise((r) => setTimeout(r, 900));
+}
 const LOOKS = {
   phone: { viewport: { width: 390, height: 844, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true } },
   desktop: { viewport: { width: 1280, height: 860 } },
@@ -59,11 +72,12 @@ async function run(look, who) {
     await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 }).catch(() => {}), p.click('main form:not([data-demo]) button[type=submit]')]);
   }
   for (const [name, value] of Object.entries(cookies)) await p.setCookie({ name, value, url: BASE });
-  for (const [name, path] of list) {
+  for (const [name, path, , act] of list) {
     errors = [];
     const row = { look, name, path };
     try {
       await p.goto(BASE + path, { waitUntil: 'networkidle0', timeout: 30000 });
+      if (act) await act(p);
       // Scroll through once so lazy pictures load and on-scroll parts show.
       await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
       await new Promise((r) => setTimeout(r, 450));

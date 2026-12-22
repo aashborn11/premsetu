@@ -362,7 +362,9 @@ export async function deleteAccount(userId: string) {
     const admin = createClient(env().NEXT_PUBLIC_SUPABASE_URL!, env().SUPABASE_SERVICE_ROLE_KEY!, {
       auth: { persistSession: false },
     });
-    await admin.auth.admin.deleteUser(userId);
+    // Never say "deleted" when it was not: an error here shows the error page and the account stays.
+    const { error } = await admin.auth.admin.deleteUser(userId);
+    if (error) throw new Error(`account delete failed: ${error.message}`);
   } else {
     await asOwner((q) => q("delete from auth.users where id = $1", [userId]));
   }

@@ -2321,3 +2321,9 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Plan cards have their own pictures (silver bangles, gold bangles, the Setu Sathi) and their buttons line up.
 - My PremSetu on a computer: the account box sits right under "Your profile" instead of far below an empty space.
 - Browse: less empty space at the top, facts on a card may take two lines, the photo note stays on one. The Guna report's garland no longer touches its heading.
+
+## Round 389: the match moment and paying
+- "It's a match!" opens on the bridge at evening with both faces over it, then the call and WhatsApp buttons.
+- The payment pages show the plan's picture, its name and the exact amount, with "Paid once. Never renews by itself." The real gateway's page was English only; it now follows the reader's language, errors included.
+- Deleting an account: the account goes first and the photo files last, and if the delete fails the person sees an error instead of "deleted".
+- The picture run also covers eight moments behind a tap: the match, after paying, menus, open filters, a worked Guna Milan, the test payment.

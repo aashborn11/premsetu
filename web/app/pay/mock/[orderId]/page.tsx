@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { env } from "@/lib/env";
 import { getOrder } from "@/lib/data";
-import { rupees } from "@/lib/fields";
+import { getT } from "@/lib/i18n";
+import { PaySummary } from "@/components/pay-summary";
+import { Toran } from "@/components/festive";
 import { mockSignature } from "@/lib/payments/mock";
 import { applyVerifiedPayment, payments } from "@/lib/payments";
 import { ORDER_ID } from "@/lib/payments/types";
@@ -23,6 +25,7 @@ export default async function MockPayPage({ params }: { params: Promise<{ orderI
   const order = await getOrder(orderId);
   if (!order || order.user_id !== v.id) notFound();
   if (order.status === "paid") redirect("/me");
+  const t = await getT();
 
   async function finish(fd: FormData) {
     "use server";
@@ -36,16 +39,18 @@ export default async function MockPayPage({ params }: { params: Promise<{ orderI
   }
 
   return (
-    <div className="container-narrow max-w-md py-14 grid gap-6">
+    <div className="bg-glow">
+    <Toran />
+    <div className="container-narrow max-w-md pt-6 pb-14 grid gap-5">
       <p className="notice notice-warn">Test payment page. No money moves. In production this is Cashfree&apos;s page.</p>
-      <div className="card p-6 grid gap-4 text-center">
-        <p className="text-muted">PremSetu · {({ registration: "Registration", silver: "Silver plan", gold: "Gold plan", setu_sathi: "Setu Sathi plan" } as Record<string, string>)[order.product] ?? "Membership"}</p>
-        <p className="text-5xl font-bold">{rupees(order.amount_paise)}</p>
+      <div className="card p-6 grid gap-6 text-center">
+        <PaySummary product={order.product} paise={order.amount_paise} t={t} />
         <form action={finish} className="grid gap-2">
           <SubmitButton name="result" value="paid" pending="Paying…">Pay (test)</SubmitButton>
           <SubmitButton name="result" value="failed" className="btn btn-secondary" pending="…">Make it fail</SubmitButton>
         </form>
       </div>
+    </div>
     </div>
   );
 }

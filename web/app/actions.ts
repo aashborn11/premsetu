@@ -150,9 +150,10 @@ export async function deleteAccountAction(_: FormState, fd: FormData): Promise<F
   if (pw === "locked") return out({ errors: { current: "Too many wrong passwords. Please wait 15 minutes and try again." } });
   if (pw === "wrong") return out({ errors: { current: "That is not your current password." } });
   const p = await getMyProfile(v.id);
-  if (p?.photo_path) await deletePhoto(p.photo_path, v.id).catch(() => {});
-  for (const path of await myExtraPaths(v.id)) await deletePhoto(path, v.id).catch(() => {});
+  const photos = [p?.photo_path, ...(await myExtraPaths(v.id))].filter((x) => !!x) as string[];
   await deleteAccount(v.id);
+  // The files go last: if the delete fails, the person still has their account and their photos.
+  for (const path of photos) await deletePhoto(path, v.id).catch((e) => console.error("photo delete failed", e));
   after(() => notifySecuritySafely("deleted", v.id, v.email));
   redirect("/?deleted=1");
 }

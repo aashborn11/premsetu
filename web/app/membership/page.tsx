@@ -199,7 +199,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                   <div className="grid gap-1 content-center">
                   {top && <span className="badge justify-self-start bg-[#7a4a08] text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
                   <h2 className="text-2xl font-semibold">{planName(id)}</h2>
-                  <p><span className="font-display text-4xl font-semibold">{price(id)}</span> <span className="text-muted font-semibold">/ {t("pl.months", { n: PLANS[id].months })}</span></p>
+                  <p><span className="font-display text-4xl font-semibold">{price(id)}</span> <span className="whitespace-nowrap text-muted font-semibold">/ {t("pl.months", { n: PLANS[id].months })}</span></p>
                   </div>
                   <Mark name={ART[id]} className="size-24" eager />
                 </div>

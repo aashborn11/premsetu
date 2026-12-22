@@ -5,6 +5,7 @@ import { PhotoMark } from "@/components/photo-mark";
 import { markText } from "@/lib/watermark";
 import { refText } from "@/lib/ref";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { SwipeNext } from "@/components/swipe-next";
 import { ViewTransition } from "react";
@@ -272,11 +273,11 @@ export default async function ProfilePage({ params, searchParams }: {
       <article id="profile-main" className="grid gap-6">
         {viewer && !own && <RecordView viewer={viewer.id} seen={{ id: p.id, name: p.full_name, age: p.age, city: p.city ?? "" }} />}
         {matched === "1" && interest === "matched" && (
-          <section className="relative overflow-hidden rounded-[24px] bg-brand-deep text-white p-6 md:p-8 grid gap-3 shadow-glow" aria-labelledby="matched-h" role="status">
-            {[["left-[6%]", "top-3", 22, "0s"], ["left-[78%]", "top-6", 30, "1.2s"], ["left-[88%]", "bottom-4", 18, "0.6s"], ["left-[55%]", "-top-2", 16, "1.8s"]].map(([l, tp, sz, d]) => (
-              <Heart key={`${l}${tp}`} size={sz as number} fill="currentColor" aria-hidden="true"
-                className={`absolute ${l} ${tp} text-white/25 motion-safe:animate-float`} style={{ animationDelay: d as string }} />
-            ))}
+          <section className="relative overflow-hidden rounded-[24px] night-panel text-white shadow-glow" aria-labelledby="matched-h" role="status">
+            {/* The bridge at evening: across the top on phones, fading into the panel on the right on a computer. */}
+            <Image src="/art/scenes/match-night.webp" alt="" width={1200} height={720} priority sizes="(min-width: 768px) 34rem, 100vw"
+              className="block w-full aspect-[5/3] object-cover [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[62%] md:aspect-auto md:[mask-image:linear-gradient(to_right,transparent,#000_42%)]" />
+            <div className="relative grid gap-3 px-6 pb-6 -mt-8 md:mt-0 md:max-w-[56%] md:p-8 md:pr-0">
             {/* One short confetti burst (skipped with reduced motion). */}
             <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-16 motion-reduce:hidden">
               {Array.from({ length: 16 }, (_, i) => {
@@ -305,6 +306,7 @@ export default async function ProfilePage({ params, searchParams }: {
               <ShieldCheck size={16} aria-hidden="true" className="shrink-0 mt-0.5" />
               <span>{t("sf.line")} <Link href="/safety" className="text-white font-semibold">{t("sf.link")}</Link></span>
             </p>
+            </div>
           </section>
         )}
         {refused && interest === "none" && (

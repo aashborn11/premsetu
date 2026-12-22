@@ -606,7 +606,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <RecentlyViewed viewer={v.id} s={pick(lang as Lang, RECENT_KEYS)} />
         </div>
 
-        <aside className="lg:hidden">{side}</aside>
+        <aside id="sathi-h" className="scroll-mt-24 lg:hidden">{side}</aside>
       </div>
     </div>
     </>
