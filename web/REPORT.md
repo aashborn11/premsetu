@@ -2217,3 +2217,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - My PremSetu now suggests adding family details (parents' work, brothers and sisters) when none are filled in; one tap opens the right field in the editor. English and Hindi.
 
 - New database test: exact lists of table rights, readable profile columns and functions open to visitors. A right granted by accident now fails the tests.
+
+- New browser check: the Jyotish Baba API turns away other sites (403), scripts without browser markers (403), non-JSON bodies (415) and visitors (401), and says coming soon (503) without the AI key.
+- Browser checks 62 pass.

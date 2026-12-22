@@ -1152,6 +1152,20 @@ await check('cookies: the session and language cookies cannot be read by page sc
   await p.browserContext().close();
 });
 
+await check('Jyotish Baba API: other sites, wrong body types and visitors are turned away before anything else', async () => {
+  const post = (headers, body = '{"kind":"reading"}') => fetch(BASE + '/api/astro', { method: 'POST', headers, body }).then((r) => r.status);
+  assert((await post({ origin: 'https://evil.example', 'content-type': 'application/json' })) === 403, 'another site must get 403');
+  assert((await post({ 'content-type': 'application/json' })) === 403, 'a script with no browser markers must get 403');
+  const p = await fresh();
+  await go(p, '/');
+  const inPage = (ct, body) => p.evaluate(async (c, b) => (await fetch('/api/astro', { method: 'POST', headers: { 'content-type': c }, body: b })).status, ct, body);
+  assert((await inPage('text/plain', '{"kind":"reading"}')) === 415, 'only JSON is read');
+  assert((await inPage('application/json', '{"kind":"reading"}')) === 401, 'visitors must sign in');
+  await login(p, 'rohan@premsetu.test');
+  assert((await inPage('application/json', '{"kind":"reading"}')) === 503, 'without the AI key Baba says coming soon');
+  await p.browserContext().close();
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);
