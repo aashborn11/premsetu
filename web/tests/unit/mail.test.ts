@@ -79,7 +79,7 @@ test("every email has the same shape: one heading, pictures with an empty alt fr
     buildTeamAlert("a@b.co", s, "report", 2), buildTeamAlert("a@b.co", s, "review", 1), buildUpiAlert("a@b.co", s, "Priya", "123", "₹499"), buildCallbackAlert("a@b.co", s, "Rohan", "PS1")];
   for (const m of all) {
     assert.equal(m.html.match(/<h1/g)?.length, 1, m.subject);
-    assert.equal(m.html.match(/background:#c2185b/g)?.length, 1, m.subject);
+    assert.equal(m.html.match(/background:#9b2d40/g)?.length, 1, m.subject);
     for (const [img, src] of m.html.matchAll(/<img src="([^"]+)"[^>]*>/g)) {
       assert.match(img, /alt=""/);
       assert.ok(src!.startsWith("https://x.test/art/mail/") && existsSync(`public${new URL(src!).pathname}`), src);
