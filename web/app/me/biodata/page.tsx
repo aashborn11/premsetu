@@ -14,6 +14,8 @@ import { phoneLabel, placeText } from "@/lib/fields";
 import { Avatar } from "@/components/avatar";
 import { PrintButton } from "./print-button";
 import { ShareImageButton } from "./share-image";
+import { CanvasImageButton } from "./canvas-image";
+import { initialsOf, tone } from "@/components/portrait";
 import { bioGroups } from "./groups";
 import { Toran } from "@/components/festive";
 
@@ -34,7 +36,19 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
   const t = await getT();
   const showPhone = withPhone === "1" && !!p.phone;
   const qr = `data:image/svg+xml;base64,${Buffer.from(await QRCode.toString(`${siteUrl().replace(/\/$/, "")}/p/${p.id}`, { type: "svg", margin: 1, errorCorrectionLevel: "M" })).toString("base64")}`;
-  const groups = bioGroups(t, p, await bioAstro(v.id, await getLang()), await getLang());
+  const lang = await getLang();
+  const groups = bioGroups(t, p, await bioAstro(v.id, lang), lang);
+  const fileName = `biodata-${(p.full_name.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "") || "premsetu"}.png`;
+  // Hindi: the picture is drawn on the phone, which joins Devanagari letters correctly (the server's renderer cannot).
+  const prompt = (p.prompts ?? [])[0];
+  const picture = lang === "hi" ? {
+    name: p.full_name, sub: [`${p.age}`, placeText(p.city, p.state, lang)].filter(Boolean).join(" · "),
+    phone: showPhone ? phoneLabel(p.phone) : null, id: `${t("ref.line")} ${refText(p.ref)}`,
+    about: p.about, prompt: prompt ? { q: t(`pq.${prompt.q}` as Key), a: prompt.a } : null, groups,
+    photo: p.photo_path ? `/api/photo/${p.id}?v=${encodeURIComponent(p.updated_at)}` : null, initials: initialsOf(p.full_name), tone: tone(p.id),
+    qr: await QRCode.toDataURL(`${siteUrl().replace(/\/$/, "")}/p/${p.id}`, { margin: 1, width: 240, errorCorrectionLevel: "M" }),
+    brand: "प्रेम सेतु", biodata: t("bio.title"), scan: t("bio.scan"), footer: `PremSetu · ${siteUrl().replace(/^https?:\/\//, "").replace(/\/$/, "")}`,
+  } : null;
 
   return (
     <div className="container-narrow max-w-3xl py-10 grid gap-5">
@@ -43,8 +57,9 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
         <h1 className="text-3xl font-semibold">{t("bio.title")}</h1>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center print:hidden [&>*:first-child]:col-span-2 [&>*]:justify-center [&>*]:whitespace-normal [&>*]:text-center [&_svg]:shrink-0">
-        <ShareImageButton href={`/me/biodata/image${showPhone ? "?phone=1" : ""}`} file={`biodata-${(p.full_name.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "") || "premsetu"}.png`}
-          label={t("bio.image")} busy={t("bio.imageBusy")} />
+        {picture
+          ? <CanvasImageButton data={picture} file={fileName} label={t("bio.image")} busy={t("bio.imageBusy")} />
+          : <ShareImageButton href={`/me/biodata/image${showPhone ? "?phone=1" : ""}`} file={fileName} label={t("bio.image")} busy={t("bio.imageBusy")} />}
         <PrintButton label={t("bio.print")} />
         {p.phone && (
           <Link href={showPhone ? "/me/biodata" : "/me/biodata?phone=1"} replace scroll={false} role="switch" aria-checked={showPhone}

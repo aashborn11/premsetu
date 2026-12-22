@@ -2220,3 +2220,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - New browser check: the Jyotish Baba API turns away other sites (403), scripts without browser markers (403), non-JSON bodies (415) and visitors (401), and says coming soon (503) without the AI key.
 - Browser checks 62 pass.
+
+- On the Hindi site, Send as a picture now draws the biodata on the phone itself, so Hindi words come out correctly joined (the server's picture maker could only do English). Same layout: photo, name, QR code, all fact groups, one prompt answer.
+- English keeps the server picture.
+- New browser check makes a real PNG from the Hindi page. Browser checks 63 pass; no CSP problems.
