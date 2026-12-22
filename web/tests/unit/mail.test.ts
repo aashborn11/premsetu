@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, who } from "../../lib/mail-text.ts";
+import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildSecurityMail, who } from "../../lib/mail-text.ts";
 
 const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
 
@@ -53,4 +53,12 @@ test("the daily reminder gives a count and a link, never a name, in both languag
   assert.match(m.text, /https:\/\/premsetu\.example\/me\/activity/);
   assert.match(m.text, /3 परिवार/);
   assert.match(m.text, /me\/account#email/, "a way to stop these emails");
+});
+
+test("security notices: in both languages, with a way to act if it was not you", () => {
+  const pw = buildSecurityMail("a@b.co", "https://premsetu.ulki.in/", "password");
+  assert.ok(pw.text.includes("https://premsetu.ulki.in/forgot") && pw.text.includes("पासवर्ड"));
+  const del = buildSecurityMail("a@b.co", "https://premsetu.ulki.in", "deleted");
+  assert.ok(del.text.includes("https://premsetu.ulki.in/contact") && del.text.includes("हटा दिए"));
+  assert.ok(!del.html.includes("undefined"));
 });

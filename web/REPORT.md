@@ -2256,3 +2256,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - When your Guna Milan with someone is a good match (24 or more), the note with your interest offers one more tap-to-use opener: Our kundalis match well: 29.5 of 36 gunas. English and Hindi.
 - Browser checks 65 pass.
+
+- A short email in English and Hindi after a password change (with a link to choose a new one if it was not you) and after an account is deleted (with the contact page).
+- Unit 83, browser checks 65 pass.

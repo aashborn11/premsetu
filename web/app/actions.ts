@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { notifyCallbackSafely, notifyMemberSafely, notifySafely, notifyUpiClaimSafely } from "@/lib/notify";
+import { notifyCallbackSafely, notifyMemberSafely, notifySafely, notifySecuritySafely, notifyUpiClaimSafely } from "@/lib/notify";
 import { randomUUID } from "node:crypto";
 import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
@@ -121,6 +121,7 @@ export async function changePasswordAction(_: FormState, fd: FormData): Promise<
   const res = await changePassword(v.id, v.email, parsed.data.current, parsed.data.password);
   if (res === "locked") return out({ errors: { current: "Too many wrong passwords. Please wait 15 minutes and try again." } });
   if (res === "wrong") return out({ errors: { current: "That is not your current password." } });
+  after(() => notifySecuritySafely("password", v.id, v.email));
   return out({ ok: true, message: "Password changed." });
 }
 
@@ -152,6 +153,7 @@ export async function deleteAccountAction(_: FormState, fd: FormData): Promise<F
   if (p?.photo_path) await deletePhoto(p.photo_path, v.id).catch(() => {});
   for (const path of await myExtraPaths(v.id)) await deletePhoto(path, v.id).catch(() => {});
   await deleteAccount(v.id);
+  after(() => notifySecuritySafely("deleted", v.id, v.email));
   redirect("/?deleted=1");
 }
 

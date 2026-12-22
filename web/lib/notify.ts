@@ -2,6 +2,7 @@ import "server-only";
 import { asOwner, asService } from "./db";
 import { env } from "./env";
 import { sendMail } from "./mail";
+import { buildSecurityMail } from "./mail-text";
 import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildUpiAlert, type MailKind, type Person } from "./mail-text";
 import { rupees } from "./fields";
 import { refText } from "./ref";
@@ -54,6 +55,16 @@ export async function notifySafely(kind: MailKind, fromId: string, toId: string)
     await notify(kind, fromId, toId);
   } catch (e) {
     console.error(`[notify] ${kind} email failed:`, (e as Error).message);
+  }
+}
+
+/** "Your password was changed" or "your account was deleted". Pass the address when the account is already gone. Never throws. */
+export async function notifySecuritySafely(kind: "password" | "deleted", uid: string, address?: string) {
+  try {
+    const to = address ?? (await emailOf(uid));
+    if (to) await sendMail(buildSecurityMail(to, env().SITE_URL, kind));
+  } catch (e) {
+    console.error(`[notify] security (${kind}) email failed:`, (e as Error).message);
   }
 }
 

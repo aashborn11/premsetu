@@ -105,6 +105,25 @@ export function buildCallbackAlert(to: string, site: string, firstName: string, 
   return { to, subject: `Call back: ${refText}`, text: [...lines, link].join("\n"), html: shell(`${lines.map((l) => para(l)).join("\n")}\n${button(link, "Open Admin")}`) };
 }
 
+/** A notice after a change only the account owner should make: if it was not them, they can act at once. */
+export function buildSecurityMail(to: string, site: string, kind: "password" | "deleted"): Mail {
+  const root = site.replace(/\/$/, "");
+  const forgot = `${root}/forgot`;
+  const contact = `${root}/contact`;
+  const en = kind === "password"
+    ? ["Your PremSetu password was just changed, and other phones and computers were signed out.", "If this was you, there is nothing more to do.", "If it was not you, choose a new password now and write to us."]
+    : ["Your PremSetu account and profile were deleted, as asked.", "Your profile, photos, interests and notes are gone. Payment records stay, without your name, as the law asks.", "If you did not ask for this, write to us straight away."];
+  const hi = kind === "password"
+    ? ["आपका PremSetu पासवर्ड अभी बदला गया, और बाकी फ़ोन और कंप्यूटर से साइन आउट कर दिया गया।", "अगर यह आपने किया, तो कुछ और करने की ज़रूरत नहीं।", "अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें और हमें लिखें।"]
+    : ["आपके कहने पर आपका PremSetu खाता और प्रोफ़ाइल हटा दिए गए।", "आपकी प्रोफ़ाइल, फ़ोटो, रुचियाँ और नोट हट गए हैं। पेमेंट के रिकॉर्ड कानून के मुताबिक आपके नाम के बिना रहते हैं।", "अगर आपने यह नहीं कहा था, तो हमें तुरंत लिखें।"];
+  const link = kind === "password" ? forgot : contact;
+  const text = [...en, link, "", ...hi].join("\n");
+  const html = shell(`${en.map((l) => para(l)).join("\n")}
+${button(link, kind === "password" ? "Choose a new password" : "Write to us")}
+<div lang="hi" style="line-height:1.7">${hi.map((l) => para(l)).join("\n")}</div>`);
+  return { to, subject: kind === "password" ? "Your PremSetu password was changed" : "Your PremSetu account was deleted", text, html };
+}
+
 /** The "choose a new password" link (local mode; Supabase sends its own). Works once, for 1 hour. */
 export function buildResetMail(to: string, link: string): Mail {
   const en = ["Someone (we hope you) asked to reset your PremSetu password.", "Open this link within 1 hour to choose a new one. It works once.", "If it wasn't you, ignore this email: your password stays the same."];

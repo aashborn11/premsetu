@@ -169,6 +169,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 374 (complete data export).** A database test now lists every table linked to a person and checks that "Download my data" reads it, or that it is left out on purpose with the reason (team-only records, safety reports). It found three gaps, now in the file: your plan and registration dates, when the last reminder email went, and the 7-day record of interests you sent. `tests/db/round374.test.mjs`.
 
+- **Round 376 (security emails).** After a password change, and after an account is deleted, the owner gets an email in English and Hindi, so a change they did not make is noticed at once; it links to choosing a new password or to the contact page. Checked in the browser run (both reach the outbox) and in `tests/unit/mail.test.ts`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
