@@ -32,10 +32,10 @@ export function inCommon(me: CommonFacts, them: CommonFacts): Common[] {
  * Only parts the viewer actually narrowed down are listed (an empty list means "any").
  */
 export type FitPrefs = { age_min: number; age_max: number; religions: string[]; states: string[]; marital: string[];
-  no_manglik?: boolean; min_height?: number | null; community?: string | null };
+  no_manglik?: boolean; min_height?: number | null; community?: string | null; veg_only?: boolean };
 export type FitFacts = { age: number; religion: string | null; state: string | null; marital_status: string;
-  manglik?: string | null; height_cm?: number | null; community?: string | null };
-export type FitKind = "age" | "religion" | "marital" | "state" | "manglik" | "height" | "community";
+  manglik?: string | null; height_cm?: number | null; community?: string | null; diet?: string | null };
+export type FitKind = "age" | "religion" | "marital" | "state" | "manglik" | "height" | "community" | "veg";
 export type Fit = { kind: FitKind; ok: boolean };
 
 export function prefFit(p: FitPrefs, them: FitFacts): Fit[] {
@@ -46,5 +46,6 @@ export function prefFit(p: FitPrefs, them: FitFacts): Fit[] {
   if (p.no_manglik) out.push({ kind: "manglik", ok: them.manglik !== "yes" });
   if (p.min_height) out.push({ kind: "height", ok: !!them.height_cm && them.height_cm >= p.min_height });
   if (p.community) out.push({ kind: "community", ok: !!them.community && them.community.toLowerCase().includes(p.community.toLowerCase()) });
+  if (p.veg_only) out.push({ kind: "veg", ok: them.diet === "veg" || them.diet === "vegan" });
   return out;
 }

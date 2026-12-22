@@ -2247,3 +2247,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Account page, under Password: one button signs you out everywhere except the phone you are using, for a lost phone or a borrowed one. English and Hindi.
 - Unit 81, database 155, browser checks 64 pass.
+
+- Preferences now have one more tick: Vegetarian only (veg or vegan). It narrows Suggested for you and the live count, sets Browse's diet filter in one tap, and shows on each profile under Your preferences.
+- Migration 20261231000021. Unit 82, database 155, browser checks 65 pass.

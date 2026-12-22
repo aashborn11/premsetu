@@ -15,7 +15,7 @@ const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
 const PRESETS: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
 
 export type PrefsDefaults = { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[];
-  noManglik: boolean; minHeight: number | null; community: string };
+  noManglik: boolean; minHeight: number | null; community: string; vegOnly: boolean };
 
 export function PrefsForm({ d, fit, isMember, lang, strings }: { d: PrefsDefaults; fit: number; isMember: boolean; lang: Lang; strings: Partial<Record<Key, string>> }) {
   const t = trKeys<Key>(strings);
@@ -141,6 +141,10 @@ export function PrefsForm({ d, fit, isMember, lang, strings }: { d: PrefsDefault
         <label className="chip chip-check w-fit">
           <input type="checkbox" name="noManglik" value="1" defaultChecked={d.noManglik} />
           {t("pr.noManglik")}
+        </label>
+        <label className="chip chip-check w-fit">
+          <input type="checkbox" name="vegOnly" value="1" defaultChecked={d.vegOnly} />
+          {t("pr.vegOnly")}
         </label>
         <div className="field max-w-xs">
           <label htmlFor="minHeight">{t("browse.minHeight")}</label>

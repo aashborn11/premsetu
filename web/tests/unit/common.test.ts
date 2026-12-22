@@ -45,3 +45,12 @@ test("a community preference matches part of the community, any case", () => {
   assert.deepEqual(prefFit(p, { ...base, community: null }).find((f) => f.kind === "community"), { kind: "community", ok: false });
   assert.equal(prefFit({ ...p, community: null }, base).some((f) => f.kind === "community"), false);
 });
+
+test("vegetarian-only preference: veg and vegan fit, others and unknown do not", () => {
+  const base = { age_min: 20, age_max: 40, religions: [], states: [], marital: [], veg_only: true };
+  const fit = (diet: string | null) => prefFit(base, { age: 30, religion: null, state: null, marital_status: "never_married", diet }).find((f) => f.kind === "veg")!.ok;
+  assert.equal(fit("veg"), true);
+  assert.equal(fit("vegan"), true);
+  assert.equal(fit("eggetarian"), false);
+  assert.equal(fit(null), false);
+});

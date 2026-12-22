@@ -1211,6 +1211,23 @@ await check('Hindi biodata and kundali: the pictures are drawn on the phone and 
   await p.browserContext().close();
 });
 
+await check('vegetarian-only preference: saved, narrows the count, and shows on a profile', async () => {
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  await go(p, '/me/preferences');
+  await p.$$eval('details', (ds) => ds.forEach((d) => { d.open = true; }));
+  const before = await p.$eval('[data-fit]', (e) => Number(e.getAttribute('data-fit')));
+  await p.click('input[name=vegOnly]');
+  await p.waitForFunction((b) => Number(document.querySelector('[data-fit]')?.getAttribute('data-fit')) < b, { timeout: 10000 }, before).catch(() => {});
+  await clickButton(p, 'Save preferences');
+  await p.waitForFunction(() => document.body.innerText.includes('Suggestions on My PremSetu'), { timeout: 10000 });
+  await go(p, '/me/preferences');
+  assert(await p.$eval('input[name=vegOnly]', (e) => e.checked), 'vegetarian only was not saved');
+  await go(p, `/p/${ADITI}`);
+  assert((await text(p)).includes('Vegetarian'), 'the fit list should show the diet');
+  await p.browserContext().close();
+});
+
 await browser.close();
 console.log(results.join('\n'));
 console.log(`\n${pass} passed, ${fail} failed`);

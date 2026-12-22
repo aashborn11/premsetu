@@ -143,6 +143,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       manglik: viewer?.isMember && prefs.no_manglik ? "no" : "",
       minHeight: viewer?.isMember && prefs.min_height ? String(prefs.min_height) : "",
       community: viewer?.isMember && prefs.community ? prefs.community : "",
+      // Browse filters one diet: "veg" is the closest to the saved "veg or vegan".
+      diet: viewer?.isMember && prefs.veg_only ? "veg" : "",
     };
     const q = new URLSearchParams();
     for (const [k, val] of Object.entries({ ...raw, ...set })) if (val && k !== "page") q.set(k, val);

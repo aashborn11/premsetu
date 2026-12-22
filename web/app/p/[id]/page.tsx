@@ -254,6 +254,7 @@ export default async function ProfilePage({ params, searchParams }: {
     : k === "manglik" ? optLabel(t, p.manglik ?? "dont_know") ?? ""
     : k === "height" ? heightText(t, p.height_cm, false) ?? t("pf.noHeight")
     : k === "community" ? p.community || t("pf.noCommunity")
+    : k === "veg" ? optLabel(t, p.diet) ?? t("pf.noDiet")
     : p.state ? stateLabel(pageLang, p.state) : "";
   const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;
   const sharedText = (c: (typeof shared)[number]) =>
