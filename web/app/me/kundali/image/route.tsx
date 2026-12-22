@@ -13,6 +13,7 @@ import { BODIES, signOf } from "@/lib/astro/ephem";
 import { bodyName, bodyShort, nakshatraName, signName } from "@/lib/astro/names";
 import { brandArt } from "@/app/brand-mark";
 import { BUSINESS } from "@/lib/business";
+import { housePlaces } from "@/lib/astro/houses";
 
 export const dynamic = "force-dynamic";
 
@@ -98,18 +99,18 @@ export async function GET() {
           <div style={lineAt(C / 4, (3 * C) / 4, side, 45)} />
           <div style={lineAt((3 * C) / 4, (3 * C) / 4, side, -45)} />
           <div style={{ position: "absolute", left: 0, top: 0, width: C, height: C, border: `4px solid ${gold}`, display: "flex" }} />
-          {SPOT.map(([x, y], h) => {
+          {SPOT.flatMap(([x, y], h) => {
+            // Same places as the page's chart (lib/astro/houses.ts gives text baselines in a 300 box).
             const items = inHouse[h]!;
-            return (
-              <div key={h} style={{ position: "absolute", left: x * s - 80, top: y * s - 38, width: 160, display: "flex", flexDirection: "column", alignItems: "center" }}>
-                <div style={{ display: "flex", fontSize: 22, color: muted }}>{String(((first + h) % 12) + 1)}</div>
-                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", width: 120, columnGap: 10 }}>
-                  {items.map((it) => (
-                    <div key={it} style={{ display: "flex", fontSize: 28, fontWeight: 700, color: it === "Asc" ? rose : ink }}>{it}</div>
-                  ))}
-                </div>
-              </div>
-            );
+            const place = housePlaces(h, items.length, x, y);
+            const at = ([px, py]: [number, number], size: number) => ({ position: "absolute" as const, left: px * s - 60, top: py * s - size * 0.95, width: 120,
+              display: "flex", justifyContent: "center", fontSize: size });
+            return [
+              <div key={`${h}n`} style={{ ...at(place.label, 22), color: muted }}>{String(((first + h) % 12) + 1)}</div>,
+              ...items.map((it, i) => (
+                <div key={`${h}${it}`} style={{ ...at(place.items[i]!, 28), fontWeight: 700, color: it === "Asc" ? rose : ink }}>{it}</div>
+              )),
+            ];
           })}
         </div>
 

@@ -2240,3 +2240,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - In the narrow side houses of the kundali chart, planets now stand one under another instead of crossing the lines; the same layout is used on the page and in the Hindi picture.
 - Unit 80, browser checks 63 pass.
+
+- The English kundali picture now places planets exactly as the page and the Hindi picture do, so nothing crosses the chart lines.
