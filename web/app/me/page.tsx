@@ -17,7 +17,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { MeTabs } from "@/components/me-tabs";
-import { Bell, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog } from "lucide-react";
+import { Bell, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog, UsersRound } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { pick, listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
@@ -139,6 +139,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     ...(promptCount === 0 ? [{ href: "/me/edit#prompts-h", icon: MessageSquareQuote, text: t("tip.prompt") }]
       : promptCount < 3 ? [{ href: "/me/edit#prompts-h", icon: MessageSquareQuote, text: t("tip.morePrompts") }] : []),
     ...(p.photo_path && extraPaths.length === 0 ? [{ href: "/me/edit#more-h", icon: Camera, text: t("tip.photos") }] : []),
+    ...(!p.father_work && !p.mother_work && p.brothers == null && p.sisters == null ? [{ href: "/me/edit#fatherWork", icon: UsersRound, text: t("tip.family") }] : []),
   ];
 
   // Going live: the one-time registration fee first, then "send for review".

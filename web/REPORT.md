@@ -2213,3 +2213,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - History scanned for leaked keys: none. A new test stops keys or .env files being committed.
 - .env.example now lists the four plan prices, the Baba key and model, and CRON_SECRET; the old single price setting, unused, is gone.
 - Unit 80 pass.
+
+- My PremSetu now suggests adding family details (parents' work, brothers and sisters) when none are filled in; one tap opens the right field in the editor. English and Hindi.
