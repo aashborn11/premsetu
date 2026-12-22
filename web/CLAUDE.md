@@ -29,6 +29,8 @@ On Linux, run unit tests as `node --import ./tests/unit/register.mjs --test 'tes
 npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next build
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
+- No Chrome on the build machine: push to the branch `wip` and GitHub Actions runs the journey and photographs every page and email in
+  5 looks (`tests/e2e/gallery.mjs`, with axe, sideways scroll and "sticks out of its card" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
 - `tests/db/`: 60 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
 - `tests/e2e/run.mjs`: 48 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
@@ -110,6 +112,16 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Imagery: the demo's sample people have illustrated portraits (`scripts/art/portraits.mjs` → `supabase/demo-photos/`,
   set by `demo-seed.sql`, served by `readPhoto` in demo mode only, through the normal photo rules). Never a real person's
   photo as a sample member. Every image's source goes in `CREDITS.md`. Avoid gradient blobs, sparkle badges and emoji.
+- Pictures drawn in code: `scripts/art/` (`kit`, `bust`, `scene`, `vignettes`, `portraits`) → `node scripts/art/build.mjs [name prefix]`
+  writes `public/art/scenes/*.webp` (site) and `public/art/mail/*.png` (emails); `node scripts/art/share.mjs` writes the fixed link
+  previews (`app/**/opengraph-image.jpg`, under 100 KB: WhatsApp skips heavy ones). Use them through `<Mark name>` (round picture),
+  `<PageHero>` (public pages), `<MeHead>` (My PremSetu pages), `<EmptyState art>` and `<ClosingPanel>`; `.night-panel` is the dark kundali look.
+- Biodata and kundali pictures are drawn on the person's phone on one shared sheet (`app/me/paper.ts`), never on the server: the
+  phone joins Hindi letters correctly and nothing leaves it until shared. The owner's own photo comes as bytes (`/api/photo/[id]?own=1`).
+- Emails: `lib/mail-text.ts`, all through `letter()` (one heading, one button, Hindi underneath, tables and inline styles). No reasons,
+  phone numbers or full names in any email. The daily job is `sendDaily()` in `lib/notify.ts`.
+- Free-text words with known translations: `lib/words.ts` (cities, work) and `lib/tongues.ts` (languages): `clean…()` on save, `…Text(lang, x)` to show.
+- What we promise about checks follows `BUSINESS.idChecks` (`lib/business.ts`): change the switch, never the copy on one page.
 - The story (problem → Setu Verified → five steps → meet in person → privacy → membership): blocks in `components/story.tsx`,
   shared by `/`, `/how-it-works` and `/verified`; copy keys `st.*`. Marketing copy carries no names, no contact details,
   no member data and no prices or figures (the price lives on `/membership`, which needs it). The home page shows no profile cards.

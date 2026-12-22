@@ -26,3 +26,7 @@ rather than read.
    (they live on their own pages).
 6. **Photos:** free-licence photo sites (Pexels, Pixabay, Wikimedia Commons) are blocked from the build machine,
    so scenes are drawn as illustrations. Sample members stay illustrated, never real faces.
+7. **Pictures (Dec 22):** one drawn world across the site: a garlanded bridge over a river, two families, dawn in the
+   light theme and moonlit evening in the dark one. Big scene on Home and beside the log in form; a small round picture
+   (`<Mark>`) for each page, empty screen and email. Drawn in code by `scripts/art/`, fictional people of every community.
+   Never one community's symbol where all are meant (bangles, lamps and marigolds yes; a kalash or cross no).
