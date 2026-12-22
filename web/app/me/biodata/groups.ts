@@ -1,6 +1,6 @@
 import { tongueText } from "@/lib/tongues";
 import { heightText, incomeText, optLabel, relLabel, siblingsText, type T } from "@/lib/i18n-dict";
-import { placeText } from "@/lib/fields";
+import { placeText, workText } from "@/lib/words";
 import type { Profile } from "@/lib/data";
 
 /** The biodata's fact groups, shared by the page and the image so both say the same thing. Empty rows are dropped. */
@@ -18,14 +18,14 @@ export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" |
     ] },
     { title: t("p.secWork"), rows: [
       [t("p.education"), p.education],
-      [t("p.work"), p.profession],
+      [t("p.work"), workText(lang, p.profession)],
       [t("p.income"), incomeText(t, p.annual_income_lakh)],
     ] },
     { title: t("p.secFamily"), rows: [
       [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
       [t("p.family"), optLabel(t, p.family_type)],
-      [t("p.father"), p.father_work],
-      [t("p.mother"), p.mother_work],
+      [t("p.father"), workText(lang, p.father_work)],
+      [t("p.mother"), workText(lang, p.mother_work)],
       [t("p.siblings"), siblingsText(t, p.brothers, p.sisters)],
       [t("p.diet"), optLabel(t, p.diet)],
       [t("p.manglik"), optLabel(t, p.manglik)],

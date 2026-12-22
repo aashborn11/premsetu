@@ -1,3 +1,4 @@
+import { cityText, placeName, workText } from "@/lib/words";
 import { gunaScores, myBirth } from "@/lib/astro/store";
 import { RECENT_KEYS } from "@/lib/i18n-keys";
 import { refText } from "@/lib/ref";
@@ -41,14 +42,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 async function Person({ r, children, when }: { r: InterestRow; children?: React.ReactNode; when?: boolean }) {
-  const t = await getT();
+  const [t, lang] = [await getT(), await getLang()];
   return (
     <li className="flex flex-wrap items-center gap-3 py-3.5">
       <Avatar id={r.other_id} name={r.name} showPhoto={r.photo_shown} size={52} alt={t("sc.photoOf", { name: r.name })} />
       {/* At least ~10rem for the name: on narrow phones the status and buttons wrap below instead of squeezing it. */}
       <div className="grid min-w-0 flex-1 basis-40">
         <Link href={`/p/${r.other_id}`} className="font-bold text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
-        {(r.city || when) && <span className="text-sm text-muted">{[r.city, when ? ago(t, r.created_at) : null].filter(Boolean).join(" · ")}</span>}
+        {(r.city || when) && <span className="text-sm text-muted">{[cityText(lang, r.city), when ? ago(t, r.created_at) : null].filter(Boolean).join(" · ")}</span>}
         {r.note && <blockquote className="quote mt-1">{r.note}</blockquote>}
       </div>
       {children}
@@ -58,7 +59,7 @@ async function Person({ r, children, when }: { r: InterestRow; children?: React.
 
 /** Someone who sent you interest: photo-first, their note as a speech bubble, two big answers (like Hinge's Likes). */
 async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
-  const t = await getT();
+  const [t, lang] = [await getT(), await getLang()];
   // Only public-card facts on both sides, so nothing here is new to the viewer.
   const shared = inCommon(mine, { city: r.city, state: r.state, religion: r.religion, mother_tongue: null, diet: null, family_type: null });
   return (
@@ -69,9 +70,9 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
         </Link>
         <div className="grid min-w-0">
           <Link href={`/p/${r.other_id}`} className="font-bold text-lg text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
-          <span className="text-sm text-muted">{[r.city, ago(t, r.created_at)].filter(Boolean).join(" · ")}</span>
+          <span className="text-sm text-muted">{[cityText(lang, r.city), ago(t, r.created_at)].filter(Boolean).join(" · ")}</span>
           {(r.religion || r.profession) && (
-            <span className="text-sm text-muted">{[r.religion ? relLabel(t, r.religion) ?? r.religion : null, r.profession].filter(Boolean).join(" · ")}</span>
+            <span className="text-sm text-muted">{[r.religion ? relLabel(t, r.religion) ?? r.religion : null, workText(lang, r.profession)].filter(Boolean).join(" · ")}</span>
           )}
         </div>
       </div>
@@ -79,7 +80,7 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
         <ul className="flex flex-wrap gap-1.5" aria-label={t("cm.title")}>
           {shared.map((c) => (
             <li key={c.kind} className="inline-flex items-center gap-1.5 rounded-full bg-rose-soft text-rose-ink px-2.5 py-1 text-xs font-semibold">
-              {c.kind === "place" ? t("cm.place", { x: c.value }) : relLabel(t, c.value) ?? c.value}
+              {c.kind === "place" ? t("cm.place", { x: placeName(lang, c.value) }) : relLabel(t, c.value) ?? c.value}
             </li>
           ))}
         </ul>
@@ -329,7 +330,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                       <li key={c.id} className="flex items-center gap-3">
                         <Link href={`/p/${c.id}`} className="flex items-center gap-3 min-w-0 flex-1 no-underline text-ink">
                           <Avatar id={c.id} name={c.name} showPhoto={!!c.photo_shown} size={40} alt="" />
-                          <span className="min-w-0 truncate"><span className="font-semibold">{c.name}, {c.age}</span>{c.city && <span className="text-muted"> · {c.city}</span>}</span>
+                          <span className="min-w-0 truncate"><span className="font-semibold">{c.name}, {c.age}</span>{c.city && <span className="text-muted"> · {cityText(lang as Lang, c.city)}</span>}</span>
                         </Link>
                         <form action={sendInterestAction}>
                           <input type="hidden" name="to" value={c.id} />

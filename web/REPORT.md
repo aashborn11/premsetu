@@ -2351,3 +2351,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 393: emails that look like PremSetu
 - All emails share one design: the garland, a small picture, a clear first line, one button, Hindi underneath. They still read well with pictures switched off. `lib/mail-text.ts`, pictures in `public/art/mail` (PNG, because some mail apps do not show WebP).
 - The picture run now photographs every email.
+
+## Round 394: Hindi that reads as Hindi
+- On Hindi pages, cities, kinds of work and mother tongues now show in Hindi ("पुणे, महाराष्ट्र", "सॉफ़्टवेयर इंजीनियर"), on cards, profiles, biodata, activity and the shortlist. Anything not on our lists stays as the person wrote it. `lib/words.ts`, `lib/tongues.ts`.
+- The edit form suggests cities, work and languages while typing, and stores one spelling ("मेरठ", "bangalore"), so "both in ..." and filters match more people.
+- **Bug found:** Activity's "Today" followed the server's clock (UTC), so before 5:30 in the morning it showed yesterday's news as today's. It now follows the day in India.

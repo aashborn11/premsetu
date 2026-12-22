@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hasContactDetails, phone, profileSchema, registerSchema } from "../../lib/validation.ts";
-import { ageOn, heightLabel, placeText, rupees } from "../../lib/fields.ts";
+import { ageOn, heightLabel, rupees } from "../../lib/fields.ts";
+import { placeText } from "../../lib/words.ts";
 import { mockSignature } from "../../lib/payments/mock.ts";
 import { ORDER_ID } from "../../lib/payments/types.ts";
 

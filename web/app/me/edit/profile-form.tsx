@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
-import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, stateOptions } from "@/lib/fields";
+import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, stateLabel, stateOptions } from "@/lib/fields";
 import type { Key, Lang } from "@/lib/i18n-dict";
 import { trKeys } from "@/lib/i18n-client";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
@@ -16,7 +16,7 @@ const COUNTS = ["0", "1", "2", "3", "4", "5"].map((n) => ({ value: n, label: n }
 
 export type ProfileDefaults = Record<string, string>;
 
-export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: Lang; strings: Partial<Record<Key, string>> }) {
+export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; lang: Lang; /** Suggestions while typing. */ lists: { city: string[]; work: string[] }; strings: Partial<Record<Key, string>> }) {
   const t = trKeys<Key>(strings);
   const opts = (list: readonly { value: string }[], prefix: string) => list.map((o) => ({ value: o.value, label: t(`${prefix}${o.value}` as Key) }));
   const religions = RELIGIONS.map((r) => ({ value: r, label: t(`rel.${r}` as Key) }));
@@ -136,15 +136,15 @@ export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: La
         {chips("sisters", t("ed.sisters"), COUNTS)}
       </Section>
 
-      <Section title={t("ed.where")} empty={t("ed.notSet")} cols summary={sum(v.city ?? "", v.state ?? "")} open={openIf(["city", "state"])}>
-        {text("city", t("ed.city"), { ph: "Meerut" })}
+      <Section title={t("ed.where")} empty={t("ed.notSet")} cols summary={sum(v.city ?? "", v.state ? stateLabel(lang, v.state) : "")} open={openIf(["city", "state"])}>
+        {text("city", t("ed.city"), { ph: "Meerut", list: lists.city })}
         {select("state", t("browse.state"), stateOptions(lang), t("ed.chooseState"))}
       </Section>
 
       <Section title={t("ed.eduWork")} empty={t("ed.notSet")} cols summary={sum(v.education ?? "", v.profession ?? "")}
         open={openIf(["education", "profession", "annualIncomeLakh"])}>
         {text("education", t("ed.edu"), { ph: t("ed.eduPh") })}
-        {text("profession", t("p.work"), { ph: t("ed.workPh") })}
+        {text("profession", t("p.work"), { ph: t("ed.workPh"), list: lists.work })}
         {text("annualIncomeLakh", t("ed.income"), { mode: "numeric", ph: "8", hint: t("ed.incomeHint") })}
       </Section>
 

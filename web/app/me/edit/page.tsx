@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EDIT_KEYS, EDIT_PREFIXES } from "@/lib/i18n-keys";
+import { CITY_NAMES, WORK_NAMES } from "@/lib/words";
 import Link from "next/link";
 import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
@@ -127,7 +128,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
       )}
 
       <section id="details" className="card p-5 md:p-7 scroll-mt-12" aria-label={t("ed.details")}>
-        <ProfileForm d={defaults} lang={lang} strings={editS} />
+        <ProfileForm d={defaults} lang={lang} lists={{ city: CITY_NAMES, work: WORK_NAMES }} strings={editS} />
       </section>
 
       <section className="card p-5 md:p-7 grid gap-4" aria-labelledby="prompts-h">

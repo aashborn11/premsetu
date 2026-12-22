@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { ShareName, shareKit, SHARE_SIZE } from "@/app/share-art";
 import { viewProfile } from "@/lib/data";
-import { placeText } from "@/lib/fields";
+import { placeText } from "@/lib/words";
 import { initialsOf, tone } from "@/components/portrait";
 
 export const alt = "A profile on PremSetu";

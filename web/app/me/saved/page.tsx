@@ -11,7 +11,7 @@ import { ProfileCard } from "@/components/profile-card";
 import { getLang, getT } from "@/lib/i18n";
 import { NoteFilter, NoteTags } from "@/components/private-note";
 import { pick, heightText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
-import { placeText } from "@/lib/fields";
+import { cityText, placeText, workText } from "@/lib/words";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
 import { Heart, Check, Columns3, Lock, Send, X } from "lucide-react";
@@ -40,7 +40,7 @@ function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profil
     row(t("p.age"), (x) => `${x.age}`),
     row(t("p.lives"), (x) => placeText(x.city, x.state, lang) || null, (x) => same(me?.state, x.state)),
     row(t("p.religion"), (x) => relLabel(t, x.religion), (x) => same(me?.religion, x.religion)),
-    row(t("p.work"), (x) => x.profession),
+    row(t("p.work"), (x) => workText(lang, x.profession)),
   ];
   if (!full) return rows;
   return rows.concat([
@@ -104,7 +104,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
             intro={t("sl.familyIntro")} outro={cards.length > 1 ? t("sl.familyOutro") : ""}
             copied={t("sl.familyCopied")} wa={t("share.wa")}
             items={cards.slice(0, 10).map((c) => ({
-              text: [`${c.name.trim().split(/\s+/)[0] || c.name}, ${c.age}`, c.city].filter(Boolean).join(" · "),
+              text: [`${c.name.trim().split(/\s+/)[0] || c.name}, ${c.age}`, cityText(lang, c.city)].filter(Boolean).join(" · "),
               path: `/p/${c.id}`,
             }))} />
         )}

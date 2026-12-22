@@ -1,3 +1,4 @@
+import { cleanCity } from "./words";
 import { cleanTongue } from "./tongues";
 import { z } from "zod";
 import { hasContactDetails } from "./contact-check";
@@ -85,7 +86,7 @@ export const profileSchema = z.object({
   religion: z.union([z.enum(RELIGIONS), z.literal("")]).transform((v) => v || null),
   community: shortText(60),
   motherTongue: shortText(40).transform((v) => (v ? cleanTongue(v) : v)),
-  city: shortText(60),
+  city: shortText(60).transform((v) => (v ? cleanCity(v) : v)),
   state: z.union([z.enum(STATES), z.literal("")]).transform((v) => v || null),
   education: shortText(80),
   profession: shortText(80),

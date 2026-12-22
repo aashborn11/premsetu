@@ -6,7 +6,7 @@ import { SubmitButton } from "./submit-button";
 import type { Card } from "@/lib/data";
 import { getLang, getT } from "@/lib/i18n";
 import { heightText, relLabel, type Key } from "@/lib/i18n-dict";
-import { placeText } from "@/lib/fields";
+import { placeText, workText } from "@/lib/words";
 import { Portrait } from "./portrait";
 import { HeartButton } from "./heart-button";
 
@@ -31,10 +31,11 @@ export async function SuggestionCard({ card, isMember, extra = false, priority =
   morph?: boolean;
 }) {
   const t = await getT();
-  const place = placeText(card.city, card.state, await getLang());
+  const lang = await getLang();
+  const place = placeText(card.city, card.state, lang);
   const facts = [
     relLabel(t, card.religion),
-    card.profession,
+    workText(lang, card.profession),
     isMember && extra ? card.education : null, // (cut to one line on phones below)
     isMember ? heightText(t, card.height_cm, false) : null,
   ]

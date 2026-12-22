@@ -1,3 +1,4 @@
+import { cityText } from "@/lib/words";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MeHead } from "@/components/me-head";
@@ -5,7 +6,7 @@ import { Bell, HeartHandshake, Inbox, Send, Heart, CircleSlash, ChevronRight, Ey
 import { myActivity, myViewCount, myViewers, type ActivityRow } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
 import type { T } from "@/lib/i18n-dict";
 import { ago, daysSince } from "@/lib/ago";
 import { Avatar } from "@/components/avatar";
@@ -43,11 +44,13 @@ const LOOK: Record<Kind, { icon: typeof Bell; tone: string }> = {
 function bucket(iso: string): "today" | "week" | "earlier" {
   const d = new Date(iso);
   const now = new Date();
-  if (d.toDateString() === now.toDateString()) return "today";
+  // The day in India: the server's own clock runs on UTC, where "today" starts at 5:30 in the morning here.
+  const day = (x: Date) => x.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  if (day(d) === day(now)) return "today";
   return now.getTime() - d.getTime() < 7 * 864e5 ? "week" : "earlier";
 }
 
-function Item({ r, t, guna }: { r: ActivityRow; t: T; guna?: number }) {
+function Item({ r, t, lang, guna }: { r: ActivityRow; t: T; lang: "en" | "hi"; guna?: number }) {
   const { kind, at } = kindOf(r);
   const { icon: Icon, tone } = LOOK[kind];
   const quiet = kind === "theyNo" || kind === "youNo";
@@ -63,7 +66,7 @@ function Item({ r, t, guna }: { r: ActivityRow; t: T; guna?: number }) {
         <Link href={`/p/${r.other_id}`} className="font-semibold text-ink no-underline hover:underline leading-snug">
           {t(`ev.${kind}`, { name: r.name })}
         </Link>
-        <span className="text-sm text-muted">{[`${r.age}`, r.city, ago(t, at), kind === "sent" ? t("ev.waiting") : null].filter(Boolean).join(" · ")}</span>
+        <span className="text-sm text-muted">{[`${r.age}`, cityText(lang, r.city), ago(t, at), kind === "sent" ? t("ev.waiting") : null].filter(Boolean).join(" · ")}</span>
         {kind === "got" && guna !== undefined && (
           <span className="mt-1 w-fit rounded-full bg-marigold-soft px-2.5 py-0.5 text-xs font-bold text-saffron-ink">
             {t("sc.guna", { n: guna % 1 ? guna.toFixed(1) : guna })}
@@ -98,7 +101,7 @@ function Item({ r, t, guna }: { r: ActivityRow; t: T; guna?: number }) {
 
 export default async function ActivityPage() {
   const v = await requireViewer();
-  const t = await getT();
+  const [t, lang] = [await getT(), await getLang()];
   const [rows, viewers, viewCount] = v.hasProfile
     ? await Promise.all([myActivity(v.id), v.isMember ? myViewers(v.id) : Promise.resolve([]), v.isMember ? Promise.resolve(0) : myViewCount(v.id)])
     : [[], [], 0];
@@ -161,7 +164,7 @@ export default async function ActivityPage() {
           <section key={g.b} aria-labelledby={`ev-${g.b}`} className="card px-5 py-2">
             <h2 id={`ev-${g.b}`} className="pt-3 text-xs font-bold uppercase tracking-[0.14em] text-muted font-sans">{t(`ev.${g.b}`)}</h2>
             <ul className="divide-y divide-line">
-              {g.rows.map((r) => <Item key={r.id} r={r} t={t} guna={gunas.get(r.other_id)} />)}
+              {g.rows.map((r) => <Item key={r.id} r={r} t={t} lang={lang} guna={gunas.get(r.other_id)} />)}
             </ul>
           </section>
         ))}

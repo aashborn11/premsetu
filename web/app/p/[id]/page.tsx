@@ -16,7 +16,8 @@ import { ago } from "@/lib/ago";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
-import { phoneLabel, placeText, rupees, stateLabel } from "@/lib/fields";
+import { phoneLabel, rupees, stateLabel } from "@/lib/fields";
+import { cityText, placeName, placeText, workText } from "@/lib/words";
 import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
@@ -103,14 +104,14 @@ function MoreLike({ like, name, t }: { like: { href: string; n: number } | null;
   );
 }
 
-function NextCard({ next, t }: { next: Card; t: T }) {
+async function NextCard({ next, t }: { next: Card; t: T }) {
   return (
     <>
       <Link href={`/p/${next.id}`} aria-keyshortcuts="ArrowRight" className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
         <span className="portrait pt-ink grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium" style={toneVars(next.id)} aria-hidden="true">{initialsOf(next.name)}</span>
         <span className="grid min-w-0 flex-1">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}<span className="hidden pointer-coarse:inline normal-case tracking-normal font-medium"> · {t("p.swipe")}</span><span className="hidden pointer-fine:inline normal-case tracking-normal font-medium"> · {t("p.key")}</span></span>
-          <span className="truncate font-semibold">{next.name.split(" ")[0]}, {next.age}{next.city ? ` · ${next.city}` : ""}</span>
+          <span className="truncate font-semibold">{next.name.split(" ")[0]}, {next.age}{next.city ? ` · ${cityText(await getLang(), next.city)}` : ""}</span>
         </span>
         <ArrowRight size={20} className="shrink-0 text-rose-ink transition-transform group-hover/next:translate-x-0.5" aria-hidden="true" />
       </Link>
@@ -139,7 +140,7 @@ export default async function ProfilePage({ params, searchParams }: {
     const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id) : null;
     return (
       <div className="container-page py-8 md:py-12 grid gap-6 md:grid-cols-[20rem_1fr] lg:grid-cols-[24rem_1fr] items-start max-w-5xl">
-        {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: c.city ?? "" }} />}
+        {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: cityText(await getLang(), c.city) ?? "" }} />}
         <div className="card p-2 grid gap-2">
           <ViewTransition name={`ph-${c.id}`} share="morph" default="none">
           <Portrait id={c.id} name={c.name} className="relative aspect-[4/3] md:aspect-[4/5] rounded-[14px] md:rounded-t-[999px]" textSize="text-7xl">
@@ -153,7 +154,7 @@ export default async function ProfilePage({ params, searchParams }: {
             <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{placeText(c.city, c.state, await getLang())}</p>
             {c.ref && <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(c.ref)}</span></p>}
             <p className="flex flex-wrap gap-2">
-              {[relLabel(t, c.religion), c.profession].filter(Boolean).map((x) => <span key={x} className="badge badge-muted text-sm py-1 px-3">{x}</span>)}
+              {[relLabel(t, c.religion), workText(await getLang(), c.profession)].filter(Boolean).map((x) => <span key={x} className="badge badge-muted text-sm py-1 px-3">{x}</span>)}
             </p>
           </div>
           {viewer?.seeking && viewer.seeking === c.gender && (
@@ -219,21 +220,21 @@ export default async function ProfilePage({ params, searchParams }: {
     ] },
     { title: t("p.secWork"), rows: [
       [t("p.education"), p.education],
-      [t("p.work"), p.profession],
+      [t("p.work"), workText(await getLang(), p.profession)],
       [t("p.income"), incomeText(t, p.annual_income_lakh)],
     ] },
     { title: t("p.secFamily"), rows: [
       [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
       [t("p.family"), optLabel(t, p.family_type)],
-      [t("p.father"), p.father_work],
-      [t("p.mother"), p.mother_work],
+      [t("p.father"), workText(await getLang(), p.father_work)],
+      [t("p.mother"), workText(await getLang(), p.mother_work)],
       [t("p.siblings"), siblingsText(t, p.brothers, p.sisters)],
       [t("p.diet"), optLabel(t, p.diet)],
       [t("p.manglik"), optLabel(t, p.manglik)],
     ] },
   ];
   const chips: [typeof Briefcase, string | null][] = [
-    [Briefcase, p.profession],
+    [Briefcase, workText(await getLang(), p.profession)],
     [GraduationCap, p.education],
     [Ruler, heightText(t, p.height_cm, false)],
     [Languages, tongueText(await getLang(), p.mother_tongue)],
@@ -264,7 +265,7 @@ export default async function ProfilePage({ params, searchParams }: {
     : p.state ? stateLabel(pageLang, p.state) : "";
   const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;
   const sharedText = (c: (typeof shared)[number]) =>
-    c.kind === "place" ? t("cm.place", { x: c.value })
+    c.kind === "place" ? t("cm.place", { x: placeName(pageLang, c.value) })
     : c.kind === "tongue" ? t("cm.tongue", { x: tongueText(pageLang, c.value) ?? c.value })
     : c.kind === "religion" ? relLabel(t, c.value) ?? c.value
     : optLabel(t, c.value) ?? c.value;
@@ -272,7 +273,7 @@ export default async function ProfilePage({ params, searchParams }: {
   return (
     <div className="container-page py-8 md:py-10 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_21rem] items-start">
       <article id="profile-main" className="grid gap-6">
-        {viewer && !own && <RecordView viewer={viewer.id} seen={{ id: p.id, name: p.full_name, age: p.age, city: p.city ?? "" }} />}
+        {viewer && !own && <RecordView viewer={viewer.id} seen={{ id: p.id, name: p.full_name, age: p.age, city: cityText(await getLang(), p.city) ?? "" }} />}
         {matched === "1" && interest === "matched" && (
           <section className="relative overflow-hidden rounded-[24px] night-panel text-white shadow-glow" aria-labelledby="matched-h" role="status">
             {/* The bridge at evening: across the top on phones, fading into the panel on the right on a computer. */}
