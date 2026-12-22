@@ -39,6 +39,7 @@ import { ProfileSafety } from "./profile-safety";
 import { RecordView } from "@/components/recently-viewed";
 import { OpenOnWide } from "@/components/open-on-wide";
 import { GunaCard } from "@/components/guna-card";
+import { matchWith } from "@/lib/astro/store";
 import { RishtaSteps } from "@/components/rishta-steps";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -241,6 +242,9 @@ export default async function ProfilePage({ params, searchParams }: {
   const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
   const shared = mine ? inCommon(mine, p) : [];
   const left = viewer?.isMember && view.interest === "none" ? await interestsLeft(viewer.id) : 99;
+  // A good Guna Milan is a natural first line for families: offered as an opener when it is 24 or more (a "good match" on the card).
+  const guna = viewer?.isMember && !own && view.interest === "none" ? await matchWith(viewer.id, p.id) : null;
+  const gunaTotal = guna && typeof guna === "object" && guna.total >= 24 ? guna.total : null;
   // How this person sits against the viewer's own "who I'm looking for" settings, if they set any.
   const prefs = mine ? await getPrefs(viewer!.id) : null;
   const fit = prefs ? prefFit(prefs, p) : [];
@@ -576,6 +580,7 @@ export default async function ProfilePage({ params, searchParams }: {
                       t("ns.hello", { name: first! }),
                       ...(p.prompts ?? []).slice(0, 1).map((x) => t("ns.prompt", { q: t(`pq.${x.q}` as Key).replace(/…$/, "") })),
                       ...shared.slice(0, 1).map((c) => t("ns.common", { x: sharedText(c) })),
+                      ...(gunaTotal ? [t("ns.guna", { n: gunaTotal % 1 ? gunaTotal.toFixed(1) : gunaTotal })] : []),
                       t("ns.talk"),
                     ]} />
                   <SubmitButton className="btn btn-primary w-full" pending={t("common.sending")}>{t("p.sendInterest")}</SubmitButton>

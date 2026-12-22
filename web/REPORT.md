@@ -2253,3 +2253,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Download my data now also has your plan and registration dates, the last reminder email, and the interests you sent in the last 7 days.
 - New database test keeps the export complete as tables are added. Browser checks 65 pass.
+
+- When your Guna Milan with someone is a good match (24 or more), the note with your interest offers one more tap-to-use opener: Our kundalis match well: 29.5 of 36 gunas. English and Hindi.
+- Browser checks 65 pass.
