@@ -2376,8 +2376,8 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 The owner ended the long run and will continue it himself, from Claude on his PC. Do rounds only when he asks.
 
 - **Last round:** 398. Nothing is half-done. Everything is on `rebuild/next-supabase`.
-- **Tests at stop:** build, types and unit (104) pass on the last code. Database (169) passed on Round 397's code. The browser journey (68) and the picture run of 295 page views passed on Round 398 (`9a38d81`); the two small commits after it had no browser run.
-- **Live:** premsetu.ulki.in was last deployed at Round 390 (`d89a67c`). Rounds 391 to 398 are pushed but not live: Vercel refused with "Deployment rate limited, retry in 24 hours" at 4:15 PM IST on Dec 22. The limit is shared with BeyondWay. After it resets, any new push to `rebuild/next-supabase` deploys, or in Vercel: Deployments, Create Deployment, that branch.
+- **Tests at stop:** build, types, unit (104), the browser journey (68) and the picture run of 295 page views all pass on the final code (`393571a`). Database (169) last ran in full on Round 397; Round 398 and after changed no database step.
+- **Live:** Vercel finished deploying `393571a` (Rounds 391 to 398 included) at 8:25 PM IST on Dec 22. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to `rebuild/next-supabase` deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** the live site could not be opened from the cloud. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 
 **Working on the PC**
@@ -2386,7 +2386,7 @@ The owner ended the long run and will continue it himself, from Claude on his PC
 - Push to `wip` to get the browser journey and the page pictures from GitHub Actions; Vercel ignores that branch. When green, push to `rebuild/next-supabase`, once per batch, because of the daily limit. Do not merge to `main`.
 
 **Next focus, in order**
-1. Once Rounds 391 to 398 are live, go through the site on a real phone in Hindi and English: sign up, edit a profile, browse, kundali, Guna Milan report, biodata, report someone.
+1. Go through the live site on a real phone in Hindi and English: sign up, edit a profile, browse, kundali, Guna Milan report, biodata, report someone.
 2. Put the real services in, one at a time, following GO-LIVE.md, and try each for real.
 3. Ideas not started: a line in Activity when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
 
