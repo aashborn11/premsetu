@@ -2215,3 +2215,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - Unit 80 pass.
 
 - My PremSetu now suggests adding family details (parents' work, brothers and sisters) when none are filled in; one tap opens the right field in the editor. English and Hindi.
+
+- New database test: exact lists of table rights, readable profile columns and functions open to visitors. A right granted by accident now fails the tests.

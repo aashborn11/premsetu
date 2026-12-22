@@ -159,6 +159,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 360 (repo hygiene).** Scanned the whole git history for keys (Anthropic, Resend, AWS, GitHub, signed tokens, private keys): none. A unit test now fails if one is ever committed, if any `.env` file other than the example is committed, or if `.env.example` misses a setting the app reads (it was missing the plan prices, the Baba key and CRON_SECRET; fixed). `npm audit`: 0. `tests/unit/repo-hygiene.test.ts`.
 
+- **Round 362 (rights snapshot).** A database test now holds an exact list of what visitors and signed-in people may touch: visitors only the public cards; signed-in people a fixed set of table rights and a fixed list of profile columns (never birth date, membership, consent, created or review fields); and the database functions visitors can call, each of which answers only about the caller, public facts, or is a trigger. Any new grant fails the test until it is added on purpose. `tests/db/round362.test.mjs`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.
