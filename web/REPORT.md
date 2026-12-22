@@ -2282,17 +2282,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - A new profile's editor now opens just the first section that still needs something; the to-do chips at the top open the others. The new-user page is about a third shorter on a phone.
 - Browser checks 66 pass.
 
-## Handoff (Dec 22, 11:25 AM IST): run stopped for a fresh session
-- **Last round:** 383, pushed to `rebuild/next-supabase`. Nothing is half-done; the working tree is clean.
-- **Tests at stop:** unit 84, database 155, browser 66, all pass. axe clean on the main pages (light and dark); no CSP violations; `npm audit` 0; lint clean.
-- **Live site:** premsetu.ulki.in was still on round 287 at the last check, because Vercel's shared daily deploy limit ran out at 12:15 PM IST on Dec 21. The next push after the reset should deploy the latest round; if it does not, press Redeploy in Vercel.
-- **Images:** realistic photos were still blocked (Higgsfield 0 credits, AI Gateway refused). The owner says image generation is now available: the next session can make original illustrations (hero, empty states, share pictures, clearly sample profile pictures), never real people's likeness or logos.
-- **Next focus, in order:**
-  1. Original visuals with image generation, where they help a phone user (home hero, empty states, share pictures for the Guna Milan and profile links), committed as files.
-  2. Check the live site once deployed: sign-up in Hindi, ₹99 registration, plans, kundali, Guna Milan report, Baba "coming soon".
-  3. Keep the guard tests green: any new server action, route, table, right or person-linked table must be added to `actions-guard`, `routes-guard`, `round362` and `round374` tests.
-  4. Ideas not started: a weekly "new profiles for you" email; a Hindi share picture (the server picture maker cannot shape Hindi); Baba voice questions.
-- **Still the owner's:** SESSION_SECRET, ANTHROPIC_API_KEY (Baba), CRON_SECRET, Supabase project and all migrations up to 20261231000021, Resend, Cashfree, a lawyer's review of the policies. Prices are placeholders. Steps are in GO-LIVE.md.
+*(The first run stopped here, after Round 383. The current handoff is the last section of this file.)*
 
 # Second run (from Dec 22, 2026): original pictures and a full second pass
 
@@ -2378,3 +2368,30 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## Round 398: reporting someone never worked
 - **The most important find of the second pass:** every report a member sent failed with an error page. The database rules were right and tested, but the site's own statement asked for a right members do not have. Fixed, with a test on that very statement and a browser check that reports someone, reads the team's email, and dismisses it in Admin.
 - To be sure nothing else like it is hiding, a new test (`tests/unit/data.test.ts`) runs **every** database function of the site once, as the site calls it, on the demo database with all rules on, and every email query with the daily job. All others passed. A new function that is not in the test fails it.
+
+## After Round 398: two small commits
+- Tests for the kundali and Jyotish Baba database steps; emails use the site's own maroon.
+
+# Handoff (Dec 22, 2026, evening): the run is over, start here
+The owner ended the long run and will continue it himself, from Claude on his PC. Do rounds only when he asks.
+
+- **Last round:** 398. Nothing is half-done. Everything is on `rebuild/next-supabase`.
+- **Tests at stop:** build, types and unit (104) pass on the last code. Database (169) passed on Round 397's code. The browser journey (68) and the picture run of 295 page views passed on Round 398 (`9a38d81`); the two small commits after it had no browser run.
+- **Live:** premsetu.ulki.in was last deployed at Round 390 (`d89a67c`). Rounds 391 to 398 are pushed but not live: Vercel refused with "Deployment rate limited, retry in 24 hours" at 4:15 PM IST on Dec 22. The limit is shared with BeyondWay. After it resets, any new push to `rebuild/next-supabase` deploys, or in Vercel: Deployments, Create Deployment, that branch.
+- **Never tried for real:** the live site could not be opened from the cloud. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
+
+**Working on the PC**
+- An old copy on the PC may hold changes from Dec 17 that were never pushed. Look at `git status` first and keep them on a branch of their own; do not overwrite them.
+- `git fetch`, then check out `rebuild/next-supabase`. The app is in `web/`; read `web/CLAUDE.md` first (how to run it, the checks before a commit, the security rules). The `CLAUDE.md` in the top folder describes the old site.
+- Push to `wip` to get the browser journey and the page pictures from GitHub Actions; Vercel ignores that branch. When green, push to `rebuild/next-supabase`, once per batch, because of the daily limit. Do not merge to `main`.
+
+**Next focus, in order**
+1. Once Rounds 391 to 398 are live, go through the site on a real phone in Hindi and English: sign up, edit a profile, browse, kundali, Guna Milan report, biodata, report someone.
+2. Put the real services in, one at a time, following GO-LIVE.md, and try each for real.
+3. Ideas not started: a line in Activity when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
+
+**Only the owner can do**
+1. Decide `idChecks` in `lib/business.ts`. It is `true`, so the site and the Terms promise that the team checks ID and address proof and rings the family. If that will not really happen, set it to `false` before the first real member.
+2. Supabase project, with every migration up to `20261231000023`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
+3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
+4. Real prices (today's are placeholders) and a lawyer's review of the policies.
