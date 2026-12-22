@@ -2235,3 +2235,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Deleting an account now asks for your password too (as well as typing DELETE). Wrong tries share the login lock.
 - Unit 80, browser checks 63 pass.
+
+- Under the kundali, one card: See whose gunas match yours best. Members go to Browse sorted by most gunas; others see the membership page.

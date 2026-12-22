@@ -4,7 +4,7 @@ import { pick, pickPrefix } from "@/lib/i18n-dict";
 import { ListenButton } from "@/components/listen-button";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock, Hourglass } from "lucide-react";
+import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock, Hourglass, Sparkles, ChevronRight } from "lucide-react";
 import { requireViewer } from "@/lib/session";
 import { getLang, getT } from "@/lib/i18n";
 import { birthUtc, myBirth, kundaliFor } from "@/lib/astro/store";
@@ -150,6 +150,16 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
               </details>
               <Link href="/me/kundali?edit=1" className="btn btn-quiet btn-sm justify-self-start"><Pencil size={14} aria-hidden="true" />{t("kd.edit")}</Link>
             </section>
+
+            {/* The kundali is done: one tap to the people whose Guna Milan with you is highest (members), or to membership. */}
+            <Link href={v.isMember ? "/browse?sort=guna" : "/membership"} className="card card-hover p-4 flex items-center gap-3 no-underline text-ink">
+              <span className="grid place-items-center size-11 shrink-0 rounded-full bg-marigold-soft text-saffron-ink"><Sparkles size={20} aria-hidden="true" /></span>
+              <span className="grid gap-0.5">
+                <span className="font-semibold">{t("kd.bestGuna")}</span>
+                <span className="text-sm text-muted">{v.isMember ? t("browse.byGuna") : t("gm.locked")}</span>
+              </span>
+              <ChevronRight size={18} className="ml-auto text-muted" aria-hidden="true" />
+            </Link>
 
             <BabaPanel strings={pickPrefix(lang as Lang, BABA_PREFIXES, BABA_EXTRA)} ready={ready} left={left} reading={reading} asker={asker} name={forName ?? ""} />
 
