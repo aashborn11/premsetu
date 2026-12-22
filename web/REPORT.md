@@ -2209,3 +2209,7 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - The queue also shows the family details for checking.
 - The siblings row on profiles and biodata now reads Siblings.
 - Database tests 149, browser checks 61 pass.
+
+- History scanned for leaked keys: none. A new test stops keys or .env files being committed.
+- .env.example now lists the four plan prices, the Baba key and model, and CRON_SECRET; the old single price setting, unused, is gone.
+- Unit 80 pass.

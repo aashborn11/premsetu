@@ -157,6 +157,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 359 (review what changed).** When a live profile is edited, the database trigger records which parts changed and the team sees them as tags in the review queue, so a phone number slipped into one field is easier to spot. The owner cannot clear the list, members cannot read it (team-only helper `admin_review_changes()`), and the team's decision clears it. The queue also shows the new family fields. Migration 20261231000019, `tests/db/round359.test.mjs`.
 
+- **Round 360 (repo hygiene).** Scanned the whole git history for keys (Anthropic, Resend, AWS, GitHub, signed tokens, private keys): none. A unit test now fails if one is ever committed, if any `.env` file other than the example is committed, or if `.env.example` misses a setting the app reads (it was missing the plan prices, the Baba key and CRON_SECRET; fixed). `npm audit`: 0. `tests/unit/repo-hygiene.test.ts`.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

@@ -14,7 +14,6 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   // "none": no gateway; members pay by UPI directly (UPI_ID must be set).
   PAYMENT_PROVIDER: z.enum(["mock", "cashfree", "none"]).default("mock"),
-  MEMBERSHIP_PRICE_PAISE: z.coerce.number().int().positive().default(49900),
   // Registration fee and plan prices, in paise. Registration ₹99 is the owner's figure; the three plan
   // prices are placeholders until the owner sets them here (Silver reuses the old membership price).
   REGISTRATION_PRICE_PAISE: z.coerce.number().int().positive().default(9900),
