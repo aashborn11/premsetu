@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
 import { cleanUtr } from "@/lib/upi";
 import { WIDEN_KINDS, widen, type WidenKind } from "@/lib/widen";
 import { z } from "zod";
-import { changePassword, deleteAccount, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
+import { changePassword, confirmPassword, deleteAccount, demoSignIn, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/lib/auth";
 import { sendMail } from "@/lib/mail";
 import { buildExistingAccountMail, buildResetMail } from "@/lib/mail-text";
 import {
@@ -138,6 +138,10 @@ export async function logoutAction() {
 export async function deleteAccountAction(_: FormState, fd: FormData): Promise<FormState> {
   const v = await requireViewer();
   if (fd.get("confirm") !== "DELETE") return out({ errors: { confirm: "Type DELETE in capitals to confirm." } });
+  // A stolen or forgotten-open session alone must not be enough to delete an account.
+  const pw = await confirmPassword(v.id, v.email, String(fd.get("current") ?? ""));
+  if (pw === "locked") return out({ errors: { current: "Too many wrong passwords. Please wait 15 minutes and try again." } });
+  if (pw === "wrong") return out({ errors: { current: "That is not your current password." } });
   const p = await getMyProfile(v.id);
   if (p?.photo_path) await deletePhoto(p.photo_path, v.id).catch(() => {});
   for (const path of await myExtraPaths(v.id)) await deletePhoto(path, v.id).catch(() => {});

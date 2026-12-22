@@ -285,6 +285,24 @@ export async function changePassword(userId: string, email: string, current: str
   return "ok";
 }
 
+/** Checks your own password again before a step that cannot be undone. Wrong tries count towards the same lock as logins. */
+export async function confirmPassword(userId: string, email: string, current: string): Promise<"ok" | "wrong" | "locked"> {
+  const mail = email.trim().toLowerCase();
+  const key = attemptKey(mail);
+  if (!(await loginAllowed(key))) return "locked";
+  if (env().PREMSETU_MODE === "supabase") {
+    const sb = await supabase();
+    const { data, error } = await sb.auth.signInWithPassword({ email: mail, password: current });
+    const ok = !error && data.user?.id === userId;
+    await noteLogin(key, ok);
+    return ok ? "ok" : "wrong";
+  }
+  const row = await storedHash(userId);
+  const ok = !!row && (await checkPassword(current, row.encrypted_password));
+  await noteLogin(key, ok);
+  return ok ? "ok" : "wrong";
+}
+
 export async function signOut() {
   if (env().PREMSETU_MODE === "supabase") {
     await (await supabase()).auth.signOut();

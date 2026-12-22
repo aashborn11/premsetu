@@ -16,6 +16,12 @@ export function DeleteForm({ strings }: { strings: Strings<(typeof DELETE_KEYS)[
         <input id="confirm" name="confirm" className="input max-w-xs" autoComplete="off" aria-invalid={!!s.errors?.confirm} />
         {s.errors?.confirm && <p className="error">{s.errors.confirm}</p>}
       </div>
+      <div className="field">
+        <label htmlFor="del-current">{t("cp.current")}</label>
+        <input id="del-current" name="current" type="password" className="input max-w-xs" autoComplete="current-password" required
+          aria-invalid={!!s.errors?.current} {...(s.errors?.current ? { "aria-describedby": "del-current-err" } : {})} />
+        {s.errors?.current && <p id="del-current-err" className="error">{s.errors.current}</p>}
+      </div>
       <SubmitButton className="btn btn-danger justify-self-start" pending={t("ac.deleting")}>{t("ac.deleteBtn")}</SubmitButton>
     </form>
   );

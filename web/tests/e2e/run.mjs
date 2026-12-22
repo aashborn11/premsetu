@@ -988,6 +988,12 @@ await check('deleting the account removes the profile', async () => {
   await go(kavya, '/me/account');
   await openFolds(kavya);
   await kavya.type('#confirm', 'DELETE');
+  await kavya.type('#del-current', 'not-my-password');
+  await clickButton(kavya, 'Delete my account for good');
+  await kavya.waitForSelector('#del-current-err', { timeout: 10000 });
+  await kavya.$eval('#del-current', (e) => { e.value = ''; });
+  await kavya.$eval('#confirm', (e) => { if (!e.value) e.value = 'DELETE'; });
+  await kavya.type('#del-current', 'Kavya9012');
   await clickButton(kavya, 'Delete my account for good');
   await until(kavya, () => location.search.includes('deleted'), { timeout: 15000 });
   assert(await gone(rohan, `/p/${newId}`, 'Kavya'), 'profile still there');

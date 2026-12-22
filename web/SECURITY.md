@@ -163,6 +163,8 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 365 (send, take back, send again).** Found that taking an interest back deleted its row, so it stopped counting towards the daily limit, and every new send emailed the other person again: a way to flood someone's inbox. Every send is now logged by the database (server only, kept 7 days), the daily limit counts the log, and a repeat send to the same person within 7 days is not emailed. The rights snapshot test (round 362) caught that the new trigger function was open to visitors; closed. Migration 20261231000020, `tests/db/round365.test.mjs`.
 
+- **Round 367 (password before deleting).** Deleting an account now needs your password as well as typing DELETE, so a phone left signed in, or a stolen session, cannot remove someone's profile. Wrong tries count towards the same 15-minute lock as logins. Browser check: a wrong password is refused, the right one deletes.
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

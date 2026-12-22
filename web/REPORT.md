@@ -2232,3 +2232,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - On the Hindi site, Send kundali as a picture is now drawn on the phone: the North Indian chart with Hindi planet names, birth date, time and city in Hindi, and the main facts (Rashi, Nakshatra, Lagna, Mangal dosha, running dasha) one per row.
 - English keeps the server picture.
 - Browser check now makes both Hindi pictures. Browser checks 63 pass.
+
+- Deleting an account now asks for your password too (as well as typing DELETE). Wrong tries share the login lock.
+- Unit 80, browser checks 63 pass.
