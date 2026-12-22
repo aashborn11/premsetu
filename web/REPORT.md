@@ -2272,3 +2272,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - A profile page asked for the Guna Milan twice (card and note openers); it is now worked out once per request.
 - SECURITY.md's tests table brought up to date: database 155, browser 66, unit 84, axe, CSP, key scan, action, route and rights checks.
 - Browser checks 66 pass.
+
+- No lint warnings left.
+- GO-LIVE.md notes the call-back list in Admin and which emails need Resend.

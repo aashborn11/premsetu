@@ -44,3 +44,5 @@ Then remove `PREMSETU_DEMO` if it is set, and redeploy.
 ## 5. Good to know
 - Vercel's free plan allows about 100 deployments a day, shared with BeyondWay. On Dec 21 it ran out at 12:15 PM IST, so pushes after that wait until it resets.
 - Setu Sathi is a service people pay for: calls go to the business number, and Admin lists the families on it.
+- Setu Sathi members can ask to be called back; the requests wait in Admin under "Call backs" until you mark them done.
+- Emails (interest, match, daily reminder, password changed, account deleted) need step 2; until then nothing is sent.

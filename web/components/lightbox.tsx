@@ -63,8 +63,8 @@ export function Lightbox({ children, labels, mark = "" }: {
       >
         {shot && (
           <div className="relative size-full grid place-items-center p-4 sm:p-10" onClick={(e) => { if (e.target === e.currentTarget) dlg.current?.close(); }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image */}
             <span className="relative w-[min(92vw,56rem)] h-[80dvh] motion-safe:animate-rise">
+              {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image */}
               <img key={shot.src} src={shot.src} alt={shot.alt} draggable={false} className="size-full object-contain drop-shadow-2xl select-none [-webkit-touch-callout:none]" />
               <PhotoMark text={mark} />
             </span>
