@@ -38,7 +38,12 @@ export function ProfileForm({ d, lang, strings }: { d: ProfileDefaults; lang: La
   const inv = (k: string) => (err(k) ? { "aria-invalid": true as const, "aria-describedby": `${k}-err` } : {});
   // Every section folds shut once filled in. One opens when it has an error or a required field is empty.
   const NEEDED = ["fullName", "religion", "motherTongue", "city", "state", "education", "profession", "heightCm", "about"];
-  const openIf = (keys: string[]) => keys.some((k) => err(k) || (NEEDED.includes(k) && !(v[k] ?? "").trim()));
+  // Only the first section with something still needed opens (and any with an error), so the form starts short;
+  // the to-do chips at the top open the others.
+  const ORDER = [["fullName", "phone", "maritalStatus", "heightCm", "managedBy"], ["religion", "community", "motherTongue", "diet", "manglik"],
+    ["city", "state"], ["education", "profession", "annualIncomeLakh"], ["about"]];
+  const firstNeeded = ORDER.find((ks) => ks.some((k) => NEEDED.includes(k) && !(v[k] ?? "").trim()))?.[0];
+  const openIf = (keys: string[]) => keys.some((k) => err(k)) || keys[0] === firstNeeded;
   const pick = (list: readonly { value: string; label: string }[], k: string) => list.find((o) => o.value === v[k])?.label ?? "";
   const sum = (...parts: string[]) => parts.map((x) => x.trim()).filter(Boolean).join(" · ");
   // The to-do chips at the top link to fields by id: open the section around the target first.

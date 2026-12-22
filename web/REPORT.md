@@ -2278,3 +2278,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - Family details (family type, parents' work, brothers and sisters) now have their own section in the editor, folded shut until opened, so a new profile's form is shorter. The section before it is now Religion and lifestyle.
 - Browser checks 66 pass.
+
+- A new profile's editor now opens just the first section that still needs something; the to-do chips at the top open the others. The new-user page is about a third shorter on a phone.
+- Browser checks 66 pass.
