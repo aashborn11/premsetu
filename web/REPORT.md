@@ -2266,3 +2266,5 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - From the Guna Milan card: Full report to print or share. One page with both first names, Moon signs and nakshatras, the score out of 36, all 8 gunas with their meaning, doshas and Mangal dosha; print or save as PDF. Proper Hindi on the Hindi site.
 - Same rules as the card (members only, live profile, both birth details); no birth dates, times or places on it.
 - Browser checks 66 pass; no accessibility problems in light or dark.
+
+- If Jyotish Baba has already explained this match, the printable report includes that reading too. Nothing new is asked of the AI on the report page.

@@ -6,7 +6,9 @@ import { TriangleAlert } from "lucide-react";
 import { requireViewer } from "@/lib/session";
 import { getMyProfile, viewProfile } from "@/lib/data";
 import { getLang, getT } from "@/lib/i18n";
-import { matchWith } from "@/lib/astro/store";
+import { matchWith, myBirth } from "@/lib/astro/store";
+import { askerOf, matchKey, readingKey, savedReading } from "@/lib/astro/baba";
+import { plain } from "@/lib/astro/plain";
 import { kootaMeaning, kootaName, nakshatraName, signName } from "@/lib/astro/names";
 import { Toran } from "@/components/festive";
 import { PrintButton } from "@/app/me/biodata/print-button";
@@ -49,6 +51,11 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
     [mine, sign(r.me.moonSign), nakshatraName(r.me.nakshatra, lang)],
     [them, sign(r.them.moonSign), nakshatraName(r.them.nakshatra, lang)],
   ];
+  // Baba's reading of this match, if one was already written (shown as saved; nothing is asked of the AI here).
+  const birth = await myBirth(v.id);
+  const baba = birth?.place
+    ? await savedReading(v.id, matchKey(readingKey(birth.dob, birth.time, birth.place, askerOf(me.managed_by, birth.gender)), id, r), lang)
+    : null;
   const manglik = t(r.me.manglikMoon ? (r.them.manglikMoon ? "gm.mBoth" : "gm.mYou") : (r.them.manglikMoon ? "gm.mThem" : "gm.mNone"), { name: them });
 
   return (
@@ -110,6 +117,12 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
             </p>
           )}
           <p>{manglik}</p>
+          {baba && (
+            <section className="grid gap-1.5 rounded-2xl bg-sunken/60 p-4 my-2" aria-labelledby="gr-baba">
+              <h2 id="gr-baba" className="font-sans tracking-normal font-bold text-base">{t("gb.title")}</h2>
+              <div className="whitespace-pre-line leading-relaxed">{plain(baba)}</div>
+            </section>
+          )}
           <p className="text-muted">{t("kd.guidance")}</p>
           <p className="text-xs text-muted">{t("gr.foot")}</p>
         </div>
