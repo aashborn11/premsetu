@@ -23,7 +23,11 @@ const LETTERS = {
   password: () => M.buildSecurityMail('a@b.co', BASE, 'password'), existing: () => M.buildExistingAccountMail('a@b.co', BASE),
 };
 const MAILS = Object.keys(LETTERS);
-async function mail(p, kind) { await p.setContent(LETTERS[kind]().html, { waitUntil: 'networkidle0' }); }
+async function mail(p, kind) {
+  await p.goto('about:blank'); // a clean page: no app scripts and no page rules, like a mail app
+  await p.setContent(LETTERS[kind]().html, { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0), { timeout: 10000 });
+}
 
 /** [name, path, who is signed in ('' = a visitor)] */
 const PAGES = [

@@ -208,8 +208,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     {
       title: t("nx.profile"),
       done: p.status !== "draft",
-      body: p.status !== "draft" ? t("nx.profileDone") : missing.length ? t("nx.profileLeft", { n: TOTAL_FIELDS - missing.length, total: TOTAL_FIELDS }) : t("me.st.readyBody"),
-      action: p.status === "draft" ? (missing.length
+      body: p.status !== "draft" ? t("nx.profileDone") : reply ? t("rv.body") : missing.length ? t("nx.profileLeft", { n: TOTAL_FIELDS - missing.length, total: TOTAL_FIELDS }) : t("me.st.readyBody"),
+      // Sent back: the card at the top has the buttons.
+      action: p.status === "draft" && !(reply && !missing.length) ? (missing.length
         ? <Link href="/me/edit" className="btn btn-primary btn-wrap">{t("me.completeCta")}</Link>
         : review) : undefined,
     },
@@ -533,7 +534,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              {p.status === "draft" && missing.length === 0 && !fresh && (
+              {p.status === "draft" && missing.length === 0 && !fresh && !reply && (
                 review
               )}
               {p.status === "draft" && missing.length > 0 && !fresh && (
