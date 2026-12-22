@@ -152,7 +152,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     const href = `/browse?${q}`;
     const same = f.minAge === prefs.age_min && f.maxAge === prefs.age_max && (f.religion ?? "") === set.religion &&
       (f.state ?? "") === set.state && (!viewer?.isMember || ((f.marital ?? "") === set.marital &&
-        (f.manglik ?? "") === set.manglik && (f.minHeight ? String(f.minHeight) : "") === set.minHeight && (f.community ?? "") === set.community));
+        (f.manglik ?? "") === set.manglik && (f.minHeight ? String(f.minHeight) : "") === set.minHeight && (f.community ?? "") === set.community && (!prefs.veg_only || f.diet === "veg")));
     if (!same) quick.push({ label: t("browse.qPrefs"), href, prefs: true });
   }
   if (myState && !f.state) quick.push({ label: t("browse.qState", { s: stateLabel(lang, myState) }), href: add({ state: myState }) });
@@ -168,7 +168,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const summary = [
     `${f.minAge}–${f.maxAge}`,
     f.religion ? relLabel(t, f.religion) ?? f.religion : t("browse.any"),
-    f.state || t("browse.anywhere"),
+    f.state ? stateLabel(lang, f.state) : t("browse.anywhere"),
     ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), tongueText(lang, f.tongue), f.community,
       f.manglik && optLabel(t, f.manglik), f.minHeight && t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" })] : []),
     f.photo ? t("browse.withPhoto") : null,
