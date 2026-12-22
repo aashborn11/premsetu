@@ -9,6 +9,6 @@ export async function GET(req: NextRequest) {
   const raw = url.searchParams.get("next") ?? "/me";
   const next = safePath(raw, "/me");
   const ok = await completeEmailLink(url.searchParams);
-  const to = ok ? next : next === "/reset" ? "/reset?expired=1" : "/login";
+  const to = ok ? next : next === "/reset" ? "/reset?expired=1" : "/login?link=old";
   return NextResponse.redirect(new URL(to, url.origin));
 }

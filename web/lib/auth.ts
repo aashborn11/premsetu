@@ -127,7 +127,7 @@ export async function signUp(email: string, password: string): Promise<SignUpRes
     const { data, error } = await (await supabase()).auth.signUp({
       email: mail,
       password,
-      options: { emailRedirectTo: `${env().SITE_URL.replace(/\/$/, "")}/auth/confirm?next=/me` },
+      options: { emailRedirectTo: `${env().SITE_URL.replace(/\/$/, "")}/auth/confirm?next=${encodeURIComponent("/me/edit?welcome=1")}` },
     });
     if (error || !data.user) return { ok: false, error: error?.message ?? "Could not create the account." };
     // With email confirmation on, Supabase hides that the email is taken: the user comes back with no identities.

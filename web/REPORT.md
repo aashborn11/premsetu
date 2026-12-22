@@ -2362,3 +2362,9 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 - **Your plan ends in a week:** once per plan period. Plans never renew by themselves, so until now a member found out only by opening the site.
 - Both go out with the existing daily job (needs `CRON_SECRET` and Resend). Migration 20261231000023, `tests/db/round395.test.mjs`. Privacy policy and "Download my data" updated.
 - **Bug found:** on a computer, the "Biodata" button on My PremSetu stuck out of its card. Fixed, and the picture run now flags anything that sticks out of a card.
+
+## Round 396: signing up, checked line by line
+- **Bug found:** a phone number typed as 098765 43210 or 91 98765 43210 (both common) was saved as typed, so the call and WhatsApp buttons a match sees would have failed. All the usual ways are now stored as one; a number that cannot be an Indian mobile is refused, other countries need their + and code.
+- **Bug found (real mode only):** someone who signed up, did not find the email and signed up again would have got an error page. Now they get the link again.
+- **Found for go-live:** Supabase's own mail service sends only a few emails an hour, so real sign-ups would have stalled. GO-LIVE step 2 now sets it to send through Resend, with ready PremSetu emails to paste in (`supabase/email-templates`, made by `node scripts/mail-templates.mjs`). Their links also work when the email is opened on another phone.
+- "Check your email" is now a proper screen with a picture; an old or used link explains itself on the login page; after confirming, a new member lands on "finish your profile".

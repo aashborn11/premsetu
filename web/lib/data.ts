@@ -164,11 +164,14 @@ export async function createProfile(
   d: { fullName: string; gender: Gender; seeking: Gender; dateOfBirth: string; phone: string; managedBy: string },
 ) {
   await asService(async (q) => {
-    await q(
+    // Signing up again before confirming the email gives the same account back (Supabase only sends the link again), so the
+    // profile may be there already. The first details stay: nobody has proved yet that this email is theirs.
+    const [made] = await q(
       `insert into public.profiles (id, full_name, gender, seeking, date_of_birth, managed_by, status, is_member, consent_at)
-       values ($1, $2, $3, $4, $5, $6, 'draft', false, now())`,
+       values ($1, $2, $3, $4, $5, $6, 'draft', false, now()) on conflict (id) do nothing returning id`,
       [uid, d.fullName, d.gender, d.seeking, d.dateOfBirth, d.managedBy],
     );
+    if (!made) return;
     await q(`insert into public.profile_contacts (id, phone) values ($1, $2)`, [uid, d.phone]);
     await q(`insert into public.audit_log (actor_id, action, target_id) values ($1, 'account.created', $1)`, [uid]);
   });

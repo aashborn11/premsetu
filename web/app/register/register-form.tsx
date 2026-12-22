@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { registerAction, type FormState } from "@/app/actions";
+import { MailSent } from "@/components/mail-sent";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
 import { useFormKey } from "@/components/use-form-key";
@@ -85,7 +86,7 @@ export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<R
     if (seeking && !seeking.value) seeking.value = e.currentTarget.value === "male" ? "female" : "male";
   };
 
-  if (s.ok) return <p className="notice notice-ok" role="status">{s.message}</p>;
+  if (s.ok) return <MailSent message={s.message} strings={strings} href="/register" />;
 
   return (
     <form key={formKey} action={action} className="grid gap-5" noValidate onChange={readLive}>

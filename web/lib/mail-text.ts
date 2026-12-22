@@ -200,3 +200,20 @@ export function buildExistingAccountMail(to: string, site: string): Mail {
   const hi = ["किसी ने (उम्मीद है आपने) इस ईमेल से PremSetu पर रजिस्टर करने की कोशिश की।", "आपका खाता पहले से है, इसलिए कोई नया खाता नहीं बना। लॉग इन करें, या पासवर्ड भूल गए हों तो नया चुनें।", "अगर यह आप नहीं थे, तो इस ईमेल को अनदेखा करें: आपका खाता सुरक्षित है।"];
   return letter({ to, site, subject: "You already have a PremSetu account", art: "key", en, hi, link: login, label: "Log in", more: { href: forgot, label: "Forgot your password?" } });
 }
+
+/** The two emails Supabase sends itself (confirm sign-up, new password), for its dashboard: Authentication, Emails.
+    The link carries the token to our own page, so it also works when it is opened on another phone or computer.
+    `node scripts/mail-templates.mjs` writes them to supabase/email-templates. */
+export const SUPABASE_MAILS = ["confirm", "recovery"] as const;
+export function supabaseMail(kind: (typeof SUPABASE_MAILS)[number]): Mail {
+  const site = "{{ .SiteURL }}";
+  const link = (type: string, next: string) => `${site}/auth/confirm?token_hash={{ .TokenHash }}&type=${type}&next=${encodeURIComponent(next)}`;
+  if (kind === "recovery") return buildResetMail("", site, link("recovery", "/reset"));
+  return letter({
+    to: "", site, subject: "Confirm your email for PremSetu", art: "letter",
+    en: ["One tap and your account is ready.", "Confirm that this is your email. Then finish the profile and send it to us for a check."],
+    hi: ["बस एक टैप, और आपका खाता तैयार।", "पक्का करें कि यह आपका ईमेल है। फिर प्रोफ़ाइल पूरी करें और हमें जाँच के लिए भेजें।"],
+    link: link("email", "/me/edit?welcome=1"), label: "Confirm my email",
+    foot: ["If you did not sign up on PremSetu, ignore this email: nothing happens.", "अगर आपने PremSetu पर साइन अप नहीं किया, तो इस ईमेल को अनदेखा करें: कुछ नहीं होगा।"],
+  });
+}

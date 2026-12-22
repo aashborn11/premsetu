@@ -18,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("login.title") };
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; switch?: string }> }) {
-  const { next, switch: sw } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; switch?: string; link?: string }> }) {
+  const { next, switch: sw, link } = await searchParams;
   const safe = safePath(next, "/me");
   const v = await currentViewer();
   // Demo only: the banner's "Try a sample account" also works when signed in, so people can switch person in one tap.
@@ -46,6 +46,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p className="text-muted">{t("auth.loginLead")}</p>
       </div>
       {lost && <p className="notice notice-info" role="status">{t("demo.lost")}</p>}
+      {link === "old" && <p className="notice notice-info" role="status">{t("login.oldLink")}</p>}
       {isDemo() && <DemoAccounts t={t} />}
       {isDemo() && (
         <p className="flex items-center gap-3 text-muted text-sm before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t("demo.or")}</p>

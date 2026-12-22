@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildResetMail, buildReviewMail, buildSecurityMail, buildUpiAlert, who } from "../../lib/mail-text.ts";
+import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildResetMail, buildReviewMail, buildSecurityMail, buildUpiAlert, SUPABASE_MAILS, supabaseMail, who } from "../../lib/mail-text.ts";
 
 const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
 
@@ -99,4 +99,14 @@ test("weekly new people: a count, and how to stop it", () => {
   assert.equal(buildPeopleMail("a@b.co", 1, "https://x.test").subject, "1 new person fits what you are looking for");
   const m = buildPeopleMail("a@b.co", 4, "https://x.test/");
   assert.ok(m.text.startsWith("4 new people fit") && m.text.includes("https://x.test/me/account#email"));
+});
+
+test("the emails Supabase sends: the saved files are current, and the link works on any device", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const k of SUPABASE_MAILS) {
+    const m = supabaseMail(k);
+    assert.equal(await readFile(`supabase/email-templates/${k}.html`, "utf8"), m.html + "\n", "run node scripts/mail-templates.mjs");
+    assert.ok(m.html.includes("{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type="), "token link, not the same-browser one");
+    assert.ok(m.html.includes('src="{{ .SiteURL }}/art/mail/'));
+  }
 });

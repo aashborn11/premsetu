@@ -13,7 +13,8 @@ export const UPI_KEYS = ["mem.utr", "mem.utrHint", "common.sending", "mem.utrSen
 export const HIDE_KEYS = ["hd.notNow", "hd.label", "hd.done", "hd.undo", "hd.back", "hd.count1", "hd.countN", "hd.show", "hd.hideAgain", "hd.reset"] as const satisfies readonly Key[];
 export const PASSWORD_KEYS = ["pw.digit", "pw.hide", "pw.len", "pw.lower", "pw.notCommon", "pw.show", "pw.upper"] as const satisfies readonly Key[];
 export const LOGIN_KEYS = ["fp.link", "login.email", "login.new", "login.password", "login.pending", "login.submit", "reg.title", ...PASSWORD_KEYS] as const satisfies readonly Key[];
-export const FORGOT_KEYS = ["common.sending", "fp.spam", "fp.submit", "login.email"] as const satisfies readonly Key[];
+export const MAIL_SENT_KEYS = ["fp.spam", "ms.title", "ms.wrong"] as const satisfies readonly Key[];
+export const FORGOT_KEYS = ["common.sending", "fp.submit", "login.email", ...MAIL_SENT_KEYS] as const satisfies readonly Key[];
 export const RESET_KEYS = ["common.saving", "rp.new", "rp.submit", ...PASSWORD_KEYS] as const satisfies readonly Key[];
 export const GUNA_CALC_KEYS = ["gc.bride", "gc.date", "gc.empty", "gc.example", "gc.groom", "gc.shareText", "gc.time", "gc.timeHint", "gm.all", "gm.bhakoot", "gm.good", "gm.low", "gm.nadi", "gm.ok", "gm.score", "gm.title", "share.btn", "share.copied", "share.wa"] as const satisfies readonly Key[];
 export const REGISTER_KEYS = [
@@ -23,7 +24,7 @@ export const REGISTER_KEYS = [
   "reg.woman", "reg.year", "err.date", "err.men", "err.women", "reg.consent2", "reg.step1", "reg.step2", "reg.consent1a", "reg.consent1b", "reg.consent1c", "reg.consent1d", "reg.consent1e",
   "mb.self", "mb.parent", "mb.sibling", "mb.relative", "mb.friend",
   "month.1", "month.2", "month.3", "month.4", "month.5", "month.6", "month.7", "month.8", "month.9", "month.10", "month.11", "month.12",
-  ...PASSWORD_KEYS,
+  ...PASSWORD_KEYS, ...MAIL_SENT_KEYS,
 ] as const satisfies readonly Key[];
 export const BIRTH_KEYS = ["common.sending", "kd.place", "kd.placeHint", "kd.private", "kd.save", "kd.time", "kd.timeUnknown"] as const satisfies readonly Key[];
 /** Jyotish Baba uses many strings with built keys (questions, errors), so it gets every "bb." string. */

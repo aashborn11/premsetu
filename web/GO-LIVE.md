@@ -14,6 +14,8 @@ These are the steps to switch it to real members, in order. Each step says what 
 ## 2. Email: Resend
 1. Add and verify the domain `ulki.in` (or a subdomain) in Resend.
 2. Create an API key.
+3. Let Supabase send through Resend too. Its own mail service is only for testing (a few emails an hour), so sign-ups would stop. Supabase → Authentication → Emails → SMTP settings: host `smtp.resend.com`, port `465`, user `resend`, password = the API key, sender e.g. `hello@ulki.in`, name `PremSetu`.
+4. In Supabase → Authentication → Emails → Templates, paste `web/supabase/email-templates/confirm.html` into **Confirm sign up** (subject "Confirm your email for PremSetu") and `recovery.html` into **Reset password** (subject "Reset your PremSetu password"). They are in English and Hindi, and their links work even when the email is opened on another phone.
 
 ## 3. Settings in Vercel (Project → Settings → Environment Variables, Production)
 | Name | What to put |

@@ -34,9 +34,11 @@ export const password = z
 export const phone = z
   .string()
   .trim()
-  .transform((v) => v.replace(/[\s()-]/g, ""))
-  .transform((v) => (/^[6-9]\d{9}$/.test(v) ? `+91${v}` : v))
-  .pipe(z.string().regex(/^\+?[0-9]{10,15}$/, "Enter a 10-digit mobile number."));
+  .transform((v) => v.replace(/[\s().-]/g, ""))
+  // The ways people write an Indian mobile number: 98765 43210, 098765 43210, 91 98765 43210, +91 98765 43210.
+  // All are stored one way, or call and WhatsApp links would break. Other countries need their + and code.
+  .transform((v) => v.replace(/^(?:\+91|0091|91|0)?([6-9]\d{9})$/, "+91$1"))
+  .pipe(z.string().regex(/^\+(?:91[6-9]\d{9}|(?!91)[1-9]\d{8,14})$/, "Enter a 10-digit mobile number."));
 
 const dateParts = z.object({
   dobDay: z.coerce.number().int().min(1).max(31),
