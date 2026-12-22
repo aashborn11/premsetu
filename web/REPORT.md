@@ -2281,3 +2281,15 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 
 - A new profile's editor now opens just the first section that still needs something; the to-do chips at the top open the others. The new-user page is about a third shorter on a phone.
 - Browser checks 66 pass.
+
+## Handoff (Dec 22, 11:25 AM IST): run stopped for a fresh session
+- **Last round:** 383, pushed to `rebuild/next-supabase`. Nothing is half-done; the working tree is clean.
+- **Tests at stop:** unit 84, database 155, browser 66, all pass. axe clean on the main pages (light and dark); no CSP violations; `npm audit` 0; lint clean.
+- **Live site:** premsetu.ulki.in was still on round 287 at the last check, because Vercel's shared daily deploy limit ran out at 12:15 PM IST on Dec 21. The next push after the reset should deploy the latest round; if it does not, press Redeploy in Vercel.
+- **Images:** realistic photos were still blocked (Higgsfield 0 credits, AI Gateway refused). The owner says image generation is now available: the next session can make original illustrations (hero, empty states, share pictures, clearly sample profile pictures), never real people's likeness or logos.
+- **Next focus, in order:**
+  1. Original visuals with image generation, where they help a phone user (home hero, empty states, share pictures for the Guna Milan and profile links), committed as files.
+  2. Check the live site once deployed: sign-up in Hindi, ₹99 registration, plans, kundali, Guna Milan report, Baba "coming soon".
+  3. Keep the guard tests green: any new server action, route, table, right or person-linked table must be added to `actions-guard`, `routes-guard`, `round362` and `round374` tests.
+  4. Ideas not started: a weekly "new profiles for you" email; a Hindi share picture (the server picture maker cannot shape Hindi); Baba voice questions.
+- **Still the owner's:** SESSION_SECRET, ANTHROPIC_API_KEY (Baba), CRON_SECRET, Supabase project and all migrations up to 20261231000021, Resend, Cashfree, a lawyer's review of the policies. Prices are placeholders. Steps are in GO-LIVE.md.
