@@ -259,7 +259,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="grid gap-8 lg:grid-cols-2">
         <section className="grid gap-3" aria-labelledby="payments">
           <h2 id="payments" className="text-xl font-semibold">Recent payments</h2>
-          <div className="card overflow-x-auto">
+          <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Recent payments, scrolls sideways on a phone">
             <table className="w-full text-sm">
               <thead><tr className="text-left text-muted border-b border-line"><th className="p-3">When</th><th className="p-3">Who</th><th className="p-3">Amount</th><th className="p-3">For</th><th className="p-3">Status</th></tr></thead>
               <tbody>

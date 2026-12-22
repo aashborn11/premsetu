@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { countForPrefs, getMyProfile, myOpenCallback, getPrefs, missingFields, myExtraPaths, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
+import { Mark } from "@/components/mark";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { GoneSweep } from "@/components/hide-person";
 import { requireViewer } from "@/lib/session";
@@ -449,13 +450,15 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </Link>
         ))}
       </nav>
-      {registered && v.isRegistered && <p className="notice notice-ok" role="status">{t("me.registered")}</p>}
+      {registered && v.isRegistered && (
+        <p className="notice notice-ok flex items-center gap-4" role="status"><Mark name="checked" className="size-16" eager /><span>{t("me.registered")}</span></p>
+      )}
       {planNotice}
       <InstallApp title={t("app.title")} body={t("app.body")} add={t("app.add")} close={t("app.close")} />
       {paid && v.isMember && (
-        <p className="notice notice-ok" role="status">
-          {t("me.paid")}{" "}
-          <Link href="/browse" className="font-semibold">{t("me.startBrowsing")}</Link>
+        <p className="notice notice-ok flex items-center gap-4" role="status">
+          <Mark name={v.plan === "setu_sathi" ? "sathi" : v.plan ?? "key"} className="size-20" eager />
+          <span>{t("me.paid")}{" "}<Link href="/browse" className="font-semibold">{t("me.startBrowsing")}</Link></span>
         </p>
       )}
       {reset && <p className="notice notice-ok" role="status">{t("rp.done")}</p>}
@@ -603,7 +606,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
           )}
 
-          <RecentlyViewed viewer={v.id} s={pick(lang as Lang, RECENT_KEYS)} />
+          <RecentlyViewed viewer={v.id} photos={v.isMember} s={pick(lang as Lang, RECENT_KEYS)} />
         </div>
 
         <aside id="sathi-h" className="scroll-mt-24 lg:hidden">{side}</aside>

@@ -276,8 +276,8 @@ export default async function ProfilePage({ params, searchParams }: {
           <section className="relative overflow-hidden rounded-[24px] night-panel text-white shadow-glow" aria-labelledby="matched-h" role="status">
             {/* The bridge at evening: across the top on phones, fading into the panel on the right on a computer. */}
             <Image src="/art/scenes/match-night.webp" alt="" width={1200} height={720} priority sizes="(min-width: 768px) 34rem, 100vw"
-              className="block w-full aspect-[5/3] object-cover [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[62%] md:aspect-auto md:[mask-image:linear-gradient(to_right,transparent,#000_42%)]" />
-            <div className="relative grid gap-3 px-6 pb-6 -mt-8 md:mt-0 md:max-w-[56%] md:p-8 md:pr-0">
+              className="block w-full aspect-[5/3] object-cover [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] md:absolute md:inset-y-0 md:right-0 md:h-full md:w-[58%] md:aspect-auto md:[mask-image:linear-gradient(to_right,transparent,#000_48%)]" />
+            <div className="relative grid gap-3 px-6 pb-6 -mt-8 md:mt-0 md:max-w-[52%] md:p-8 md:pr-0">
             {/* One short confetti burst (skipped with reduced motion). */}
             <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-16 motion-reduce:hidden">
               {Array.from({ length: 16 }, (_, i) => {
@@ -295,7 +295,7 @@ export default async function ProfilePage({ params, searchParams }: {
               </div>
             )}
             <h2 id="matched-h" className="scroll-mt-28 text-4xl md:text-5xl font-semibold text-white">{t("mt.title")}</h2>
-            <p className="text-lg text-white/90 max-w-xl">{t("mt.body", { name: first! })}</p>
+            <p className="text-lg text-white max-w-sm">{t("mt.body", { name: first! })}</p>
             {phone && (
               <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-start">
                 <a href={`tel:${phone}`} className="btn btn-lg btn-on-dark btn-wrap"><Phone size={18} aria-hidden="true" />{t("mt.call", { name: first! })}</a>
@@ -488,7 +488,7 @@ export default async function ProfilePage({ params, searchParams }: {
       {!own && ((viewer?.isMember && (interest === "none" || interest === "received")) || (interest === "matched" && !!phone)) && (
         <div className="lg:hidden h-10 order-last" aria-hidden="true" />
       )}
-      {!own && ((viewer?.isMember && (interest === "none" || interest === "received")) || (interest === "matched" && !!phone)) && (
+      {!own && ((viewer?.isMember && (interest === "none" || interest === "received")) || (interest === "matched" && !!phone && matched !== "1")) && (
         <StickyAct targetId="act">
           <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full md:max-w-md shadow-[var(--shadow-glow)]">
             {interest === "matched" ? <Phone size={19} aria-hidden="true" /> : <HeartHandshake size={19} aria-hidden="true" />}

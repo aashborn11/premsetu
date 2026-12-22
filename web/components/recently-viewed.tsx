@@ -44,7 +44,7 @@ const subscribe = (cb: () => void) => {
 };
 
 /** A row of the last few profiles opened, with a way to clear it. Hidden when empty. */
-export function RecentlyViewed({ viewer, s }: { viewer: string; s: Strings<(typeof RECENT_KEYS)[number]> }) {
+export function RecentlyViewed({ viewer, photos, s }: { viewer: string; /** Members only: others may not load anyone's photo, so none is asked for. */ photos: boolean; s: Strings<(typeof RECENT_KEYS)[number]> }) {
   const t = tr(s);
   const raw = useSyncExternalStore(subscribe, () => localStorage.getItem(key(viewer)) ?? "", () => "");
   if (!raw) return null;
@@ -67,8 +67,10 @@ export function RecentlyViewed({ viewer, s }: { viewer: string; s: Strings<(type
               <span className="relative grid size-8 shrink-0 overflow-hidden rounded-full" aria-hidden="true">
                 <span className="portrait pt-ink grid place-items-center size-8 rounded-full font-display text-sm font-medium" style={toneVars(p.id)}>{initialsOf(p.name)}</span>
                 {/* The photo covers the initials when this viewer may see it; otherwise it removes itself. */}
-                {/* eslint-disable-next-line @next/next/no-img-element -- private, access-checked image */}
-                <img src={`/api/photo/${p.id}`} alt="" width={32} height={32} loading="lazy" className="absolute inset-0 size-8 object-cover" onError={(e) => e.currentTarget.remove()} />
+                {photos && (
+                  // eslint-disable-next-line @next/next/no-img-element -- private, access-checked image
+                  <img src={`/api/photo/${p.id}`} alt="" width={32} height={32} loading="lazy" className="absolute inset-0 size-8 object-cover" onError={(e) => e.currentTarget.remove()} />
+                )}
               </span>
               <span><span className="font-semibold">{p.name}, {p.age}</span>{p.city && <span className="text-muted"> · {p.city}</span>}</span>
             </Link>

@@ -228,7 +228,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         {AGE_RANGES.map(([a, b]) => {
           const on = f.minAge === a && f.maxAge === b;
           return (
-            <Link key={a} href={add({ minAge: String(a), maxAge: String(b) })} aria-current={on ? "true" : undefined} aria-label={t("me.ageRange", { a, b })}
+            <Link key={a} href={add({ minAge: String(a), maxAge: String(b) })} aria-current={on ? "true" : undefined} aria-label={`${t("p.age")} ${a}–${b}`}
               className={`chip chip-sm no-underline ${on ? "!border-rose bg-rose-soft text-rose-ink" : "text-ink"}`}>{a}–{b}</Link>
           );
         })}
