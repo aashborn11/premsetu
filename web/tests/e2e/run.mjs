@@ -133,9 +133,12 @@ await check('home page tells the story; Browse shows approved profiles', async (
     await go(anon, path);
     assert((await text(anon)).includes(s), path + ' missing: ' + s);
   }
-  await go(anon, '/browse');
-  const b = await text(anon);
+  // The order for visitors changes every day, so look at each side on its own: it fits on one page.
+  await go(anon, '/browse?seek=male');
+  let b = await text(anon);
   assert(b.includes('Rohan,'), 'no approved cards on Browse');
+  await go(anon, '/browse?seek=female');
+  b += await text(anon);
   assert(!b.includes('Aniket') && !b.includes('Meera'), 'unapproved profile shown');
 });
 await check('the example rishta on the home page plays through to a yes', async () => {

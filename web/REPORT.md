@@ -2467,6 +2467,8 @@ The live site could be opened and used from the cloud for the first time (sample
 
 ## Round 417: small Hindi and wording fixes from the pictures
 - Family names follow the language ("मम्मी और दीदी के जवाब आ गए"), and read as "Mummy and Didi", not "Mummy, Didi". Sixteen more kinds of work read in Hindi.
+- On a phone, "How you look in lists" on your own profile squeezed the visitors' card until the name broke in half. Found by the new width check; the two previews now sit one under the other.
+- A browser check looked for Rohan on the first page of the visitors' list, whose order now changes daily; it looks at grooms only, which fit on one page.
 
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top. Do more rounds only when the owner asks.

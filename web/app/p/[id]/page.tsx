@@ -503,8 +503,9 @@ export default async function ProfilePage({ params, searchParams }: {
               <h2 id="preview-h" className="font-sans tracking-normal font-bold text-lg">{t("yl.title")}</h2>
               <p className="text-sm text-muted">{p.status === "approved" ? t("yl.body") : t("yl.notLive")}</p>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <figure className="grid gap-1.5 content-start">
+            {/* The visitor card is a wide row (letter tile beside the words), so it never shares a phone's width. */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              <figure className="grid gap-1.5 content-start max-w-56">
                 <figcaption className="eyebrow">{t("yl.members")}</figcaption>
                 <ul className="grid"><SuggestionCard card={card} isMember morph={false} /></ul>
               </figure>
