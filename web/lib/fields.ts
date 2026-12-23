@@ -31,6 +31,9 @@ export const MANGLIK = [
   { value: "dont_know", label: "Don't know" },
 ] as const;
 
+export const HABITS = ["no", "sometimes", "yes"] as const;
+export const MOVES = ["yes", "maybe", "no"] as const;
+
 export const RELIGIONS = ["Hindu", "Muslim", "Sikh", "Christian", "Jain", "Buddhist", "Parsi", "Jewish", "No religion", "Other"] as const;
 
 export const STATES = [

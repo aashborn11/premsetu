@@ -76,7 +76,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   let everyone = 0;
   let faces: { id: string; name: string; photo: boolean }[] = [];
   const DEFAULT_AGE = { minAge: 18, maxAge: 60 };
-  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.community || f.manglik || f.minHeight ||
+  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.community || f.manglik || f.minHeight || f.clean ||
     f.minAge !== DEFAULT_AGE.minAge || f.maxAge !== DEFAULT_AGE.maxAge);
   if (total === 0 && f.page === 1 && anyFilter) {
     const drops: [Key, string[], Partial<typeof f>][] = [];
@@ -90,6 +90,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       if (f.tongue) drops.push(["empty.drop.tongue", ["tongue"], { tongue: undefined }]);
       if (f.community) drops.push(["empty.drop.community", ["community"], { community: undefined }]);
       if (f.manglik) drops.push(["empty.drop.manglik", ["manglik"], { manglik: undefined }]);
+      if (f.clean) drops.push(["empty.drop.clean", ["clean"], { clean: undefined }]);
       if (f.minHeight) drops.push(["empty.drop.height", ["minHeight"], { minHeight: undefined }]);
     }
     const counts = await Promise.all(drops.map(([, , change]) => browse(viewer, { ...f, ...change, page: 1 }).then((r) => r.total)));
@@ -123,6 +124,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (viewer?.isMember && f.community) chips.push({ label: f.community, href: without("community") });
   if (viewer?.isMember && f.manglik) chips.push({ label: optLabel(t, f.manglik) ?? f.manglik, href: without("manglik") });
   if (viewer?.isMember && f.minHeight) chips.push({ label: t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" }), href: without("minHeight") });
+  if (viewer?.isMember && f.clean) chips.push({ label: t("browse.clean"), href: without("clean") });
   if (f.photo) chips.push({ label: t("browse.withPhoto"), href: without("photo") });
   if (viewer?.isMember && f.sort === "active") chips.push({ label: t("browse.qActive"), href: without("sort") });
   if (byGuna) chips.push({ label: t("browse.byGuna"), href: without("sort") });
@@ -170,10 +172,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     f.religion ? relLabel(t, f.religion) ?? f.religion : t("browse.any"),
     f.state ? stateLabel(lang, f.state) : t("browse.anywhere"),
     ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), tongueText(lang, f.tongue), f.community,
-      f.manglik && optLabel(t, f.manglik), f.minHeight && t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" })] : []),
+      f.manglik && optLabel(t, f.manglik), f.minHeight && t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" }), f.clean && t("browse.clean")] : []),
     f.photo ? t("browse.withPhoto") : null,
   ].filter(Boolean).join(" · ");
-  const moreN = [f.marital, f.diet, f.tongue, f.community, f.manglik, f.minHeight, f.photo, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
+  const moreN = [f.marital, f.diet, f.tongue, f.community, f.manglik, f.minHeight, f.clean, f.photo, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
   const more = moreN > 0;
   const seek = viewer?.seeking ?? f.seek;
   const title = seek === "female" ? t("browse.title.female") : seek === "male" ? t("browse.title.male") : t("browse.title.profiles");
@@ -326,6 +328,12 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
                 {viewer?.isMember && <option value="guna">{t("browse.byGuna")}</option>}
               </select>
             </div>
+            {viewer?.isMember && (
+              <label className="flex gap-2 items-center h-11 font-medium">
+                <input type="checkbox" name="clean" value="1" defaultChecked={!!f.clean} className="size-4" />
+                {t("browse.clean")}
+              </label>
+            )}
             <label className="flex gap-2 items-center h-11 font-medium">
               <input type="checkbox" name="photo" value="1" defaultChecked={!!f.photo} className="size-4" />
               {t("browse.photo")}

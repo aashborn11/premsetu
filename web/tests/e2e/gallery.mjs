@@ -77,6 +77,7 @@ const LOOKS = {
   desktop: { viewport: { width: 1280, height: 860 } },
   dark: { viewport: { width: 390, height: 844, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true }, cookies: { theme: 'dark' } },
   'desktop-dark': { viewport: { width: 1280, height: 860 }, cookies: { theme: 'dark' } },
+  tablet: { viewport: { width: 768, height: 1024, isMobile: true, hasTouch: true } },
   hindi: { viewport: { width: 390, height: 844, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true }, cookies: { lang: 'hi' } },
 };
 const only = process.env.ONLY?.split(',').filter(Boolean);
@@ -130,6 +131,11 @@ async function run(look, who) {
         if (!r.width || !c.width || e.closest('.overflow-x-auto, .snap-row, .sr-only, .overflow-hidden')) return false;
         return r.right > c.right + 2 || r.left < c.left - 2;
       }).map((e) => (e.innerText || e.id || e.className).trim().slice(0, 40)).slice(0, 5));
+      // Words wider than the box they sit in: they run over whatever is beside them (a price over its picture).
+      row.wide = await p.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main a, main button, main dd')].filter((e) => {
+        const cs = getComputedStyle(e);
+        return e.clientWidth > 1 && cs.overflowX === 'visible' && cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 2 && !e.closest('.sr-only, .overflow-x-auto, .snap-row');
+      }).map((e) => (e.innerText || e.className).trim().slice(0, 40)).slice(0, 5));
       await p.evaluate(AXE);
       // Emails and the drawn pictures are not pages: they need no landmarks.
       const bare = /^(mail|pic)-/.test(name) ? ['region', 'landmark-one-main', 'page-has-heading-one'] : [];
@@ -149,7 +155,7 @@ await writeFile('shots/gallery/audit.json', JSON.stringify(audit, null, 1));
 
 let bad = 0;
 for (const r of audit) {
-  const notes = [r.failed && `FAILED ${r.failed}`, r.over > 1 && `sideways ${r.over}px`, r.poke?.length && `sticks out of its card: ${r.poke.join(' | ')}`, r.errors?.length && `console: ${r.errors.join(' | ')}`,
+  const notes = [r.failed && `FAILED ${r.failed}`, r.over > 1 && `sideways ${r.over}px`, r.poke?.length && `sticks out of its card: ${r.poke.join(' | ')}`, r.wide?.length && `words wider than their box: ${r.wide.join(' | ')}`, r.errors?.length && `console: ${r.errors.join(' | ')}`,
     ...(r.axe ?? []).map((v) => `axe ${v.impact} ${v.id} ×${v.n}: ${v.first[0]}`)].filter(Boolean);
   if (notes.length) { bad++; console.log(`${r.look} ${r.path}\n   ${notes.join('\n   ')}`); }
 }

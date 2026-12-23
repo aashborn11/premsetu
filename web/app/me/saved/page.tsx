@@ -10,7 +10,7 @@ import { gunaScores } from "@/lib/astro/store";
 import { peopleGrid, ProfileCard } from "@/components/profile-card";
 import { getLang, getT } from "@/lib/i18n";
 import { NoteFilter, NoteTags } from "@/components/private-note";
-import { pick, heightText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
+import { pick, heightText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { cityText, placeText, workText } from "@/lib/words";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
@@ -47,6 +47,9 @@ function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profil
     row(t("p.height"), (x) => heightText(t, p(x).height_cm)),
     row(t("p.tongue"), (x) => tongueText(lang, p(x).mother_tongue), (x) => same(me?.mother_tongue, p(x).mother_tongue)),
     row(t("p.diet"), (x) => optLabel(t, p(x).diet), (x) => same(me?.diet, p(x).diet)),
+    row(t("p.smokes"), (x) => (p(x).smokes ? t(`hb.${p(x).smokes}` as Key) : null), (x) => same(me?.smokes, p(x).smokes)),
+    row(t("p.drinks"), (x) => (p(x).drinks ? t(`hb.${p(x).drinks}` as Key) : null), (x) => same(me?.drinks, p(x).drinks)),
+    row(t("p.moves"), (x) => (p(x).moves ? t(`mv.${p(x).moves}` as Key) : null)),
     row(t("p.family"), (x) => optLabel(t, p(x).family_type), (x) => same(me?.family_type, p(x).family_type)),
     row(t("p.marital"), (x) => optLabel(t, p(x).marital_status)),
   ]);

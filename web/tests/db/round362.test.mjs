@@ -20,7 +20,7 @@ const PGCRYPTO = /^(armor|crypt|dearmor|decrypt|decrypt_iv|digest|encrypt|encryp
 const ANON_OK = ['age_of', 'blocks_end_interests', 'dob_of', 'has_contact', 'interest_limit', 'interests_sent_today', 'is_admin', 'is_blocked',
   'is_featured', 'is_matched', 'is_member', 'is_registered', 'may_ask_about', 'plan_rank', 'profile_meta', 'profile_photos_added',
   'profiles_guard', 'profiles_ref_lock', 'profiles_registration_gate', 'prompts_ok', 'set_updated_at'];
-const PROFILE_COLUMNS = 'about,annual_income_lakh,brothers,city,community,diet,education,family_type,father_work,full_name,gender,height_cm,id,managed_by,manglik,marital_status,mother_tongue,mother_work,photo_path,photo_visibility,profession,prompts,ref,religion,seeking,sisters,state,status,updated_at';
+const PROFILE_COLUMNS = 'about,annual_income_lakh,brothers,city,community,diet,drinks,education,family_type,father_work,full_name,gender,height_cm,id,managed_by,manglik,marital_status,mother_tongue,mother_work,moves,photo_path,photo_visibility,profession,prompts,ref,religion,seeking,sisters,smokes,state,status,updated_at';
 
 test('visitors can only read the public profile cards', async () => {
   const r = await c.query(`select table_name, privilege_type from information_schema.table_privileges

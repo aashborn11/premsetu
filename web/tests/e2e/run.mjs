@@ -1254,11 +1254,14 @@ await check('family details: saved from the editor and shown on the profile and 
   await p.type('#motherWork', 'Homemaker');
   await p.click('input[name=brothers][value="1"]');
   await p.click('input[name=sisters][value="2"]');
+  await p.click('input[name=smokes][value="no"]');
+  await p.click('input[name=moves][value="maybe"]');
   await clickButton(p, 'Save profile');
   await p.waitForFunction(() => /saved/i.test(document.body.innerText), { timeout: 10000 });
   await go(p, `/p/${ARJUN}`);
   const t1 = await text(p);
   assert(t1.includes('Retired teacher') && t1.includes('Homemaker') && t1.includes('1 brother, 2 sisters'), 'family details missing on the profile');
+  assert(t1.includes('Smoking') && t1.includes('Open to talking about it') && !t1.includes('Drinking'), 'habits and plans missing on the profile, or a blank one shown');
   await go(p, '/me/biodata');
   assert((await text(p)).includes('1 brother, 2 sisters'), 'family details missing on the biodata');
   await p.browserContext().close();

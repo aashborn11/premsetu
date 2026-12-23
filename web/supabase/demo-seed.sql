@@ -117,6 +117,17 @@ insert into public.birth_details (user_id, birth_time, birth_place) values
   ('00000000-0000-4000-8000-000000002011', '16:30', 'delhi')
 on conflict (user_id) do nothing;
 
+-- Habits and plans for the sample people (fictional). One or two leave a question open, as real people do.
+update public.profiles p set smokes = v.s, drinks = v.d, moves = v.m
+  from (values
+    ('1001', 'no', 'no', 'maybe'), ('1003', 'no', 'sometimes', 'yes'), ('1004', 'no', 'no', 'no'), ('1005', 'no', 'no', 'maybe'),
+    ('1007', 'no', 'sometimes', 'maybe'), ('1008', 'sometimes', 'sometimes', 'no'), ('1009', 'no', 'no', 'no'), ('1010', null, 'sometimes', 'no'),
+    ('1011', 'no', 'no', 'yes'), ('2001', 'no', 'sometimes', 'yes'), ('2002', 'no', 'no', 'maybe'), ('2003', 'no', 'sometimes', 'yes'),
+    ('2004', 'no', 'no', 'no'), ('2005', 'no', 'no', 'maybe'), ('2007', 'no', 'no', 'yes'), ('2008', 'no', 'no', null),
+    ('2009', 'no', 'sometimes', 'maybe'), ('2010', 'no', 'no', 'yes'), ('2011', 'no', 'no', 'maybe')
+  ) as v(n, s, d, m)
+ where p.id = ('00000000-0000-4000-8000-00000000' || v.n)::uuid;
+
 -- Rohan has asked his family about three people, so the demo shows "Ask the family" at work. The link itself is a fixed
 -- one, so it opens on every copy of the demo server.
 insert into public.shortlist (user_id, profile_id, created_at) values

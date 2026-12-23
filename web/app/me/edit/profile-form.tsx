@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
-import { DIETS, FAMILY, MANAGED_BY, MANGLIK, MARITAL, RELIGIONS, stateLabel, stateOptions } from "@/lib/fields";
+import { DIETS, FAMILY, HABITS, MANAGED_BY, MANGLIK, MARITAL, MOVES, RELIGIONS, stateLabel, stateOptions } from "@/lib/fields";
 import type { Key, Lang } from "@/lib/i18n-dict";
 import { trKeys } from "@/lib/i18n-client";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
@@ -136,6 +136,14 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
         {chips("sisters", t("ed.sisters"), COUNTS)}
       </Section>
 
+      <Section id="habits" title={t("ed.habits")} empty={t("ed.notSet")} cols
+        summary={sum(v.smokes ? `${t("p.smokes")}: ${t(`hb.${v.smokes}` as Key)}` : "", v.drinks ? `${t("p.drinks")}: ${t(`hb.${v.drinks}` as Key)}` : "", v.moves ? t(`mv.${v.moves}` as Key) : "")}
+        open={["smokes", "drinks", "moves"].some((k) => !!err(k))}>
+        {chips("smokes", t(self ? "ed.smokesMe" : "ed.smokes"), HABITS.map((x) => ({ value: x, label: t(`hb.${x}`) })))}
+        {chips("drinks", t(self ? "ed.drinksMe" : "ed.drinks"), HABITS.map((x) => ({ value: x, label: t(`hb.${x}`) })))}
+        {chips("moves", t(self ? "ed.movesMe" : "ed.moves"), MOVES.map((x) => ({ value: x, label: t(`mv.${x}`) })))}
+      </Section>
+
       <Section title={t("ed.where")} empty={t("ed.notSet")} cols summary={sum(v.city ?? "", v.state ? stateLabel(lang, v.state) : "")} open={openIf(["city", "state"])}>
         {text("city", t("ed.city"), { ph: "Meerut", list: lists.city })}
         {select("state", t("browse.state"), stateOptions(lang), t("ed.chooseState"))}
@@ -187,8 +195,8 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
 }
 
 /** One part of the form. Closed, it still submits its fields; the summary shows what is filled in. */
-function Section({ title, summary, empty, open = false, cols = false, children }: {
-  title: string; summary: string; empty: string; open?: boolean; cols?: boolean; children: ReactNode;
+function Section({ id, title, summary, empty, open = false, cols = false, children }: {
+  id?: string; title: string; summary: string; empty: string; open?: boolean; cols?: boolean; children: ReactNode;
 }) {
   return (
     <details open={open} className="group rounded-[14px] border border-line bg-surface">
@@ -199,7 +207,7 @@ function Section({ title, summary, empty, open = false, cols = false, children }
         </span>
         <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
       </summary>
-      <fieldset className={`grid gap-4 px-4 pb-5 pt-1 ${cols ? "sm:grid-cols-2" : ""}`}>
+      <fieldset id={id} className={`scroll-mt-32 grid gap-4 px-4 pb-5 pt-1 ${cols ? "sm:grid-cols-2" : ""}`}>
         <legend className="sr-only">{title}</legend>
         {children}
       </fieldset>

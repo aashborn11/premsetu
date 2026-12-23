@@ -215,11 +215,14 @@ export default async function ProfilePage({ params, searchParams }: {
       [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.tongue"), tongueText(await getLang(), p.mother_tongue)],
       [t("p.diet"), optLabel(t, p.diet)],
+      [t("p.smokes"), p.smokes ? t(`hb.${p.smokes}` as Key) : null],
+      [t("p.drinks"), p.drinks ? t(`hb.${p.drinks}` as Key) : null],
     ] },
     { title: t("p.secWork"), rows: [
       [t("p.education"), p.education],
       [t("p.work"), workText(await getLang(), p.profession)],
       [t("p.income"), incomeText(t, p.annual_income_lakh)],
+      [t("p.moves"), p.moves ? t(`mv.${p.moves}` as Key) : null],
     ] },
     { title: t("p.secFamily"), rows: [
       [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],

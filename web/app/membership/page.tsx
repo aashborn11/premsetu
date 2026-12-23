@@ -190,13 +190,13 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             const lower = isLowerPlan(v?.plan, !!v?.isMember, id);
             return (
               <li key={id} data-plan={id} className={`rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid grid-rows-[auto_1fr] ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
-                <div className={`${tone.head} px-5 py-3 md:py-4 md:min-h-36 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3`}>
+                <div className={`${tone.head} px-5 py-3 md:py-4 md:max-lg:px-4 md:min-h-40 grid grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3`}>
+                  {top && <span className="badge col-span-2 justify-self-start bg-[#7a4a08] text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
                   <div className="grid gap-1 content-center">
-                  {top && <span className="badge justify-self-start bg-[#7a4a08] text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
-                  <h2 className="text-2xl font-semibold">{planName(id)}</h2>
-                  <p><span className="font-display text-4xl font-semibold">{price(id)}</span> <span className="whitespace-nowrap text-muted font-semibold">/ {t("pl.months", { n: PLANS[id].months })}</span></p>
+                  <h2 className="text-2xl md:max-lg:text-xl font-semibold">{planName(id)}</h2>
+                  <p><span className="font-display text-4xl md:max-lg:text-3xl font-semibold">{price(id)}</span> <span className="whitespace-nowrap text-muted font-semibold">/ {t("pl.months", { n: PLANS[id].months })}</span></p>
                   </div>
-                  <Mark name={ART[id]} className="size-20 md:size-24" eager />
+                  <Mark name={ART[id]} className="size-20 md:size-16 lg:size-24" eager />
                 </div>
                 <div className="p-5 grid gap-4 grid-rows-[1fr_auto]">
                   <ul className="grid gap-2 content-start text-[0.95rem]">

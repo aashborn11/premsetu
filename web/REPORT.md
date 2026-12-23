@@ -2455,6 +2455,16 @@ The live site could be opened and used from the cloud for the first time (sample
 - Sending interest from a suggestion made the person vanish without a word. A note now says "Interest sent to Ritu", with a link to their page, where it can be taken back.
 - Visitors saw all the men first, then all the women, always in the same order. The order is now mixed and new each day. "Next profile" for a visitor stays with brides or with grooms.
 
+## Round 415: the three questions every family asks first
+- Smoking, drinking, and whether the person would move city after marriage: no profile answered them, so families only found out on the phone. They are now a short "Habits and plans" part of the editor (one tap each, all optional), shown on the profile, in Compare side by side, and to the team when they check a profile.
+- Members can filter Browse by "Does not smoke or drink". Only people who said no to both are shown; a blank is not an answer. The printed biodata leaves these out, since it is passed around freely. Visitors never see them.
+- "What to talk about first" uses them: two people who would both rather stay in their own city get that question, and so do a couple where only one smokes or drinks.
+- Migration `20261231000026`, `tests/db/round415.test.mjs`, two more unit tests, and the family details browser check now covers them.
+
+## Round 416: tablets
+- Nobody had looked at the site at tablet width since the redesign. Most pages were fine; on Membership the Setu Sathi price ran over its picture and the three cards started at different heights. Fixed.
+- The picture run now has a sixth look, `tablet` (768 wide), and names any words that are wider than the box they sit in.
+
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft. Do more rounds only when the owner asks.
 

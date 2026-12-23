@@ -25,7 +25,7 @@ test("own profile: read, edit, photos, settings, preferences", async () => {
   const me = await run("getMyProfile", ROHAN);
   assert.ok(me?.phone && me.about);
   await run("updateMyProfile", ROHAN, { fullName: "Rohan Mehta", religion: "Hindu", community: "Gujarati", motherTongue: "Gujarati", city: "Pune", state: "Maharashtra", education: "B.Tech", profession: "Software engineer",
-    annualIncomeLakh: 20, heightCm: 178, maritalStatus: "never_married", diet: "veg", familyType: "nuclear", fatherWork: null, motherWork: null, brothers: 0, sisters: 1, manglik: "no", about: "Calm and close to my family. I like cricket.", phone: "+919876500001", managedBy: "self" } as Parameters<Data["updateMyProfile"]>[1]);
+    annualIncomeLakh: 20, heightCm: 178, maritalStatus: "never_married", diet: "veg", familyType: "nuclear", fatherWork: null, motherWork: null, brothers: 0, sisters: 1, manglik: "no", smokes: "no", drinks: "sometimes", moves: "maybe", about: "Calm and close to my family. I like cricket.", phone: "+919876500001", managedBy: "self" } as Parameters<Data["updateMyProfile"]>[1]);
   assert.equal((await d.getMyProfile(ROHAN))!.status, "pending_review", "an edit of a live profile is checked first");
   assert.equal(await run("adminReview", TEAM, ROHAN, "approved", null, [], null), "changes_live");
   await run("setMyPrompts", MEERA, [{ q: "sunday", a: "Tea and the crossword." }]);

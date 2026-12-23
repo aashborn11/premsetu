@@ -61,6 +61,10 @@ export type Profile = {
   brothers: number | null;
   sisters: number | null;
   manglik: string | null;
+  smokes: string | null;
+  drinks: string | null;
+  /** Would move city after marriage: yes, maybe or no. */
+  moves: string | null;
   about: string | null;
   /** Up to 3 answers to fixed questions; checked by the DB (`prompts_ok`). */
   prompts: Prompt[];
@@ -112,7 +116,7 @@ export type Card = {
 
 // Every column but date_of_birth, which members may not read (see migration 20261231000010): age comes from
 // age_of(), and the exact date from dob_of(), which answers only for yourself (empty for anyone else).
-const PLAIN_COLS = `p.id, p.full_name, p.gender, p.seeking, p.religion, p.community, p.mother_tongue, p.city, p.state, p.education, p.profession, p.annual_income_lakh, p.height_cm, p.marital_status, p.diet, p.family_type, p.father_work, p.mother_work, p.brothers, p.sisters, p.manglik, p.about, p.photo_path, p.status, p.updated_at, p.managed_by, p.photo_visibility, p.prompts, p.ref,
+const PLAIN_COLS = `p.id, p.full_name, p.gender, p.seeking, p.religion, p.community, p.mother_tongue, p.city, p.state, p.education, p.profession, p.annual_income_lakh, p.height_cm, p.marital_status, p.diet, p.family_type, p.father_work, p.mother_work, p.brothers, p.sisters, p.manglik, p.smokes, p.drinks, p.moves, p.about, p.photo_path, p.status, p.updated_at, p.managed_by, p.photo_visibility, p.prompts, p.ref,
   coalesce((public.profile_meta(p.id) ->> 'is_member')::boolean, false) as is_member,
   public.profile_meta(p.id) ->> 'member_since' as member_since,
   public.profile_meta(p.id) ->> 'consent_at' as consent_at,
@@ -200,6 +204,9 @@ export type ProfileInput = {
   brothers?: number | null;
   sisters?: number | null;
   manglik?: string | null;
+  smokes?: string | null;
+  drinks?: string | null;
+  moves?: string | null;
   about?: string | null;
   managedBy: string;
   phone: string;
@@ -211,12 +218,14 @@ export async function updateMyProfile(uid: string, d: ProfileInput) {
       `update public.profiles set full_name = $1, religion = $2, community = $3, mother_tongue = $4, city = $5,
               state = $6, education = $7, profession = $8, annual_income_lakh = $9, height_cm = $10,
               marital_status = $11, diet = $12, family_type = $13, manglik = $14, about = $15, managed_by = $16,
-              father_work = $17, mother_work = $18, brothers = $19, sisters = $20
+              father_work = $17, mother_work = $18, brothers = $19, sisters = $20,
+              smokes = $21, drinks = $22, moves = $23
         where id = auth.uid()`,
       [d.fullName, d.religion, d.community ?? null, d.motherTongue ?? null, d.city ?? null, d.state,
        d.education ?? null, d.profession ?? null, d.annualIncomeLakh, d.heightCm, d.maritalStatus,
        d.diet ?? null, d.familyType ?? null, d.manglik ?? null, d.about ?? null, d.managedBy,
-       d.fatherWork ?? null, d.motherWork ?? null, d.brothers ?? null, d.sisters ?? null],
+       d.fatherWork ?? null, d.motherWork ?? null, d.brothers ?? null, d.sisters ?? null,
+       d.smokes ?? null, d.drinks ?? null, d.moves ?? null],
     );
     await q(
       `insert into public.profile_contacts (id, phone) values (auth.uid(), $1)
@@ -298,7 +307,7 @@ export function missingFields(p: Profile): NeededField[] {
 // ── Browsing ────────────────────────────────────────────────────────────────
 export type BrowseFilters = {
   minAge: number; maxAge: number; religion?: string; state?: string; page: number;
-  marital?: string; diet?: string; tongue?: string; community?: string; manglik?: "yes" | "no"; minHeight?: number; photo?: "1"; sort?: "new" | "age" | "active" | "guna";
+  marital?: string; diet?: string; tongue?: string; community?: string; manglik?: "yes" | "no"; minHeight?: number; photo?: "1"; clean?: "1"; sort?: "new" | "age" | "active" | "guna";
   /** Members only: show exactly these profiles, in this order (one page, already sorted elsewhere). */
   ids?: string[];
   /** Results per page; only the Guna sort asks for more than a page. */
@@ -333,6 +342,8 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     if (f.community) { params.push(likePart(f.community)); where.push(`p.community ilike $${params.length}`); }
     if (f.manglik) { params.push(f.manglik); where.push(`p.manglik = $${params.length}::public.manglik`); }
     if (f.minHeight) { params.push(f.minHeight); where.push(`p.height_cm >= $${params.length}`); }
+    // Only people who said "no" to both; someone who left it blank has not answered.
+    if (f.clean) where.push(`p.smokes = 'no' and p.drinks = 'no'`);
   }
   if (viewer?.isMember && f.ids) {
     params.push(f.ids);

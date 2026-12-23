@@ -32,6 +32,7 @@ const CHANGE_LABEL: Record<string, string> = {
   full_name: "Name", about: "About", prompts: "Answers", photo_path: "Photo", religion: "Religion", community: "Community",
   mother_tongue: "Mother tongue", city: "City", state: "State", education: "Education", profession: "Work",
   annual_income_lakh: "Income", height_cm: "Height", marital_status: "Marital status", diet: "Diet", family_type: "Family type",
+  smokes: "Smoking", drinks: "Drinking", moves: "Moving city",
   manglik: "Manglik", managed_by: "Created by", father_work: "Father's work", mother_work: "Mother's work",
   brothers: "Brothers", sisters: "Sisters", date_of_birth: "Date of birth", gender: "Gender", seeking: "Looking for",
 };
@@ -180,6 +181,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               {(p.father_work || p.mother_work || p.brothers != null || p.sisters != null) && (
                 <p className="text-sm text-muted">Family: {[p.father_work && `father ${p.father_work}`, p.mother_work && `mother ${p.mother_work}`,
                   p.brothers != null && `${p.brothers} brother(s)`, p.sisters != null && `${p.sisters} sister(s)`].filter(Boolean).join(" · ")}</p>
+              )}
+              {(p.smokes || p.drinks || p.moves) && (
+                <p className="text-sm text-muted">Habits and plans: {[p.smokes && `smoking: ${tEn(`hb.${p.smokes}` as Key).toLowerCase()}`, p.drinks && `drinking: ${tEn(`hb.${p.drinks}` as Key).toLowerCase()}`,
+                  p.moves && `moving city: ${tEn(`mv.${p.moves}` as Key).toLowerCase()}`].filter(Boolean).join(" · ")}</p>
               )}
               {p.about && <p className="whitespace-pre-line">{p.about}</p>}
               {(p.prompts ?? []).length > 0 && (

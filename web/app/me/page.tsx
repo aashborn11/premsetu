@@ -143,6 +143,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       : promptCount < 3 ? [{ href: "/me/edit#prompts-h", icon: MessageSquareQuote, text: t("tip.morePrompts") }] : []),
     ...(p.photo_path && extraPaths.length === 0 ? [{ href: "/me/edit#more-h", icon: Camera, text: t("tip.photos") }] : []),
     ...(!p.father_work && !p.mother_work && p.brothers == null && p.sisters == null ? [{ href: "/me/edit#fatherWork", icon: UsersRound, text: t("tip.family") }] : []),
+    ...(!p.smokes && !p.drinks && !p.moves ? [{ href: "/me/edit#habits", icon: MessageSquareQuote, text: t("tip.habits") }] : []),
   ];
 
   // Going live: the one-time registration fee first, then "send for review".

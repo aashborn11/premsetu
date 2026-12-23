@@ -37,7 +37,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
     fullName: p.full_name, managedBy: p.managed_by, phone: str(p.phone)?.replace(/^\+91/, ""), maritalStatus: p.marital_status,
     heightCm: str(p.height_cm), religion: str(p.religion), community: str(p.community), motherTongue: str(p.mother_tongue),
     familyType: str(p.family_type), fatherWork: str(p.father_work), motherWork: str(p.mother_work),
-    brothers: str(p.brothers), sisters: str(p.sisters), diet: str(p.diet), manglik: str(p.manglik), city: str(p.city), state: str(p.state),
+    brothers: str(p.brothers), sisters: str(p.sisters), diet: str(p.diet), manglik: str(p.manglik), smokes: str(p.smokes), drinks: str(p.drinks), moves: str(p.moves), city: str(p.city), state: str(p.state),
     education: str(p.education), profession: str(p.profession), annualIncomeLakh: str(p.annual_income_lakh), about: str(p.about),
   };
 

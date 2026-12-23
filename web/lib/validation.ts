@@ -55,7 +55,10 @@ export const registerSchema = z
     phone,
     gender: z.enum(["male", "female"], { message: "Choose who this profile is for." }),
     seeking: z.enum(["male", "female"], { message: "Choose who you are looking for." }),
-    managedBy: z.enum(["self", "parent", "sibling", "relative", "friend"]).catch("self"),
+    smokes: optionalEnum(["no", "sometimes", "yes"]),
+  drinks: optionalEnum(["no", "sometimes", "yes"]),
+  moves: optionalEnum(["yes", "maybe", "no"]),
+  managedBy: z.enum(["self", "parent", "sibling", "relative", "friend"]).catch("self"),
     consentTerms: z.literal("on", { message: "Agree to the Terms and Privacy Policy to continue." }),
     consentData: z.literal("on", { message: "Agree to how your details are shown to continue." }),
   })
@@ -107,6 +110,9 @@ export const profileSchema = z.object({
   brothers: z.union([z.literal(""), z.coerce.number().int().min(0).max(9)]).transform((v) => (v === "" ? null : v)).optional(),
   sisters: z.union([z.literal(""), z.coerce.number().int().min(0).max(9)]).transform((v) => (v === "" ? null : v)).optional(),
   manglik: optionalEnum(["yes", "no", "dont_know"]),
+  smokes: optionalEnum(["no", "sometimes", "yes"]),
+  drinks: optionalEnum(["no", "sometimes", "yes"]),
+  moves: optionalEnum(["yes", "maybe", "no"]),
   managedBy: z.enum(["self", "parent", "sibling", "relative", "friend"]).catch("self"),
   about: optionalText(1200).refine((t) => !t || !hasContactDetails(t), {
     message: "Please remove phone numbers, emails and social media handles. Contact details are shared only after a mutual match.",
@@ -156,6 +162,7 @@ export const browseSchema = z.object({
   /** Shortest height wanted, in cm (members only). */
   minHeight: z.coerce.number().int().min(140).max(200).optional().catch(undefined),
   photo: z.literal("1").optional().catch(undefined),
+  clean: z.literal("1").optional().catch(undefined),
   sort: z.enum(["new", "age", "active", "guna"]).catch("new"),
   seek: z.enum(["female", "male"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(500).catch(1),
