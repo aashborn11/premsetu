@@ -26,7 +26,6 @@ import { pick, listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
 import { ReviewReplyCard } from "@/components/review-reply";
-import { Diya } from "@/components/festive";
 import { ago, daysUntil } from "@/lib/ago";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
@@ -426,15 +425,14 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     <>
     <div className="container-page pt-4 pb-8 md:pt-6 md:pb-10 grid gap-6 md:gap-8">
       <div className="flex items-center gap-3">
-        <Diya size={34} />
         {/* A parent or relative running the profile is greeted as themselves, with whose profile it is. */}
         {p.managed_by && p.managed_by !== "self" ? (
           <div className="grid">
-            <h1 className="text-[2.6rem] leading-none md:text-6xl">{t("me.helloFamily")}</h1>
+            <h1 className="text-[2.3rem] leading-none md:text-6xl">{t("me.helloFamily")}</h1>
             <p className="text-muted">{t("me.forName", { name: p.full_name.split(" ")[0]! })}</p>
           </div>
         ) : (
-          <h1 className="text-[2.6rem] leading-none md:text-6xl">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
+          <h1 className="text-[2.3rem] leading-none md:text-6xl">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
         )}
       </div>
       {registered && v.isRegistered && (

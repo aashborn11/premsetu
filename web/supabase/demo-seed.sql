@@ -38,6 +38,18 @@ update public.profiles set father_work = 'Runs a hardware shop', mother_work = '
 update public.profiles set father_work = 'Doctor', mother_work = 'Doctor', brothers = 0, sisters = 0
  where id = '00000000-0000-4000-8000-000000002002';
 
+-- Their own words and family for the rest of the sample people, so no profile or card on the demo is half empty.
+update public.profiles p set prompts = v.prompts::jsonb, father_work = v.father, mother_work = v.mother, brothers = v.b, sisters = v.s
+  from (values
+    ('00000000-0000-4000-8000-000000002003', '[{"q":"sunday","a":"Fort Kochi before the crowds, with one very strong coffee."},{"q":"looking","a":"Someone who tells me the truth and then makes me laugh about it."}]', 'Marine engineer', 'Nurse', 0, 1),
+    ('00000000-0000-4000-8000-000000002004', '[{"q":"values","a":"Say what you mean. Then stay for dinner."},{"q":"family","a":"Four generations, one veranda, and everyone has an opinion."}]', 'Farmer', 'School principal', 2, 0),
+    ('00000000-0000-4000-8000-000000002005', '[{"q":"laugh","a":"My father giving directions by shops that closed in 1998."},{"q":"food","a":"Biryani, obviously. I am from Hyderabad."}]', 'Civil engineer', 'Homemaker', 1, 1),
+    ('00000000-0000-4000-8000-000000001003', '[{"q":"sunday","a":"A long drive with no plan and good parathas on the way."}]', 'Transport business', 'Homemaker', 1, 0),
+    ('00000000-0000-4000-8000-000000001004', '[{"q":"values","a":"Being on time for the people who wait for you."}]', 'Retired teacher', 'Homemaker', 2, 1),
+    ('00000000-0000-4000-8000-000000001005', '[{"q":"laugh","a":"My students explaining why the homework is late."},{"q":"looking","a":"Someone calm, who also believes in second chances."}]', 'Retired postmaster', 'Teacher', 1, 1)
+  ) as v(id, prompts, father, mother, b, s)
+ where p.id = v.id::uuid;
+
 -- Meera's profile was read by the team and sent back, so the demo shows how that looks (log in as meera@premsetu.test).
 insert into public.review_replies (user_id, reasons, message, at) values
   ('00000000-0000-4000-8000-000000002006', '{photo_face,about}', 'Hello Meera ji, we liked your first line. Two or three more lines about your family and work will help people know you.', now());

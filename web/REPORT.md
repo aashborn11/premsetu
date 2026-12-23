@@ -2412,3 +2412,32 @@ The owner asked for the site to be treated as a first draft and picked apart. Ev
 10. **Boxes inside boxes on forms,** and the button that matters ("Save profile", "Save preferences") is the pale one.
 11. **Dates two ways:** registration asks day, month, year; Guna Milan shows "mm/dd/yyyy" to Indian families.
 12. **Promises only the owner can keep:** ID checks, a call to the family, an office, village camps, home visits. Not changed here; listed for him.
+
+## Round 400: one voice in two scripts
+- Headings are now set in Rozha One, a poster face drawn in India, with English and Hindi as one family, like a printed wedding card. Hindi pages finally have real headlines. People's own words (about, prompts) have a book face of their own, Tiro, also in both scripts.
+- The logo's lettering is a drawing now, so it never changes with the site's fonts. Link previews and the ₹ sign follow the new face.
+- The garland hangs only where something is being celebrated: the front page, a match, a biodata, a Guna report. No round picture beside every title. The page ends in one dark band; signed in it is two short rows of links.
+
+## Round 401: the front page shows the product
+- **"This is how a rishta starts"**: an example profile you can play. Press Send interest, wait, she says yes, the number opens. It says it is an example, and nothing is sent.
+- The page now says what it is ("Matrimony for every Indian family"). The four promises are one maroon ribbon instead of four clip-art circles. Jyotish Baba is offered only once he can answer.
+
+## Round 402: visitors meet people
+- For anyone who sees no photos, a person is a short row led by the name, city, faith and work, not an empty frame with a lock on it. One line at the top says what members see.
+- A visitor's profile page leads with the name; what members see is a plain list. On a computer the filters are simply open.
+
+## Round 403: nothing folded away
+- How it works: the five steps with their pictures, read straight down. Why PremSetu: the four checks in the open, then who sees what; the "trust or choice" chart is gone. Safety: six tips you can read without tapping.
+- Guna Milan asks for day, month and year like the sign-up form, not "mm/dd/yyyy".
+- No paid plan lists "coming soon" any more.
+
+## Round 404: members: people first, one menu
+- My PremSetu: who is waiting, then suggestions, then your own profile, then one menu. Nothing appears twice.
+- Cards: one line that always fits (city and height), their own words in full lines, actions on the bottom edge so a row lines up.
+- A profile says each thing once: photo and name, their own words, what you share, Guna Milan, then every detail open in one table. Family and faith no longer hide behind a tap.
+
+## Round 405: suggestions that think about both sides
+- **Weakest part of the matchmaking:** "Suggested for you" was the six most recently active people who fit your wishes, the same six every day, and it never asked whether you fit theirs.
+- Now the server weighs up to 120 people: do you fit what they are looking for, what do you share, is there a photo, are they around, have you opened them already. A small daily shuffle keeps the list fresh. The card says why ("Both vegetarian").
+- What someone is looking for stays private: only the server reads it and it only changes the order. `lib/rank.ts`, migration 20261231000024, `tests/unit/rank.test.ts`, `tests/db/round405.test.mjs`.
+- Every sample person on the demo now has their own words and family details.

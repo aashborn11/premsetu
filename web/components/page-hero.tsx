@@ -12,7 +12,7 @@ export function PageHero({ eyebrow, title, lead, art, narrow = false, children }
   children?: React.ReactNode;
 }) {
   return (
-    <div className="bg-glow">
+    <div className="bg-gradient-to-b from-blush to-page">
       <div className={`${narrow ? "container-narrow max-w-3xl" : "container-page"} flex items-center justify-between gap-4 pt-8 pb-4 md:gap-10 md:pt-12 md:pb-6`}>
         <div className="grid min-w-0 gap-2 justify-items-start">
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}

@@ -94,7 +94,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 
 ## Conventions
 - Warm, modern, photo-first design for a millennial audience (Round 20 on): blush page, white cards with
-  soft shadows, pill buttons, Fraunces (headings, `font-display`) + Plus Jakarta Sans (body) via `next/font`,
+  soft shadows, pill buttons, Rozha One (headings, `font-display`, one weight, 1.25rem and up; it has English and Hindi), Tiro (`font-words`, only for people's own words) + Plus Jakarta Sans (body) via `next/font`,
   rose `#b0164f` for actions and the logo's rose-to-saffron gradient (`bg-brand`, `text-brand`) for brand
   moments only. Facts first, WCAG AA (never orange for small text). Tokens and component classes
   (`.card`, `.card-hover`, `.btn-*`, `.chip`, `.badge-*`, `.eyebrow`) live in `app/globals.css`.

@@ -111,9 +111,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       {/* Four promises, as one ribbon of words. */}
       <section className="mt-6 bg-action text-white" aria-label={t("home.promises")}>
-        <ul className="container-page grid grid-cols-2 gap-x-6 gap-y-5 py-7 lg:grid-cols-4 lg:py-8">
+        <ul className="container-page grid grid-cols-2 gap-x-6 gap-y-5 py-7 lg:flex lg:justify-between lg:py-8">
           {promises.map(({ Icon, label }) => (
-            <li key={label} className="flex items-center gap-3 font-display text-lg leading-tight sm:text-2xl">
+            <li key={label} className="flex items-center gap-3 font-display text-lg leading-tight sm:text-2xl lg:text-xl xl:text-2xl">
               <Icon size={24} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-[#f6c878]" />{label}
             </li>
           ))}

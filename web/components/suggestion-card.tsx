@@ -5,8 +5,9 @@ import { answerInterestAction } from "@/app/actions";
 import { SubmitButton } from "./submit-button";
 import type { Card } from "@/lib/data";
 import { getLang, getT } from "@/lib/i18n";
-import { heightText, relLabel, type Key } from "@/lib/i18n-dict";
-import { cityText, placeText, workText } from "@/lib/words";
+import { heightText, optLabel, relLabel, type Key } from "@/lib/i18n-dict";
+import { cityText, placeName, placeText, workText } from "@/lib/words";
+import { tongueText } from "@/lib/tongues";
 import { Portrait } from "./portrait";
 import { HeartButton } from "./heart-button";
 
@@ -33,6 +34,12 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
   // No-break space before the dot: a wrapped line never starts with "·".
   const join = (xs: (string | null | undefined)[]) => xs.filter(Boolean).join("\u00a0· ");
   const faithWork = join([relLabel(t, card.religion), workText(lang, card.profession)]);
+
+  // Why this person: the two strongest things you share. Religion is on the card already.
+  const why = (card.common ?? []).filter((c) => c.kind !== "religion").slice(0, 2).map((c) =>
+    c.kind === "place" ? t("cm.place", { x: placeName(lang, c.value) })
+    : c.kind === "tongue" ? t("cm.tongue", { x: tongueText(lang, c.value) ?? c.value })
+    : t(c.kind === "diet" ? "cm.diet" : "cm.family", { x: (optLabel(t, c.value) ?? c.value).toLowerCase() }));
 
   // Where the two of you stand, and the next step if it is yours.
   const standing = card.rel === "received" && card.rcv_id ? (
@@ -76,6 +83,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
           </h3>
           {(card.city || card.state) && <p className="text-muted">{placeText(card.city, card.state, lang)}</p>}
           {faithWork && <p>{faithWork}</p>}
+          {why.length > 0 && <p className="text-sm font-semibold text-ok">{why.join(" · ")}</p>}
           {card.has_photo && <span className="sr-only">{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}</span>}
           {standing}
           {after}
@@ -141,6 +149,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
         </h3>
         {place && <p className="text-sm text-muted flex items-center gap-1 min-w-0"><MapPin size={14} aria-hidden="true" className="shrink-0 max-sm:hidden" /><span className="truncate">{place}</span></p>}
         {faithWork && <p className="text-sm line-clamp-2">{faithWork}</p>}
+        {why.length > 0 && <p className="text-sm font-semibold leading-snug text-ok">{why.join(" · ")}</p>}
         {card.quote && (
           <p className="mt-1.5 font-words text-[1.02rem] leading-snug text-rose-ink [overflow-wrap:anywhere]">
             <span className="sr-only">{t(`pq.${card.quote.q}` as Key)} </span>

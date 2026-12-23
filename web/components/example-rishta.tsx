@@ -74,10 +74,10 @@ export function ExampleRishta({ s }: { s: Strings<(typeof EXAMPLE_KEYS)[number]>
       <ol className="grid gap-5 lg:self-start">
         {steps.map(([title, body], i) => (
           <li key={title} aria-current={at === i ? "step" : undefined}
-            className={`grid grid-cols-[2.6rem_minmax(0,1fr)] gap-x-3 transition-opacity duration-500 ${at === i ? "" : "lg:opacity-60"}`}>
+            className={`grid grid-cols-[2.6rem_minmax(0,1fr)] gap-x-3 `}>
             <span aria-hidden="true" className={`font-display text-4xl leading-none ${at === i ? "text-rose" : "text-saffron-ink"}`}>{i + 1}</span>
             <span className="grid gap-0.5">
-              <span className="text-xl font-bold leading-tight">{t(title)}</span>
+              <span className={`text-xl font-bold leading-tight ${at === i ? "text-rose" : ""}`}>{t(title)}</span>
               <span className="max-w-[34ch] text-muted">{t(body)}</span>
             </span>
           </li>

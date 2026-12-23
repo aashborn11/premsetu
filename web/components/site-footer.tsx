@@ -9,18 +9,21 @@ import { currentViewer } from "@/lib/session";
 export async function SiteFooter() {
   const lang = await getLang();
   const t = translator(lang);
-  // Signed in on a phone the tab bar does the navigating: no brand pitch, just the links.
+  // Signed in, the bar at the top or bottom does the navigating: no brand pitch, just rows of links.
   const signedIn = !!(await currentViewer());
-  const nav = "flex flex-wrap gap-x-5 gap-y-0.5 md:grid md:gap-0.5 content-start [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a]:no-underline [&_a:hover]:underline max-md:text-[0.95rem]";
-  const head = "font-sans text-sm font-bold text-white/65 basis-full md:pb-1.5";
+  const row = "flex flex-wrap gap-x-5 gap-y-0.5 content-start [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a]:no-underline [&_a:hover]:underline text-[0.95rem]";
+  const nav = signedIn ? row : `${row} md:grid md:grid-flow-col md:grid-rows-[auto_repeat(4,auto)] md:gap-x-8 md:justify-start md:text-base`;
+  const head = `font-sans text-sm font-bold text-white/65 basis-full${signedIn ? " sr-only" : " md:col-span-full md:pb-1.5"}`;
   return (
     <footer className="site-footer mt-auto bg-plum text-white/75 [&_a]:text-white [&_a:hover]:text-[#f6c878]">
-      <div className="container-page grid gap-7 py-10 md:grid-cols-[1.5fr_1fr_1fr] md:gap-10 md:py-14">
-        <div className={`${signedIn ? "hidden md:grid" : "grid"} gap-3 content-start justify-items-start`}>
-          <Logo size={48} onDark />
-          <p className="max-w-sm">{t("footer.about")}</p>
-          <p className="font-display text-2xl text-[#f6c878]" lang="hi">रिश्तों का प्रेम सेतु</p>
-        </div>
+      <div className={`container-page grid ${signedIn ? "gap-2 py-6" : "gap-7 py-10 md:grid-cols-[1.4fr_1.2fr_0.7fr] md:gap-10 md:py-14"}`}>
+        {!signedIn && (
+          <div className="grid gap-3 content-start justify-items-start">
+            <Logo size={48} onDark />
+            <p className="max-w-sm">{t("footer.about")}</p>
+            <p className="font-display text-2xl text-[#f6c878]" lang="hi">रिश्तों का प्रेम सेतु</p>
+          </div>
+        )}
         <nav aria-label="PremSetu" className={nav}>
           <h2 className={head}>{t("footer.site")}</h2>
           <Link href="/browse">{t("nav.browse")}</Link>

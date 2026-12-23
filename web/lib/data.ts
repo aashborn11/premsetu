@@ -5,10 +5,12 @@ import { parseRef } from "./ref";
 import { demoSavedCopy } from "./demo-shortlist";
 import { asService, asUser, type Q } from "./db";
 import type { Prompt } from "./fields";
+import type { Common } from "./common";
+import { rankSuggestions } from "./rank";
 
 // All reads and writes go through here. Each one runs as the signed-in user, so
 // the database's row-level security decides what comes back. Only payment
-// completion and the sign-up bootstrap use asService, after their own checks.
+// completion and the sign-up bootstrap use asService, after their own checks (and the order of suggestions, see below).
 
 export type Gender = "male" | "female";
 export type Status = "draft" | "pending_review" | "approved" | "hidden";
@@ -104,6 +106,8 @@ export type Card = {
   rcv_id?: string | null;
   /** On Gold or Setu Sathi: shown first, with a small mark. */
   featured?: boolean;
+  /** What the viewer shares with them (suggestions only). */
+  common?: Common[];
 };
 
 // Every column but date_of_birth, which members may not read (see migration 20261231000010): age comes from
@@ -438,7 +442,7 @@ function likePart(s: string) {
   return `%${s.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 }
 
-/** Up to six people who fit my preferences and with whom I have no interest yet. */
+/** Up to six people who fit my preferences and with whom I have no interest yet, best first (lib/rank.ts). */
 export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]> {
   if (!viewer.seeking) return [];
   const params: unknown[] = [viewer.seeking, prefs.age_min, prefs.age_max];
@@ -459,14 +463,32 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
               p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
-              public.active_days(p.id) as active_days, p.prompts -> 0 as quote
+              public.active_days(p.id) as active_days, p.prompts -> 0 as quote, p.mother_tongue, p.diet, p.family_type
          from public.profiles p where ${where.join(" and ")}
-        order by (p.photo_path is not null and public.photo_visible(p.id)) desc,
-                 coalesce(public.active_days(p.id), 99), p.updated_at desc limit 6`
-    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches
+        order by coalesce(public.active_days(p.id), 99), p.updated_at desc limit 120`
+    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches,
+              null as mother_tongue, null as diet, null as family_type
          from public.profile_cards c where ${where.join(" and ")}
-        order by c.has_photo desc, c.id limit 6`;
-  return asUser(viewer.id, (q) => q<Card>(sql, params));
+        order by c.has_photo desc, c.id limit 120`;
+  // The 120 most recently active are weighed; past that nobody would be shown today anyway.
+  const [rows, seen, me] = await Promise.all([
+    asUser(viewer.id, (q) => q<Card & Pick<Profile, "mother_tongue" | "diet" | "family_type">>(sql, params)),
+    asUser(viewer.id, (q) => q<{ viewed_id: string }>(`select viewed_id from public.my_views_made()`)),
+    getMyProfile(viewer.id),
+  ]);
+  if (!me || !rows.length) return [];
+  // What the others are looking for: read by the server only, and used for the order only.
+  const wishes = await asService((q) => q<Prefs & { id: string }>(
+    `select id, age_min, age_max, religions, states, marital::text[] as marital, no_manglik, min_height, community, veg_only
+       from public.partner_prefs where id = any($1::uuid[])`, [rows.map((r) => r.id)]));
+  const wish = new Map(wishes.map((w) => [w.id, w]));
+  const opened = new Set(seen.map((x) => x.viewed_id));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const order = rankSuggestions(me, rows.map((r) => ({
+    id: r.id, facts: r, prefs: wish.get(r.id) ?? null, photo: r.photo_shown ?? r.has_photo, activeDays: r.active_days ?? null, seen: opened.has(r.id),
+  })), day);
+  return order.slice(0, 6).map(({ id, common }) => ({ ...byId.get(id)!, common }));
 }
 
 /** How many people fit these preferences right now (RLS decides who is counted; interests are not excluded). */

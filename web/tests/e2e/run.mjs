@@ -1223,12 +1223,12 @@ await check('family details: saved from the editor and shown on the profile and 
   await p.browserContext().close();
 });
 
-await check('Guna Milan card: Baba on this match says coming soon until the AI key is set', async () => {
+await check('Guna Milan card: the score shows, and nothing is said about Baba until the AI key is set', async () => {
   const p = await fresh();
   await login(p, 'rohan@premsetu.test');
   await go(p, `/p/${ADITI}`);
   const card = await p.$eval('section[aria-labelledby=guna-h]', (e) => e.innerText);
-  assert(card.includes('36') && card.includes('coming soon'), 'Guna card should show the score and the coming-soon line');
+  assert(card.includes('36') && !card.includes('coming soon'), 'Guna card should show the score and not advertise Baba');
   assert(!card.includes('Ask Baba'), 'no Baba button without the key');
   await p.browserContext().close();
 });
