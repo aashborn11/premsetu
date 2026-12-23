@@ -12,7 +12,7 @@ export function KundaliTeaser({ t, href, babaReady = false }: { t: T; href: stri
     ...(babaReady ? [{ icon: MessageCircleHeart, text: t("hk.c3") }] : []),
   ];
   return (
-    <section className="container-page pb-12 md:pb-16" aria-labelledby="hk-h">
+    <section className="container-page py-12 md:py-16" aria-labelledby="hk-h">
       <div className="relative overflow-hidden rounded-[28px] night-panel text-white p-6 sm:p-9 grid gap-6 md:grid-cols-[1.2fr_1fr] items-center">
         <div className="grid gap-4 justify-items-start">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#f3c97a]">{t("hk.eyebrow")}</p>

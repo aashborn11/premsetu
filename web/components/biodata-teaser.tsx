@@ -24,7 +24,7 @@ export function BiodataTeaser({ t, href }: { t: T; href: string }) {
         <figure className="relative mx-auto w-full max-w-[23rem] pb-8 lg:order-1">
           <div className="relative overflow-hidden rounded-[22px] border-2 border-gold bg-surface shadow-[var(--shadow-lift)] lg:-rotate-2">
             <Toran id="bx-toran" />
-            <div className="grid gap-4 px-6 pb-7">
+            <div className="grid gap-4 px-6 pb-16">
               <div className="grid grid-cols-[6.5rem_1fr] items-center gap-4">
                 <span className="arch block w-full"><Image src="/art/dev.webp" alt={t("bx.alt")} width={480} height={600} sizes="7rem" className="block aspect-[5/6] w-full object-cover object-top" /></span>
                 <div className="grid gap-1">
