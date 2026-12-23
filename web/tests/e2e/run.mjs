@@ -953,6 +953,13 @@ await check('demo site: notice and one-tap sample accounts (skipped off the demo
   await go(p, '/browse');
   const cardText = async (name) => (await p.$$eval('main li.card', (ls, n) => ls.map((l) => l.innerText).find((x) => x.includes(n)) ?? '', name));
   assert((await cardText('Aditi')).includes('Matched') && (await cardText('Harleen')).includes('Waiting for you'), 'Browse cards do not show the interest state');
+  // One tap on a card sends interest, and the card says so; "Not now" is only a small cross on the photo.
+  const lakshmi = () => p.evaluateHandle(() => [...document.querySelectorAll('#browse-list > li')].find((l) => l.innerText.includes('Lakshmi')));
+  assert(await (await lakshmi()).asElement().$('.hide-btn[aria-label="Not now for Lakshmi"]'), 'no way to set someone aside on the card');
+  await transitionsDone(p);
+  await (await (await lakshmi()).asElement().$('.ask-form button')).click();
+  await p.waitForFunction(() => [...document.querySelectorAll('#browse-list > li')].find((l) => l.innerText.includes('Lakshmi'))?.innerText.includes('Interest sent'), { timeout: 10000 });
+  assert(!(await (await lakshmi()).asElement().$('.ask-form')), 'interest can be sent twice from the card');
   await p.browserContext().close();
 });
 await check('forgot password: a one-time link by email, then log in with the new password', async () => {

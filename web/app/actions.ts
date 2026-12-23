@@ -316,6 +316,7 @@ export async function sendInterestAction(fd: FormData) {
   if (r === "sent") after(() => notifySafely("interest", v.id, to.data));
   revalidatePath(`/p/${to.data}`);
   revalidatePath("/me");
+  revalidatePath("/browse");
   revalidatePath("/me/saved");
   // Refused by the database: the daily limit, a block, or a profile that changed.
   if (r === "not_allowed") redirect(`/p/${to.data}?refused=1`);

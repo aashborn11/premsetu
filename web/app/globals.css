@@ -485,11 +485,12 @@ a.card:active, a.chip:active, label.chip:active, .card-hover:active { transform:
 #browse-list[data-view="one"]:focus-visible { outline: 2px solid var(--color-rose); outline-offset: 4px; }
 #browse-list[data-view="one"]::-webkit-scrollbar { display: none; }
 #browse-list[data-view="one"] > li { flex: 0 0 min(100%, 26rem); scroll-snap-align: center; }
-/* One at a time is a decision per person, so "Not now" becomes a full-width button (in the grid it stays a quiet link). */
-#browse-list[data-view="one"] .hide-btn {
-  width: 100%; justify-content: center; min-height: 2.75rem; font-size: 0.95rem;
-  border: 1px solid var(--color-line-strong); color: var(--color-ink);
-}
+/* "Not now" is a small cross on the photo; one at a time is a decision per person, so there it also says so. */
+.hide-word { display: none; }
+#browse-list[data-view="one"] .hide-word { display: inline; }
+#browse-list[data-view="one"] .hide-btn { height: 2.75rem; padding-inline: 1rem; }
+/* Someone set aside and shown again: only "Bring back" makes sense on that card. */
+li[data-gone] .ask-form { display: none; }
 
 /* Larger text (header A+ button / account page): every size is in rem, so this scales the whole site. */
 html[data-text="lg"] { font-size: 112.5%; }

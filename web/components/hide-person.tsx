@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { Eye, EyeOff, RotateCcw } from "lucide-react";
+import { Eye, EyeOff, RotateCcw, X } from "lucide-react";
 import { tr, type Strings } from "@/lib/i18n-client";
 import type { HIDE_KEYS } from "@/lib/i18n-keys";
 import { toast } from "./toaster";
@@ -43,14 +43,14 @@ export function HideButton({ viewer, id, name, s }: { viewer: string; id: string
   };
   const back = () => write(viewer, read(viewer).filter((x) => x !== id));
   return (
-    <div ref={ref} className="-ml-2 in-data-[view=one]:ml-0">
+    <div ref={ref} className="absolute bottom-2.5 right-2.5 z-10">
       {gone ? (
-        <button type="button" onClick={back} className="relative z-10 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-rose-ink hover:bg-blush">
+        <button type="button" onClick={back} className="badge-glass inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-rose-ink">
           <Eye size={14} aria-hidden="true" />{t("hd.back")}
         </button>
       ) : (
-        <button type="button" onClick={hide} aria-label={t("hd.label", { name })} className="hide-btn relative z-10 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-muted hover:bg-sunken hover:text-ink">
-          <EyeOff size={14} aria-hidden="true" />{t("hd.notNow")}
+        <button type="button" onClick={hide} aria-label={t("hd.label", { name })} title={t("hd.notNow")} className="hide-btn badge-glass inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full text-sm font-bold text-ink hover:text-rose">
+          <X size={18} aria-hidden="true" /><span className="hide-word">{t("hd.notNow")}</span>
         </button>
       )}
     </div>

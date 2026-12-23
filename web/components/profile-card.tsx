@@ -6,6 +6,6 @@ export const peopleGrid = (isMember: boolean) =>
   isMember ? "grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4" : "grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
 // One person in a list (home, browse, shortlist): the same photo-first card everywhere.
-export async function ProfileCard({ card, isMember, priority = false, saved, after, guna }: { card: Card; isMember: boolean; priority?: boolean; saved?: boolean; after?: React.ReactNode; guna?: number }) {
-  return <SuggestionCard card={card} isMember={isMember} priority={priority} saved={saved} after={after} guna={guna} />;
+export async function ProfileCard({ card, isMember, priority = false, saved, after, corner, ask, guna }: { card: Card; isMember: boolean; priority?: boolean; saved?: boolean; after?: React.ReactNode; corner?: React.ReactNode; ask?: boolean; guna?: number }) {
+  return <SuggestionCard card={card} isMember={isMember} priority={priority} saved={saved} after={after} corner={corner} ask={ask} guna={guna} />;
 }

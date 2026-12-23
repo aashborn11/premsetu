@@ -1,7 +1,7 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
 import { BadgeCheck, CameraOff, Heart, HeartHandshake, Inbox, Lock, MapPin, Phone, Send } from "lucide-react";
-import { answerInterestAction } from "@/app/actions";
+import { answerInterestAction, sendInterestAction } from "@/app/actions";
 import { SubmitButton } from "./submit-button";
 import type { Card } from "@/lib/data";
 import { getLang, getT } from "@/lib/i18n";
@@ -16,12 +16,16 @@ import { HeartButton } from "./heart-button";
 // or only matches, if the person chose that), through /api/photo, which asks the database
 // again. Visitors and free members can see no photo, so for them a person is a short row led by the name (a wall of
 // empty photo frames says nothing about anyone). Every card on the site is an approved profile, hence the check.
-export async function SuggestionCard({ card, isMember, priority = false, saved, morph = true, after, guna }: {
+export async function SuggestionCard({ card, isMember, priority = false, saved, morph = true, after, corner, ask, guna }: {
   card: Card;
   /** Guna Milan total with the viewer (members with birth details only). */
   guna?: number;
   /** Extra line at the foot of the card (e.g. your private note tags on the shortlist). */
   after?: React.ReactNode;
+  /** A small control on the photo's bottom right corner (Browse: "Not now"). */
+  corner?: React.ReactNode;
+  /** Members: a one-tap "Send interest" on the card while nothing has been said yet. */
+  ask?: boolean;
   /** Shortlist state; leave out where the viewer cannot save (signed out, or no profile). */
   saved?: boolean;
   isMember: boolean;
@@ -89,6 +93,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
           {after}
         </div>
         {heart}
+        {corner}
       </li>
     );
   }
@@ -125,14 +130,15 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
           </span>
         )}
         {heart}
+        {corner}
         {/* No photo: a small quiet marker. A photo kept for matches says so: it tells people what a yes opens. */}
-        {!card.has_photo ? (
+        {!card.has_photo ? !corner && (
           <span className="badge-glass absolute bottom-2.5 right-2.5 grid place-items-center size-7 rounded-full text-muted" title={t("sc.noPhoto")}>
             <CameraOff size={14} aria-hidden="true" />
             <span className="sr-only">{t("sc.noPhoto")}</span>
           </span>
         ) : !card.photo_shown && (
-          <span className={`badge badge-glass absolute left-2.5 right-2.5 justify-center text-muted whitespace-nowrap text-xs max-sm:px-1.5 max-sm:gap-1 ${guna !== undefined ? "bottom-11" : "bottom-2.5"}`}>
+          <span className={`badge badge-glass absolute left-2.5 ${corner ? "right-14" : "right-2.5"} justify-center text-muted whitespace-nowrap text-xs max-sm:px-1.5 max-sm:gap-1 ${guna !== undefined ? "bottom-11" : "bottom-2.5"}`}>
             <Lock size={12} aria-hidden="true" className="shrink-0" />{t("sc.photoMatches")}
           </span>
         )}
@@ -157,7 +163,14 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
           </p>
         )}
         {/* What you can do sits on the bottom edge, so a row of cards lines up. */}
-        {(standing || after) && <div className="mt-auto pt-1">{standing}{after}</div>}
+        {(standing || after || ask) && <div className="mt-auto pt-1">{standing}{after}{ask && !card.rel && (
+          <form action={sendInterestAction} className="ask-form pt-1.5">
+            <input type="hidden" name="to" value={card.id} />
+            <SubmitButton className="relative z-10 btn btn-secondary btn-sm w-full" pending={t("common.sending")} label={t("sv.sendTo", { name: first })}>
+              <Send size={15} aria-hidden="true" />{t("p.sendInterest")}
+            </SubmitButton>
+          </form>
+        )}</div>}
       </div>
     </li>
   );

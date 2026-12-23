@@ -397,7 +397,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         <ul id="browse-list" className={peopleGrid(!!viewer?.isMember)}>
           {cards.map((c) => (
             <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} guna={gunas.get(c.id)}
-              after={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} s={hideS} /> : undefined} />
+              ask={!!viewer?.isMember} corner={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} s={hideS} /> : undefined} />
           ))}
         </ul>
       )}

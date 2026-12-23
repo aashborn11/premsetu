@@ -15,8 +15,6 @@ import { cityText, placeText, workText } from "@/lib/words";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
 import { Columns3, Lock, Send, X } from "lucide-react";
-import { SubmitButton } from "@/components/submit-button";
-import { sendInterestAction } from "@/app/actions";
 import { ShareListButton } from "@/components/share-list-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -192,18 +190,8 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
       {cards.length > 0 && (
         <ul id="saved-list" className={peopleGrid(v.isMember)}>
           {cards.map((c) => (
-            <ProfileCard key={c.id} card={c} isMember={v.isMember} saved guna={gunas.get(c.id)} after={<>
+            <ProfileCard key={c.id} card={c} isMember={v.isMember} saved ask={v.isMember} guna={gunas.get(c.id)} after={<>
               <NoteTags viewer={v.id} id={c.id} s={noteS} />
-              {/* The shortlist is where people decide: members can send interest from here, no need to reopen each profile. */}
-              {v.isMember && !c.rel && (
-                <form action={sendInterestAction} className="pt-1.5">
-                  <input type="hidden" name="to" value={c.id} />
-                  <SubmitButton className="relative z-10 btn btn-secondary btn-sm w-full" pending={t("common.sending")}
-                    label={t("sv.sendTo", { name: c.name.trim().split(/\s+/)[0] || c.name })}>
-                    <Send size={15} aria-hidden="true" />{t("p.sendInterest")}
-                  </SubmitButton>
-                </form>
-              )}
             </>} />
           ))}
         </ul>

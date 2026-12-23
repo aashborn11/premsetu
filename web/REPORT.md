@@ -2459,3 +2459,6 @@ The owner asked for the site to be treated as a first draft and picked apart. Ev
 - How it works ends with the six questions families ask, answered in the open (they were written long ago and shown nowhere).
 - The biodata and kundali pictures people send on WhatsApp had smeared fake-bold headings, and set people's own words in the title letters. Both fixed.
 - Prices in sentences come from the settings, so changing a price changes every page. 97 unused texts in each language removed.
+
+## Round 411: the only button on a card said "Not now"
+- For members, every person in Browse had one button, and it was the "no". Now the card has **Send interest** (one tap, and it turns into "Interest sent"; it can still be taken back on the profile), and "Not now" is a small cross on the photo. The same button is on suggestions and the shortlist. The daily limit and the checks are the same as before.
