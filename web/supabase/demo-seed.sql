@@ -8,9 +8,9 @@ update public.profiles set is_member = true, member_since = now() - interval '9 
 
 -- Phone numbers for the senders (every real account has one from sign-up), so accepting shows Call / WhatsApp.
 insert into public.profile_contacts (id, phone) values
-  ('00000000-0000-4000-8000-000000002004', '+919876500014'),
-  ('00000000-0000-4000-8000-000000001005', '+919876500005'),
-  ('00000000-0000-4000-8000-000000002005', '+919876500015')
+  ('00000000-0000-4000-8000-000000002004', '+910000000014'),
+  ('00000000-0000-4000-8000-000000001005', '+910000000005'),
+  ('00000000-0000-4000-8000-000000002005', '+910000000015')
 on conflict (id) do nothing;
 
 insert into public.interests (from_id, to_id, status, note, created_at) values
@@ -155,7 +155,7 @@ update public.profiles p set created_at = now() - v.d * interval '1 day'
  where p.id = ('00000000-0000-4000-8000-00000000' || v.n)::uuid;
 update public.memberships m set registered_at = p.created_at from public.profiles p where p.id = m.user_id and m.registered_at is not null;
 insert into public.profile_contacts (id, phone)
-select id, '+9198765' || lpad((40000 + right(id::text, 4)::int)::text, 5, '0') from public.profiles where right(id::text, 4) ~ '^[12]0[01][0-9]$'
+select id, '+9100000' || lpad((40000 + right(id::text, 4)::int)::text, 5, '0') from public.profiles where right(id::text, 4) ~ '^[12]0[01][0-9]$'
 on conflict (id) do nothing;
 
 -- The team's side of the demo: checks ticked for most live people, a note or two, and a few months of pretend payments.

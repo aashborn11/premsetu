@@ -160,7 +160,7 @@ await check('signed-out profile page shows the card only: no phone, no photo', a
   await go(anon, `/p/${ROHAN}`);
   const t = await text(anon);
   assert(t.includes("Members see all of Rohan's profile"), 'lock notice missing');
-  assert(!t.includes('9876500001') && !t.includes('Gujarati'), 'locked field leaked');
+  assert(!t.includes('0000000001') && !t.includes('Gujarati'), 'locked field leaked');
   // PremSetu's own help line in the menu is fine; a member's number is not.
   assert(!(await anon.$('a[href^="https://wa.me/"], a[href^="tel:"]:not([href="tel:+917409868966"])')), 'a call or WhatsApp link shown to a visitor');
   const r = await anon.goto(`${BASE}/api/photo/${ROHAN}`);
@@ -456,7 +456,7 @@ await check('member sees full profile and sends interest', async () => {
   await go(kavya, `/p/${ROHAN}`);
   let t = await text(kavya);
   assert(t.includes('Gujarati'), 'full profile not shown');
-  assert(!t.includes('9876500001'), 'phone shown before match');
+  assert(!t.includes('0000000001'), 'phone shown before match');
   // The note sits in a fold; open it the way a person would.
   await kavya.$eval('details:has(#note)', (d) => { d.open = true; });
   await kavya.type('#note', 'Call me on 98765 43210');
@@ -520,10 +520,10 @@ await check('the receiver accepts → both see each other\'s number', async () =
   await rohan.keyboard.press('Escape');
   await rohan.waitForFunction(() => !document.querySelector('dialog[open]'), { timeout: 3000 });
   await go(kavya, `/p/${ROHAN}`);
-  assert((await text(kavya)).includes('+91 98765 00001'), 'Kavya cannot see Rohan\'s number');
+  assert((await text(kavya)).includes('+91 00000 00001'), 'Kavya cannot see Rohan\'s number');
   await kavya.screenshot({ path: 'shots/06-match.png', fullPage: true });
   const m = await mailTo(NEW_EMAIL, 'You have a match', mailMark);
-  assert(m.text.includes('Rohan, 32, Pune and you both said yes.') && !m.text.includes('98765'), 'match email wrong or leaks the number');
+  assert(m.text.includes('Rohan, 32, Pune and you both said yes.') && !m.text.includes('00000 0'), 'match email wrong or leaks the number');
 });
 await check('a member who is not matched still cannot see the number', async () => {
   const aditi = await fresh();
@@ -738,8 +738,8 @@ await check('the header shows waiting interests', async () => {
 await check('admin can find a profile by name and by phone digits', async () => {
   await go(admin, '/admin/people?q=aditi');
   let t = await text(admin);
-  assert(t.includes('Aditi Sharma') && t.includes('+91 98765 00011'), 'name search missed Aditi');
-  await go(admin, '/admin/people?q=' + encodeURIComponent('98765 00011'));
+  assert(t.includes('Aditi Sharma') && t.includes('+91 00000 00011'), 'name search missed Aditi');
+  await go(admin, '/admin/people?q=' + encodeURIComponent('00000 00011'));
   t = await text(admin);
   assert(t.includes('Aditi Sharma'), 'phone search missed Aditi');
   await go(admin, '/admin/people?q=' + encodeURIComponent('%%'));

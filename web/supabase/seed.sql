@@ -62,12 +62,13 @@ values
    'MA', 'Journalist', 8, 158, 'widowed', 'non_veg', 'nuclear', null,
    'Journalist. Lost my husband three years ago and ready to begin again.', 'draft', false, null, now());
 
+-- No Indian number starts with 0, so a sample number can never ring a real person's phone.
 insert into public.profile_contacts (id, phone) values
-  ('00000000-0000-4000-8000-000000001001', '+919876500001'),
-  ('00000000-0000-4000-8000-000000001002', '+919876500002'),
-  ('00000000-0000-4000-8000-000000001003', '+919876500003'),
-  ('00000000-0000-4000-8000-000000002001', '+919876500011'),
-  ('00000000-0000-4000-8000-000000002002', '+919876500012');
+  ('00000000-0000-4000-8000-000000001001', '+910000000001'),
+  ('00000000-0000-4000-8000-000000001002', '+910000000002'),
+  ('00000000-0000-4000-8000-000000001003', '+910000000003'),
+  ('00000000-0000-4000-8000-000000002001', '+910000000011'),
+  ('00000000-0000-4000-8000-000000002002', '+910000000012');
 
 -- Rohan and Aditi (both members) are a mutual match; Arjun has sent Sneha interest.
 insert into public.interests (from_id, to_id, status, responded_at) values

@@ -2,6 +2,7 @@ import { REPORT_KINDS, type ReportKind } from "./fields";
 import { cleanCity } from "./words";
 import { cleanTongue } from "./tongues";
 import { z } from "zod";
+import { isDemo } from "./env";
 import { hasContactDetails } from "./contact-check";
 import { isCommonPassword } from "./common-password";
 export { isCommonPassword };
@@ -39,7 +40,8 @@ export const phone = z
   // The ways people write an Indian mobile number: 98765 43210, 098765 43210, 91 98765 43210, +91 98765 43210.
   // All are stored one way, or call and WhatsApp links would break. Other countries need their + and code.
   .transform((v) => v.replace(/^(?:\+91|0091|91|0)?([6-9]\d{9})$/, "+91$1"))
-  .pipe(z.string().regex(/^\+(?:91[6-9]\d{9}|(?!91)[1-9]\d{8,14})$/, "Enter a 10-digit mobile number."));
+  // The demo's sample people have numbers that cannot exist (+91 00000 …), and must still be able to save their profile there.
+  .pipe(z.string().refine((v) => /^\+(?:91[6-9]\d{9}|(?!91)[1-9]\d{8,14})$/.test(v) || (isDemo() && /^\+9100000\d{5}$/.test(v)), "Enter a 10-digit mobile number."));
 
 const dateParts = z.object({
   dobDay: z.coerce.number().int().min(1).max(31),

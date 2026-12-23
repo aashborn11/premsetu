@@ -2476,6 +2476,7 @@ The live site could be opened and used from the cloud for the first time (sample
 - The team can record cash or a bank transfer (the plan switches on, the member gets an email) and a refund (only what that payment bought is taken back). It records refunds; it does not send money.
 - The owner's decision on Dec 23, 2026: the ID checks, family calls, office, village camps and Setu Sathi stay on the site. The check ticks are how the team keeps the first two.
 - Who gets in: only accounts in `admin_users`, and on Supabase only after the second sign-in step. The database now refuses a team password without that step, so a stolen password alone reads nothing. Every admin page and action asks first; `tests/unit/actions-guard.test.ts` fails if one does not. On the demo the team account is open to anyone, so it never shows the phone or email of someone who really signed up.
+- The sample people had phone numbers that could belong to someone, and the demo now has Call and WhatsApp buttons next to them. They are now +91 00000 numbers, which cannot exist.
 - An email bug found on the way: someone who had paid only the ₹99 registration was told their membership was on. They now get their own email.
 - `lib/team.ts`, `lib/team-words.ts`, `components/team.tsx`, `app/admin/*`, migration `20261231000027`, `tests/db/round418.test.mjs`, `tests/unit/team.test.ts`, two new browser checks.
 

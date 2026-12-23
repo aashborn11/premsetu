@@ -17,7 +17,7 @@ test("people: every list agrees with its number, search finds names, phones and 
   assert.equal(n.live, n.brides + n.grooms);
   const find = async (q: string) => (await t.adminPeople(TEAM, { group: "all", q, page: 1 })).map((r) => r.full_name);
   assert.deepEqual(await find("aditi"), ["Aditi Sharma"]);
-  assert.deepEqual(await find("98765 00011"), ["Aditi Sharma"]);
+  assert.deepEqual(await find("00000 00011"), ["Aditi Sharma"]);
   assert.equal((await find("PS10001"))[0], "Rohan Mehta");
   assert.deepEqual(await find("%%"), []);
   assert.ok((await t.adminPeople(TEAM, { group: "all", gender: "female", page: 1 })).every((r) => r.gender === "female"));
