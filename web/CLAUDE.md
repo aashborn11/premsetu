@@ -31,9 +31,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - No Chrome on the build machine: push to the branch `wip` and GitHub Actions runs the journey and photographs every page and email in
   5 looks (`tests/e2e/gallery.mjs`, with axe, sideways scroll and "sticks out of its card" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
-- `tests/db/`: 60 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 173 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 48 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 69 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a
@@ -107,7 +107,10 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Photo uploads: `PhotoPicker` crops to 4:5 in the browser and swaps the file for a 960×1200 JPEG (no EXIF, well under 1 MB).
   Server actions accept 6 MB (`next.config.ts`) so the no-JavaScript path still works; `savePhoto` keeps its 5 MB check.
 - People without a visible photo get `<Portrait>` (muted paper tone + arch + initials, same colours per id); every person
-  in a list uses the one photo-first card (`SuggestionCard`, wrapped by `ProfileCard`).
+  in a list uses one component (`SuggestionCard`, wrapped by `ProfileCard`): a photo card for members, a short row led by the
+  name for anyone who sees no photos. Lists lay out with `peopleGrid()`.
+- "Suggested for you" is ordered by `lib/rank.ts` (fit both ways, shared facts, photo, activity, not opened yet, a daily shuffle).
+  It reads the other person's wishes on the server only and never shows them.
 - Phones and tablets (below `lg`, 1024px), signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`); the header uses the compact menu there too.
 - Imagery: the demo's sample people have illustrated portraits (`scripts/art/portraits.mjs` → `supabase/demo-photos/`,
   set by `demo-seed.sql`, served by `readPhoto` in demo mode only, through the normal photo rules). Never a real person's
@@ -122,9 +125,9 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   phone numbers or full names in any email. The daily job is `sendDaily()` in `lib/notify.ts`.
 - Free-text words with known translations: `lib/words.ts` (cities, work) and `lib/tongues.ts` (languages): `clean…()` on save, `…Text(lang, x)` to show.
 - What we promise about checks follows `BUSINESS.idChecks` (`lib/business.ts`): change the switch, never the copy on one page.
-- The story (problem → Setu Verified → five steps → meet in person → privacy → membership): blocks in `components/story.tsx`,
-  shared by `/`, `/how-it-works` and `/verified`; copy keys `st.*`. Marketing copy carries no names, no contact details,
-  no member data and no prices or figures (the price lives on `/membership`, which needs it). The home page shows no profile cards.
+- Public pages: Home shows the product (`ExampleRishta`, `BiodataTeaser`, `KundaliTeaser`: invented people, and they say so).
+  `components/story.tsx` holds the blocks of `/how-it-works` and `/verified` (copy keys `st.*`). No member data on any of them.
+  Prices always come from `pricePaise()`, never typed into a sentence.
 - Plain English copy, short sentences. Legal pages keep their full formal text.
 - All-community positioning: never single out a caste, religion or region.
 - Forms: `useActionState` + server action + Zod; use `useFormKey(state)` on any form with

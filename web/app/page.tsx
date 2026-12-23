@@ -8,9 +8,9 @@ import { getLang, getT } from "@/lib/i18n";
 import { pick, relLabel } from "@/lib/i18n-dict";
 import { EXAMPLE_KEYS } from "@/lib/i18n-keys";
 import { ExampleRishta } from "@/components/example-rishta";
+import { BiodataTeaser } from "@/components/biodata-teaser";
 import { RELIGIONS } from "@/lib/fields";
 import { Toran, Petals } from "@/components/festive";
-import Image from "next/image";
 import { ClosingPanel } from "@/components/closing-panel";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
@@ -31,13 +31,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     { Icon: Lock, label: t("home.p2") },
     { Icon: UsersRound, label: t("home.p3") },
     { Icon: Users, label: t("home.p4") },
-  ];
-  const steps = [
-    { art: "register", label: t("st.s1t") },
-    { art: "verify", label: t("st.s2t") },
-    { art: "shortlist", label: t("st.s3t") },
-    { art: "meet", label: t("st.s4t") },
-    { art: "rishta", label: t("st.s5t") },
   ];
 
   return (
@@ -122,30 +115,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       <ExampleRishta s={pick(await getLang(), EXAMPLE_KEYS)} />
 
-      {/* How it works: five pictures in arched windows. A row to swipe on phones, side by side on wide screens. */}
-      <section className="pb-14 md:pb-20 grid gap-7" aria-labelledby="steps">
-        <div className="container-page grid justify-items-center gap-4">
-          <h2 id="steps" className="text-3xl sm:text-4xl font-semibold text-center">{t("home.how")}</h2>
-        </div>
-        <ol className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pt-1.5 pb-3 lg:mx-auto lg:w-full lg:max-w-[74rem] lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible">
-          {steps.map((s, i) => (
-            <li key={s.label} className="w-[min(58vw,14rem)] shrink-0 snap-start lg:w-auto">
-              <Link href={`/how-it-works#step-${i + 1}`} className="group grid justify-items-center gap-3 text-center no-underline text-ink">
-                <span className="arch block w-full transition group-hover:-translate-y-1 group-hover:shadow-[var(--shadow-lift)]">
-                  <Image src={`/art/scenes/step-${s.art}.webp`} alt="" width={600} height={720} sizes="(min-width: 1024px) 14rem, 58vw" className="block h-auto w-full" />
-                </span>
-                <span className="flex items-baseline gap-2">
-                  <span className="font-display text-xl font-semibold text-saffron-ink">{i + 1}</span>
-                  <span className="text-lg font-bold leading-tight">{s.label}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-        <p className="text-center">
-          <Link href="/how-it-works" className="btn btn-quiet">{t("st.stepsCta")}<ArrowRight size={16} aria-hidden="true" /></Link>
-        </p>
-      </section>
+      <BiodataTeaser t={t} href="/register" />
 
       <KundaliTeaser t={t} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaReady={babaReady()} />
 

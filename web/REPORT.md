@@ -2453,3 +2453,9 @@ The owner asked for the site to be treated as a first draft and picked apart. Ev
 ## Round 409: a site that looks lived in
 - Ten more sample people (Goa to Gangtok, Jain, Buddhist, Christian, Muslim, Hindu), each with their own words, family and picture, so Browse, the filters and the suggestions can be judged. Demo only (`supabase/demo-seed.sql`).
 - Birth places: 39 more towns. Goa, Sikkim, the North East, Ladakh, Puducherry and the islands had none, on a site for every Indian family.
+
+## Round 410: the front page shows, it does not explain twice
+- Home told the same story twice: three steps beside the example profile, then five more in pictures. The five pictures stay on How it works; in their place is **a biodata "your mother will forward"**, shown as the real thing, with the reply every family group gets.
+- How it works ends with the six questions families ask, answered in the open (they were written long ago and shown nowhere).
+- The biodata and kundali pictures people send on WhatsApp had smeared fake-bold headings, and set people's own words in the title letters. Both fixed.
+- Prices in sentences come from the settings, so changing a price changes every page. 97 unused texts in each language removed.

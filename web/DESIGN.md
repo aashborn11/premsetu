@@ -21,12 +21,15 @@ rather than read.
 3. **Show, don't tell:** every section is a picture or icon with a 1 to 4 word label. Paragraphs go. Headlines
    stay to one line where possible.
 4. **The first action sits in the hero:** "Looking for a bride/groom, age, religion, Search" as one bar.
-5. **One idea per section:** home goes hero+search, three icon promises, four illustrated steps, sample
-   faces, closing call. "Who sees what", the long FAQ and the membership blurb leave the home page
-   (they live on their own pages).
+5. **One idea per section, and show the product:** home goes hero+search, one maroon ribbon of promises, an example
+   rishta you can play, a real biodata, kundali, closing call. The five illustrated steps and the questions families ask
+   are on How it works; prices are on Membership. (Dec 23)
 6. **Photos:** free-licence photo sites (Pexels, Pixabay, Wikimedia Commons) are blocked from the build machine,
    so scenes are drawn as illustrations. Sample members stay illustrated, never real faces.
 7. **Pictures (Dec 22):** one drawn world across the site: a garlanded bridge over a river, two families, dawn in the
    light theme and moonlit evening in the dark one. Big scene on Home and beside the log in form; a small round picture
    (`<Mark>`) for each page, empty screen and email. Drawn in code by `scripts/art/`, fictional people of every community.
    Never one community's symbol where all are meant (bangles, lamps and marigolds yes; a kalash or cross no).
+8. **Restraint (Dec 23):** the garland hangs only where something is being celebrated (front page, match, biodata, Guna
+   report). Headings in one face, people's own words in another, everything else plain. Nothing useful sits behind a tap.
+   Nothing "coming soon" is shown or sold. The page ends in one dark band (`SiteFooter`).

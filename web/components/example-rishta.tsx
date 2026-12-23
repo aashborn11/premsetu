@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Check, Heart, MapPin, MessageCircle, Phone, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, Heart, MapPin, MessageCircle, Phone, RotateCcw } from "lucide-react";
 import { tr, type Strings } from "@/lib/i18n-client";
 import type { EXAMPLE_KEYS } from "@/lib/i18n-keys";
 
@@ -71,10 +72,11 @@ export function ExampleRishta({ s }: { s: Strings<(typeof EXAMPLE_KEYS)[number]>
         </div>
       </div>
 
-      <ol className="grid gap-5 lg:self-start">
+      <div className="grid gap-4 lg:self-start max-lg:justify-items-center">
+      <ol className="grid gap-5">
         {steps.map(([title, body], i) => (
           <li key={title} aria-current={at === i ? "step" : undefined}
-            className={`grid grid-cols-[2.6rem_minmax(0,1fr)] gap-x-3 `}>
+            className="grid grid-cols-[2.6rem_minmax(0,1fr)] gap-x-3">
             <span aria-hidden="true" className={`font-display text-4xl leading-none ${at === i ? "text-rose" : "text-saffron-ink"}`}>{i + 1}</span>
             <span className="grid gap-0.5">
               <span className={`text-xl font-bold leading-tight ${at === i ? "text-rose" : ""}`}>{t(title)}</span>
@@ -83,6 +85,8 @@ export function ExampleRishta({ s }: { s: Strings<(typeof EXAMPLE_KEYS)[number]>
           </li>
         ))}
       </ol>
+      <Link href="/how-it-works" className="btn btn-quiet justify-self-start max-lg:justify-self-center lg:ml-8">{t("st.stepsCta")}<ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>
     </section>
   );
 }

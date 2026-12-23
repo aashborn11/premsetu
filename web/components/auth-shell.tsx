@@ -1,13 +1,15 @@
 import { BadgeCheck, IndianRupee, PhoneOff } from "lucide-react";
 import { Toran } from "./festive";
 import type { T } from "@/lib/i18n-dict";
+import { rupees } from "@/lib/fields";
+import { pricePaise } from "@/lib/plans";
 
 /** Log in and sign up: the form on the right, the bridge picture with three promises on the left (wide screens only). */
 export function AuthShell({ t, children }: { t: T; children: React.ReactNode }) {
   const points = [
     { Icon: BadgeCheck, text: t("auth.side1") },
     { Icon: PhoneOff, text: t("auth.side2") },
-    { Icon: IndianRupee, text: t("auth.side3") },
+    { Icon: IndianRupee, text: t("auth.side3", { reg: rupees(pricePaise("registration")) }) },
   ];
   return (
     <div className="bg-glow">

@@ -10,6 +10,7 @@ export type Paper = {
   c: HTMLCanvasElement; ctx: CanvasRenderingContext2D;
   /** Text font. */ f: (size: number, bold?: boolean) => string;
   /** Heading font, the same as the site's. */ d: (size: number) => string;
+  /** The face for people's own words. */ q: (size: number) => string;
 };
 
 export function load(src: string): Promise<HTMLImageElement | null> {
@@ -34,15 +35,21 @@ export function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, l
 export async function startPaper(sample: string): Promise<Paper> {
   const sans = getComputedStyle(document.body).fontFamily;
   const h = document.querySelector("h1");
-  const display = h ? getComputedStyle(h).fontFamily : sans;
+  const display = h ? getComputedStyle(h).fontFamily : sans, weight = h ? getComputedStyle(h).fontWeight : "600";
+  // The face used for people's own words on the site; read from a throwaway element because it lives in a class.
+  const el = document.body.appendChild(document.createElement("span"));
+  el.className = "font-words";
+  const own = getComputedStyle(el).fontFamily;
+  el.remove();
   const f = (size: number, bold = false) => `${bold ? 700 : 400} ${size}px ${sans}`;
-  const d = (size: number) => `600 ${size}px ${display}`;
-  await Promise.all([f(28), f(28, true), d(60)].map((x) => document.fonts.load(x, sample).catch(() => [])));
+  const d = (size: number) => `${weight} ${size}px ${display}`; // the heading face has one weight: asking for more gives a smeared fake bold
+  const q = (size: number) => `400 ${size}px ${own}`;
+  await Promise.all([f(28), f(28, true), d(60), q(30)].map((x) => document.fonts.load(x, sample).catch(() => [])));
   await document.fonts.ready;
   const c = document.createElement("canvas");
   c.width = W;
   const ctx = c.getContext("2d")!;
-  return { c, ctx, f, d };
+  return { c, ctx, f, d, q };
 }
 
 /** Sizes the canvas and paints the sheet. Everything measured before this stays valid; fonts and colours reset. */

@@ -19,9 +19,9 @@ async function draw(d: BioPicture): Promise<Blob | null> {
   const inner = W - PAD * 2, gap = 44, colW = (inner - gap) / 2, labelW = 178;
 
   // First pass: measure, so the sheet is exactly as tall as its content.
-  ctx.font = p.d(31);
+  ctx.font = p.q(34);
   const about = d.about ? wrap(ctx, d.about, inner, 6) : [];
-  ctx.font = p.d(29);
+  ctx.font = p.q(31);
   const answer = d.prompt ? wrap(ctx, d.prompt.a, inner - 60, 4) : [];
   // A long label ("Mother tongue") can take two lines while its value takes one.
   const rowH = ([label, v]: [string, string]) => {
@@ -75,7 +75,7 @@ async function draw(d: BioPicture): Promise<Blob | null> {
   y += PH + 46;
 
   if (about.length) {
-    ctx.fillStyle = INK; ctx.font = p.d(31);
+    ctx.fillStyle = INK; ctx.font = p.q(34);
     for (const l of about) { ctx.fillText(l, PAD, y); y += 46; }
     y += 34;
   }
@@ -107,7 +107,7 @@ async function draw(d: BioPicture): Promise<Blob | null> {
     const boxH = 64 + answer.length * 42 + 22;
     ctx.fillStyle = BLUSH; ctx.beginPath(); ctx.roundRect(PAD, y, inner, boxH, 24); ctx.fill();
     ctx.fillStyle = ROSE; ctx.font = f(23, true); ctx.fillText(d.prompt.q, PAD + 30, y + 22);
-    ctx.fillStyle = INK; ctx.font = p.d(29);
+    ctx.fillStyle = INK; ctx.font = p.q(31);
     answer.forEach((l, k) => ctx.fillText(l, PAD + 30, y + 60 + k * 42));
   }
 

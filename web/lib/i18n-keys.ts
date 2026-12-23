@@ -45,4 +45,4 @@ export const MATCH_BABA_KEYS = ["gb.ask", "gb.title", "gb.note", "bb.writing", "
 export const SIGN_OUT_OTHERS_KEYS = ["so.btn", "so.hint", "common.saving"] as const satisfies readonly Key[];
 
 /** The example profile on the home page. */
-export const EXAMPLE_KEYS = ["ex.title", "ex.tag", "ex.alt", "ex.name", "ex.place", "ex.facts", "ex.guna", "ex.q", "ex.a", "ex.send", "ex.waiting", "ex.yes", "ex.note", "ex.again", "ex.s1t", "ex.s1b", "ex.s2t", "ex.s2b", "ex.s3t", "ex.s3b"] as const satisfies readonly Key[];
+export const EXAMPLE_KEYS = ["st.stepsCta", "ex.title", "ex.tag", "ex.alt", "ex.name", "ex.place", "ex.facts", "ex.guna", "ex.q", "ex.a", "ex.send", "ex.waiting", "ex.yes", "ex.note", "ex.again", "ex.s1t", "ex.s1b", "ex.s2t", "ex.s2b", "ex.s3t", "ex.s3b"] as const satisfies readonly Key[];
