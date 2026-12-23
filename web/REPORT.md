@@ -2470,11 +2470,20 @@ The live site could be opened and used from the cloud for the first time (sample
 - On a phone, "How you look in lists" on your own profile squeezed the visitors' card until the name broke in half. Found by the new width check; the two previews now sit one under the other.
 - A browser check looked for Rohan on the first page of the visitors' list, whose order now changes daily; it looks at grooms only, which fit on one page.
 
-# Handoff (Dec 23, 2026): start here
-Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top. Do more rounds only when the owner asks.
+## Round 418: the admin panel
+- Before: one long page that could approve or send back profiles, answer reports, confirm UPI payments and tick off call backs. There was no list of members, no way to open one person, no record of the promised checks, and no way to note cash or a refund.
+- Now four pages under Admin. **Today**: what waits, with the checks on each profile (Approve asks twice while one is missing), people worth a call, and the numbers. **People**: everyone, in lists (new, waiting, not finished, paid but not sent in, checks missing, no plan), search, and one record per person with contact, checks, team notes, payments and history. **Money**: each month's total and every payment. **Log**: every step the team took, which nobody can change.
+- The team can record cash or a bank transfer (the plan switches on, the member gets an email) and a refund (only what that payment bought is taken back). It records refunds; it does not send money.
+- The owner's decision on Dec 23, 2026: the ID checks, family calls, office, village camps and Setu Sathi stay on the site. The check ticks are how the team keeps the first two.
+- Who gets in: only accounts in `admin_users`, and on Supabase only after the second sign-in step. The database now refuses a team password without that step, so a stolen password alone reads nothing. Every admin page and action asks first; `tests/unit/actions-guard.test.ts` fails if one does not. On the demo the team account is open to anyone, so it never shows the phone or email of someone who really signed up.
+- An email bug found on the way: someone who had paid only the ₹99 registration was told their membership was on. They now get their own email.
+- `lib/team.ts`, `lib/team-words.ts`, `components/team.tsx`, `app/admin/*`, migration `20261231000027`, `tests/db/round418.test.mjs`, `tests/unit/team.test.ts`, two new browser checks.
 
-- **Last round:** 417. Nothing is half-done.
-- **Tests:** build, types, unit (116), database (183), the browser journey (70 checks) and the picture run of 360 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
+# Handoff (Dec 23, 2026): start here
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel. Do more rounds only when the owner asks.
+
+- **Last round:** 418. Nothing is half-done.
+- **Tests:** build, types, unit (121), database (190), the browser journey (72 checks) and the picture run of 384 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 23. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 
@@ -2489,8 +2498,8 @@ Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades o
 3. Ideas not started: a line in Activity when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
 
 **Only the owner can do**
-1. Decide `idChecks` in `lib/business.ts`. It is `true`, so the site and the Terms promise that the team checks ID and address proof and rings the family. If that will not really happen, set it to `false` before the first real member.
-2. Supabase project, with every migration up to `20261231000026`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
+1. Keep the promises. On Dec 23, 2026 the owner decided that the ID checks, family calls, office, village camps and Setu Sathi stay on the site (`idChecks` in `lib/business.ts` stays `true`). Do not ask again. Each must be real before the first family pays; the ticks in Admin show whether a profile had its checks.
+2. Supabase project, with every migration up to `20261231000027`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
 3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
 4. Real prices (today's are placeholders) and a lawyer's review of the policies. Gold costs the same per month as Silver (about ₹167), so today only the extras sell it.
 5. Setu Sathi (₹2,499) promises a person from the team who helps the family. Someone has to do that work, or the plan should come off the page.

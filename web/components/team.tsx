@@ -12,10 +12,10 @@ export function TeamHead({ at, title, children, q = "", waiting = 0 }: { at: "to
   return (
     <header className="grid gap-4">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 justify-between">
-        <nav aria-label="Admin" className="chip-row -mx-1 px-1">
+        <nav aria-label="Admin" className="chip-row -mx-1 px-1 max-sm:!gap-1.5">
           {TABS.map(([k, href, label]) => (
             <Link key={k} href={href} aria-current={at === k ? "page" : undefined}
-              className={`chip no-underline font-bold ${at === k ? "!bg-ink !text-page !border-ink" : "text-ink"}`}>
+              className={`chip no-underline font-bold max-sm:!px-3.5 ${at === k ? "!bg-ink !text-page !border-ink" : "text-ink"}`}>
               {label}{k === "today" && waiting > 0 && <span className="rounded-full bg-rose px-1.5 text-xs leading-5 text-white">{waiting}<span className="sr-only"> waiting</span></span>}
             </Link>
           ))}

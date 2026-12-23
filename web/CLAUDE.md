@@ -52,7 +52,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Legal age is enforced in the DB check and in Zod: men 21+, women 18+.
 - Membership is granted **only** by `complete_payment()`, called after a signature-verified
   webhook or a server-to-gateway order check (`/api/payments/return`), or by an admin confirming
-  a UPI claim through `admin_review_upi()` (logged with the admin's id). Never from the browser.
+  a UPI claim through `admin_review_upi()` or recording cash with `admin_record_payment()` (both logged
+  with the admin's id). Never from the browser. `admin_refund_payment()` takes back what one payment bought.
 - Pay by UPI directly (`UPI_ID` set): the member's UTR claim is written by the server (`recordUpiClaim`,
   service role, server's price). DB rules: UTR is 12 digits, backs one payment (`payments_utr_once`,
   freed by a refusal), one open claim per person (`payments_one_open_upi`). Confirm emails the member;
@@ -60,6 +61,10 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Photos are private: `/api/photo/[id]` asks the DB (as the viewer) first.
 - Admin = row in `admin_users` + (Supabase mode) TOTP two-step sign-in (AAL2). Every admin
   action is written to the append-only `audit_log`.
+- The admin panel is `app/admin` (Today, People, Money, Log), reading through `lib/team.ts`. Every page and
+  action calls `requireAdmin()` first, and every database function behind it checks `is_admin()` again, which on
+  Supabase also needs the second sign-in step (`second_step_ok()`). The open demo team account never sees the
+  contact details of a real sign-up (`team_sees_contact()`, overridden in `demo-seed.sql`).
 - "About" text may not contain phone numbers, emails or handles (`hasContactDetails`).
 - Blocks hide two people from each other in every policy and in `profile_cards` (`is_blocked`);
   a block deletes interests between them. Interests are capped at 20 a day (`interests_sent_today`).

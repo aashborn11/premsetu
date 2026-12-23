@@ -67,7 +67,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                   {NEEDED_CHECKS.length > 0 && r.status === "approved" && r.checks < NEEDED_CHECKS.length && <span className="badge badge-muted">{r.checks} of {NEEDED_CHECKS.length} checks</span>}
                   {r.open_reports > 0 && <span className="badge badge-warn">{r.open_reports} open {r.open_reports === 1 ? "report" : "reports"}</span>}
                 </p>
-                <p className="text-sm text-muted">{[refText(r.ref), r.gender === "male" ? "Groom" : "Bride", r.city, r.managed_by !== "self" ? `run by ${r.managed_by}` : null, `joined ${teamDay(r.created_at)}`, phoneLabel(r.phone)].filter(Boolean).join(" · ")}</p>
+                <p className="text-sm text-muted">{[refText(r.ref), r.gender === "male" ? "Groom" : "Bride", r.city, r.managed_by !== "self" ? `run by ${r.managed_by}` : null, `joined ${teamDay(r.created_at)}`].filter(Boolean).join(" · ")}{r.phone && <> · <span className="whitespace-nowrap">{phoneLabel(r.phone)}</span></>}</p>
               </div>
               {r.phone && <a href={`tel:${r.phone}`} aria-label={`Call ${r.full_name}`} className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-rose hover:bg-rose-soft"><Phone size={18} aria-hidden="true" /></a>}
             </li>
