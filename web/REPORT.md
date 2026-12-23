@@ -2372,30 +2372,6 @@ When a member has sent no interest yet, the "sent" tab lists up to three people 
 ## After Round 398: two small commits
 - Tests for the kundali and Jyotish Baba database steps; emails use the site's own maroon.
 
-# Handoff (Dec 22, 2026, evening): the run is over, start here
-The owner ended the long run and will continue it himself, from Claude on his PC. Do rounds only when he asks.
-
-- **Last round:** 398. Nothing is half-done. Everything is on `rebuild/next-supabase`.
-- **Tests at stop:** build, types, unit (104), the browser journey (68) and the picture run of 295 page views all pass on the final code (`393571a`). Database (169) last ran in full on Round 397; Round 398 and after changed no database step.
-- **Live:** Vercel finished deploying `393571a` (Rounds 391 to 398 included) at 8:25 PM IST on Dec 22. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to `rebuild/next-supabase` deploys, or in Vercel: Deployments, Create Deployment, that branch.
-- **Never tried for real:** the live site could not be opened from the cloud. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
-
-**Working on the PC**
-- An old copy on the PC may hold changes from Dec 17 that were never pushed. Look at `git status` first and keep them on a branch of their own; do not overwrite them.
-- `git fetch`, then check out `rebuild/next-supabase`. The app is in `web/`; read `web/CLAUDE.md` first (how to run it, the checks before a commit, the security rules). The `CLAUDE.md` in the top folder describes the old site.
-- Push to `wip` to get the browser journey and the page pictures from GitHub Actions; Vercel ignores that branch. When green, push to `rebuild/next-supabase`, once per batch, because of the daily limit. Do not merge to `main`.
-
-**Next focus, in order**
-1. Go through the live site on a real phone in Hindi and English: sign up, edit a profile, browse, kundali, Guna Milan report, biodata, report someone.
-2. Put the real services in, one at a time, following GO-LIVE.md, and try each for real.
-3. Ideas not started: a line in Activity when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
-
-**Only the owner can do**
-1. Decide `idChecks` in `lib/business.ts`. It is `true`, so the site and the Terms promise that the team checks ID and address proof and rings the family. If that will not really happen, set it to `false` before the first real member.
-2. Supabase project, with every migration up to `20261231000023`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
-3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
-4. Real prices (today's are placeholders) and a lawyer's review of the policies.
-
 # Third run (from Dec 23, 2026): the site as a first draft
 The owner asked for the site to be treated as a first draft and picked apart. Every page was looked at again on a phone and a computer, as a visitor, a free member, a paying member and the team, with earlier choices open to question.
 
@@ -2462,3 +2438,28 @@ The owner asked for the site to be treated as a first draft and picked apart. Ev
 
 ## Round 411: the only button on a card said "Not now"
 - For members, every person in Browse had one button, and it was the "no". Now the card has **Send interest** (one tap, and it turns into "Interest sent"; it can still be taken back on the profile), and "Not now" is a small cross on the photo. The same button is on suggestions and the shortlist. The daily limit and the checks are the same as before.
+
+# Handoff (Dec 23, 2026): start here
+Rounds 399 to 411 treated the site as a first draft. Do more rounds only when the owner asks.
+
+- **Last round:** 411. Nothing is half-done.
+- **Tests:** build, types, unit (108), database (173), the browser journey (69 checks) and the picture run of 295 page views run on every push; see the web checks on GitHub for the latest commit.
+- **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
+- **Never tried for real:** the live site could not be opened from the cloud. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
+
+**Working on the PC**
+- An old copy on the PC may hold changes from Dec 17 that were never pushed. Look at `git status` first and keep them on a branch of their own; do not overwrite them.
+- `git fetch`, then check out `rebuild/next-supabase`. The app is in `web/`; read `web/CLAUDE.md` first (how to run it, the checks before a commit, the security rules). The `CLAUDE.md` in the top folder describes the old site.
+- Push to `wip` to get the browser journey and the page pictures from GitHub Actions; Vercel ignores that branch. When green, push to `rebuild/next-supabase`, once per batch, because of the daily limit. Do not merge to `main`.
+
+**Next focus, in order**
+1. Go through the live site on a real phone in Hindi and English: sign up, edit a profile, browse, kundali, Guna Milan report, biodata, report someone.
+2. Put the real services in, one at a time, following GO-LIVE.md, and try each for real.
+3. Ideas not started: a line in Activity when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
+
+**Only the owner can do**
+1. Decide `idChecks` in `lib/business.ts`. It is `true`, so the site and the Terms promise that the team checks ID and address proof and rings the family. If that will not really happen, set it to `false` before the first real member.
+2. Supabase project, with every migration up to `20261231000024`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
+3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
+4. Real prices (today's are placeholders) and a lawyer's review of the policies. Gold costs the same per month as Silver (about ₹167), so today only the extras sell it.
+5. Setu Sathi (₹2,499) promises a person from the team who helps the family. Someone has to do that work, or the plan should come off the page.

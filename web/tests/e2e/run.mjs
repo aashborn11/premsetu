@@ -411,10 +411,13 @@ await check('"only my matches": the photo disappears for other members, the prof
   await go(r, '/me');
   const html = await r.content();
   assert(!html.includes(`/api/photo/${newId}`), 'Rohan (not matched) still gets the photo link');
+  // Someone who was active today is at the top of this order (suggestions pick only the best six).
+  await go(r, '/browse?sort=active');
+  assert(!(await r.content()).includes(`/api/photo/${newId}`), 'Browse still sends the photo link to an unmatched member');
   await transitionsDone(r);
-  await r.waitForFunction((id) => [...document.querySelectorAll('section[aria-labelledby=suggested-h] ul li')]
+  await r.waitForFunction((id) => [...document.querySelectorAll('#browse-list > li')]
     .find((l) => l.querySelector(`a[href="/p/${id}"]`))?.innerText.includes('Active'), { timeout: 5000 }, newId).catch(() => {});
-  const card = await r.$$eval('section[aria-labelledby=suggested-h] ul li', (ls, id) => ls.find((l) => l.querySelector(`a[href="/p/${id}"]`))?.innerText ?? '', newId);
+  const card = await r.$$eval('#browse-list > li', (ls, id) => ls.find((l) => l.querySelector(`a[href="/p/${id}"]`))?.innerText ?? '', newId);
   assert(card.includes('Photo after you match'), `card does not say "Photo after you match": ${card}`);
   assert(card.includes('Active today'), `a member does not see that Kavya was active today: ${card}`);
   const direct = await r.goto(`${BASE}/api/photo/${newId}`);
