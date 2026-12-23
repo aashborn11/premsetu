@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PREFS_KEYS, PREFS_PREFIXES } from "@/lib/i18n-keys";
 import { pickPrefix } from "@/lib/i18n-dict";
-import Link from "next/link";
 import { MeHead } from "@/components/me-head";
 import { countForPrefs, getPrefs } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
@@ -26,7 +25,7 @@ export default async function PreferencesPage() {
     no_manglik: d.noManglik, min_height: d.minHeight, community: d.community || null, veg_only: d.vegOnly });
   return (
     <div className="container-narrow max-w-3xl pt-6 pb-10 grid gap-6">
-      <MeHead back={t("common.back")} title={t("pr.title")} lead={t("pr.lead")} art="prefs" />
+      <MeHead back={t("common.back")} title={t("pr.title")} lead={t("pr.lead")} />
       <div className="card p-5 md:p-7">
         <PrefsForm d={d} fit={fit} isMember={v.isMember} lang={lang} strings={pickPrefix(lang, PREFS_PREFIXES, PREFS_KEYS)} />
       </div>

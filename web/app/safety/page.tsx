@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ListenButton } from "@/components/listen-button";
 import { PageHero } from "@/components/page-hero";
 import Link from "next/link";
-import { ChevronDown, Flag, Phone } from "lucide-react";
+import { Flag, Phone } from "lucide-react";
 import { getT } from "@/lib/i18n";
 import type { Key } from "@/lib/i18n-dict";
 import { RedFlagQuiz } from "@/components/red-flag-quiz";
@@ -24,20 +24,12 @@ export default async function SafetyPage() {
         <ListenButton text={TIPS.map((n) => `${t(`sf.t${n}` as Key)}. ${t(`sf.b${n}` as Key)}`).join(" ")}
           labels={{ listen: t("ls.listenAll"), stop: t("ls.stop") }} />
     </PageHero>
-    <div className="container-narrow max-w-3xl pt-6 pb-12 grid gap-8">
-      <ol className="grid gap-2">
+    <div className="container-narrow max-w-3xl pt-4 pb-14 grid gap-12">
+      <ol className="grid gap-x-12 gap-y-7 sm:grid-cols-2">
         {TIPS.map((n) => (
-          <li key={n}>
-            <details open={n === 1} className="card group">
-              <summary className="flex items-center gap-4 px-5 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                <span className="font-display text-2xl font-semibold leading-none text-saffron-ink w-8" aria-hidden="true">
-                  {String(n).padStart(2, "0")}
-                </span>
-                <h2 className="font-semibold text-lg flex-1">{t(`sf.t${n}` as Key)}</h2>
-                <ChevronDown size={18} aria-hidden="true" className="text-muted transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="text-muted px-5 pb-5 sm:pl-[4.25rem]">{t(`sf.b${n}` as Key)}</p>
-            </details>
+          <li key={n} className="grid gap-1 content-start border-t-2 border-gold pt-4">
+            <h2 className="text-2xl"><span className="mr-2 text-saffron-ink" aria-hidden="true">{n}</span>{t(`sf.t${n}` as Key)}</h2>
+            <p className="text-muted">{t(`sf.b${n}` as Key)}</p>
           </li>
         ))}
       </ol>

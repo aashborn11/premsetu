@@ -138,6 +138,12 @@ await check('home page tells the story; Browse shows approved profiles', async (
   assert(b.includes('Rohan,'), 'no approved cards on Browse');
   assert(!b.includes('Aniket') && !b.includes('Meera'), 'unapproved profile shown');
 });
+await check('the example rishta on the home page plays through to a yes', async () => {
+  await go(anon, '/');
+  await clickButton(anon, 'Send interest');
+  await anon.waitForFunction(() => /Maya said yes/.test(document.body.innerText), { timeout: 6000 });
+  assert(/Example, not a real person/.test(await text(anon)), 'the example does not say it is one');
+});
 await check('visitors can pick brides or grooms on Browse', async () => {
   await go(anon, '/browse?seek=female');
   const t = await text(anon);
@@ -150,7 +156,7 @@ await check('visitors can pick brides or grooms on Browse', async () => {
 await check('signed-out profile page shows the card only: no phone, no photo', async () => {
   await go(anon, `/p/${ROHAN}`);
   const t = await text(anon);
-  assert(t.includes('full profile is for members'), 'lock notice missing');
+  assert(t.includes("Members see all of Rohan's profile"), 'lock notice missing');
   assert(!t.includes('9876500001') && !t.includes('Gujarati'), 'locked field leaked');
   // PremSetu's own help line in the menu is fine; a member's number is not.
   assert(!(await anon.$('a[href^="https://wa.me/"], a[href^="tel:"]:not([href="tel:+917409868966"])')), 'a call or WhatsApp link shown to a visitor');
@@ -308,7 +314,7 @@ await check('a pending profile is not visible to others yet', async () => {
 await check('a non-member cannot send interest', async () => {
   await go(kavya, `/p/${ROHAN}`);
   const t = await text(kavya);
-  assert(t.includes('full profile is for members'), 'non-member saw full profile');
+  assert(t.includes("Members see all of Rohan's profile"), 'non-member saw full profile');
 });
 
 // ── Admin approves ────────────────────────────────────────────────────────

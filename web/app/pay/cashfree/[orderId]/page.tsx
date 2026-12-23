@@ -7,7 +7,6 @@ import { getLang, getT } from "@/lib/i18n";
 import { pick } from "@/lib/i18n-dict";
 import { PAY_KEYS } from "@/lib/i18n-keys";
 import { PaySummary } from "@/components/pay-summary";
-import { Toran } from "@/components/festive";
 import { cashfree } from "@/lib/payments";
 import { ORDER_ID } from "@/lib/payments/types";
 import { requireViewer } from "@/lib/session";
@@ -27,7 +26,6 @@ export default async function CashfreePayPage({ params }: { params: Promise<{ or
 
   return (
     <div className="bg-glow">
-    <Toran />
     <div className="container-narrow max-w-md pt-6 pb-14">
     <div className="card p-6 grid gap-6">
       <PaySummary product={order.product} paise={order.amount_paise} t={t} />

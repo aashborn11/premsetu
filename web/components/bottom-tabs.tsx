@@ -17,7 +17,7 @@ export function BottomTabs({ tabs, label, waiting, waitingText, photo }: { tabs:
     .sort((a, b) => b.len - a.len)[0]?.tab;
   return (
     <>
-      <div className="h-20 lg:hidden" aria-hidden="true" />
+      <div className="h-20 bg-plum lg:hidden" aria-hidden="true" />
       <nav
         aria-label={label}
         data-tabbar

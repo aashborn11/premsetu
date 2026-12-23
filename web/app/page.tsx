@@ -2,14 +2,15 @@ import Link from "next/link";
 import { KundaliTeaser } from "@/components/kundali-teaser";
 import { babaReady } from "@/lib/astro/baba";
 import { redirect } from "next/navigation";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, BadgeCheck, Lock, Search, Users, UsersRound } from "lucide-react";
 import { currentViewer } from "@/lib/session";
-import { getT } from "@/lib/i18n";
-import { relLabel } from "@/lib/i18n-dict";
+import { getLang, getT } from "@/lib/i18n";
+import { pick, relLabel } from "@/lib/i18n-dict";
+import { EXAMPLE_KEYS } from "@/lib/i18n-keys";
+import { ExampleRishta } from "@/components/example-rishta";
 import { RELIGIONS } from "@/lib/fields";
-import { Toran, Rangoli, Petals } from "@/components/festive";
+import { Toran, Petals } from "@/components/festive";
 import Image from "next/image";
-import { Mark, type MarkName } from "@/components/mark";
 import { ClosingPanel } from "@/components/closing-panel";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
@@ -25,11 +26,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   // Signed in with a profile: the app's home is "For you" (/me). The pitch is for visitors.
   if (viewer?.hasProfile) redirect("/me");
 
-  const promises: { art: MarkName; label: string }[] = [
-    { art: "checked", label: t("home.p1") },
-    { art: "private", label: t("home.p2") },
-    { art: "families", label: t("home.p3") },
-    { art: "everyone", label: t("home.p4") },
+  const promises = [
+    { Icon: BadgeCheck, label: t("home.p1") },
+    { Icon: Lock, label: t("home.p2") },
+    { Icon: UsersRound, label: t("home.p3") },
+    { Icon: Users, label: t("home.p4") },
   ];
   const steps = [
     { art: "register", label: t("st.s1t") },
@@ -55,6 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <div className="container-page relative grid justify-items-center gap-3 pt-3 text-center sm:gap-4 md:pt-4">
           <p className="font-display text-xl text-tagline sm:text-2xl" lang="hi">रिश्तों का प्रेम सेतु</p>
           <h1 className="max-w-[11ch] text-[2.7rem] leading-[1.02] font-semibold text-brand-ink sm:max-w-none sm:text-5xl lg:text-[4rem]">{t("home.title")}</h1>
+          <p className="text-lg font-semibold text-brand-ink sm:text-xl">{t("home.eyebrow")}</p>
           <div className="flex flex-wrap justify-center gap-2.5 pt-1 sm:gap-3">
             <Link href="/register" className="btn btn-primary btn-lg max-sm:px-5">{t("home.ctaCreate")}<ArrowRight size={18} aria-hidden="true" /></Link>
             <Link href="/browse" className="btn btn-secondary btn-lg max-sm:px-5">{t("home.ctaLook")}</Link>
@@ -107,24 +109,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </details>
       </div>
 
-      {/* Four promises: a small picture and a few words each. */}
-      <section className="container-page pt-8 pb-14 md:pt-10 md:pb-20" aria-label={t("home.promises")}>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
-          {promises.map((p) => (
-            <li key={p.label} className="grid justify-items-center content-start gap-3 text-center">
-              <Mark name={p.art} className="size-32 sm:size-44" />
-              <span className="font-display text-lg sm:text-xl font-semibold leading-snug max-w-[12rem]">{p.label}</span>
+      {/* Four promises, as one ribbon of words. */}
+      <section className="mt-6 bg-action text-white" aria-label={t("home.promises")}>
+        <ul className="container-page grid grid-cols-2 gap-x-6 gap-y-5 py-7 lg:grid-cols-4 lg:py-8">
+          {promises.map(({ Icon, label }) => (
+            <li key={label} className="flex items-center gap-3 font-display text-lg leading-tight sm:text-2xl">
+              <Icon size={24} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-[#f6c878]" />{label}
             </li>
           ))}
         </ul>
       </section>
 
-      <KundaliTeaser t={t} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaSoon={!babaReady()} />
+      <ExampleRishta s={pick(await getLang(), EXAMPLE_KEYS)} />
 
       {/* How it works: five pictures in arched windows. A row to swipe on phones, side by side on wide screens. */}
-      <section className="py-8 md:py-12 grid gap-7" aria-labelledby="steps">
+      <section className="pb-14 md:pb-20 grid gap-7" aria-labelledby="steps">
         <div className="container-page grid justify-items-center gap-4">
-          <Rangoli />
           <h2 id="steps" className="text-3xl sm:text-4xl font-semibold text-center">{t("home.how")}</h2>
         </div>
         <ol className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 px-5 pt-1.5 pb-3 lg:mx-auto lg:w-full lg:max-w-[74rem] lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible">
@@ -146,6 +146,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <Link href="/how-it-works" className="btn btn-quiet">{t("st.stepsCta")}<ArrowRight size={16} aria-hidden="true" /></Link>
         </p>
       </section>
+
+      <KundaliTeaser t={t} href={viewer?.hasProfile ? "/me/kundali" : "/register"} babaReady={babaReady()} />
 
       {!viewer && (
         <ClosingPanel title={t("home.ctaTitle")}>

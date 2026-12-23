@@ -7,14 +7,14 @@ import { z } from "zod";
 import { browse, compareProfiles, getMyProfile, getPrefs, myShortlist, suggestions, type Card, type Profile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { gunaScores } from "@/lib/astro/store";
-import { ProfileCard } from "@/components/profile-card";
+import { peopleGrid, ProfileCard } from "@/components/profile-card";
 import { getLang, getT } from "@/lib/i18n";
 import { NoteFilter, NoteTags } from "@/components/private-note";
 import { pick, heightText, optLabel, relLabel, type T } from "@/lib/i18n-dict";
 import { cityText, placeText, workText } from "@/lib/words";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
-import { Heart, Check, Columns3, Lock, Send, X } from "lucide-react";
+import { Columns3, Lock, Send, X } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { sendInterestAction } from "@/app/actions";
 import { ShareListButton } from "@/components/share-list-button";
@@ -98,7 +98,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="container-page pt-6 pb-10 grid gap-6">
-      <MeHead back={t("common.back")} title={t("me.shortlist")} lead={t("sl.lead")} art={cards.length > 0 ? "saved" : undefined}>
+      <MeHead back={t("common.back")} title={t("me.shortlist")} lead={t("sl.lead")}>
         {cards.length > 0 && (
           <ShareListButton className="btn btn-secondary btn-sm justify-self-start mt-1" label={t("sl.family")}
             intro={t("sl.familyIntro")} outro={cards.length > 1 ? t("sl.familyOutro") : ""}
@@ -120,7 +120,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
       {cards.length === 0 && ideas.length > 0 && (
         <section className="grid gap-4" aria-labelledby="ideas-h">
           <h2 id="ideas-h" className="text-xl font-semibold">{t("sl.ideas")}</h2>
-          <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <ul className={peopleGrid(v.isMember)}>
             {ideas.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} saved={false} guna={gunas.get(c.id)} />)}
           </ul>
         </section>
@@ -190,13 +190,13 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
 
       {cards.length > 0 && <NoteFilter viewer={v.id} ids={cards.map((c) => c.id)} listId="saved-list" s={noteS} />}
       {cards.length > 0 && (
-        <ul id="saved-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <ul id="saved-list" className={peopleGrid(v.isMember)}>
           {cards.map((c) => (
             <ProfileCard key={c.id} card={c} isMember={v.isMember} saved guna={gunas.get(c.id)} after={<>
               <NoteTags viewer={v.id} id={c.id} s={noteS} />
               {/* The shortlist is where people decide: members can send interest from here, no need to reopen each profile. */}
               {v.isMember && !c.rel && (
-                <form action={sendInterestAction} className="px-3 pb-3 sm:px-4">
+                <form action={sendInterestAction} className="pt-1.5">
                   <input type="hidden" name="to" value={c.id} />
                   <SubmitButton className="relative z-10 btn btn-secondary btn-sm w-full" pending={t("common.sending")}
                     label={t("sv.sendTo", { name: c.name.trim().split(/\s+/)[0] || c.name })}>
@@ -218,7 +218,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
       {cards.length > 0 && ideas.length > 0 && (
         <section className="grid gap-4 pt-2" aria-labelledby="more-h">
           <h2 id="more-h" className="text-xl font-semibold">{t("sl.more")}</h2>
-          <ul className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <ul className={peopleGrid(v.isMember)}>
             {ideas.map((c) => <ProfileCard key={c.id} card={c} isMember={v.isMember} saved={false} guna={gunas.get(c.id)} />)}
           </ul>
         </section>

@@ -53,7 +53,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="container-narrow max-w-3xl pt-6 pb-10 grid gap-5">
-      <MeHead back={t("common.back")} title={t("bio.title")} art="papers" className="print:hidden" />
+      <MeHead back={t("common.back")} title={t("bio.title")} className="print:hidden" />
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center print:hidden [&>*:first-child]:col-span-2 [&>*]:justify-center [&>*]:whitespace-normal [&>*]:text-center [&_svg]:shrink-0">
         <BiodataPictureButton data={picture} file={fileName} label={t("bio.image")} busy={t("bio.imageBusy")} failed={t("bio.imageFailed")} />
         <PrintButton label={t("bio.print")} />

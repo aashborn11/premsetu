@@ -19,14 +19,14 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { MeTabs } from "@/components/me-tabs";
-import { Bell, Mail, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Inbox, Send, Shield, SlidersHorizontal, Sparkles, UserCog, UsersRound } from "lucide-react";
+import { Mail, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Send, Shield, SlidersHorizontal, Sparkles, UserCog, UsersRound } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
 import { RecentlyViewed } from "@/components/recently-viewed";
 import { pick, listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
 import { ReviewReplyCard } from "@/components/review-reply";
-import { Toran, Diya } from "@/components/festive";
+import { Diya } from "@/components/festive";
 import { ago, daysUntil } from "@/lib/ago";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
@@ -396,64 +396,47 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               <Link href="/membership" className="btn btn-primary">{t("me.become")}</Link>
             </div>
           )}
-          <div className="card p-2 grid text-sm">
-            <div className="px-3 pt-3 pb-2">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-sans tracking-normal font-bold text-base">{t("me.accountBox")}</h2>
-                {v.isMember && (
-                  <span className="badge badge-ok" title={p.member_since ? t("me.since", { date: new Date(p.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) }) : undefined}>
-                    {v.plan ? t(`pl.${v.plan}`) : t("me.member")}
-                  </span>
-                )}
-              </div>
-              <p className="text-muted truncate">{v.email}</p>
+          {/* The one menu of this page. Saved and Browse live in the tab bar and Activity behind the bell, so they are not repeated. */}
+          <nav className="card p-2 grid" aria-labelledby="menu-h">
+            <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1.5">
+              <h2 id="menu-h" className="text-lg">{t("me.accountBox")}</h2>
+              {v.isMember && (
+                <span className="badge badge-ok" title={p.member_since ? t("me.since", { date: new Date(p.member_since).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) }) : undefined}>
+                  {v.plan ? t(`pl.${v.plan}`) : t("me.member")}
+                </span>
+              )}
             </div>
             {[
-              { href: "/me/activity", label: t("ev.title"), Icon: Bell },
               { href: "/me/kundali", label: t("kd.title"), Icon: Sparkles },
-              { href: "/me/saved", label: t("me.shortlist"), Icon: Heart },
+              { href: "/me/biodata", label: t("bio.title"), Icon: FileText },
+              { href: "/me/preferences", label: t("pr.title"), Icon: SlidersHorizontal },
+              { href: "/membership", label: t("me.plans"), Icon: Crown },
               { href: "/me/account", label: t("me.account"), Icon: UserCog },
               { href: "/safety", label: t("me.safety"), Icon: Shield },
             ].map(({ href, label, Icon }) => (
-              <Link key={href} href={href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-ink font-semibold no-underline hover:bg-sunken">
-                <Icon size={17} className="text-rose" aria-hidden="true" />{label}<ChevronRight size={16} className="ml-auto text-muted" aria-hidden="true" />
+              <Link key={href} href={href} className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-ink font-semibold no-underline hover:bg-sunken">
+                <Icon size={19} className="text-rose" aria-hidden="true" />{label}<ChevronRight size={16} className="ml-auto text-muted" aria-hidden="true" />
               </Link>
             ))}
-          </div>
+          </nav>
     </div>
   );
 
   return (
     <>
-    <Toran id="me-toran" className="opacity-80" />
     <div className="container-page pt-4 pb-8 md:pt-6 md:pb-10 grid gap-6 md:gap-8">
       <div className="flex items-center gap-3">
         <Diya size={34} />
         {/* A parent or relative running the profile is greeted as themselves, with whose profile it is. */}
         {p.managed_by && p.managed_by !== "self" ? (
           <div className="grid">
-            <h1 className="text-4xl md:text-5xl font-semibold">{t("me.helloFamily")}</h1>
+            <h1 className="text-[2.6rem] leading-none md:text-6xl">{t("me.helloFamily")}</h1>
             <p className="text-muted">{t("me.forName", { name: p.full_name.split(" ")[0]! })}</p>
           </div>
         ) : (
-          <h1 className="text-4xl md:text-5xl font-semibold">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
+          <h1 className="text-[2.6rem] leading-none md:text-6xl">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
         )}
       </div>
-      {/* Big tap targets for the things people come back for. */}
-      <nav aria-label={t("me.tiles")} className="grid grid-cols-4 gap-2 sm:gap-3 -mt-2">
-        {[
-          { href: "/me/kundali", label: t("kd.open"), Icon: Sparkles, tone: "bg-marigold-soft text-saffron-ink" },
-          { href: "/me/activity", label: t("ev.title"), Icon: Bell, tone: "bg-rose-soft text-rose-ink", dot: ints.received.length > 0 },
-          { href: "/me/saved", label: t("tab.saved"), Icon: Heart, tone: "bg-blush text-rose" },
-          { href: "/membership", label: t("me.plans"), Icon: Crown, tone: "bg-leaf-soft text-ok" },
-        ].map((x) => (
-          <Link key={x.href} href={x.href} className="card-hover relative grid justify-items-center gap-1.5 rounded-2xl bg-surface border border-line p-2.5 sm:p-3 text-center no-underline text-ink shadow-card">
-            <span className={`grid place-items-center size-11 rounded-full ${x.tone}`}><x.Icon size={21} aria-hidden="true" /></span>
-            <span className="text-xs sm:text-sm font-semibold leading-tight">{x.label}</span>
-            {x.dot && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-rose" aria-hidden="true" />}
-          </Link>
-        ))}
-      </nav>
       {registered && v.isRegistered && (
         <p className="notice notice-ok flex items-center gap-4" role="status"><Mark name="checked" className="size-16" eager /><span>{t("me.registered")}</span></p>
       )}
@@ -486,7 +469,72 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               { id: "sent-h", label: t("me.statSent"), n: ints.sent.length, panel: sentSection },
             ]} />
           )}
-          <div className="grid gap-6 lg:col-start-2! lg:row-span-3">
+          {fresh && nextSteps}
+
+          {(!fresh || !!prefs) && (
+<section className="grid gap-4 pt-2" aria-labelledby="suggested-h">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="suggested-h" className="text-3xl scroll-mt-2">{t("me.suggested")}</h2>
+              {prefs && <Link href="/me/preferences" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors">
+                <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" />{t("browse.qPrefs")}
+              </Link>}
+            </div>
+            {!prefs ? (
+              // One tap on an age range saves it and fills this list; the full form is one link away.
+              <EmptyState art="prefs" title={t("empty.prefsTitle")}
+                actions={<>
+                  <form action={quickPrefsAction} className="flex flex-wrap gap-2" aria-label={t("me.prefsQuick")}>
+                    {QUICK_AGES.map(([a, b]) => (
+                      <button key={a} type="submit" name="range" value={`${a}-${b}`} className="chip hover:border-rose hover:text-rose-ink">{a}–{b}</button>
+                    ))}
+                  </form>
+                  <Link href="/me/preferences" className="btn btn-quiet btn-sm">{t("me.prefsMore")}</Link>
+                </>}>
+                {t("me.prefsQuick")}
+              </EmptyState>
+            ) : suggested.length === 0 ? (
+              <EmptyState art="suggest" title={t("empty.suggestTitle")}
+                actions={<>
+                  <Link href="/me/preferences" className="btn btn-secondary">{t("empty.widen")}</Link>
+                  <Link href="/browse" className="btn btn-quiet">{t("empty.browseAll")}</Link>
+                </>}>
+                {t("empty.suggestBody")}
+              </EmptyState>
+            ) : (
+              <ul id="suggest-list" className={v.isMember ? "snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]" : "grid gap-3 sm:grid-cols-2"}>
+                {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} guna={gunas.get(c.id)} />)}
+                {loosen && (
+                  <li className="snap-start">
+                    <form action={widenPrefsAction} className="h-full">
+                      <input type="hidden" name="kind" value={loosen.kind} />
+                      <button type="submit" className="h-full w-full min-h-56 rounded-[20px] border-2 border-dashed border-rose/40 bg-rose-soft/40 p-5 grid content-center justify-items-center gap-3 text-center text-ink cursor-pointer transition hover:border-rose">
+                        <span className="grid place-items-center size-12 rounded-full border border-line-strong bg-surface text-rose" aria-hidden="true"><SlidersHorizontal size={20} /></span>
+                        <span className="font-bold">{loosen.kind === "age" ? t("me.widen", { a: loosen.a, b: loosen.b }) : t(loosen.kind === "religion" ? "me.widen_religion" : loosen.kind === "state" ? "me.widen_state" : "me.widen_marital")}</span>
+                        <span className="text-sm text-muted">{t("me.widenB", { n: loosen.more })}</span>
+                      </button>
+                    </form>
+                  </li>
+                )}
+                {suggested.length < 4 && (
+                  <li className="snap-start">
+                    <Link href="/browse" className="h-full min-h-56 rounded-[20px] border-2 border-dashed border-line-strong bg-sunken/60 p-5 grid content-center justify-items-center gap-3 text-center no-underline text-ink transition hover:border-rose/50">
+                      <span className="grid place-items-center size-12 rounded-full border border-line-strong bg-surface text-rose" aria-hidden="true"><ChevronRight size={22} /></span>
+                      <span className="font-bold">{t("me.seeAll")}</span>
+                      <span className="text-sm text-muted">{t("me.seeAllB")}</span>
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            )}
+            {prefs && p.status === "approved" && !mail.on_people && (
+              <Link href="/me/account#email" className="inline-flex w-fit items-center gap-2 min-h-9 text-sm font-semibold no-underline hover:underline"><Mail size={16} aria-hidden="true" />{t("me.weekly")}</Link>
+            )}
+            {v.seeking && suggested.length > 0 && <GoneSweep viewer={v.id} listId="suggest-list" />}
+          </section>
+          )}
+
+          {/* People first; your own profile after them on a phone, beside them on a computer. */}
+          <div className="grid gap-6 lg:col-start-2! lg:row-start-1 lg:row-span-4">
           <section className="card p-6 grid gap-4 lg:p-5" aria-labelledby="profile-h">
             <div className="flex flex-wrap items-center gap-4">
               <span className="rounded-full p-[3px] shrink-0" style={{ background: `conic-gradient(var(--color-rose) ${percent * 3.6}deg, var(--color-line) 0)` }}>
@@ -502,10 +550,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 </div>
                 <p className="text-sm text-muted">{t("ref.yours")}: <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
               </div>
-              <div className="grid grid-cols-3 gap-2 w-full sm:max-lg:flex sm:max-lg:w-auto [&>a]:px-2 sm:max-lg:[&>a]:px-4 lg:[&>a]:gap-1.5 lg:[&>a]:text-sm [&_svg]:shrink-0">
+              <div className="grid grid-cols-2 gap-2 w-full sm:max-lg:flex sm:max-lg:w-auto [&>a]:px-2 sm:max-lg:[&>a]:px-4 lg:[&>a]:gap-1.5 lg:[&>a]:text-sm [&_svg]:shrink-0">
                 <Link href="/me/edit" className="btn btn-secondary"><Pencil size={16} aria-hidden="true" />{t("me.edit")}</Link>
                 <Link href={`/p/${p.id}`} className="btn btn-secondary"><Eye size={17} aria-hidden="true" />{t("me.view")}</Link>
-                <Link href="/me/biodata" className="btn btn-secondary"><FileText size={16} aria-hidden="true" />{t("me.bio")}</Link>
               </div>
             </div>
             {status.body && <p className="text-muted">{status.body}</p>}
@@ -550,70 +597,6 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </section>
           <div className="max-lg:hidden">{side}</div>
           </div>
-
-          {fresh && nextSteps}
-
-          {(!fresh || !!prefs) && (
-<section className="card p-6 grid gap-4" aria-labelledby="suggested-h">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="suggested-h" className="text-[1.4rem] font-semibold flex items-center gap-2.5 scroll-mt-2">{t("me.suggested")}</h2>
-              {prefs && <Link href="/me/preferences" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors">
-                <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" />{t("browse.qPrefs")}
-              </Link>}
-            </div>
-            {!prefs ? (
-              // One tap on an age range saves it and fills this list; the full form is one link away.
-              <EmptyState art="prefs" title={t("empty.prefsTitle")}
-                actions={<>
-                  <form action={quickPrefsAction} className="flex flex-wrap gap-2" aria-label={t("me.prefsQuick")}>
-                    {QUICK_AGES.map(([a, b]) => (
-                      <button key={a} type="submit" name="range" value={`${a}-${b}`} className="chip hover:border-rose hover:text-rose-ink">{a}–{b}</button>
-                    ))}
-                  </form>
-                  <Link href="/me/preferences" className="btn btn-quiet btn-sm">{t("me.prefsMore")}</Link>
-                </>}>
-                {t("me.prefsQuick")}
-              </EmptyState>
-            ) : suggested.length === 0 ? (
-              <EmptyState art="suggest" title={t("empty.suggestTitle")}
-                actions={<>
-                  <Link href="/me/preferences" className="btn btn-secondary">{t("empty.widen")}</Link>
-                  <Link href="/browse" className="btn btn-quiet">{t("empty.browseAll")}</Link>
-                </>}>
-                {t("empty.suggestBody")}
-              </EmptyState>
-            ) : (
-              <ul id="suggest-list" className="snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]">
-                {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} guna={gunas.get(c.id)} />)}
-                {loosen && (
-                  <li className="snap-start">
-                    <form action={widenPrefsAction} className="h-full">
-                      <input type="hidden" name="kind" value={loosen.kind} />
-                      <button type="submit" className="h-full w-full min-h-56 rounded-[20px] border-2 border-dashed border-rose/40 bg-rose-soft/40 p-5 grid content-center justify-items-center gap-3 text-center text-ink cursor-pointer transition hover:border-rose">
-                        <span className="grid place-items-center size-12 rounded-full border border-line-strong bg-surface text-rose" aria-hidden="true"><SlidersHorizontal size={20} /></span>
-                        <span className="font-bold">{loosen.kind === "age" ? t("me.widen", { a: loosen.a, b: loosen.b }) : t(loosen.kind === "religion" ? "me.widen_religion" : loosen.kind === "state" ? "me.widen_state" : "me.widen_marital")}</span>
-                        <span className="text-sm text-muted">{t("me.widenB", { n: loosen.more })}</span>
-                      </button>
-                    </form>
-                  </li>
-                )}
-                {suggested.length < 4 && (
-                  <li className="snap-start">
-                    <Link href="/browse" className="h-full min-h-56 rounded-[20px] border-2 border-dashed border-line-strong bg-sunken/60 p-5 grid content-center justify-items-center gap-3 text-center no-underline text-ink transition hover:border-rose/50">
-                      <span className="grid place-items-center size-12 rounded-full border border-line-strong bg-surface text-rose" aria-hidden="true"><ChevronRight size={22} /></span>
-                      <span className="font-bold">{t("me.seeAll")}</span>
-                      <span className="text-sm text-muted">{t("me.seeAllB")}</span>
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            )}
-            {prefs && p.status === "approved" && !mail.on_people && (
-              <Link href="/me/account#email" className="inline-flex w-fit items-center gap-2 min-h-9 text-sm font-semibold no-underline hover:underline"><Mail size={16} aria-hidden="true" />{t("me.weekly")}</Link>
-            )}
-            {v.seeking && suggested.length > 0 && <GoneSweep viewer={v.id} listId="suggest-list" />}
-          </section>
-          )}
 
           <RecentlyViewed viewer={v.id} photos={v.isMember} s={pick(lang as Lang, RECENT_KEYS)} />
         </div>

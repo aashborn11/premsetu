@@ -33,7 +33,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const theme = themeFromCookie((await cookies()).get("theme")?.value);
   return (
     <div className="container-narrow pt-6 pb-10 grid gap-6">
-      <MeHead back={t("common.back")} title={t("me.account")} art="private" />
+      <MeHead back={t("common.back")} title={t("me.account")} />
 
       {me && (
         <section className="card p-6 grid gap-3" aria-labelledby="photo-vis">

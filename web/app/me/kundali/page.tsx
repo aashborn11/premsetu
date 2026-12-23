@@ -18,7 +18,6 @@ import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
 import type { Lang } from "@/lib/i18n-dict";
 import { KundaliChart } from "@/components/kundali-chart";
-import { Toran } from "@/components/festive";
 import { BirthForm } from "./birth-form";
 import { BabaPanel } from "./baba";
 import { KundaliPictureButton, type KundaliPicture } from "./canvas-kundali";
@@ -88,9 +87,8 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="bg-glow min-h-[60vh]">
-      <Toran />
       <div className="container-page max-w-3xl pt-2 pb-10 grid gap-6">
-        <MeHead back={t("common.back")} art="guna"
+        <MeHead back={t("common.back")}
           title={showForm ? (forName ? t("kd.birthTitleFor", { name: forName }) : t("kd.birthTitle")) : forName ? t("kd.titleFor", { name: forName }) : t("kd.title")} />
 
         {showForm ? (

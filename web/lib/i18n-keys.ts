@@ -16,7 +16,7 @@ export const LOGIN_KEYS = ["fp.link", "login.email", "login.new", "login.passwor
 export const MAIL_SENT_KEYS = ["fp.spam", "ms.title", "ms.wrong"] as const satisfies readonly Key[];
 export const FORGOT_KEYS = ["common.sending", "fp.submit", "login.email", ...MAIL_SENT_KEYS] as const satisfies readonly Key[];
 export const RESET_KEYS = ["common.saving", "rp.new", "rp.submit", ...PASSWORD_KEYS] as const satisfies readonly Key[];
-export const GUNA_CALC_KEYS = ["gc.bride", "gc.date", "gc.empty", "gc.example", "gc.groom", "gc.shareText", "gc.time", "gc.timeHint", "gm.all", "gm.bhakoot", "gm.good", "gm.low", "gm.nadi", "gm.ok", "gm.score", "gm.title", "share.btn", "share.copied", "share.wa"] as const satisfies readonly Key[];
+export const GUNA_CALC_KEYS = ["gc.bride", "gc.date", "gc.empty", "gc.example", "gc.groom", "gc.shareText", "gc.time", "gc.timeHint", "gm.all", "gm.bhakoot", "gm.good", "gm.low", "gm.nadi", "gm.ok", "gm.score", "gm.title", "reg.day", "reg.month", "reg.year", "month.1", "month.2", "month.3", "month.4", "month.5", "month.6", "month.7", "month.8", "month.9", "month.10", "month.11", "month.12", "share.btn", "share.copied", "share.wa"] as const satisfies readonly Key[];
 export const REGISTER_KEYS = [
   "nav.login", "reg.ageIs", "reg.back", "reg.bride", "reg.day", "reg.dob", "reg.dobHint", "reg.email", "reg.fillStep", "reg.for",
   "reg.groom", "reg.have", "reg.man", "reg.managedBy", "reg.managedHint", "reg.month", "reg.name", "reg.nameSelf", "reg.next",
@@ -43,3 +43,6 @@ export const MATCH_BABA_KEYS = ["gb.ask", "gb.title", "gb.note", "bb.writing", "
 
 /** "Sign out on other phones" on the account page. */
 export const SIGN_OUT_OTHERS_KEYS = ["so.btn", "so.hint", "common.saving"] as const satisfies readonly Key[];
+
+/** The example profile on the home page. */
+export const EXAMPLE_KEYS = ["ex.title", "ex.tag", "ex.alt", "ex.name", "ex.place", "ex.facts", "ex.guna", "ex.q", "ex.a", "ex.send", "ex.waiting", "ex.yes", "ex.note", "ex.again", "ex.s1t", "ex.s1b", "ex.s2t", "ex.s2b", "ex.s3t", "ex.s3b"] as const satisfies readonly Key[];

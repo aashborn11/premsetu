@@ -80,7 +80,7 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
       <p className="text-xs text-muted">{t("kd.guidance")}</p>
       {babaReady()
         ? <MatchBaba other={otherId} strings={pick((lang === "hi" ? "hi" : "en") as Lang, MATCH_BABA_KEYS)} />
-        : <p className="text-sm text-muted flex items-start gap-2 border-t border-line pt-4"><Sparkles size={16} className="mt-0.5 shrink-0 text-saffron-ink" aria-hidden="true" />{t("gb.soon")}</p>}
+        : null}
     </section>
   );
 }

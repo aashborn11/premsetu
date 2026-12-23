@@ -18,14 +18,14 @@ import { browse, browseIds, getMyProfile, getPrefs, PAGE_SIZE, savedIds, type Vi
 import { DIETS, MARITAL, RELIGIONS, STATES, stateLabel, rupees } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
-import { ProfileCard } from "@/components/profile-card";
+import { peopleGrid, ProfileCard } from "@/components/profile-card";
 import { HiddenBar, HideButton } from "@/components/hide-person";
 import { ViewToggle } from "@/components/view-toggle";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
 import { FilterToggle } from "@/components/filter-toggle";
 import { LiveShowButton } from "@/components/live-show-button";
-import { ChevronDown, FileSearch, HeartHandshake, Plus, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
+import { ChevronDown, HeartHandshake, Plus, SlidersHorizontal, X } from "lucide-react";
 import type { Key } from "@/lib/i18n-dict";
 import { getLang, getT } from "@/lib/i18n";
 import { pick, heightText, optLabel, relLabel } from "@/lib/i18n-dict";
@@ -212,6 +212,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           </form>
         </details>
         {noid && <p className="notice notice-warn" role="status">{t(noid === "bad" ? "ref.bad" : noid === "busy" ? "err.busy" : "ref.none")}</p>}
+        {!viewer && <p className="col-span-full max-w-2xl text-muted">{t("browse.openTo")} <Link href="/register" className="font-semibold">{t("nav.create")}</Link></p>}
         {viewer && !viewer.isMember && (
           <p className="notice notice-info">
             {t("browse.memberA")} <Link href="/membership" className="font-semibold">{t("browse.memberB", { price: rupees(pricePaise("silver")) })}</Link>
@@ -224,7 +225,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
        <FilterToggle label={t("browse.filtersBtn")} count={chips.length} countLabel={chips.length === 1 ? t("browse.filterOn") : t("browse.filtersOn", { n: chips.length })}
          summary={summary}>
        {/* Common age ranges as one-tap links; the dropdowns below stay for exact ages. */}
-       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("p.age")}>
+       <div className="flex flex-wrap items-center gap-2 lg:hidden" role="group" aria-label={t("p.age")}>
         <span className="text-sm font-bold mr-1">{t("p.age")}</span>
         {AGE_RANGES.map(([a, b]) => {
           const on = f.minAge === a && f.maxAge === b;
@@ -356,7 +357,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {total > 0 && cards.length > 0 && (
         <div className="-mt-2 flex items-center justify-between gap-3">
           <div role="status"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
-          <ViewToggle listId="browse-list" s={pick(lang, VIEW_TOGGLE_KEYS)} />
+          {viewer?.isMember && <ViewToggle listId="browse-list" s={pick(lang, VIEW_TOGGLE_KEYS)} />}
         </div>
       )}
       {viewer?.seeking && cards.length > 0 && <HiddenBar viewer={viewer.id} ids={cards.map((c) => c.id)} listId="browse-list" s={hideS} />}
@@ -393,7 +394,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       )}
 
       {cards.length > 0 && (
-        <ul id="browse-list" className="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <ul id="browse-list" className={peopleGrid(!!viewer?.isMember)}>
           {cards.map((c) => (
             <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} guna={gunas.get(c.id)}
               after={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} s={hideS} /> : undefined} />

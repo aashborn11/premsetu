@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Mark } from "@/components/mark";
-import { Toran } from "@/components/festive";
 import Link from "next/link";
 import { BadgeCheck, Check, ChevronDown, ReceiptText, ShieldCheck, Sparkles, X } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
@@ -67,10 +66,10 @@ function when(iso: string, lang: string) {
 export default async function MembershipPage({ searchParams }: { searchParams: Promise<{ status?: string; pick?: string }> }) {
   const [{ status, pick: rawPick }, v, t, lang] = await Promise.all([searchParams, currentViewer(), getT(), getLang()]);
   const mock = env().PAYMENT_PROVIDER === "mock";
-  // Until Jyotish Baba is switched on, its plan lines say so, so nobody pays expecting it today.
+  // Until Jyotish Baba is switched on, no plan mentions him: nobody should pay for something that is not there yet.
   const BABA_LINES = new Set<Key>(["pl.reg4", "pl.s5", "pl.g3", "pl.t2"]);
   const soon = !babaReady();
-  const line = (k: Key) => (soon && BABA_LINES.has(k) ? `${t(k)} ${t("pl.soon")}` : t(k));
+  const lines = (ks: Key[]) => (soon ? ks.filter((k) => !BABA_LINES.has(k)) : ks);
   const gateway = gatewayEnabled();
   const registered = !!v?.isRegistered;
   const signedIn = !!v?.hasProfile;
@@ -136,10 +135,8 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
 
   return (
     <div className="bg-glow">
-      <Toran id="mem-toran" className="opacity-80" />
       <div className="container-page pt-6 pb-10 md:pt-8 md:pb-14 grid gap-8">
         <div className="grid gap-3 max-w-2xl mx-auto text-center justify-items-center">
-          <p className="eyebrow">{t("mem.eyebrow")}</p>
           <h1 className="text-4xl md:text-5xl font-semibold">{t("pl.title")}</h1>
           {v?.isMember && (
             <p className="badge badge-ok text-sm">
@@ -169,7 +166,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
               <p className="text-right leading-none"><span className="font-display text-4xl font-semibold">{price("registration")}</span><br /><span className="text-sm text-muted">{t("pl.regOnce")}</span></p>
             </div>
             <ul className="grid gap-2">
-              {(["pl.reg1", "pl.reg2", "pl.reg3", "pl.reg4"] as Key[]).map((k) => <Tick key={k}>{line(k)}</Tick>)}
+              {lines(["pl.reg1", "pl.reg2", "pl.reg3", "pl.reg4"]).map((k) => <Tick key={k}>{t(k)}</Tick>)}
             </ul>
             <PayButton product="registration" label={signedIn ? t("pl.payReg", { price: price("registration") }) : t("nav.create")} primary gateway={gateway} signedIn={signedIn} />
           </section>
@@ -205,7 +202,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
                 </div>
                 <div className="p-5 grid gap-4 grid-rows-[1fr_auto]">
                   <ul className="grid gap-2 content-start text-[0.95rem]">
-                    {FEATURES[id].map((k) => <Tick key={k}>{line(k)}</Tick>)}
+                    {lines(FEATURES[id]).map((k) => <Tick key={k}>{t(k)}</Tick>)}
                   </ul>
                   {lower ? (
                     <p className="btn btn-secondary btn-lg w-full pointer-events-none opacity-70">{t("pl.have", { plan: planName(v!.plan!) })}</p>

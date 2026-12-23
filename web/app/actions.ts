@@ -2,7 +2,6 @@
 
 import { rememberDemoSaved } from "@/lib/demo-shortlist";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { notifyCallbackSafely, notifyMemberSafely, notifyReviewSafely, notifySafely, notifySecuritySafely, notifyTeamSafely, notifyUpiClaimSafely } from "@/lib/notify";

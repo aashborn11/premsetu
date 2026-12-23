@@ -11,7 +11,7 @@ import Link from "next/link";
 import { SwipeNext } from "@/components/swipe-next";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { ArrowRight, BadgeCheck, Check, ChevronDown, X, SlidersHorizontal, Heart, ShieldCheck, Briefcase, Home as HomeIcon, Camera, GraduationCap, HeartHandshake, Languages, Lock, MapPin, Phone, Ruler, Flower2, UsersRound, UtensilsCrossed, Eye } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, X, SlidersHorizontal, Heart, ShieldCheck, Home as HomeIcon, Camera, HeartHandshake, Languages, Lock, MapPin, Phone, Flower2, UsersRound, UtensilsCrossed, Eye } from "lucide-react";
 import { ago } from "@/lib/ago";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
@@ -40,7 +40,6 @@ import { SuggestionCard } from "@/components/suggestion-card";
 import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
 import { RecordView } from "@/components/recently-viewed";
-import { OpenOnWide } from "@/components/open-on-wide";
 import { GunaCard } from "@/components/guna-card";
 import { matchWith } from "@/lib/astro/store";
 import { RishtaSteps } from "@/components/rishta-steps";
@@ -139,23 +138,20 @@ export default async function ProfilePage({ params, searchParams }: {
     // Visitors and non-members can keep going too (the same list they can browse).
     const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id) : null;
     return (
-      <div className="container-page py-8 md:py-12 grid gap-6 md:grid-cols-[20rem_1fr] lg:grid-cols-[24rem_1fr] items-start max-w-5xl">
+      <div className="container-page py-8 md:py-12 max-w-4xl">
         {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: cityText(await getLang(), c.city) ?? "" }} />}
-        <div className="card p-2 grid gap-2">
-          <ViewTransition name={`ph-${c.id}`} share="morph" default="none">
-          <Portrait id={c.id} name={c.name} className="relative aspect-[4/3] md:aspect-[4/5] rounded-[14px] md:rounded-t-[999px]" textSize="text-7xl">
-            <span className="badge badge-glass absolute bottom-3 left-3 right-3 justify-center text-muted"><Lock size={13} aria-hidden="true" />{t("sc.photoMembers")}</span>
-          </Portrait>
-          </ViewTransition>
-        </div>
-        <div id="profile-main" className="grid gap-5">
-          <div className="grid gap-2">
-            <h1 className="text-4xl font-semibold flex items-center gap-2">{c.name}, {c.age}<BadgeCheck size={24} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" /></h1>
-            <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{placeText(c.city, c.state, await getLang())}</p>
-            {c.ref && <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(c.ref)}</span></p>}
-            <p className="flex flex-wrap gap-2">
-              {[relLabel(t, c.religion), workText(await getLang(), c.profession)].filter(Boolean).map((x) => <span key={x} className="badge badge-muted text-sm py-1 px-3">{x}</span>)}
-            </p>
+        <div id="profile-main" className="grid gap-6 md:gap-8">
+          {/* No photo to show here, so the arch stays small and the name leads. */}
+          <div className="flex items-center gap-5 md:gap-8">
+            <ViewTransition name={`ph-${c.id}`} share="morph" default="none">
+              <Portrait id={c.id} name={c.name.split(" ")[0] ?? c.name} className="relative h-36 w-28 shrink-0 rounded-t-full rounded-b-2xl md:h-56 md:w-44" textSize="text-6xl md:text-8xl" />
+            </ViewTransition>
+            <div className="grid min-w-0 gap-1">
+              <h1 className="text-[2.4rem] leading-none md:text-6xl [overflow-wrap:anywhere]">{c.name}, {c.age} <BadgeCheck size={24} className="inline-block align-baseline text-rose" aria-label={t("sc.checked")} role="img" /></h1>
+              <p className="mt-1 text-lg text-muted">{placeText(c.city, c.state, await getLang())}</p>
+              <p className="text-lg">{[relLabel(t, c.religion), workText(await getLang(), c.profession)].filter(Boolean).join(" · ")}</p>
+              {c.ref && <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(c.ref)}</span></p>}
+            </div>
           </div>
           {viewer?.seeking && viewer.seeking === c.gender && (
             <div className="flex flex-wrap gap-2"><SaveButton id={c.id} saved={view.saved} />
@@ -177,16 +173,13 @@ export default async function ProfilePage({ params, searchParams }: {
               </form>
             </section>
           )}
-          <div className="card p-6 grid gap-4">
-            <h2 className="text-[1.4rem] font-semibold flex gap-2 items-center"><Lock size={18} className="text-rose shrink-0" aria-hidden="true" />{t("p.fullFor")}</h2>
-            <div className="grid gap-2">
-              <p className="sr-only">{t("p.lockedList")}</p>
-              <ul className="flex flex-wrap gap-2">
-                {LOCKED.map((x) => (
-                  <li key={x} className="inline-flex gap-1.5 items-center rounded-full bg-blush text-rose-ink px-3 py-1.5 text-sm font-semibold"><Check size={14} strokeWidth={2.5} className="shrink-0" aria-hidden="true" />{x}</li>
-                ))}
-              </ul>
-            </div>
+          <div className="card p-6 md:p-8 grid gap-5">
+            <h2 className="text-2xl md:text-3xl">{t("p.opensMember", { name: c.name.split(" ")[0] ?? c.name })}</h2>
+            <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+              {LOCKED.map((x) => (
+                <li key={x} className="flex gap-2.5 items-center text-lg"><Lock size={16} className="shrink-0 text-rose" aria-hidden="true" />{x}</li>
+              ))}
+            </ul>
             <div className="flex flex-wrap gap-3">
               {viewer ? (
                 <Link href="/membership" className="btn btn-primary">{t("p.become499", { price: rupees(pricePaise("silver")) })}</Link>
@@ -212,11 +205,10 @@ export default async function ProfilePage({ params, searchParams }: {
   const extras = viewer && p.photo_path && p.photo_ok ? await extraPhotos(viewer.id, p.id) : [];
   const groups: { title: string; rows: [string, string | null][] }[] = [
     { title: t("p.secBasics"), rows: [
-      [t("p.age"), `${p.age}`],
-      [t("p.lives"), placeText(p.city, p.state, await getLang()) || null],
-      [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.height"), heightText(t, p.height_cm)],
+      [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.tongue"), tongueText(await getLang(), p.mother_tongue)],
+      [t("p.diet"), optLabel(t, p.diet)],
     ] },
     { title: t("p.secWork"), rows: [
       [t("p.education"), p.education],
@@ -229,17 +221,8 @@ export default async function ProfilePage({ params, searchParams }: {
       [t("p.father"), workText(await getLang(), p.father_work)],
       [t("p.mother"), workText(await getLang(), p.mother_work)],
       [t("p.siblings"), siblingsText(t, p.brothers, p.sisters)],
-      [t("p.diet"), optLabel(t, p.diet)],
       [t("p.manglik"), optLabel(t, p.manglik)],
     ] },
-  ];
-  const chips: [typeof Briefcase, string | null][] = [
-    [Briefcase, workText(await getLang(), p.profession)],
-    [GraduationCap, p.education],
-    [Ruler, heightText(t, p.height_cm, false)],
-    [Languages, tongueText(await getLang(), p.mother_tongue)],
-    [UtensilsCrossed, optLabel(t, p.diet)],
-    [UsersRound, optLabel(t, p.family_type)],
   ];
   const showPhoto = !!p.photo_path && p.photo_ok;
   const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
@@ -368,6 +351,7 @@ export default async function ProfilePage({ params, searchParams }: {
                 <BadgeCheck size={26} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" />
               </h1>
               <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {placeText(p.city, p.state, await getLang())}</p>
+              {(p.profession || p.education) && <p className="text-lg">{[workText(await getLang(), p.profession), p.education].filter(Boolean).join(" · ")}</p>}
               {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
               <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
               {sawMe && (
@@ -376,23 +360,13 @@ export default async function ProfilePage({ params, searchParams }: {
                 </p>
               )}
             </div>
-            <div className="grid gap-2">
-              <p className="sr-only">{t("p.quick")}</p>
-              <ul className="flex flex-wrap gap-2">
-                {chips.filter(([, v]) => v).map(([Icon, v]) => (
-                  <li key={v} className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1.5 text-sm font-semibold">
-                    <Icon size={15} className="text-rose" aria-hidden="true" />{v}
-                  </li>
-                ))}
-              </ul>
-            </div>
             {p.about && (
               <section className="grid gap-2 mt-1" aria-labelledby="about">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 id="about" className="eyebrow font-sans tracking-[0.08em]">{t("p.about")}</h2>
+                  <h2 id="about" className="text-base">{t("p.about")}</h2>
                   <ListenButton text={p.about} labels={{ listen: t("ls.listen"), stop: t("ls.stop") }} />
                 </div>
-                <p className="whitespace-pre-line font-display text-xl leading-relaxed">{p.about}</p>
+                <p className="whitespace-pre-line font-words text-[1.35rem] leading-relaxed">{p.about}</p>
               </section>
             )}
           </div>
@@ -401,6 +375,18 @@ export default async function ProfilePage({ params, searchParams }: {
         {interest === "matched" && (
           <RishtaSteps id={p.id} title={t("rs.title")} doneLabel={t("rs.done")}
             steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} />
+        )}
+        {/* Their own words come before any score or table. */}
+        {(p.prompts ?? []).length > 0 && (
+          <section className="grid gap-x-10 gap-y-6 px-1 py-2 sm:px-3 md:grid-cols-2" aria-labelledby="prompts">
+            <h2 id="prompts" className="sr-only">{t("pq.title")}</h2>
+            {p.prompts.map((x, i) => (
+              <figure key={x.q} className={`grid gap-1.5 content-start border-t-2 border-gold pt-4 ${p.prompts.length % 2 === 1 && i === p.prompts.length - 1 ? "md:col-span-2" : ""}`}>
+                <figcaption className="font-bold text-rose-ink">{t(`pq.${x.q}` as Key)}</figcaption>
+                <blockquote className="font-words text-[1.6rem] leading-snug whitespace-pre-line [overflow-wrap:anywhere]">{x.a}</blockquote>
+              </figure>
+            ))}
+          </section>
         )}
         {(shared.length > 0 || fit.length > 0) && (
           <section className="relative overflow-hidden rounded-[20px] bg-blush border border-rose/20 p-5 grid gap-4" aria-labelledby={shared.length ? "common" : "fit"}>
@@ -441,45 +427,25 @@ export default async function ProfilePage({ params, searchParams }: {
           </section>
         )}
         {viewer && !own && <GunaCard viewer={viewer} otherId={p.id} name={first ?? p.full_name} t={t} lang={await getLang()} />}
-        {(p.prompts ?? []).length > 0 && (
-          <section className="grid gap-3" aria-labelledby="prompts">
-            <h2 id="prompts" className="sr-only">{t("pq.title")}</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              {p.prompts.map((x, i) => (
-                <figure key={x.q} className={`card p-6 grid gap-2 content-start ${p.prompts.length % 2 === 1 && i === p.prompts.length - 1 ? "md:col-span-2" : ""}`}>
-                  <figcaption className="text-sm font-bold text-rose-ink">{t(`pq.${x.q}` as Key)}</figcaption>
-                  <blockquote className="font-display text-2xl leading-snug whitespace-pre-line [overflow-wrap:anywhere]">{x.a}</blockquote>
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
         <section className="grid gap-4" aria-labelledby="details">
-          <h2 id="details" className="text-2xl font-semibold">{t("p.details")}</h2>
-          <OpenOnWide className="grid gap-3 md:grid-cols-3 items-start">
-            {/* The glance chips above already say most of this: on phones each group opens on tap, the basics
-                first; side by side on wider screens, all three open. */}
-            {groups.map((g, i) => {
+          <h2 id="details" className="text-3xl">{t("p.details")}</h2>
+          {/* Everything open, once: family and faith are what families come to read. */}
+          <div className="card grid gap-x-10 gap-y-7 p-5 sm:p-7 md:grid-cols-2">
+            {groups.map((g) => {
               const rows = g.rows.filter(([, v]) => v);
               if (!rows.length) return null;
               return (
-                <details key={g.title} open={i === 0} className="card group content-start">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
-                    <h3 className="font-bold">{g.title}</h3>
-                    <span className="flex items-center gap-2 text-sm text-muted">
-                      <span className="group-open:hidden">{rows.length}</span>
-                      <ChevronDown size={18} className="transition-transform group-open:rotate-180" aria-hidden="true" />
-                    </span>
-                  </summary>
-                  <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-5 pb-5 md:grid-cols-1 md:gap-y-2.5">
+                <div key={g.title} className="grid gap-1 content-start last:md:col-span-2 last:md:[&>dl]:grid-cols-2 last:md:[&>dl]:gap-x-10">
+                  <h3 className="font-bold text-lg text-rose-ink">{g.title}</h3>
+                  <dl className="grid">
                     {rows.map(([k, v]) => (
-                      <div key={k} className="grid gap-0.5 content-start"><dt className="text-xs font-semibold uppercase tracking-wider text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
+                      <div key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 border-b border-line py-2.5"><dt className="text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>
                     ))}
                   </dl>
-                </details>
+                </div>
               );
             })}
-          </OpenOnWide>
+          </div>
         </section>
         {next && <NextCard next={next} t={t} />}
         {next && <MoreLike like={await moreLike(viewer, p)} name={first ?? p.full_name} t={t} />}

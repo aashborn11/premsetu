@@ -4,7 +4,6 @@ import { env } from "@/lib/env";
 import { getOrder } from "@/lib/data";
 import { getT } from "@/lib/i18n";
 import { PaySummary } from "@/components/pay-summary";
-import { Toran } from "@/components/festive";
 import { mockSignature } from "@/lib/payments/mock";
 import { applyVerifiedPayment, payments } from "@/lib/payments";
 import { ORDER_ID } from "@/lib/payments/types";
@@ -40,7 +39,6 @@ export default async function MockPayPage({ params }: { params: Promise<{ orderI
 
   return (
     <div className="bg-glow">
-    <Toran />
     <div className="container-narrow max-w-md pt-6 pb-14 grid gap-5">
       <p className="notice notice-warn">Test payment page. No money moves. In production this is Cashfree&apos;s page.</p>
       <div className="card p-6 grid gap-6 text-center">

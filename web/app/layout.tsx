@@ -5,7 +5,7 @@ import { getLang } from "@/lib/i18n";
 import { translator } from "@/lib/i18n-dict";
 import { SiteFooter } from "@/components/site-footer";
 import { DemoBanner } from "@/components/demo-banner";
-import { Fraunces, Mukta, Plus_Jakarta_Sans } from "next/font/google";
+import { Mukta, Plus_Jakarta_Sans, Rozha_One, Tiro_Devanagari_Hindi } from "next/font/google";
 import { BottomNav } from "@/components/bottom-nav";
 import { HashScroll } from "@/components/hash-scroll";
 import { Toaster } from "@/components/toaster";
@@ -15,7 +15,10 @@ import { themeAttr, themeFromCookie } from "@/lib/theme";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no request to Google from the visitor's browser.
-const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
+// Headings: Rozha One, a poster face drawn in India with English and Hindi as one family (like a printed wedding card).
+const display = Rozha_One({ subsets: ["latin"], weight: "400", variable: "--font-rozha", display: "swap" });
+// People's own words: Tiro, a book face, also with both scripts. Only profiles use it, so no preload.
+const words = Tiro_Devanagari_Hindi({ subsets: ["latin"], weight: "400", variable: "--font-tiro", display: "swap", preload: false });
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 // Hindi: the Latin fonts have no Devanagari, so the browser takes those letters from Mukta.
 const deva = Mukta({ subsets: ["devanagari"], weight: ["400", "600", "700"], variable: "--font-mukta", display: "swap",
@@ -63,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Larger text, if the person chose it (header A+ button or account page).
   const text = jar.get("ts")?.value === "lg" ? "lg" : undefined;
   return (
-    <html lang={lang === "hi" ? "hi-IN" : "en-IN"} className={`${display.variable} ${sans.variable} ${deva.variable}`}
+    <html lang={lang === "hi" ? "hi-IN" : "en-IN"} className={`${display.variable} ${words.variable} ${sans.variable} ${deva.variable}`}
       data-theme={theme} data-text={text} suppressHydrationWarning>
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-primary">

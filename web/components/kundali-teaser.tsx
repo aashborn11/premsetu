@@ -4,12 +4,12 @@ import { ArrowRight, MessageCircleHeart, ScrollText, Sparkles } from "lucide-rea
 import type { T } from "@/lib/i18n-dict";
 
 /** Home: a small, picture-first invitation to the kundali, Guna Milan and Jyotish Baba. */
-export function KundaliTeaser({ t, href, babaSoon = false }: { t: T; href: string; babaSoon?: boolean }) {
+export function KundaliTeaser({ t, href, babaReady = false }: { t: T; href: string; babaReady?: boolean }) {
   const chips = [
     { icon: ScrollText, text: t("hk.c1") },
     { icon: Sparkles, text: t("hk.c2") },
-    // Until the AI key is set, say plainly that Baba is coming.
-    { icon: MessageCircleHeart, text: babaSoon ? t("hk.c3soon") : t("hk.c3") },
+    // Baba is offered here only once he can answer: a front page should not sell what is not there yet.
+    ...(babaReady ? [{ icon: MessageCircleHeart, text: t("hk.c3") }] : []),
   ];
   return (
     <section className="container-page pb-12 md:pb-16" aria-labelledby="hk-h">

@@ -10,7 +10,7 @@ export const SHARE_SIZE = { width: 1200, height: 630 };
 export async function shareKit() {
   const at = (...p: string[]) => readFile(join(process.cwd(), "public", ...p));
   const [pic, heading, regular, bold, brand] = await Promise.all([
-    at("art", "scenes", "share-card.jpg"), at("fonts", "fraunces-latin-600-normal.woff"),
+    at("art", "scenes", "share-card.jpg"), at("fonts", "rozha-one-latin.woff"),
     at("fonts", "noto-sans-latin-400-normal.woff"), at("fonts", "noto-sans-latin-700-normal.woff"), brandArt(),
   ]);
   return {

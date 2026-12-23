@@ -11,17 +11,26 @@ import { gunaMilan } from "@/lib/astro/koota";
 import { nakshatraOf, signOf } from "@/lib/astro/ephem";
 import { kootaMeaning, kootaName, nakshatraName, signName } from "@/lib/astro/names";
 
-type Person = { date: string; time: string };
+type Person = { d: string; m: string; y: string; time: string };
+const NOBODY: Person = { d: "", m: "", y: "", time: "" };
+const YEARS = Array.from({ length: new Date().getFullYear() - 1939 }, (_, i) => new Date().getFullYear() - i);
+/** "1997-02-14" once day, month and year are all picked and the day exists; "" until then. */
+const dateOf = (p: Person) => {
+  if (!p.d || !p.m || !p.y) return "";
+  const date = `${p.y}-${p.m.padStart(2, "0")}-${p.d.padStart(2, "0")}`;
+  return new Date(`${date}T00:00:00Z`).getUTCDate() === Number(p.d) ? date : "";
+};
 const valid = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(d.slice(0, 4)) >= 1940 && Number(d.slice(0, 4)) <= new Date().getFullYear();
 
 /** Two birth dates in, the 36-point Guna Milan out, worked out on the phone itself. Nothing is sent or saved. */
 export function GunaCalc({ lang, strings }: { lang: Lang; strings: Strings<(typeof GUNA_CALC_KEYS)[number]> }) {
   const t = tr(strings);
-  const [bride, setBride] = useState<Person>({ date: "", time: "" });
-  const [groom, setGroom] = useState<Person>({ date: "", time: "" });
+  const [bride, setBride] = useState<Person>(NOBODY);
+  const [groom, setGroom] = useState<Person>(NOBODY);
   const r = useMemo(() => {
-    if (!valid(bride.date) || !valid(groom.date)) return null;
-    const b = siderealMoon(bride.date, bride.time || null), g = siderealMoon(groom.date, groom.time || null);
+    const [bd, gd] = [dateOf(bride), dateOf(groom)];
+    if (!valid(bd) || !valid(gd)) return null;
+    const b = siderealMoon(bd, bride.time || null), g = siderealMoon(gd, groom.time || null);
     return { ...gunaMilan(b, g), b, g };
   }, [bride, groom]);
 
@@ -29,10 +38,24 @@ export function GunaCalc({ lang, strings }: { lang: Lang; strings: Strings<(type
     <fieldset className="card p-4 sm:p-5 grid gap-3">
       <legend className="sr-only">{t(who === "bride" ? "gc.bride" : "gc.groom")}</legend>
       <p className="font-bold text-lg" aria-hidden="true">{t(who === "bride" ? "gc.bride" : "gc.groom")}</p>
-      <label className="grid gap-1 text-sm font-semibold">{t("gc.date")}
-        <input type="date" className="input text-lg" min="1940-01-01" max={new Date().toISOString().slice(0, 10)}
-          value={p.date} onChange={(e) => set({ ...p, date: e.target.value })} />
-      </label>
+      {/* Day, month, year, as on the sign-up form: a browser's own date box can show "mm/dd/yyyy". */}
+      <div className="grid gap-1" role="group" aria-label={t("gc.date")}>
+        <span className="text-sm font-semibold" aria-hidden="true">{t("gc.date")}</span>
+        <div className="grid grid-cols-[4.75rem_minmax(0,1fr)_5.5rem] gap-2 [&>select]:pl-3 [&>select]:pr-7 [&>select]:bg-[position:right_0.6rem_center]">
+          <select aria-label={t("reg.day")} className="input" value={p.d} onChange={(e) => set({ ...p, d: e.target.value })}>
+            <option value="">{t("reg.day")}</option>
+            {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+          </select>
+          <select aria-label={t("reg.month")} className="input" value={p.m} onChange={(e) => set({ ...p, m: e.target.value })}>
+            <option value="">{t("reg.month")}</option>
+            {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{t(`month.${i + 1}` as "month.1")}</option>)}
+          </select>
+          <select aria-label={t("reg.year")} className="input" value={p.y} onChange={(e) => set({ ...p, y: e.target.value })}>
+            <option value="">{t("reg.year")}</option>
+            {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </div>
+      </div>
       <label className="grid gap-1 text-sm font-semibold">{t("gc.time")}
         <input type="time" className="input text-lg max-w-[12rem]" value={p.time} onChange={(e) => set({ ...p, time: e.target.value })} />
       </label>
@@ -54,7 +77,7 @@ export function GunaCalc({ lang, strings }: { lang: Lang; strings: Strings<(type
           <div className="grid gap-3 justify-items-center text-center">
             <p className="text-muted">{t("gc.empty")}</p>
             <button type="button" className="btn btn-secondary btn-sm"
-              onClick={() => { setBride({ date: "1997-02-14", time: "07:30" }); setGroom({ date: "1994-11-02", time: "18:15" }); }}>
+              onClick={() => { setBride({ d: "14", m: "2", y: "1997", time: "07:30" }); setGroom({ d: "2", m: "11", y: "1994", time: "18:15" }); }}>
               {t("gc.example")}
             </button>
           </div>

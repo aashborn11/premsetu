@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 
 // The filters fold into one bar (what is set, how many), the way Airbnb and dating apps keep results on
-// the first screen. The quick chips under it cover the common cases; the bar opens the full form.
+// the first screen. A computer has the room, so there the form is simply open. The quick chips under it cover the common cases; the bar opens the full form.
 export function FilterToggle({ label, summary, count, countLabel, children }: {
   label: string;
   summary: string;
@@ -17,7 +17,7 @@ export function FilterToggle({ label, summary, count, countLabel, children }: {
     <>
       <button
         type="button"
-        className="flex w-full items-center gap-3 text-left min-h-11"
+        className="flex w-full items-center gap-3 text-left min-h-11 lg:hidden"
         aria-expanded={open}
         aria-controls="filters-panel"
         onClick={() => setOpen((o) => !o)}
@@ -36,7 +36,7 @@ export function FilterToggle({ label, summary, count, countLabel, children }: {
         </span>
         <ChevronDown size={20} aria-hidden="true" className={`shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      <div id="filters-panel" className={`${open ? "grid" : "hidden"} gap-4 pt-2`}>{children}</div>
+      <div id="filters-panel" className={`${open ? "grid" : "hidden"} gap-4 pt-2 lg:grid lg:pt-0`}>{children}</div>
     </>
   );
 }

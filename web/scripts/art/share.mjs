@@ -15,7 +15,7 @@ const pub = (...p) => readFile(join(root, "public", ...p));
 const uri = (type, b) => `data:image/${type};base64,${b.toString("base64")}`;
 const emblem = uri("png", await pub("brand", "emblem.png"));
 const fonts = [
-  { name: "Heading", data: await pub("fonts", "fraunces-latin-600-normal.woff"), weight: 600, style: "normal" },
+  { name: "Heading", data: await pub("fonts", "rozha-one-latin.woff"), weight: 600, style: "normal" },
   { name: "Text", data: await pub("fonts", "noto-sans-latin-400-normal.woff"), weight: 400, style: "normal" },
 ];
 const box = (style, ...kids) => h("div", { style: { display: "flex", ...style } }, ...kids);

@@ -11,8 +11,7 @@ export function AuthShell({ t, children }: { t: T; children: React.ReactNode }) 
   ];
   return (
     <div className="bg-glow">
-      <Toran className="lg:hidden" />
-      <div className="container-page pt-4 pb-10 md:pb-12 lg:pt-8 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 items-start">
+      <div className="container-page pt-6 pb-10 md:pb-12 lg:pt-8 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 items-start">
         <aside className="auth-scene relative hidden lg:grid h-[min(46rem,calc(100dvh-7.5rem))] min-h-[36rem] overflow-hidden rounded-[28px] border border-gold/60 content-between lg:sticky lg:top-24">
           <div className="relative">
             <Toran />

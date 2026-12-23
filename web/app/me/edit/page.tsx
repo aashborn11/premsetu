@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { EDIT_KEYS, EDIT_PREFIXES } from "@/lib/i18n-keys";
 import { CITY_NAMES, WORK_NAMES } from "@/lib/words";
-import Link from "next/link";
 import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
 import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields, myReviewReply, NEEDED_FIELDS, type NeededField } from "@/lib/data";
@@ -44,7 +43,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="container-narrow max-w-3xl pt-6 pb-10 grid gap-6">
-      <MeHead back={t("common.back")} art="papers"
+      <MeHead back={t("common.back")}
         title={welcome ? t("ed.welcome") : p.managed_by !== "self" ? t("ed.titleFor", { name: p.full_name.split(" ")[0]! }) : t("ed.title")}
         lead={p.status === "approved" ? t("ed.live") : undefined} />
 

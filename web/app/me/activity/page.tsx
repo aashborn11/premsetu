@@ -13,7 +13,6 @@ import { Avatar } from "@/components/avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmButton } from "@/components/confirm-button";
 import { EmptyState } from "@/components/empty-state";
-import { Toran } from "@/components/festive";
 import { gunaScores } from "@/lib/astro/store";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -115,9 +114,8 @@ export default async function ActivityPage() {
 
   return (
     <div className="bg-glow min-h-[60vh]">
-      <Toran />
       <div className="container-page max-w-2xl pt-2 pb-10 grid gap-5">
-        <MeHead back={t("common.back")} title={t("ev.title")} art="bell" />
+        <MeHead back={t("common.back")} title={t("ev.title")} />
         {/* Who viewed my profile: members see who (last 30 days); others see how many this week. */}
         {viewers.length > 0 ? (
           <section className="card p-5 grid gap-3" aria-labelledby="views-h">

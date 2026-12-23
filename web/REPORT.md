@@ -2395,3 +2395,20 @@ The owner ended the long run and will continue it himself, from Claude on his PC
 2. Supabase project, with every migration up to `20261231000023`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
 3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
 4. Real prices (today's are placeholders) and a lawyer's review of the policies.
+
+# Third run (from Dec 23, 2026): the site as a first draft
+The owner asked for the site to be treated as a first draft and picked apart. Every page was looked at again on a phone and a computer, as a visitor, a free member, a paying member and the team, with earlier choices open to question.
+
+## Round 399: what is weak, worst first
+1. **Visitors meet ten grey letters.** Browse, for anyone not signed in, is a wall of placeholder frames that each say "Photo for members". Nobody has a face, a voice or a reason to be remembered. A profile page is the same: a letter, two facts and a lock.
+2. **The home page never shows the product.** Clip-art circles, clip-art arches, an astrologer. A visitor leaves without having seen what a profile looks like, what "interest" is or what happens after a yes. The headline does not even say this is a matrimony site.
+3. **Too much is hidden behind taps.** How it works, Why PremSetu, Safety: one or two plain sentences each, folded into boxes with a plus sign. People have to work to read twenty words.
+4. **Why PremSetu reads like an investor deck.** "THE PROBLEM", trust and choice ticks and crosses. Families do not talk like that.
+5. **The member's home repeats itself.** Kundali, Activity and Saved are in the tiles, again in the Account list, and again in the tab bar. The people come after the admin.
+6. **Cards with cut-off words.** "Bengaluru, Karna…", "my grandmother'…". Cards of different heights, holes at the bottom, "Not now" floating alone.
+7. **A profile says the same thing three times.** Age, place, height, work and diet are chips at the top, then "The basics", then folded boxes. The folded boxes hide family and faith, which is what families came for.
+8. **Every page wears the same clothes.** A garland at the top and one at the bottom of every page, the same evening picture closing three pages, a round picture beside every title, everything inside a white rounded box. When everything is festive, nothing is.
+9. **The lettering could belong to any website.** The heading font is the one half of new websites use, and Hindi headings fall back to a plain text font, so the Hindi site looks unfinished next to the English one.
+10. **Boxes inside boxes on forms,** and the button that matters ("Save profile", "Save preferences") is the pale one.
+11. **Dates two ways:** registration asks day, month, year; Guna Milan shows "mm/dd/yyyy" to Indian families.
+12. **Promises only the owner can keep:** ID checks, a call to the family, an office, village camps, home visits. Not changed here; listed for him.

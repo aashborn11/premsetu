@@ -43,7 +43,7 @@ export function HideButton({ viewer, id, name, s }: { viewer: string; id: string
   };
   const back = () => write(viewer, read(viewer).filter((x) => x !== id));
   return (
-    <div ref={ref} className="px-3 pb-3 sm:px-4 -mt-1">
+    <div ref={ref} className="-ml-2 in-data-[view=one]:ml-0">
       {gone ? (
         <button type="button" onClick={back} className="relative z-10 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold text-rose-ink hover:bg-blush">
           <Eye size={14} aria-hidden="true" />{t("hd.back")}
