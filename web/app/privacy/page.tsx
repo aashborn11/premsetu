@@ -59,6 +59,8 @@ export default function Page() {
           <li>Which live profiles you opened and when (one line per profile, removed after 90 days), unless you turn
             &quot;Let people see that I viewed their profile&quot; off in Account. Your setting for this is kept too.</li>
           <li>If we send your profile back for a change: what we asked for, until the profile is approved.</li>
+          <li>Which checks our team did for your profile (ID, address, live photo, a call, a home visit) and on what date;
+            and short notes the team makes while helping you, for example the best time to call.</li>
           <li>For Setu Sathi members: when you asked us to call you back, and when we did.</li>
           <li>When you sent each interest and to whom, kept for 7 days even if you take it back, so the daily limit works.</li>
           <li>Your language, light or dark look and text size, kept in cookies in your browser.</li>

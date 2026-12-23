@@ -106,6 +106,14 @@ export function buildMemberMail(to: string, site: string): Mail {
   return letter({ to, site, subject: "Your PremSetu membership is on", art: "gold", en, hi, link, label: "Browse profiles" });
 }
 
+/** Only the registration fee was paid: no plan yet, so the letter says what comes next instead of what members can do. */
+export function buildRegisteredMail(to: string, site: string): Mail {
+  const link = `${site.replace(/\/$/, "")}/me`;
+  const en = ["We have your registration fee. Thank you.", "Finish your profile and send it to us. Once our team has checked it, it goes live and families can find you."];
+  const hi = ["आपकी रजिस्ट्रेशन फ़ीस मिल गई है। धन्यवाद।", "अपनी प्रोफ़ाइल पूरी करके हमें भेजें। हमारी टीम की जाँच के बाद वह लाइव होगी और परिवार आपको देख पाएँगे।"];
+  return letter({ to, site, subject: "Your registration fee has reached us", art: "gold", en, hi, link, label: "Open My PremSetu" });
+}
+
 /** To the team, when someone sends a UPI payment to check. First name and UTR only. */
 export function buildUpiAlert(to: string, site: string, firstName: string, utr: string, rupeesText: string): Mail {
   const link = `${site.replace(/\/$/, "")}/admin#upi`;

@@ -88,10 +88,10 @@ test("shortlist, compare, block, report", async () => {
   assert.ok((await run("compareProfiles", ROHAN, [PRIYA, SNEHA])).length > 0);
   await run("reportProfile", ARJUN, SNEHA, "Asked for money");
   await d.reportProfile(ARJUN, SNEHA, "Again");
-  const { reports } = await run("adminOverview", TEAM);
+  const reports = await run("adminReports", TEAM);
   assert.equal(reports.length, 1);
   await run("adminResolveReport", TEAM, reports[0]!.id, false, "checked");
-  assert.equal((await d.adminOverview(TEAM)).reports.length, 0);
+  assert.equal((await d.adminReports(TEAM)).length, 0);
   await run("blockProfile", KARAN, SNEHA);
   assert.equal((await run("myBlocks", KARAN)).length, 1);
   await run("unblockProfile", KARAN, SNEHA);
@@ -129,7 +129,6 @@ test("paying: order, UPI, plan, call back", async () => {
   const calls = await run("adminCallbacks", TEAM);
   await run("adminCallbackDone", TEAM, calls[0]!.id);
   assert.equal(await d.myOpenCallback(ARJUN), null);
-  assert.ok((await run("adminSathiFamilies", TEAM)).some((x) => x.id === ARJUN));
 });
 
 test("the team: queue, sending back, search, and a full copy of a member's data", async () => {
@@ -137,7 +136,6 @@ test("the team: queue, sending back, search, and a full copy of a member's data"
   assert.equal(await d.adminReview(TEAM, ANIKET, "draft", null, ["about"], "A little more, please."), "sent_back");
   await run("setMyStatus", ANIKET, "pending_review");
   assert.equal((await d.adminQueue(TEAM)).find((p) => p.id === ANIKET)!.asked!.message, "A little more, please.");
-  assert.ok((await run("adminSearch", TEAM, "aditi")).length > 0 && (await d.adminSearch(TEAM, "PS10001")).length > 0);
   await run("adminBabaToday");
   const x = await run("myDataExport", ROHAN, "rohan@premsetu.test");
   assert.ok(JSON.stringify(x).includes("Rohan Mehta"));

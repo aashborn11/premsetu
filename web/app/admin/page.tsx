@@ -3,7 +3,11 @@ import { refText } from "@/lib/ref";
 import Link from "next/link";
 import { Check, ChevronDown } from "lucide-react";
 import { REASON_ADMIN, REVIEW_REASONS } from "@/lib/review";
-import { adminBabaToday, adminCallbacks, adminOverview, adminQueue, adminSathiFamilies, adminSearch, adminUpiQueue, extraPhotos } from "@/lib/data";
+import { adminBabaToday, adminCallbacks, adminQueue, adminReports, adminUpiQueue, extraPhotos } from "@/lib/data";
+import { adminChecks, adminLog, adminNumbers } from "@/lib/team";
+import { NEEDED_CHECKS, PRODUCT_NAME, teamWhen as when } from "@/lib/team-words";
+import { CheckTicks, LogList, TeamHead } from "@/components/team";
+import { ConfirmButton } from "@/components/confirm-button";
 import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
 import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees } from "@/lib/fields";
@@ -15,17 +19,9 @@ import { translator, type Key } from "@/lib/i18n-dict";
 
 const tEn = translator("en");
 
-export const metadata: Metadata = { title: "Admin", robots: { index: false } };
+export const metadata: Metadata = { title: "Today · Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const when = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
-
-const STATUS: Record<string, [string, string]> = {
-  draft: ["Draft", "badge-muted"], pending_review: ["To review", "badge-warn"], approved: ["Live", "badge-ok"], hidden: ["Hidden", "badge-muted"],
-};
-
-/** What a payment was for, as the team reads it. */
-const PRODUCT_NAME: Record<string, string> = { registration: "Registration", silver: "Silver", gold: "Gold", setu_sathi: "Setu Sathi", member: "Membership (old)" };
 
 /** Plain names for the parts of a profile, for "Changed:" in the review queue. */
 const CHANGE_LABEL: Record<string, string> = {
@@ -37,53 +33,41 @@ const CHANGE_LABEL: Record<string, string> = {
   brothers: "Brothers", sisters: "Sisters", date_of_birth: "Date of birth", gender: "Gender", seeking: "Looking for",
 };
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const [v, { q = "" }] = await Promise.all([requireAdmin(), searchParams]);
-  const [queue, o, mfa, hits, upi, sathi, baba, calls] = await Promise.all([adminQueue(v.id), adminOverview(v.id), mfaState(), adminSearch(v.id, q), adminUpiQueue(v.id), adminSathiFamilies(v.id), adminBabaToday(), adminCallbacks(v.id)]);
-  const extras = new Map(await Promise.all(queue.map(async (p) => [p.id, await extraPhotos(v.id, p.id)] as const)));
+export default async function AdminPage() {
+  const v = await requireAdmin();
+  const [queue, reports, n, mfa, upi, baba, calls, log] = await Promise.all([adminQueue(v.id), adminReports(v.id), adminNumbers(v.id), mfaState(), adminUpiQueue(v.id), adminBabaToday(), adminCallbacks(v.id), adminLog(v.id, { teamOnly: true, size: 6 })]);
+  const ids = queue.map((p) => p.id);
+  const [checks, extraList] = await Promise.all([adminChecks(v.id, ids), Promise.all(ids.map((id) => extraPhotos(v.id, id)))]);
+  const extras = new Map(ids.map((id, i) => [id, extraList[i]!] as const));
 
   const clear = [
-    o.reports.length === 0 && "No open reports", upi.length === 0 && "No UPI payments to check",
+    reports.length === 0 && "No open reports", upi.length === 0 && "No UPI payments to check",
     calls.length === 0 && "No one waiting for a call", queue.length === 0 && "No profiles to review",
   ].filter((x) => x !== false);
+  const todo = ([[reports.length, "report", "reports", "#reports"], [upi.length, "UPI payment", "UPI payments", "#upi"], [calls.length, "call back", "call backs", "#callbacks"],
+    [queue.length, "profile to review", "profiles to review", "#queue"]] as const).filter(([c]) => c > 0);
+  const waiting = todo.reduce((a, [c]) => a + c, 0);
+  // Families worth a call today, from the lists on People. Only the ones with someone in them.
+  const chase = ([["paid", "paid but has not sent the profile in", "paid but have not sent the profile in"], ["ending", "has a plan that ends within 14 days", "have plans that end within 14 days"], ["unchecked", "is live with checks missing", "are live with checks missing"]] as const)
+    .filter(([k]) => n[k] > 0 && (k !== "unchecked" || NEEDED_CHECKS.length > 0));
 
   return (
-    <div className="container-page py-10 grid gap-8">
-      <div className="grid gap-2">
-        <h1 className="text-3xl font-semibold">Admin</h1>
-        {mfa.mode === "local" && (
-          <p className="notice notice-warn">Local mode: two-step sign-in is switched off here. On Supabase every admin needs it.</p>
-        )}
-        <p className="text-muted">Every action on this page is written to the audit log with your name.</p>
-      </div>
-
-      {/* Counts; the ones that need doing jump to their list and light up when not zero. */}
-      <dl className="grid gap-2 sm:gap-3 grid-cols-3 md:grid-cols-5">
-        {([["To review", o.counts.pending, "#queue"], ["UPI to check", o.counts.upi, "#upi"], ["Open reports", o.counts.reports, "#reports"], ["Call backs", calls.length, "#callbacks"],
-          ["Live profiles", o.counts.approved, null], ["All profiles", o.counts.profiles, null], ["Members now", o.counts.members, null], ["Paid, last 30 days", rupees(o.counts.paid30), null], [`Baba questions today (${baba.people} ${baba.people === 1 ? "person" : "people"})`, baba.asked, null]] as const).map(([k, n, href]) => {
-          const hot = !!href && Number(n) > 0;
-          const to = hot ? href : null; // an empty list is not on the page, so its count is not a link
-          return (
-            <div key={k} className={`card relative p-3 sm:p-4 grid content-start gap-0.5 ${hot ? "!border-rose bg-rose-soft" : ""} ${to ? "card-hover" : ""}`}>
-              <dt className="text-xs sm:text-sm text-muted leading-snug order-last">{k}</dt>
-              <dd className={`font-display text-2xl sm:text-3xl font-semibold ${hot ? "text-rose" : ""}`}>
-                {to ? <a href={to} className="no-underline text-inherit after:absolute after:inset-0" aria-label={`${k}: ${n}`}>{n}</a> : n}
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
+    <div className="container-page py-8 grid gap-8">
+      <TeamHead at="today" title={waiting ? `${waiting} ${waiting === 1 ? "thing needs" : "things need"} you` : "Nothing is waiting"} waiting={waiting}>
+        {todo.length > 0 && <p className="flex flex-wrap gap-x-4 gap-y-1">{todo.map(([c, one, many, href]) => <a key={href} href={href} className="font-semibold">{c} {c === 1 ? one : many}</a>)}</p>}
+        {mfa.mode === "local" && <p className="notice notice-warn text-sm mt-2">Two-step sign-in is off here because this is a test copy. On the real site every team account needs it.</p>}
+      </TeamHead>
 
       {/* What needs a person comes first: safety, then money, then calls, then new profiles. */}
-      {o.reports.length > 0 && (
+      {reports.length > 0 && (
       <section className="grid gap-3" aria-labelledby="reports">
         <h2 id="reports" className="text-xl font-semibold scroll-mt-2">Open reports</h2>
           <ul className="card divide-y divide-line">
-            {o.reports.map((r) => (
+            {reports.map((r) => (
               <li key={r.id} className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-start">
                 <div className="grid gap-1">
                   <p>
-                    <Link href={`/p/${r.reported_id}`} className="font-semibold">{r.name}</Link>{" "}
+                    <Link href={`/admin/people/${r.reported_id}`} className="font-semibold">{r.name}</Link>{" "}
                     <span className="text-sm text-muted">· {when(r.created_at)} · profile {r.status.replace("_", " ")}</span>
                     {r.same > 1 && <span className="badge badge-warn ml-2">{r.same} open reports</span>}
                   </p>
@@ -111,7 +95,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <li key={y.order} className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
                 <div className="grid gap-1">
                   <p>
-                    {y.user_id ? <Link href={`/p/${y.user_id}`} className="font-semibold">{y.name}</Link> : <span className="text-muted">Deleted account</span>}
+                    {y.user_id ? <Link href={`/admin/people/${y.user_id}`} className="font-semibold">{y.name}</Link> : <span className="text-muted">Deleted account</span>}
                     {" "}<span className="font-semibold">{rupees(y.amount_paise)}</span>
                     {" "}<span className="badge badge-muted">{PRODUCT_NAME[y.product] ?? y.product}</span>
                   </p>
@@ -138,7 +122,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             {calls.map((c) => (
               <li key={c.id} className="p-4 flex flex-wrap gap-3 items-center justify-between">
                 <div className="grid gap-1">
-                  <p><Link href={`/p/${c.user_id}`} className="font-semibold">{c.name}</Link> <span className="text-sm text-muted">{refText(c.ref)}{c.managed_by !== "self" ? ` · run by ${c.managed_by}` : ""}</span></p>
+                  <p><Link href={`/admin/people/${c.user_id}`} className="font-semibold">{c.name}</Link> <span className="text-sm text-muted">{refText(c.ref)}{c.managed_by !== "self" ? ` · run by ${c.managed_by}` : ""}</span></p>
                   <p className="text-sm text-muted">{when(c.at)}{c.phone ? <> · <a href={`tel:${c.phone}`} className="font-semibold">{phoneLabel(c.phone)}</a></> : " · no phone saved"}</p>
                 </div>
                 <form action={adminCallbackAction}>
@@ -160,7 +144,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={120} rounded="card" version={p.updated_at} />
             <div className="grid gap-2 content-start">
               <h3 className="font-semibold text-lg">
-                <Link href={`/p/${p.id}`}>{p.full_name}</Link>, {p.age} · {p.gender === "male" ? "Man" : "Woman"}
+                <Link href={`/admin/people/${p.id}`}>{p.full_name}</Link>, {p.age} · {p.gender === "male" ? "Man" : "Woman"}
               </h3>
               <p className="text-sm text-muted">
                 {[p.city, p.state, p.religion, p.community, p.mother_tongue, label(MARITAL, p.marital_status), heightLabel(p.height_cm), p.education, p.profession, label(DIETS, p.diet)].filter(Boolean).join(" · ")}
@@ -195,11 +179,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 </dl>
               )}
               <PhotoStrip profileId={p.id} ids={extras.get(p.id) ?? []} size={72} label={(n) => `Photo ${n} of ${p.full_name}`} />
+              <CheckTicks id={p.id} done={checks.get(p.id) ?? new Set()} />
               <p className="text-xs text-muted">Updated {when(p.updated_at)}</p>
             </div>
             <form action={adminStatusAction} className="grid gap-2 content-start">
               <input type="hidden" name="id" value={p.id} />
-              <SubmitButton name="status" value="approved" pending="Saving…"><Check size={17} strokeWidth={2.6} aria-hidden="true" />Approve</SubmitButton>
+              {NEEDED_CHECKS.some((k) => !checks.get(p.id)?.has(k))
+                ? <ConfirmButton name="status" value="approved" pending="Saving…" className="btn btn-primary" confirm="Checks missing. Tap again"><Check size={17} strokeWidth={2.6} aria-hidden="true" />Approve</ConfirmButton>
+                : <SubmitButton name="status" value="approved" pending="Saving…"><Check size={17} strokeWidth={2.6} aria-hidden="true" />Approve</SubmitButton>}
               <details className="rounded-2xl border border-line-strong open:bg-sunken/50 group">
                 <summary className="cursor-pointer list-none min-h-11 px-4 flex items-center justify-center gap-1.5 font-bold text-sm [&::-webkit-details-marker]:hidden">
                   Send back to edit<ChevronDown size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" />
@@ -239,90 +226,32 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </p>
       )}
 
-      <section className="grid gap-3" aria-labelledby="find">
-        <h2 id="find" className="text-xl font-semibold">Find a profile</h2>
-        <form role="search" className="flex flex-wrap gap-2 items-end" action="/admin">
-          <div className="field grow max-w-md">
-            <label htmlFor="q">Name, city, phone or PremSetu ID (PS10234)</label>
-            <input id="q" name="q" type="search" className="input" defaultValue={q} maxLength={60} />
-          </div>
-          <button className="btn btn-secondary" type="submit">Search</button>
-          {q && <Link href="/admin" className="btn btn-quiet">Clear</Link>}
-        </form>
-        {q.trim().length >= 2 && (
-          hits.length === 0 ? <p className="text-muted">Nobody matches “{q}”.</p> : (
-            <ul className="card divide-y divide-line" aria-label="Search results">
-              {hits.map((h) => (
-                <li key={h.id} className="p-4 flex flex-wrap gap-3 items-center justify-between">
-                  <div className="grid gap-1">
-                    <p>
-                      <Link href={`/p/${h.id}`} className="font-semibold">{h.full_name}</Link>, {h.age} · {h.gender === "male" ? "Man" : "Woman"}
-                      {" "}<span className={`badge ${STATUS[h.status]![1]} ml-1`}>{STATUS[h.status]![0]}</span>
-                      {h.is_member && <span className="badge badge-ok ml-1">Member</span>}
-                      {h.reports > 0 && <span className="badge badge-warn ml-1">{h.reports} open {h.reports === 1 ? "report" : "reports"}</span>}
-                    </p>
-                    <p className="text-sm text-muted">{[refText(h.ref), h.city, h.state, phoneLabel(h.phone)].filter(Boolean).join(" · ")}</p>
-                  </div>
-                  <form action={adminStatusAction} className="flex gap-2">
-                    <input type="hidden" name="id" value={h.id} />
-                    {h.status !== "approved" && <SubmitButton name="status" value="approved" className="btn btn-secondary" pending="…">Make live</SubmitButton>}
-                    {h.status !== "hidden" && <SubmitButton name="status" value="hidden" className="btn btn-danger" pending="…">Hide</SubmitButton>}
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )
-        )}
-      </section>
-
-      {sathi.length > 0 && (
-      <section className="grid gap-3" aria-labelledby="sathi">
-        <h2 id="sathi" className="text-xl font-semibold scroll-mt-2">Setu Sathi families ({sathi.length})</h2>
-          <ul className="card divide-y divide-line">
-            {sathi.map((f) => (
-              <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
-                <Link href={`/p/${f.id}`} className="font-semibold">{f.full_name}</Link>
-                <span className="text-sm text-muted">{[refText(f.ref), f.city, f.managed_by !== "self" ? `run by ${f.managed_by}` : null, `${f.matches} match${f.matches === 1 ? "" : "es"}`, `until ${new Date(f.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}`].filter(Boolean).join(" · ")}</span>
-                {f.phone && <a href={`tel:${f.phone}`} className="btn btn-secondary btn-sm ml-auto">Call {phoneLabel(f.phone)}</a>}
-              </li>
+      {chase.length > 0 && (
+        <section className="grid gap-3" aria-labelledby="chase">
+          <h2 id="chase" className="text-xl font-semibold">Worth a call</h2>
+          <ul className="grid gap-2 md:grid-cols-3">
+            {chase.map(([k, one, many]) => (
+              <li key={k}><Link href={`/admin/people?list=${k}`} className="card card-hover flex h-full items-center gap-4 p-4 no-underline text-ink"><span className="font-display text-3xl font-semibold text-rose">{n[k]}</span><span>{n[k] === 1 ? one : many}</span></Link></li>
             ))}
           </ul>
-      </section>
+        </section>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <section className="grid gap-3" aria-labelledby="payments">
-          <h2 id="payments" className="text-xl font-semibold">Recent payments</h2>
-          <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Recent payments, scrolls sideways on a phone">
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-muted border-b border-line"><th className="p-3">When</th><th className="p-3">Who</th><th className="p-3">Amount</th><th className="p-3">For</th><th className="p-3">Status</th></tr></thead>
-              <tbody>
-                {o.payments.map((y) => (
-                  <tr key={y.provider_order_id} className="border-b border-line last:border-0">
-                    <td className="p-3 whitespace-nowrap">{when(y.created_at)}</td>
-                    <td className="p-3">{y.name ?? <span className="text-muted">Deleted account</span>}</td>
-                    <td className="p-3">{rupees(y.amount_paise)}</td>
-                    <td className="p-3">{PRODUCT_NAME[y.product] ?? y.product}</td>
-                    <td className="p-3"><span className={`badge ${y.status === "paid" ? "badge-ok" : y.status === "failed" ? "badge-muted" : "badge-warn"}`}>{y.status}</span></td>
-                  </tr>
-                ))}
-                {o.payments.length === 0 && <tr><td colSpan={5} className="p-3 text-muted">No payments yet.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="grid gap-3" aria-labelledby="audit">
-          <h2 id="audit" className="text-xl font-semibold">Audit log</h2>
-          <ul className="card divide-y divide-line text-sm max-h-[28rem] overflow-y-auto" tabIndex={0} aria-label="Audit log entries">
-            {o.audit.map((a, i) => (
-              <li key={i} className="p-3 flex gap-3 justify-between">
-                <span><span className="font-semibold">{a.action}</span> {a.detail && Object.keys(a.detail).length ? <span className="text-muted">{Object.entries(a.detail).filter(([, x]) => x !== null && x !== "").map(([k, x]) => `${k.replace(/_/g, " ")}: ${typeof x === "object" ? JSON.stringify(x) : String(x)}`).join(" · ")}</span> : null}</span>
-                <span className="text-muted whitespace-nowrap">{when(a.at)}</span>
-              </li>
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
+        <section className="grid gap-3" aria-labelledby="how">
+          <h2 id="how" className="text-xl font-semibold">How PremSetu is doing</h2>
+          <dl className="card divide-y divide-line">
+            {([["Live profiles", `${n.live}`, `${n.brides} ${n.brides === 1 ? "bride" : "brides"}, ${n.grooms} ${n.grooms === 1 ? "groom" : "grooms"}`], ["Members with a plan", `${n.members}`, ""], ["New people, 7 days", `${n.new}`, ""],
+              ["Matches, 7 days", `${n.matches7}`, `${n.interests7} interests sent`], ["Paid, 30 days", rupees(n.paid30), ""],
+              ["Baba questions today", `${baba.asked}`, baba.asked ? `${baba.people} ${baba.people === 1 ? "person" : "people"}` : ""]] as const).map(([k, x, more]) => (
+              <div key={k} className="flex items-baseline justify-between gap-4 px-4 py-2.5"><dt>{k}{more && <span className="text-sm text-muted"> · {more}</span>}</dt><dd className="font-bold">{x}</dd></div>
             ))}
-            {o.audit.length === 0 && <li className="p-3 text-muted">No admin actions yet.</li>}
-          </ul>
+          </dl>
+        </section>
+        <section className="grid gap-3" aria-labelledby="audit">
+          <h2 id="audit" className="text-xl font-semibold">Last things the team did</h2>
+          <LogList rows={log} />
+          <Link href="/admin/log" className="font-semibold justify-self-start">See the whole log</Link>
         </section>
       </div>
     </div>

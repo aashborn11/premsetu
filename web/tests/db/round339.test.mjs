@@ -18,6 +18,7 @@ before(async () => {
   await c.query(`insert into public.callback_requests (user_id) values ($1)`, [SNEHA]);
   await c.query(`insert into public.family_links (user_id, token) values ($1, 'snehas-private-family-link')`, [SNEHA]);
   await c.query(`insert into public.family_votes (user_id, person_id, voter_key, voter, answer) values ($1, $2, gen_random_uuid(), 'Appa', 'yes')`, [SNEHA, ROHAN]);
+  await c.query(`insert into public.team_checks (user_id, kind) values ($1, 'id')`, [SNEHA]);
   await c.query(`insert into public.review_replies (user_id, reasons) values ($1, '{about}')`, [SNEHA]);
   await c.query(`insert into public.partner_prefs (id, age_min, age_max) values ($1, 25, 35) on conflict (id) do nothing`, [SNEHA]);
   await c.query(`insert into public.email_prefs (id, on_interest) values ($1, false) on conflict (id) do nothing`, [SNEHA]);
@@ -44,6 +45,7 @@ const PRIVATE = [
   ['reports', `reporter_id <> auth.uid()`],
   ['review_replies', `user_id <> auth.uid()`],
   ['shortlist', `user_id <> auth.uid()`],
+  ['team_checks', `user_id <> auth.uid()`],
 ];
 
 test('every member-readable table is in this sweep', async () => {

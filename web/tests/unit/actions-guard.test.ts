@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 // Every server action can be called by anyone with a script, not only through our buttons. This test reads
 // app/actions.ts and checks each exported action: who may call it, and what stops it being called in a loop.
@@ -55,6 +55,11 @@ const NO_LIMIT_NEEDED: Record<string, string> = {
   adminReportAction: "team only",
   adminUpiAction: "team only",
   adminCallbackAction: "team only",
+  adminCheckAction: "team only",
+  adminNoteAction: "team only",
+  adminRemoveNoteAction: "team only",
+  adminRecordPaymentAction: "team only",
+  adminRefundAction: "team only",
   saveBirthAction: "one row",
   endFamilyLinkAction: "only removes",
 };
@@ -73,6 +78,15 @@ test("every action that is not public checks who is signed in, and team actions 
     if (name in PUBLIC) continue;
     assert.match(body, SIGNED_IN, `${name} must check the session`);
     if (name.startsWith("admin")) assert.match(body, /requireAdmin\(/, `${name} must be team only`);
+  }
+});
+
+test("every page of the admin panel asks for the team before anything else", () => {
+  for (const f of readdirSync("app/admin", { recursive: true, encoding: "utf8" }).filter((n) => n.endsWith("page.tsx"))) {
+    const src = readFileSync(`app/admin/${f}`, "utf8");
+    if (f.startsWith("mfa")) continue; // the second sign-in step itself: it asks who you are, and shows nothing about anyone
+    const body = src.slice(src.indexOf("export default async function"));
+    assert.ok(body.indexOf("requireAdmin()") > 0 && body.indexOf("requireAdmin()") < body.search(/await (?!requireAdmin|Promise\.all\(\[requireAdmin)/), `${f} must check for the team first`);
   }
 });
 

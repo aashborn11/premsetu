@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildResetMail, buildReviewMail, buildSecurityMail, buildTeamAlert, buildUpiAlert, SUPABASE_MAILS, supabaseMail, who } from "../../lib/mail-text.ts";
+import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildMemberMail, buildRegisteredMail, buildPeopleMail, buildPlanEndMail, buildResetMail, buildReviewMail, buildSecurityMail, buildTeamAlert, buildUpiAlert, SUPABASE_MAILS, supabaseMail, who } from "../../lib/mail-text.ts";
 
 const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
 
@@ -73,7 +73,7 @@ test("the team's answer on a profile: three different emails, none saying what w
 test("every email has the same shape: one heading, pictures with an empty alt from our own site, one main button, no scripts", async () => {
   const { existsSync } = await import("node:fs");
   const s = "https://x.test/";
-  const all = [buildMail("interest", "a@b.co", kavya, s), buildMail("match", "a@b.co", kavya, s), buildMemberMail("a@b.co", s), buildDigestMail("a@b.co", 2, s),
+  const all = [buildMail("interest", "a@b.co", kavya, s), buildMail("match", "a@b.co", kavya, s), buildMemberMail("a@b.co", s), buildRegisteredMail("a@b.co", s), buildDigestMail("a@b.co", 2, s),
     buildReviewMail("a@b.co", s, "live"), buildReviewMail("a@b.co", s, "sent_back"), buildSecurityMail("a@b.co", s, "password"), buildSecurityMail("a@b.co", s, "deleted"),
     buildResetMail("a@b.co", s, "https://x.test/reset?t=1"), buildExistingAccountMail("a@b.co", s), buildPeopleMail("a@b.co", 2, s), buildPlanEndMail("a@b.co", "gold", "2027-01-05T10:00:00Z", s), buildPlanEndMail("a@b.co", "silver", "2027-01-05T10:00:00Z", s),
     buildTeamAlert("a@b.co", s, "report", 2), buildTeamAlert("a@b.co", s, "review", 1), buildUpiAlert("a@b.co", s, "Priya", "123", "₹499"), buildCallbackAlert("a@b.co", s, "Rohan", "PS1")];

@@ -1,7 +1,6 @@
 import "server-only";
 import type { ReviewReason, ReviewReply } from "./review";
 import type { ReviewNews } from "./mail-text";
-import { parseRef } from "./ref";
 import { demoSavedCopy } from "./demo-shortlist";
 import { asService, asUser, type Q } from "./db";
 import type { Prompt } from "./fields";
@@ -908,34 +907,12 @@ export async function adminResolveReport(uid: string, id: string, hide: boolean,
   await asUser(uid, (q) => q(`select public.admin_resolve_report($1, $2, $3)`, [id, hide, note]));
 }
 
-export async function adminOverview(uid: string) {
-  return asUser(uid, async (q) => {
-    const [counts] = await q<{ profiles: number; approved: number; pending: number; members: number; reports: number; upi: number; paid30: number }>(
-      `select count(*)::int as profiles,
-              count(*) filter (where status = 'approved')::int as approved,
-              count(*) filter (where status = 'pending_review')::int as pending,
-              count(*) filter (where public.is_member(id))::int as members,
-              (select coalesce(sum(amount_paise), 0)::int from public.payments where status = 'paid' and paid_at > now() - interval '30 days') as paid30,
-              (select count(*)::int from public.reports where resolved_at is null) as reports,
-              (select count(*)::int from public.payments where provider = 'upi' and status = 'created') as upi
-         from public.profiles`,
-    );
-    const reports = await q<{ id: string; reported_id: string; name: string; reason: string; created_at: string; status: string; same: number }>(
-      `select r.id, r.reported_id, p.full_name as name, r.reason, r.created_at::text, p.status::text,
-              (select count(*)::int from public.reports r2 where r2.reported_id = r.reported_id and r2.resolved_at is null) as same
-         from public.reports r join public.profiles p on p.id = r.reported_id
-        where r.resolved_at is null order by r.created_at desc limit 50`,
-    );
-    const payments = await q<{ provider_order_id: string; name: string | null; amount_paise: number; status: string; created_at: string; product: string }>(
-      `select y.provider_order_id, p.full_name as name, y.amount_paise, y.status, y.created_at::text, y.product
-         from public.payments y left join public.profiles p on p.id = y.user_id
-        order by y.created_at desc limit 50`,
-    );
-    const audit = await q<{ action: string; target_id: string | null; detail: Record<string, unknown>; at: string }>(
-      `select action, target_id, detail, at::text from public.audit_log order by at desc limit 50`,
-    );
-    return { counts: counts!, reports, payments, audit };
-  });
+export async function adminReports(uid: string) {
+  return asUser(uid, (q) => q<{ id: string; reported_id: string; name: string; reason: string; created_at: string; status: string; same: number }>(
+    `select r.id, r.reported_id, p.full_name as name, r.reason, r.created_at::text, p.status::text,
+            (select count(*)::int from public.reports r2 where r2.reported_id = r.reported_id and r2.resolved_at is null) as same
+       from public.reports r join public.profiles p on p.id = r.reported_id
+      where r.resolved_at is null order by r.created_at desc limit 50`));
 }
 
 /** Jyotish Baba questions asked today (India time), and by how many people: numbers only, to keep an eye on AI cost.
@@ -945,47 +922,6 @@ export async function adminBabaToday(): Promise<{ asked: number; people: number 
     `select coalesce(sum(asked), 0)::int as asked, count(*)::int as people from public.astro_usage
       where day = (now() at time zone 'Asia/Kolkata')::date and asked > 0`));
   return r ?? { asked: 0, people: 0 };
-}
-
-export type AdminHit = {
-  id: string;
-  ref: number; full_name: string; gender: "male" | "female"; age: number; city: string | null; state: string | null;
-  status: Status; is_member: boolean; phone: string | null; reports: number;
-};
-
-/** Admin search by name, city, phone digits or profile id. Runs as the admin, so RLS still applies. */
-export async function adminSearch(uid: string, term: string): Promise<AdminHit[]> {
-  const raw = term.trim().slice(0, 60);
-  if (raw.length < 2) return [];
-  const like = `%${raw.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-  const digits = raw.replace(/\D/g, "");
-  return asUser(uid, (q) =>
-    q<AdminHit>(
-      `select p.id, p.ref, p.full_name, p.gender, public.age_of(p.id) as age, p.city, p.state, p.status,
-              public.is_member(p.id) as is_member, c.phone,
-              (select count(*)::int from public.reports r where r.reported_id = p.id and r.resolved_at is null) as reports
-         from public.profiles p left join public.profile_contacts c on c.id = p.id
-        where p.full_name ilike $1 or p.city ilike $1
-           or (length($2) >= 5 and c.phone like '%' || $2 || '%')
-           or p.id::text = $3
-           or p.ref = $4::int
-        order by (p.ref = $4::int) desc nulls last, p.updated_at desc limit 25`,
-      [like, digits, raw.toLowerCase(), parseRef(raw)],
-    ),
-  );
-}
-
-export type SathiFamily = { id: string; ref: number; full_name: string; managed_by: string; city: string | null; phone: string | null; until: string; matches: number };
-
-/** Setu Sathi plans that are running, so the team knows whom to help, newest first. Admin only (the database checks). */
-export async function adminSathiFamilies(uid: string): Promise<SathiFamily[]> {
-  return asUser(uid, (q) => q<SathiFamily>(
-    `select p.id, p.ref, p.full_name, p.managed_by::text as managed_by, p.city, c.phone, m.plan_until::text as until,
-            (select count(*)::int from public.interests i where i.status = 'accepted' and (i.from_id = p.id or i.to_id = p.id)) as matches
-       from public.memberships m join public.profiles p on p.id = m.user_id
-       left join public.profile_contacts c on c.id = p.id
-      where public.is_admin() and m.plan = 'setu_sathi' and m.plan_until > now()
-      order by m.plan_until desc limit 50`));
 }
 
 // ── Your data (DPDP Act: right to access) ─────────────────────────────────
@@ -1032,9 +968,11 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
       blocked: await many(`select jsonb_build_object('profile', b.blocked_id, 'blocked', b.created_at) as j
         from public.blocks b where b.blocker_id = auth.uid() order by b.created_at`),
       payments: await many(`select jsonb_build_object('order', provider_order_id, 'provider', provider, 'amount_rupees', amount_paise / 100.0,
-          'status', status, 'created', created_at, 'paid', paid_at, 'utr', utr, 'review_note', review_note) as j from public.payments where user_id = auth.uid() order by created_at`),
+          'status', status, 'created', created_at, 'paid', paid_at, 'utr', utr, 'review_note', review_note,
+          'refunded', refunded_at) as j from public.payments where user_id = auth.uid() order by created_at`),
       what_the_team_asked_you_to_change: await one(`select jsonb_build_object('reasons', reasons, 'message', message, 'sent', at) as j
           from public.review_replies where user_id = auth.uid()`),
+      checks_our_team_did: await many(`select jsonb_build_object('check', kind, 'done', at) as j from public.team_checks where user_id = auth.uid() order by at`),
       birth_details: await one(`select jsonb_build_object('time', to_char(birth_time, 'HH24:MI'), 'place', birth_place, 'updated', updated_at) as j
           from public.birth_details where user_id = auth.uid()`),
       jyotish_baba_questions_per_day: await many(`select jsonb_build_object('day', day, 'asked', asked) as j
@@ -1055,7 +993,7 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
     };
   });
   return { ...mine, ...server,
-    not_included: "Reports you filed are kept by our team for safety and are not in this file. Ask us for them at the contact page." };
+    not_included: "Reports you filed and short notes our team made while helping you are not in this file. Ask us for them at the contact page." };
 }
 
 // ── Setu Sathi call-back requests ───────────────────────────────────────────

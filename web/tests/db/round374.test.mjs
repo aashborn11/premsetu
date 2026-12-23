@@ -11,6 +11,7 @@ after(async () => { await db?.stop(); });
 
 // Read through a helper function instead of the table, or left out on purpose.
 const VIA = {
+  team_notes: "the team's own short notes, like the private note in the log; the file says to ask for them",
   activity: 'days_since_last_active (through a helper)',
   profile_views: 'profiles_you_viewed (my_views_made)',
   view_prefs: 'seen_by_others_setting (my_hide_views)',

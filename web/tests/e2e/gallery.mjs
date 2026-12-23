@@ -44,7 +44,8 @@ const PAGES = [
   ['me-kundali', '/me/kundali', 'rohan'], ['me-biodata', '/me/biodata', 'rohan'], ['me-edit', '/me/edit', 'rohan'],
   ['me-preferences', '/me/preferences', 'rohan'], ['me-account', '/me/account', 'rohan'], ['me-own', `/p/${ROHAN}`, 'rohan'], ['me-membership', '/membership', 'rohan'],
   ['free-me', '/me', 'arjun'], ['free-membership', '/membership', 'arjun'], ['free-profile', `/p/${SNEHA}`, 'arjun'], ['family-me', '/me', 'aditi'],
-  ['admin', '/admin', 'admin'], ['back-me', '/me', 'meera'], ['back-edit', '/me/edit', 'meera'],
+  ['admin', '/admin', 'admin'], ['admin-people', '/admin/people', 'admin'], ['admin-person', '/admin/people/00000000-0000-4000-8000-000000002010', 'admin'],
+  ['admin-money', '/admin/money', 'admin'], ['admin-log', '/admin/log', 'admin'], ['back-me', '/me', 'meera'], ['back-edit', '/me/edit', 'meera'],
   ['admin-back', '/admin', 'admin', (p) => p.evaluate(() => { const d = document.querySelector('main article details'); if (d) d.open = true; })],
   ...MAILS.map((k) => [`mail-${k}`, '/about', '', (p) => mail(p, k)]),
   // Moments that need a tap or a special address first.

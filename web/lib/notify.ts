@@ -3,16 +3,16 @@ import { asOwner, asService } from "./db";
 import { env } from "./env";
 import { sendMail } from "./mail";
 import { buildSecurityMail } from "./mail-text";
-import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildReviewMail, buildTeamAlert, buildUpiAlert, type Mail, type MailKind, type Person, type ReviewNews } from "./mail-text";
+import { buildCallbackAlert, buildDigestMail, buildMail, buildMemberMail, buildPeopleMail, buildPlanEndMail, buildRegisteredMail, buildReviewMail, buildTeamAlert, buildUpiAlert, type Mail, type MailKind, type Person, type ReviewNews } from "./mail-text";
 import { rupees } from "./fields";
 import { refText } from "./ref";
 
 // Emails about interests. Runs after the response has gone (next/server `after`), so a slow or
 // failing mail service never slows or breaks the page. Reads with the service role because it
 // needs the *other* person's email address, which no user may ever read; it is only used here
-// to send, never returned anywhere. Only the facts on the public card go into the email.
+// to send, never returned anywhere (emailOf also answers the team on /admin/people, after requireAdmin). Only the facts on the public card go into the email.
 
-async function emailOf(uid: string): Promise<string | null> {
+export async function emailOf(uid: string): Promise<string | null> {
   if (env().PREMSETU_MODE === "supabase") {
     const { createClient } = await import("@supabase/supabase-js");
     const e = env();
@@ -68,11 +68,13 @@ export async function notifySecuritySafely(kind: "password" | "deleted", uid: st
   }
 }
 
-/** "Your membership is on". Never throws. */
+/** "Your membership is on", or "we have your registration fee" when no plan is running. Never throws. */
 export async function notifyMemberSafely(uid: string) {
   try {
     const to = await emailOf(uid);
-    if (to) await sendMail(buildMemberMail(to, env().SITE_URL));
+    if (!to) return;
+    const [r] = await asService((q) => q<{ on: boolean }>(`select public.is_member($1) as on`, [uid]));
+    await sendMail((r?.on ? buildMemberMail : buildRegisteredMail)(to, env().SITE_URL));
   } catch (e) {
     console.error("[notify] member email failed:", (e as Error).message);
   }

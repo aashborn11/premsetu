@@ -21,7 +21,9 @@ import {
 } from "@/lib/data";
 import { deletePhoto, savePhoto } from "@/lib/photos";
 import { clientIp, peekRate, takeRate } from "@/lib/rate";
-import { isProduct, isLowerPlan, pricePaise } from "@/lib/plans";
+import { isProduct, isLowerPlan, pricePaise, type PlanId } from "@/lib/plans";
+import { adminAddNote, adminPerson, adminRecordPayment, adminRefund, adminRemoveNote, adminSetCheck } from "@/lib/team";
+import { CHECKS } from "@/lib/team-words";
 import { saveMyBirth } from "@/lib/astro/store";
 import { cityById } from "@/lib/astro/cities";
 import { ANSWERS, castFamilyVote, endFamilyLink, openFamilyLink, TOKEN, VOTER } from "@/lib/family";
@@ -506,7 +508,7 @@ export async function adminStatusAction(fd: FormData) {
   const reasons = REVIEW_REASONS.filter((r) => fd.getAll("reason").includes(r));
   const news = await adminReview(v.id, id.data, status.data, text("note"), reasons, text("message"));
   if (news) after(() => notifyReviewSafely(id.data, news));
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 export async function adminReportAction(fd: FormData) {
@@ -529,6 +531,56 @@ export async function adminUpiAction(fd: FormData) {
   const uid = await adminReviewUpi(v.id, order.data, ok, note);
   if (uid && ok) after(() => notifyMemberSafely(uid));
   revalidatePath("/admin");
+}
+
+/** Everything the team changes can show on several team pages at once. */
+const teamDone = () => revalidatePath("/admin", "layout");
+const noteOf = (fd: FormData, k = "note", max = 300) => String(fd.get(k) ?? "").trim().slice(0, max) || null;
+
+export async function adminCheckAction(fd: FormData) {
+  const v = await requireAdmin();
+  const id = uuid.safeParse(fd.get("id"));
+  const kind = z.enum(CHECKS).safeParse(fd.get("kind"));
+  if (!id.success || !kind.success) return;
+  await adminSetCheck(v.id, id.data, kind.data, fd.get("done") === "1");
+  teamDone();
+}
+
+export async function adminNoteAction(fd: FormData) {
+  const v = await requireAdmin();
+  const id = uuid.safeParse(fd.get("id"));
+  const note = noteOf(fd, "note", 500);
+  if (!id.success || !note) return;
+  await adminAddNote(v.id, id.data, note);
+  teamDone();
+}
+
+export async function adminRemoveNoteAction(fd: FormData) {
+  const v = await requireAdmin();
+  const note = uuid.safeParse(fd.get("note"));
+  if (!note.success) return;
+  await adminRemoveNote(v.id, note.data);
+  teamDone();
+}
+
+/** Money the team took by hand. The price is the server's; a smaller plan is never sold over a bigger one. */
+export async function adminRecordPaymentAction(fd: FormData) {
+  const v = await requireAdmin();
+  const id = uuid.safeParse(fd.get("id"));
+  const product = fd.get("product");
+  if (!id.success || !isProduct(product)) return;
+  const p = await adminPerson(v.id, id.data);
+  if (!p || isLowerPlan(p.plan as PlanId | null, p.member, product)) return;
+  if (await adminRecordPayment(v.id, id.data, product, pricePaise(product), noteOf(fd))) after(() => notifyMemberSafely(id.data));
+  teamDone();
+}
+
+export async function adminRefundAction(fd: FormData) {
+  const v = await requireAdmin();
+  const order = ORDER.safeParse(fd.get("order"));
+  if (!order.success) return;
+  await adminRefund(v.id, order.data, noteOf(fd));
+  teamDone();
 }
 
 // ── Setu Sathi call-back ────────────────────────────────────────────────────

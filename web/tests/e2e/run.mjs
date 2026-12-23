@@ -354,6 +354,14 @@ await check('sent back with reasons: the member is emailed, sees what to change,
 await check('admin approves the profile and it is logged', async () => {
   const since = (await mails()).length;
   await go(admin, '/admin');
+  // Approve warns while the promised checks are not ticked, so tick them first (each press saves and shows again).
+  const kavyaCard = async () => { for (const a of await admin.$$('main article')) if ((await a.evaluate((e) => e.innerText)).includes('Kavya Sharma')) return a; };
+  await (await kavyaCard()).$eval('button[value=approved]', (b) => b.click());
+  await until(admin, () => document.body.innerText.includes('Checks missing. Tap again'));
+  for (const kind of ['id', 'address', 'photo', 'call']) {
+    await Promise.all([afterSubmit(admin), (await kavyaCard()).$eval(`input[name=kind][value=${kind}]`, (i) => i.form.querySelector('button').click())]);
+    await go(admin, '/admin');
+  }
   const art = await admin.$$('main article');
   let done = false;
   for (const a of art) {
@@ -369,7 +377,7 @@ await check('admin approves the profile and it is logged', async () => {
   await go(admin, '/admin');
   const t = await text(admin);
   assert(!t.includes('Kavya Sharma, 26 · Woman'), 'still in queue');
-  assert(t.includes('profile.status'), 'no audit entry');
+  assert(/Profile made live · Kavya Sharma/.test(t), 'no log entry');
   await mailTo(NEW_EMAIL, 'profile is live', since);
   await admin.screenshot({ path: 'shots/04-admin.png', fullPage: true });
 });
@@ -728,14 +736,77 @@ await check('the header shows waiting interests', async () => {
   assert(/My PremSetu\s*1/.test(badge), `badge missing: ${badge.replace(/\s+/g, ' ')}`);
 });
 await check('admin can find a profile by name and by phone digits', async () => {
-  await go(admin, '/admin?q=aditi');
+  await go(admin, '/admin/people?q=aditi');
   let t = await text(admin);
   assert(t.includes('Aditi Sharma') && t.includes('+91 98765 00011'), 'name search missed Aditi');
-  await go(admin, '/admin?q=' + encodeURIComponent('98765 00011'));
+  await go(admin, '/admin/people?q=' + encodeURIComponent('98765 00011'));
   t = await text(admin);
   assert(t.includes('Aditi Sharma'), 'phone search missed Aditi');
-  await go(admin, '/admin?q=' + encodeURIComponent('%%'));
+  await go(admin, '/admin/people?q=' + encodeURIComponent('%%'));
   assert((await text(admin)).includes('Nobody matches'), '% matched everyone');
+});
+
+await check('the team opens one person: notes, checks, cash, refund, and every step is in the log', async () => {
+  const at = '/admin/people/00000000-0000-4000-8000-000000001010'; // Tenzin: live, no plan
+  const since = (await mails()).length;
+  await go(admin, '/admin/people?list=noplan');
+  assert((await text(admin)).includes('Tenzin Norbu'), 'not in "Live, no plan"');
+  await go(admin, at);
+  await admin.type('#note', 'Sister speaks Hindi');
+  await Promise.all([afterSubmit(admin), admin.$eval('#note', (e) => e.form.requestSubmit())]);
+  await until(admin, () => document.body.innerText.includes('Sister speaks Hindi'));
+  await openFolds(admin);
+  await admin.$eval('input[name=product][value=gold]', (e) => e.click());
+  await admin.$eval('#pay-note', (e) => { e.value = 'Receipt 41'; });
+  const press = (words) => admin.evaluate((w) => { const b = [...document.querySelectorAll('section[aria-labelledby=pay-h] button')].find((x) => x.innerText.includes(w)); b?.click(); return !!b; }, words);
+  assert(await press('Record payment'), 'no way to record cash');
+  await until(admin, () => document.body.innerText.includes('Tap again: money received'));
+  await press('Tap again: money received');
+  await until(admin, () => /Gold until/.test(document.body.innerText));
+  await mailTo('tenzin@premsetu.test', 'membership is on', since);
+  await openFolds(admin);
+  assert(await press('Money sent back'), 'no refund button');
+  await until(admin, () => document.body.innerText.includes('Tap again to record'));
+  await press('Tap again to record');
+  await until(admin, () => /Refunded/.test(document.querySelector('section[aria-labelledby=pay-h]').innerText));
+  await go(admin, at);
+  const t = await text(admin);
+  assert(/Gold ended/.test(t), 'the plan did not end with the refund');
+  for (const w of ['Payment recorded by hand', 'Refund recorded', 'Note added']) assert(t.includes(w), `not in the log: ${w}`);
+  await admin.screenshot({ path: 'shots/05-admin-person.png', fullPage: true });
+  await go(admin, '/admin/money');
+  assert((await text(admin)).includes('Tenzin Norbu'), 'not on Money');
+});
+
+await check('nobody but the team opens the admin panel or uses its buttons', async () => {
+  const person = '/admin/people/00000000-0000-4000-8000-000000001010';
+  const pages = ['/admin', '/admin/people', '/admin/people?q=aditi', person, '/admin/money', '/admin/log'];
+  const p = await fresh();
+  const out = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  for (const path of pages) {
+    await go(p, path);
+    assert(!p.url().includes('/admin'), `a member opened ${path}`);
+    await go(out, path);
+    assert(out.url().includes('/login'), `a visitor opened ${path}`);
+  }
+  // The buttons themselves: take the real address of "Add a note" from the team's page and press it as a member and as a visitor.
+  const html = await admin.evaluate(async (u) => (await fetch(u)).text(), person);
+  const form = html.split('<form').find((x) => x.includes('id="note"'));
+  const field = form?.match(/name="(\$ACTION_ID_[0-9a-f]+)"/)?.[1];
+  assert(field, 'could not find the button to try');
+  const send = (who, words) => who.evaluate(async (u, name, note) => {
+    const d = new FormData(); d.append(name, ''); d.append('id', u.split('/').pop()); d.append('note', note);
+    await fetch(u, { method: 'POST', body: d }).catch(() => {});
+  }, person, field, words);
+  await send(p, 'written by a member');
+  await send(out, 'written by a visitor');
+  await send(admin, 'the same press by the team');
+  await go(admin, person);
+  const t = await text(admin);
+  assert(t.includes('the same press by the team'), 'the test press does not work even for the team, so it proves nothing');
+  assert(!/written by a (member|visitor)/.test(t), 'someone outside the team wrote a note');
+  await p.browserContext().close(); await out.browserContext().close();
 });
 
 await check('a report reaches the team: emailed, listed in Admin, dismissed, and logged', async () => {
@@ -829,7 +900,7 @@ await check('pay by UPI: admin confirms → member, emailed, logged', async () =
   await go(admin, '/admin');
   const t = await text(admin);
   assert(!t.includes(`UTR ${UTR}`), 'still waiting after confirm');
-  assert(t.includes('payment.upi_confirmed'), 'not in the audit log');
+  assert(t.includes('UPI payment confirmed'), 'not in the log');
   await go(priya, '/membership');
   // The plan she paid for (Silver) is on, with its end date.
   assert((await text(priya)).includes('Silver until'), 'not a member after confirm');
@@ -900,7 +971,7 @@ await check('nothing scrolls sideways on a small phone (360px)', async () => {
 await check('no serious accessibility problems on the main pages (axe)', async () => {
   const problems = [];
   for (const [p, path] of [[anon, '/'], [anon, '/how-it-works'], [anon, '/verified'], [anon, '/browse'], [anon, '/register'], [anon, '/login'], [anon, '/membership'],
-    [kavya, '/me'], [kavya, '/me/edit'], [kavya, '/me/preferences'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [kavya, '/browse?tongue=Klingon'], [kavya, '/me/saved'], [admin, '/admin'], [anon, '/terms'], [anon, '/privacy'], [anon, '/refund'], [anon, '/delivery'], [anon, '/about'], [anon, '/contact']]) {
+    [kavya, '/me'], [kavya, '/me/edit'], [kavya, '/me/preferences'], [kavya, `/p/${ROHAN}`], [kavya, '/browse'], [kavya, '/browse?tongue=Klingon'], [kavya, '/me/saved'], [admin, '/admin'], [admin, '/admin/people'], [admin, '/admin/people/00000000-0000-4000-8000-000000001010'], [admin, '/admin/money'], [admin, '/admin/log'], [anon, '/terms'], [anon, '/privacy'], [anon, '/refund'], [anon, '/delivery'], [anon, '/about'], [anon, '/contact']]) {
     await go(p, path);
     await p.evaluate(AXE);
     const v = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations

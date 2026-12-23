@@ -140,3 +140,35 @@ insert into public.family_votes (user_id, person_id, voter_key, voter, answer, a
   ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002007', '00000000-0000-4000-8000-00000000f001', 'Mummy', 'talk', now() - interval '9 hours'),
   ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002010', '00000000-0000-4000-8000-00000000f002', 'Didi', 'yes', now() - interval '3 hours'),
   ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002002', '00000000-0000-4000-8000-00000000f002', 'Didi', 'yes', now() - interval '3 hours');
+
+-- The demo's team account is open to everyone who visits, so it may read the phone numbers of the sample people only, never of
+-- someone who signed up here with their own.
+create or replace function public.team_sees_contact(p_id uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select p_id is not null and public.is_admin() and p_id::text like '00000000-0000-4000-8000-%';
+$$;
+
+-- People joined over the last months, not all on the day the demo started, and every sample person has a (made-up) number.
+update public.profiles p set created_at = now() - v.d * interval '1 day'
+  from (values ('1001', 96), ('1002', 9), ('1003', 88), ('1004', 81), ('1005', 77), ('1006', 2), ('1007', 74), ('1008', 5), ('1009', 40), ('1010', 12), ('1011', 26),
+               ('2001', 95), ('2002', 90), ('2003', 84), ('2004', 70), ('2005', 66), ('2006', 4), ('2007', 61), ('2008', 33), ('2009', 6), ('2010', 21), ('2011', 3)) as v(n, d)
+ where p.id = ('00000000-0000-4000-8000-00000000' || v.n)::uuid;
+update public.memberships m set registered_at = p.created_at from public.profiles p where p.id = m.user_id and m.registered_at is not null;
+insert into public.profile_contacts (id, phone)
+select id, '+9198765' || lpad((40000 + right(id::text, 4)::int)::text, 5, '0') from public.profiles where right(id::text, 4) ~ '^[12]0[01][0-9]$'
+on conflict (id) do nothing;
+
+-- The team's side of the demo: checks ticked for most live people, a note or two, and a few months of pretend payments.
+insert into public.team_checks (user_id, kind, at, by_id)
+select p.id, k, p.created_at + interval '1 day', '00000000-0000-4000-8000-0000000000a1'
+  from public.profiles p, unnest(array['id', 'address', 'photo', 'call']) k
+ where p.status = 'approved' and right(p.id::text, 4) not in ('1008', '2009')
+    or (right(p.id::text, 4) in ('1008', '2009') and k = 'id');
+insert into public.team_notes (user_id, body, at, by_id) values
+  ('00000000-0000-4000-8000-000000001001', 'Mother prefers a call after 6 pm.', now() - interval '6 days', '00000000-0000-4000-8000-0000000000a1'),
+  ('00000000-0000-4000-8000-000000002010', 'Brother runs the profile. Would like a home visit in January.', now() - interval '2 days', '00000000-0000-4000-8000-0000000000a1');
+insert into public.payments (user_id, provider, provider_order_id, amount_paise, status, created_at, paid_at, product)
+select p.id, case when v.n % 3 = 0 then 'office' else 'mock' end, 'ps_' || md5('demo' || v.n), v.paise, 'paid', now() - v.d * interval '1 day', now() - v.d * interval '1 day', v.product
+  from (values (1, '1007', 9900, 'registration', 74), (2, '2007', 9900, 'registration', 61), (3, '1009', 9900, 'registration', 40), (4, '2008', 9900, 'registration', 33),
+               (5, '1010', 9900, 'registration', 12), (6, '2011', 9900, 'registration', 3)) as v(n, who, paise, product, d)
+  join public.profiles p on right(p.id::text, 4) = v.who and p.id::text like '00000000-0000-4000-8000-%';
