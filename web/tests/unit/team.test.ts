@@ -68,3 +68,9 @@ test("on the demo, a person who signed up with their own number is not shown to 
   assert.deepEqual(await asUser(TEAM, (q) => q(`select phone from public.profile_contacts where id = $1`, [NEW])), []);
   assert.equal((await t.adminPerson(TEAM, ROHAN))!.contact_hidden, false);
 });
+
+test("a sample person's number, which cannot exist, still saves on a test copy", async () => {
+  const { phone } = await import("../../lib/validation");
+  for (const x of ["00000 00002", "+91 00000 00002"]) assert.equal(phone.parse(x), "+910000000002", x);
+  assert.equal(phone.safeParse("00001 00002").success, false);
+});

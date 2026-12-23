@@ -2484,7 +2484,7 @@ The live site could be opened and used from the cloud for the first time (sample
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel. Do more rounds only when the owner asks.
 
 - **Last round:** 418. Nothing is half-done.
-- **Tests:** build, types, unit (121), database (190), the browser journey (72 checks) and the picture run of 384 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
+- **Tests:** build, types, unit (122), database (190), the browser journey (72 checks) and the picture run of 384 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 23. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 

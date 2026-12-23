@@ -33,6 +33,8 @@ export const password = z
   .refine((v) => !isCommonPassword(v), "This password is too easy to guess. Try a few words you will remember.");
 
 
+const SAMPLE_PHONE = /^(?:\+91)?00000\d{5}$/;
+
 export const phone = z
   .string()
   .trim()
@@ -41,7 +43,8 @@ export const phone = z
   // All are stored one way, or call and WhatsApp links would break. Other countries need their + and code.
   .transform((v) => v.replace(/^(?:\+91|0091|91|0)?([6-9]\d{9})$/, "+91$1"))
   // Sample people have numbers that cannot exist (+91 00000 …) and must be able to save their profile on the demo and in tests; never on the real site.
-  .pipe(z.string().refine((v) => /^\+(?:91[6-9]\d{9}|(?!91)[1-9]\d{8,14})$/.test(v) || (/^\+9100000\d{5}$/.test(v) && env().PREMSETU_MODE === "local"), "Enter a 10-digit mobile number."));
+  .transform((v) => (SAMPLE_PHONE.test(v) && env().PREMSETU_MODE === "local" ? "+91" + v.slice(-10) : v))
+  .pipe(z.string().refine((v) => /^\+(?:91[6-9]\d{9}|(?!91)[1-9]\d{8,14})$/.test(v) || (SAMPLE_PHONE.test(v) && env().PREMSETU_MODE === "local"), "Enter a 10-digit mobile number."));
 
 const dateParts = z.object({
   dobDay: z.coerce.number().int().min(1).max(31),
