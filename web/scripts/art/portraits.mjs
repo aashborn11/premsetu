@@ -27,5 +27,16 @@ export const PEOPLE = [
   { id: P(2004), file: "harleen", bg: "#dfb2c2", back: "evening", o: { woman: 1, skin: "fair", style: "bun", neck: "round", cloth: "#7d2b55", dupatta: "#e98a3a", earrings: "jhumka" } },
   { id: P(2005), file: "sana", bg: "#c0ceb2", back: "arch", o: { woman: 1, skin: "fair", scarf: "#d98a94", cloth: "#5a4a86", neck: "round", glasses: "#7a4a3a" } },
   { id: P(2006), file: "maya", bg: "#e8c98f", back: "books", o: { woman: 1, skin: "wheat", style: "wavy", neck: "round", cloth: "#2d5a86", dupatta: "#f0e2c8", earrings: "stud", glasses: "#2a2220", eyes: "smile" } },
+  // the wider demo circle (supabase/demo-seed.sql): only their profile picture is needed
+  { id: P(1007), file: "vikram", small: false, bg: "#e6b98f", back: "window", o: { skin: "brown", neck: "shirt", cloth: "#8a3b46", style: "side", beard: "short" } },
+  { id: P(1008), file: "sourav", small: false, bg: "#c9c0ae", back: "books", o: { skin: "wheat", neck: "kurta", cloth: "#f1e4cc", trim: "#a33a3f", style: "curly", glasses: "#2a2220", beard: "stubble" } },
+  { id: P(1009), file: "harsh", small: false, bg: "#b9d0dc", back: "arch", o: { skin: "fair", neck: "jacket", cloth: "#fbf3e6", jacket: "#a8562f", shirt: "#fffaf0", style: "short", eyes: "smile" } },
+  { id: P(1010), file: "tenzin", small: false, bg: "#b5cdb2", back: "garden", o: { skin: "wheat", neck: "round", cloth: "#7b2f3b", trim: "#e2a63d", style: "short" } },
+  { id: P(1011), file: "aman", small: false, bg: "#eccb86", back: "arch", o: { skin: "wheat", neck: "suit", cloth: "#4a5a4c", tie: "#a33a3f", style: "side", moustache: true } },
+  { id: P(2007), file: "ananya", small: false, bg: "#d8c3df", back: "arch", o: { woman: 1, skin: "wheat", style: "wavy", neck: "v", cloth: "#1f7a78", trim: "#f0b84e", earrings: "jhumka", bindi: 1, eyes: "smile" } },
+  { id: P(2008), file: "lakshmi", small: false, bg: "#f0c08c", back: "evening", o: { woman: 1, skin: "brown", style: "bun", gajra: 1, neck: "round", cloth: "#2f6a4a", pallu: "#c23f4d", earrings: "jhumka", bindi: 1, necklace: 1, nose: 1 } },
+  { id: P(2009), file: "grace", small: false, bg: "#b4d4d0", back: "window", o: { woman: 1, skin: "brown", style: "bob", neck: "round", cloth: "#e07a5f", trim: "#fff3dc", earrings: "stud", eyes: "smile" } },
+  { id: P(2010), file: "ritu", small: false, bg: "#c7d3a8", back: "garden", o: { woman: 1, skin: "fair", style: "braid", neck: "round", cloth: "#d9992e", dupatta: "#8a2f4f", earrings: "stud", bindi: 1 } },
+  { id: P(2011), file: "zoya", small: false, bg: "#d9b8a6", back: "books", o: { woman: 1, skin: "wheat", style: "long", neck: "v", cloth: "#3b3f63", trim: "#d8a24a", dupatta: "#e9d9bd", earrings: "jhumka", glasses: "#6b3a2e" } },
 ];
 export const portraitSvg = (p, i = 1) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="960" height="1200"><defs>${K.GRAIN("grain", 0.12, 1.6)}<radialGradient id="v" cx="0.5" cy="0.42" r="0.75"><stop offset="0.6" stop-color="${p.bg}" stop-opacity="0"/><stop offset="1" stop-color="${dark(p.bg, 0.45)}" stop-opacity="0.34"/></radialGradient></defs><rect width="400" height="500" fill="${p.bg}"/>${BACK[p.back](p.bg, 31 + i * 17)}<rect width="400" height="500" fill="url(#v)"/>${bust(p.o)}<rect width="400" height="500" filter="url(#grain)" opacity="0.8"/></svg>`;

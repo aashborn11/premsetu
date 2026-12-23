@@ -64,19 +64,7 @@ export default async function ContactPage() {
         </div>
       </details>
 
-      <div className="grid gap-3">
-        <p className="text-muted">{t("ct.worried")} <Link href="/safety">{t("footer.safety")}</Link></p>
-        <nav aria-label={t("ct.policies")} className="flex flex-wrap gap-2">
-          {([
-            ["/privacy", t("footer.privacy")],
-            ["/terms", t("footer.terms")],
-            ["/refund", t("footer.refund")],
-            ["/delivery", t("footer.delivery")],
-          ] as [string, string][]).map(([href, label]) => (
-            <Link key={href} href={href} className="chip chip-sm no-underline">{label}</Link>
-          ))}
-        </nav>
-      </div>
+      <p className="text-muted">{t("ct.worried")} <Link href="/safety">{t("footer.safety")}</Link></p>
     </div>
     </>
   );

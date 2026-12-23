@@ -56,7 +56,7 @@ if (!want.length || want.includes("people")) {
   await Promise.all(PEOPLE.map(async (p, i) => {
     const png = await sharp(Buffer.from(portraitSvg(p, i)), { unlimited: true }).png().toBuffer();
     await sharp(png).webp({ quality: 82, effort: 6 }).toFile(join(root, "supabase", "demo-photos", `${p.id}.webp`));
-    await sharp(png).resize(480).webp({ quality: 82, effort: 6 }).toFile(join(root, "public", "art", `${p.file}.webp`));
+    if (p.small !== false) await sharp(png).resize(480).webp({ quality: 82, effort: 6 }).toFile(join(root, "public", "art", `${p.file}.webp`));
   }));
   console.log(`${PEOPLE.length} portraits`);
 }

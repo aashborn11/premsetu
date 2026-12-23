@@ -26,10 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const FEATURES: Record<PlanId, Key[]> = {
-  silver: ["pl.s1", "pl.s2", "pl.s6", "pl.s3", "pl.s4", "pl.s5"],
-  gold: ["pl.g0", "pl.g1", "pl.g2", "pl.g3"],
-  setu_sathi: ["pl.t0", "pl.t1", "pl.t2"],
+  silver: ["pl.s2", "pl.s5"],
+  gold: ["pl.g2", "pl.g1", "pl.g3"],
+  setu_sathi: ["pl.t1", "pl.g2", "pl.g1", "pl.t2"],
 };
+/** What every plan opens, said once above the three cards; the cards then only show how they differ. */
+const EVERY: Key[] = ["pl.s1", "pl.s3", "pl.s6", "pl.s4"];
 const ART = { silver: "silver", gold: "gold", setu_sathi: "sathi" } as const;
 // Silver, gold and a warm maroon: each card has its own colour so the three read apart at a glance.
 const TONE: Record<PlanId, { ring: string; head: string }> = {
@@ -137,7 +139,8 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
     <div className="bg-glow">
       <div className="container-page pt-6 pb-10 md:pt-8 md:pb-14 grid gap-8">
         <div className="grid gap-3 max-w-2xl mx-auto text-center justify-items-center">
-          <h1 className="text-4xl md:text-5xl font-semibold">{t("pl.title")}</h1>
+          <h1 className="text-4xl md:text-5xl font-semibold">{t(v?.isMember ? "pl.mineTitle" : registered ? "pl.title" : "pl.costTitle")}</h1>
+          {!registered && <p className="text-lg text-muted">{t("pl.costLead", { price: price("registration") })}</p>}
           {v?.isMember && (
             <p className="badge badge-ok text-sm">
               <BadgeCheck size={15} aria-hidden="true" />
@@ -166,23 +169,18 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
               <p className="text-right leading-none"><span className="font-display text-4xl font-semibold">{price("registration")}</span><br /><span className="text-sm text-muted">{t("pl.regOnce")}</span></p>
             </div>
             <ul className="grid gap-2">
-              {lines(["pl.reg1", "pl.reg2", "pl.reg3", "pl.reg4"]).map((k) => <Tick key={k}>{t(k)}</Tick>)}
+              {lines(["pl.reg1", "pl.reg2", soon ? "pl.reg3b" : "pl.reg3", "pl.reg4"]).map((k) => <Tick key={k}>{t(k)}</Tick>)}
             </ul>
             <PayButton product="registration" label={signedIn ? t("pl.payReg", { price: price("registration") }) : t("nav.create")} primary gateway={gateway} signedIn={signedIn} />
           </section>
         )}
 
-        {/* The three plans. Phones: three big buttons, one plan shown at a time (nothing hidden off to the side).
-            Wider screens: side by side. Without :has() support, all three simply show. */}
-        <div className="plans grid gap-4 max-w-5xl w-full mx-auto">
-        <div role="radiogroup" aria-label={t("pl.pick")} className="md:hidden grid grid-cols-3 gap-2">
-          {PLAN_IDS.map((id) => (
-            <label key={id} className="plan-tab grid justify-items-center gap-0.5 rounded-2xl border-2 border-line bg-surface px-2 py-2.5 text-center cursor-pointer">
-              <input type="radio" name="pv" value={id} defaultChecked={id === (v?.isMember && v.plan ? v.plan : "gold")} className="sr-only" />
-              <span className="font-bold leading-tight">{planName(id)}</span>
-              <span className="text-sm font-semibold opacity-80">{price(id)}</span>
-            </label>
-          ))}
+        {/* What every plan opens is said once; the cards under it only show how they differ, so all three fit on a phone. */}
+        <section className="grid gap-4 max-w-5xl w-full mx-auto" aria-labelledby="every-h">
+        {!registered && <p className="text-center font-bold text-rose-ink pt-2">{t("pl.next")}</p>}
+        <div className="rounded-[22px] bg-sunken px-5 py-5 md:px-7 grid gap-3">
+          <h2 id="every-h" className="text-lg font-bold">{t("pl.every")}</h2>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">{EVERY.map((k) => <Tick key={k}>{t(k)}</Tick>)}</ul>
         </div>
         <ul className="grid md:grid-cols-3 gap-4 pb-2">
           {PLAN_IDS.map((id) => {
@@ -192,13 +190,13 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             const lower = isLowerPlan(v?.plan, !!v?.isMember, id);
             return (
               <li key={id} data-plan={id} className={`rounded-[22px] border-2 ${tone.ring} bg-surface overflow-hidden grid grid-rows-[auto_1fr] ${top ? "shadow-[var(--shadow-lift)]" : "shadow-card"}`}>
-                <div className={`${tone.head} px-5 py-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3`}>
+                <div className={`${tone.head} px-5 py-3 md:py-4 md:min-h-36 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3`}>
                   <div className="grid gap-1 content-center">
                   {top && <span className="badge justify-self-start bg-[#7a4a08] text-white text-xs"><Sparkles size={12} aria-hidden="true" />{t("pl.recommended")}</span>}
                   <h2 className="text-2xl font-semibold">{planName(id)}</h2>
                   <p><span className="font-display text-4xl font-semibold">{price(id)}</span> <span className="whitespace-nowrap text-muted font-semibold">/ {t("pl.months", { n: PLANS[id].months })}</span></p>
                   </div>
-                  <Mark name={ART[id]} className="size-24" eager />
+                  <Mark name={ART[id]} className="size-20 md:size-24" eager />
                 </div>
                 <div className="p-5 grid gap-4 grid-rows-[1fr_auto]">
                   <ul className="grid gap-2 content-start text-[0.95rem]">
@@ -217,7 +215,7 @@ export default async function MembershipPage({ searchParams }: { searchParams: P
             );
           })}
         </ul>
-        </div>
+        </section>
         <p className="text-center text-sm text-muted -mt-4 max-w-2xl mx-auto">
           {t("pl.planNote")} {gateway && (mock ? t("mem.test") : t("mem.cashfree"))}
         </p>

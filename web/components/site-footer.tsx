@@ -12,8 +12,8 @@ export async function SiteFooter() {
   // Signed in, the bar at the top or bottom does the navigating: no brand pitch, just rows of links.
   const signedIn = !!(await currentViewer());
   const row = "flex flex-wrap gap-x-5 gap-y-0.5 content-start [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a]:no-underline [&_a:hover]:underline text-[0.95rem]";
-  const nav = signedIn ? row : `${row} md:grid md:grid-flow-col md:grid-rows-[auto_repeat(4,auto)] md:gap-x-8 md:justify-start md:text-base`;
-  const head = `font-sans text-sm font-bold text-white/65 basis-full${signedIn ? " sr-only" : " md:col-span-full md:pb-1.5"}`;
+  const nav = signedIn ? row : `${row} md:grid md:grid-flow-col md:grid-rows-4 md:gap-x-8 md:justify-start md:text-base`;
+  const head = `font-sans text-sm font-bold text-white/65 pb-1.5${signedIn ? " sr-only" : ""}`;
   return (
     <footer className="site-footer mt-auto bg-plum text-white/75 [&_a]:text-white [&_a:hover]:text-[#f6c878]">
       <div className={`container-page grid ${signedIn ? "gap-2 py-6" : "gap-7 py-10 md:grid-cols-[1.4fr_1.2fr_0.7fr] md:gap-10 md:py-14"}`}>
@@ -24,8 +24,9 @@ export async function SiteFooter() {
             <p className="font-display text-2xl text-[#f6c878]" lang="hi">रिश्तों का प्रेम सेतु</p>
           </div>
         )}
-        <nav aria-label="PremSetu" className={nav}>
+        <nav aria-label="PremSetu">
           <h2 className={head}>{t("footer.site")}</h2>
+          <div className={nav}>
           <Link href="/browse">{t("nav.browse")}</Link>
           <Link href="/how-it-works">{t("nav.how")}</Link>
           <Link href="/guna-milan">{t("gc.title")}</Link>
@@ -34,14 +35,17 @@ export async function SiteFooter() {
           <Link href="/about">{t("footer.aboutUs")}</Link>
           <Link href="/safety">{t("footer.safety")}</Link>
           <Link href="/contact">{t("footer.contact")}</Link>
+          </div>
         </nav>
-        <nav aria-label={t("footer.legal")} className={nav}>
+        <nav aria-label={t("footer.legal")}>
           <h2 className={head}>{t("footer.legal")}</h2>
+          <div className={nav}>
           <Link href="/terms">{t("footer.terms")}</Link>
           <Link href="/privacy">{t("footer.privacy")}</Link>
           <Link href="/refund">{t("footer.refund")}</Link>
           <Link href="/delivery">{t("footer.delivery")}</Link>
-          {t("footer.legalNote") && <p className="text-sm basis-full">{t("footer.legalNote")}</p>}
+          </div>
+          {t("footer.legalNote") && <p className="text-sm pt-2">{t("footer.legalNote")}</p>}
         </nav>
       </div>
       <p className="container-page pb-6 text-sm text-white/65">

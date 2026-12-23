@@ -2441,3 +2441,15 @@ The owner asked for the site to be treated as a first draft and picked apart. Ev
 - Now the server weighs up to 120 people: do you fit what they are looking for, what do you share, is there a photo, are they around, have you opened them already. A small daily shuffle keeps the list fresh. The card says why ("Both vegetarian").
 - What someone is looking for stays private: only the server reads it and it only changes the order. `lib/rank.ts`, migration 20261231000024, `tests/unit/rank.test.ts`, `tests/db/round405.test.mjs`.
 - Every sample person on the demo now has their own words and family details.
+
+## Round 407: small print, second look
+- Small headings use the plain letters (the display letters are for big titles only). About is a short plain list; the edit page lost a box inside a box.
+
+## Round 408: what it costs, said plainly
+- **Membership** made you tap Silver to learn what "Everything in Silver" meant. Now: ₹99 once to join; what every plan gives, said once; then three cards that only show how they differ, all visible on a phone.
+- The kundali page no longer ends in a big "coming soon" banner. Contact lost a second copy of the footer links. The footer's columns line up.
+- The sign-up fee no longer lists a "love reading" that is not switched on.
+
+## Round 409: a site that looks lived in
+- Ten more sample people (Goa to Gangtok, Jain, Buddhist, Christian, Muslim, Hindu), each with their own words, family and picture, so Browse, the filters and the suggestions can be judged. Demo only (`supabase/demo-seed.sql`).
+- Birth places: 39 more towns. Goa, Sikkim, the North East, Ladakh, Puducherry and the islands had none, on a site for every Indian family.

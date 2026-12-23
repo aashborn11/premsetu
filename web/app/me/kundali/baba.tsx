@@ -43,7 +43,7 @@ export async function ask(payload: object, onText: (s: string) => void): Promise
   return null;
 }
 
-export function BabaPanel({ strings, ready, left: startLeft, reading: savedReading, asker = null, name = "" }: { strings: Partial<Record<Key, string>>; ready: boolean; left: number; reading: string | null; asker?: Asker; name?: string }) {
+export function BabaPanel({ strings, left: startLeft, reading: savedReading, asker = null, name = "" }: { strings: Partial<Record<Key, string>>; left: number; reading: string | null; asker?: Asker; name?: string }) {
   const t = trKeys<Key>(strings);
   const [reading, setReading] = useState(savedReading ?? "");
   const [readingBusy, setReadingBusy] = useState(false);
@@ -77,21 +77,6 @@ export function BabaPanel({ strings, ready, left: startLeft, reading: savedReadi
     const err = await ask({ kind: "ask", question: q }, (a) => setTurns((xs) => xs.map((x, j) => (j === i ? { ...x, a } : x))));
     setTurns((xs) => xs.map((x, j) => (j === i ? { ...x, done: true, error: !!err, a: err ? message(err) : x.a } : x)));
     if (!err) setLeft((n) => Math.max(0, n - 1));
-  }
-
-  if (!ready) {
-    return (
-      <section className="night-panel rounded-[22px] overflow-hidden text-white grid gap-3 text-center justify-items-center px-5 pt-6 sm:grid-cols-[1fr_15rem] sm:gap-6 sm:text-left sm:justify-items-start sm:px-7 sm:pt-5">
-        <div className="grid gap-3 justify-items-center sm:justify-items-start sm:self-center sm:pb-5">
-          <p className="font-display text-2xl font-semibold leading-snug">{t("bb.soon")}</p>
-          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-            <Link href="/browse" className="btn btn-on-dark btn-sm min-h-11">{t("bb.soonBrowse")}</Link>
-            <Link href="/guna-milan" className="btn btn-on-dark btn-sm min-h-11">{t("bb.soonCalc")}</Link>
-          </div>
-        </div>
-        <Image src="/art/scenes/astrologer.webp" alt="" width={720} height={720} sizes="15rem" className="h-auto w-56 sm:w-full sm:self-end" />
-      </section>
-    );
   }
 
   const listen = { listen: t("ls.listen"), stop: t("ls.stop") };

@@ -156,7 +156,8 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
               <ChevronRight size={18} className="ml-auto text-muted" aria-hidden="true" />
             </Link>
 
-            <BabaPanel strings={pickPrefix(lang as Lang, BABA_PREFIXES, BABA_EXTRA)} ready={ready} left={left} reading={reading} asker={asker} name={forName ?? ""} />
+            {/* Nothing about Baba until he can answer. */}
+            {ready && <BabaPanel strings={pickPrefix(lang as Lang, BABA_PREFIXES, BABA_EXTRA)} left={left} reading={reading} asker={asker} name={forName ?? ""} />}
 
             <p className="text-sm text-muted text-center">{t("kd.guidance")}</p>
           </>

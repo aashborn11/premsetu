@@ -53,3 +53,66 @@ update public.profiles p set prompts = v.prompts::jsonb, father_work = v.father,
 -- Meera's profile was read by the team and sent back, so the demo shows how that looks (log in as meera@premsetu.test).
 insert into public.review_replies (user_id, reasons, message, at) values
   ('00000000-0000-4000-8000-000000002006', '{photo_face,about}', 'Hello Meera ji, we liked your first line. Two or three more lines about your family and work will help people know you.', now());
+
+-- More sample people, so Browse, the filters and the suggestions look lived in. Fictional; no login of their own on the demo page.
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-8000-000000001007', 'vikram@premsetu.test'),
+  ('00000000-0000-4000-8000-000000001008', 'sourav@premsetu.test'),
+  ('00000000-0000-4000-8000-000000001009', 'harsh@premsetu.test'),
+  ('00000000-0000-4000-8000-000000001010', 'tenzin@premsetu.test'),
+  ('00000000-0000-4000-8000-000000001011', 'aman@premsetu.test'),
+  ('00000000-0000-4000-8000-000000002007', 'ananya@premsetu.test'),
+  ('00000000-0000-4000-8000-000000002008', 'lakshmi@premsetu.test'),
+  ('00000000-0000-4000-8000-000000002009', 'grace@premsetu.test'),
+  ('00000000-0000-4000-8000-000000002010', 'ritu@premsetu.test'),
+  ('00000000-0000-4000-8000-000000002011', 'zoya@premsetu.test');
+insert into public.profiles
+  (id, full_name, gender, seeking, date_of_birth, religion, community, mother_tongue, city, state, education, profession,
+   annual_income_lakh, height_cm, marital_status, diet, family_type, manglik, about, managed_by, prompts,
+   father_work, mother_work, brothers, sisters, photo_path, status, consent_at)
+values
+  ('00000000-0000-4000-8000-000000001007', 'Vikram Reddy', 'male', 'female', '1993-04-22', 'Hindu', 'Reddy', 'Telugu', 'Hyderabad', 'Telangana', 'B.E', 'Civil engineer',
+   17, 180, 'never_married', 'non_veg', 'joint', 'no', 'I build flyovers on weekdays and grow tomatoes on the terrace on Sundays.', 'self', '[{"q":"food","a":"My mother''s gongura pachadi. I carry a jar to every site."},{"q":"values","a":"Turning up. Everything else can be worked out."}]'::jsonb,
+   'Farmer', 'Homemaker', 1, 1, '00000000-0000-4000-8000-000000001007/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000001008', 'Sourav Banerjee', 'male', 'female', '1990-09-16', 'Hindu', 'Brahmin', 'Bengali', 'Kolkata', 'West Bengal', 'MA', 'Museum curator',
+   11, 174, 'never_married', 'non_veg', 'nuclear', null, 'I look after old maps for a living. Slow mornings, long books, and fish on Sundays.', 'self', '[{"q":"sunday","a":"College Street, a second-hand book I do not need, and an egg roll."}]'::jsonb,
+   'Retired professor', 'Singer', 0, 1, '00000000-0000-4000-8000-000000001008/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000001009', 'Harsh Shah', 'male', 'female', '1996-06-03', 'Jain', 'Shwetambar', 'Gujarati', 'Ahmedabad', 'Gujarat', 'B.Com', 'Runs a stationery business',
+   19, 172, 'never_married', 'veg', 'joint', 'no', 'Third generation in the shop, first one to put it online. Jain food at home, always.', 'parent', '[{"q":"family","a":"Eleven people, one dining table, two shifts."},{"q":"laugh","a":"My grandfather bargaining with a delivery app."}]'::jsonb,
+   'Stationery business', 'Homemaker', 1, 0, '00000000-0000-4000-8000-000000001009/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000001010', 'Tenzin Norbu', 'male', 'female', '1994-12-19', 'Buddhist', null, 'Nepali', 'Gangtok', 'Sikkim', 'B.Sc', 'Runs a homestay',
+   10, 169, 'never_married', 'non_veg', 'joint', null, 'I run a small homestay with my sister. Mountains outside, momos inside.', 'self', '[{"q":"looking","a":"Someone who likes guests, and also likes it when they leave."}]'::jsonb,
+   'Retired army', 'Runs the homestay', 0, 2, '00000000-0000-4000-8000-000000001010/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000001011', 'Aman Tyagi', 'male', 'female', '1992-08-08', 'Hindu', 'Tyagi', 'Hindi', 'Meerut', 'Uttar Pradesh', 'M.Tech', 'College lecturer',
+   12, 176, 'never_married', 'veg', 'joint', 'dont_know', 'I teach mechanics to second-years and learn patience from them.', 'sibling', '[{"q":"sunday","a":"Kho-kho with my nephews. I lose with honour."},{"q":"values","a":"Respect for elders, and for the person making the chai."}]'::jsonb,
+   'Sugarcane farmer', 'Homemaker', 2, 1, '00000000-0000-4000-8000-000000001011/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000002007', 'Ananya Patel', 'female', 'male', '1997-01-25', 'Hindu', 'Patidar', 'Gujarati', 'Surat', 'Gujarat', 'B.Des', 'Textile designer',
+   11, 161, 'never_married', 'veg', 'joint', 'no', 'I design prints for sarees and cannot walk past a fabric shop.', 'self', '[{"q":"food","a":"Undhiyu in January. The rest of the year I wait for January."},{"q":"looking","a":"Someone steady, who notices small things."}]'::jsonb,
+   'Diamond merchant', 'Homemaker', 1, 0, '00000000-0000-4000-8000-000000002007/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000002008', 'Lakshmi Rao', 'female', 'male', '1992-11-12', 'Hindu', 'Kamma', 'Telugu', 'Vijayawada', 'Andhra Pradesh', 'M.Pharm', 'Pharmacist',
+   9, 157, 'never_married', 'non_veg', 'nuclear', 'no', 'I run the pharmacy my father started. Kuchipudi on Saturdays, eleven years now.', 'parent', '[{"q":"values","a":"Kindness when nobody is watching."}]'::jsonb,
+   'Pharmacist', 'Dance teacher', 0, 1, '00000000-0000-4000-8000-000000002008/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000002009', 'Grace D''Souza', 'female', 'male', '1995-04-04', 'Christian', 'Roman Catholic', 'Konkani', 'Margao', 'Goa', 'BHM', 'Pastry chef',
+   10, 164, 'never_married', 'non_veg', 'nuclear', null, 'I wake up at four to bake and I am still cheerful by lunch.', 'self', '[{"q":"sunday","a":"Mass, then the beach, then somebody else cooks."},{"q":"laugh","a":"Cakes that fall. You have to laugh, then make trifle."}]'::jsonb,
+   'Retired ship''s cook', 'Nurse', 1, 1, '00000000-0000-4000-8000-000000002009/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000002010', 'Ritu Chauhan', 'female', 'male', '1994-07-30', 'Hindu', 'Rajput', 'Hindi', 'Dehradun', 'Uttarakhand', 'B.Ed', 'School teacher',
+   7, 163, 'divorced', 'veg', 'joint', 'dont_know', 'I teach class five. Divorced, no children, and hopeful again.', 'sibling', '[{"q":"family","a":"My brother filled in this form. He says I would have been too modest."}]'::jsonb,
+   'Retired from the forest department', 'Homemaker', 1, 0, '00000000-0000-4000-8000-000000002010/main-1.webp', 'approved', now()),
+  ('00000000-0000-4000-8000-000000002011', 'Zoya Ansari', 'female', 'male', '1996-02-14', 'Muslim', 'Ansari', 'Urdu', 'Delhi', 'Delhi', 'LLM', 'Human rights lawyer',
+   15, 166, 'never_married', 'non_veg', 'nuclear', null, 'Courtroom voice at work, soft voice for cats. I read poetry in the metro.', 'self', '[{"q":"food","a":"Nihari at six in the morning, with cousins, before anyone is ready to talk."},{"q":"looking","a":"A good listener with opinions of his own."}]'::jsonb,
+   'Bookseller', 'Teacher', 2, 0, '00000000-0000-4000-8000-000000002011/main-1.webp', 'approved', now());
+insert into public.memberships (user_id, registered_at)
+select id, now() from public.profiles where id::text ~ '^00000000-0000-4000-8000-00000000(100[7-9]|101[01]|200[7-9]|201[01])$'
+on conflict (user_id) do update set registered_at = coalesce(public.memberships.registered_at, excluded.registered_at);
+insert into public.birth_details (user_id, birth_time, birth_place) values
+  ('00000000-0000-4000-8000-000000001007', '07:25', 'hyderabad'),
+  ('00000000-0000-4000-8000-000000001008', '18:10', 'kolkata'),
+  ('00000000-0000-4000-8000-000000001009', '05:50', 'ahmedabad'),
+  ('00000000-0000-4000-8000-000000001010', '04:35', 'gangtok'),
+  ('00000000-0000-4000-8000-000000001011', '09:15', 'meerut'),
+  ('00000000-0000-4000-8000-000000002007', '11:20', 'surat'),
+  ('00000000-0000-4000-8000-000000002008', '06:05', 'vijayawada'),
+  ('00000000-0000-4000-8000-000000002009', '03:45', 'margao'),
+  ('00000000-0000-4000-8000-000000002010', '13:40', 'dehradun'),
+  ('00000000-0000-4000-8000-000000002011', '16:30', 'delhi')
+on conflict (user_id) do nothing;

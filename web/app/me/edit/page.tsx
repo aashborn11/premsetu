@@ -126,7 +126,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
         </section>
       )}
 
-      <section id="details" className="card p-5 md:p-7 scroll-mt-12" aria-label={t("ed.details")}>
+      <section id="details" className="scroll-mt-12" aria-label={t("ed.details")}>
         <ProfileForm d={defaults} lang={lang} lists={{ city: CITY_NAMES, work: WORK_NAMES }} strings={editS} />
       </section>
 
