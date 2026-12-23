@@ -40,8 +40,13 @@ const WORK: readonly (readonly [string, string])[] = [
   ["Not working", "अभी काम नहीं"], ["Nurse", "नर्स"], ["Operations lead", "ऑपरेशंस लीड"], ["Pharmacist", "फ़ार्मासिस्ट"], ["Photographer", "फ़ोटोग्राफ़र"], ["Pilot", "पायलट"], ["Police officer", "पुलिस अधिकारी"],
   ["Product manager", "प्रोडक्ट मैनेजर"], ["Professor", "प्रोफ़ेसर"], ["Psychologist", "मनोवैज्ञानिक"], ["Railway employee", "रेलवे कर्मचारी"], ["Sales manager", "सेल्स मैनेजर"], ["School teacher", "स्कूल शिक्षक"],
   ["Scientist", "वैज्ञानिक"], ["Shop owner", "दुकानदार"], ["Social worker", "समाजसेवी"], ["Software engineer", "सॉफ़्टवेयर इंजीनियर"], ["Student", "विद्यार्थी"], ["Teacher", "शिक्षक"], ["Writer", "लेखक"],
+  ["Textile designer", "टेक्सटाइल डिज़ाइनर"], ["Pastry chef", "पेस्ट्री शेफ़"], ["Human rights lawyer", "मानवाधिकार वकील"], ["Museum curator", "संग्रहालय क्यूरेटर"],
+  ["Runs a homestay", "होमस्टे का काम"], ["Runs a stationery business", "स्टेशनरी का कारोबार"], ["Stationery business", "स्टेशनरी का कारोबार"],
+  ["Runs the homestay", "होमस्टे का काम"], ["Diamond merchant", "हीरा व्यापारी"], ["Sugarcane farmer", "गन्ना किसान"], ["Bookseller", "पुस्तक विक्रेता"],
+  ["Dance teacher", "नृत्य शिक्षक"], ["Singer", "गायक"], ["Retired professor", "सेवानिवृत्त प्रोफ़ेसर"], ["Retired army", "सेवानिवृत्त सैनिक"], ["Retired teacher", "सेवानिवृत्त शिक्षक"],
+  ["Retired from the forest department", "वन विभाग से सेवानिवृत्त"],
   ["Runs a hardware shop", "हार्डवेयर की दुकान"], ["Retired bank officer", "सेवानिवृत्त बैंक अधिकारी"], ["Retired", "सेवानिवृत्त"],
 ];
 const JOB = new Map(WORK.flatMap(([en, hi]) => [[key(en), [en, hi] as const], [key(hi), [en, hi] as const]]));
-export const WORK_NAMES = WORK.map(([en]) => en).filter((x) => !/^(Actor|Runs a hardware shop|Retired bank officer|Operations lead)$/.test(x)).sort();
+export const WORK_NAMES = WORK.map(([en]) => en).filter((x) => !/^(Actor|Runs (?!a family).*|Retired .*|Stationery business|Operations lead)$/.test(x)).sort();
 export const workText = (lang: Lang, s: string | null | undefined) => (s && lang === "hi" ? JOB.get(key(s))?.[1] ?? s : s ?? null);

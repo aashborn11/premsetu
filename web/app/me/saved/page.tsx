@@ -112,7 +112,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   return (
     <div className="container-page pt-6 pb-10 grid gap-6">
       <MeHead back={t("common.back")} title={t("me.shortlist")} lead={t("sl.lead")} />
-      {cards.length > 0 && <FamilyPanel t={t} link={famLink} voters={voters} />}
+      {cards.length > 0 && <FamilyPanel t={t} lang={lang} link={famLink} voters={voters} />}
       {cards.length === 0 ? (
         <div className="card px-6">
           <EmptyState art="saved" title={t("empty.slTitle")}

@@ -2465,6 +2465,9 @@ The live site could be opened and used from the cloud for the first time (sample
 - Nobody had looked at the site at tablet width since the redesign. Most pages were fine; on Membership the Setu Sathi price ran over its picture and the three cards started at different heights. Fixed.
 - The picture run now has a sixth look, `tablet` (768 wide), and names any words that are wider than the box they sit in.
 
+## Round 417: small Hindi and wording fixes from the pictures
+- Family names follow the language ("मम्मी और दीदी के जवाब आ गए"), and read as "Mummy and Didi", not "Mummy, Didi". Sixteen more kinds of work read in Hindi.
+
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft. Do more rounds only when the owner asks.
 
