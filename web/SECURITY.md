@@ -17,7 +17,7 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 | `npm audit` (production packages) | 0 known vulnerabilities |
 | Database rule tests (183, real Postgres, each role) | all pass |
 | Browser journey test (70 checks, headless Chrome) | all pass |
-| Unit tests (115) | all pass |
+| Unit tests (116) | all pass |
 | Accessibility (axe) on the main pages, light and dark | no problems |
 | Content Security Policy while clicking through 24 pages | no violations |
 | Git history scanned for keys and tokens | none found |

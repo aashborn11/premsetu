@@ -1257,8 +1257,9 @@ await check('family details: saved from the editor and shown on the profile and 
   await p.type('#motherWork', 'Homemaker');
   await p.click('input[name=brothers][value="1"]');
   await p.click('input[name=sisters][value="2"]');
-  await p.click('input[name=smokes][value="no"]');
-  await p.click('input[name=moves][value="maybe"]');
+  // Pressed from the page, not by position: the save bar that follows you down can lie over them.
+  await p.$eval('input[name=smokes][value="no"]', (e) => e.click());
+  await p.$eval('input[name=moves][value="maybe"]', (e) => e.click());
   await clickButton(p, 'Save profile');
   await p.waitForFunction(() => /saved/i.test(document.body.innerText), { timeout: 10000 });
   await go(p, `/p/${ARJUN}`);

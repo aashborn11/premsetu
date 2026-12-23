@@ -42,3 +42,11 @@ test("profile facts read naturally in Hindi", () => {
   assert.equal(managedText(t, "self", "female"), null);
   assert.match(managedText(t, "parent", "female")!, /माता-पिता/);
 });
+
+test("the profile editor is sent every word it uses", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { EDIT_KEYS } = await import("../../lib/i18n-keys.ts");
+  const src = readFileSync("app/me/edit/profile-form.tsx", "utf8");
+  const used = new Set([...src.matchAll(/"((?:p|ed|browse|common)\.[A-Za-z0-9.]+)"/g)].map((m) => m[1]!));
+  assert.deepEqual([...used].filter((k) => !(EDIT_KEYS as readonly string[]).includes(k)), []);
+});
