@@ -11,13 +11,13 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 - **Uploads**: 5 MB cap, file type checked by its bytes (JPG/PNG/WebP), stored only in the owner's folder.
 - **Redirects**: `?next=` and the language switch only go to paths on this site.
 
-## Tests run (latest: Dec 22)
+## Tests run (latest: Dec 23)
 | Check | Result |
 |---|---|
 | `npm audit` (production packages) | 0 known vulnerabilities |
-| Database rule tests (173, real Postgres, each role) | all pass |
-| Browser journey test (69 checks, headless Chrome) | all pass |
-| Unit tests (108) | all pass |
+| Database rule tests (183, real Postgres, each role) | all pass |
+| Browser journey test (70 checks, headless Chrome) | all pass |
+| Unit tests (115) | all pass |
 | Accessibility (axe) on the main pages, light and dark | no problems |
 | Content Security Policy while clicking through 24 pages | no violations |
 | Git history scanned for keys and tokens | none found |

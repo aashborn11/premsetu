@@ -30,10 +30,13 @@ npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next buil
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - No Chrome on the build machine: push to the branch `wip` and GitHub Actions runs the journey and photographs every page and email in
-  5 looks (`tests/e2e/gallery.mjs`, with axe, sideways scroll and "sticks out of its card" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
-- `tests/db/`: 173 RLS tests against a real Postgres (the security model lives here).
+  6 looks (`tests/e2e/gallery.mjs`, with axe, sideways scroll "sticks out of its card" and "words wider than their box" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
+- `tests/db/`: 183 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 69 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 70 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+
+- `lib/family.ts` + `app/f/[token]`: "Ask the family", the one page someone without an account can answer on. It shows public card facts only; answers go in
+  through the service role after the token is checked. `lib/talk.ts`: "What to talk about first" on a match's page, pure rules, no AI.
 
 ## How security works (do not weaken)
 - **The database decides who sees what.** Every query runs in `lib/db.ts` inside a

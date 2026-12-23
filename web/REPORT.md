@@ -2469,12 +2469,12 @@ The live site could be opened and used from the cloud for the first time (sample
 - Family names follow the language ("मम्मी और दीदी के जवाब आ गए"), and read as "Mummy and Didi", not "Mummy, Didi". Sixteen more kinds of work read in Hindi.
 
 # Handoff (Dec 23, 2026): start here
-Rounds 399 to 411 treated the site as a first draft. Do more rounds only when the owner asks.
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top. Do more rounds only when the owner asks.
 
-- **Last round:** 411. Nothing is half-done.
-- **Tests:** build, types, unit (108), database (173), the browser journey (69 checks) and the picture run of 295 page views run on every push; see the web checks on GitHub for the latest commit.
+- **Last round:** 417. Nothing is half-done.
+- **Tests:** build, types, unit (115), database (183), the browser journey (70 checks) and the picture run of 360 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
-- **Never tried for real:** the live site could not be opened from the cloud. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
+- **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 23. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 
 **Working on the PC**
 - An old copy on the PC may hold changes from Dec 17 that were never pushed. Look at `git status` first and keep them on a branch of their own; do not overwrite them.
@@ -2488,7 +2488,7 @@ Rounds 399 to 411 treated the site as a first draft. Do more rounds only when th
 
 **Only the owner can do**
 1. Decide `idChecks` in `lib/business.ts`. It is `true`, so the site and the Terms promise that the team checks ID and address proof and rings the family. If that will not really happen, set it to `false` before the first real member.
-2. Supabase project, with every migration up to `20261231000025`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
+2. Supabase project, with every migration up to `20261231000026`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
 3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
 4. Real prices (today's are placeholders) and a lawyer's review of the policies. Gold costs the same per month as Silver (about ₹167), so today only the extras sell it.
 5. Setu Sathi (₹2,499) promises a person from the team who helps the family. Someone has to do that work, or the plan should come off the page.
