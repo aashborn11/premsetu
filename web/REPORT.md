@@ -2439,6 +2439,15 @@ The owner asked for the site to be treated as a first draft and picked apart. Ev
 ## Round 411: the only button on a card said "Not now"
 - For members, every person in Browse had one button, and it was the "no". Now the card has **Send interest** (one tap, and it turns into "Interest sent"; it can still be taken back on the profile), and "Not now" is a small cross on the photo. The same button is on suggestions and the shortlist. The daily limit and the checks are the same as before.
 
+# Fourth run (Dec 23, 2026, evening): upgrades
+The live site could be opened and used from the cloud for the first time (sample account, sending interest, moving around): it works. The rounds below add what families do in real life and the site did not help with.
+
+## Round 412: ask the family
+- Before: the shortlist could be sent to family as a text message, and the answers got lost in a WhatsApp group.
+- Now: one link. Family open it without an account, say who they are (Mummy, Papa, Didi or any name), and tap **Yes, Let's talk or No** for each person. The answers come back under each person on the shortlist, on their profile and in the comparison.
+- Privacy: the page shows only what any visitor may see (first name, age, city, faith, work): no photo, no surname, no number. Only the member who sent it sees the answers. The link works 30 days, or until it is ended, which also clears the answers. Twelve family members per link; names are letters only.
+- `lib/family.ts`, `app/f/[token]`, migration `20261231000025`, tests in `tests/unit/family.test.ts` and `tests/db/round412.test.mjs`, one new browser check. Privacy policy and "Download my data" updated. On the demo, Rohan has already asked his family.
+
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft. Do more rounds only when the owner asks.
 
@@ -2459,7 +2468,7 @@ Rounds 399 to 411 treated the site as a first draft. Do more rounds only when th
 
 **Only the owner can do**
 1. Decide `idChecks` in `lib/business.ts`. It is `true`, so the site and the Terms promise that the team checks ID and address proof and rings the family. If that will not really happen, set it to `false` before the first real member.
-2. Supabase project, with every migration up to `20261231000024`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
+2. Supabase project, with every migration up to `20261231000025`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
 3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
 4. Real prices (today's are placeholders) and a lawyer's review of the policies. Gold costs the same per month as Silver (about ₹167), so today only the extras sell it.
 5. Setu Sathi (₹2,499) promises a person from the team who helps the family. Someone has to do that work, or the plan should come off the page.

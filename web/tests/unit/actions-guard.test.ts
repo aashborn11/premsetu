@@ -21,6 +21,8 @@ const PUBLIC: Record<string, string> = {
   resetPasswordAction: "needs a single-use random token from the email",
   demoLoginAction: "works only on the demo site (demoSignIn refuses otherwise)",
   logoutAction: "only ends your own session",
+  familyNameAction: "only sets this browser's own cookie, on the family pages",
+  familyAnswerAction: "needs a member's private family link; limited per network, 12 family members per link",
   browseCountAction: "a count of live profiles; limited per network",
 };
 
@@ -54,6 +56,7 @@ const NO_LIMIT_NEEDED: Record<string, string> = {
   adminUpiAction: "team only",
   adminCallbackAction: "team only",
   saveBirthAction: "one row",
+  endFamilyLinkAction: "only removes",
 };
 
 const SIGNED_IN = /requireViewer\(|currentViewer\(|requireAdmin\(/;

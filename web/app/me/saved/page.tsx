@@ -15,7 +15,8 @@ import { cityText, placeText, workText } from "@/lib/words";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
 import { Columns3, Lock, Send, X } from "lucide-react";
-import { ShareListButton } from "@/components/share-list-button";
+import { FamilyAnswers, FamilyPanel } from "@/components/family-panel";
+import { familyVotes, myFamilyLink } from "@/lib/family";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -70,6 +71,9 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   // Members with birth details see the Guna Milan score on each card: handy for comparing.
   const gunas = v.isMember ? await gunaScores(v.id, [...cards, ...ideas].map((c) => c.id)) : new Map<string, number>();
 
+  const [famLink, votes] = await Promise.all([myFamilyLink(v.id), familyVotes(v.id)]);
+  const voters = [...new Set(cards.flatMap((c) => (votes.get(c.id) ?? []).map((x) => x.voter)))];
+
   // Side by side: ?c=<id>&c=<id>… (people on my own shortlist only, at most three).
   const asked = [...new Set([sp.c ?? []].flat())].filter((x) => uuid.safeParse(x).success);
   const picked = cards.filter((c) => asked.includes(c.id));
@@ -94,19 +98,18 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
     }
   }
 
+  // The family's answers side by side: "2 yes, 1 let's talk".
+  if (rows.length && chosen.some((c) => votes.has(c.id))) {
+    rows.unshift({ label: t("cmp.family"), cells: chosen.map((c) => ({
+      text: (["yes", "talk", "no"] as const).map((a) => [votes.get(c.id)?.filter((x) => x.answer === a).length ?? 0, t(`fam.${a}`)] as const).filter(([n]) => n > 0).map(([n, w]) => `${n} ${w.toLowerCase()}`).join(", ") || null,
+      same: false,
+    })) });
+  }
+
   return (
     <div className="container-page pt-6 pb-10 grid gap-6">
-      <MeHead back={t("common.back")} title={t("me.shortlist")} lead={t("sl.lead")}>
-        {cards.length > 0 && (
-          <ShareListButton className="btn btn-secondary btn-sm justify-self-start mt-1" label={t("sl.family")}
-            intro={t("sl.familyIntro")} outro={cards.length > 1 ? t("sl.familyOutro") : ""}
-            copied={t("sl.familyCopied")} wa={t("share.wa")}
-            items={cards.slice(0, 10).map((c) => ({
-              text: [`${c.name.trim().split(/\s+/)[0] || c.name}, ${c.age}`, cityText(lang, c.city)].filter(Boolean).join(" · "),
-              path: `/p/${c.id}`,
-            }))} />
-        )}
-      </MeHead>
+      <MeHead back={t("common.back")} title={t("me.shortlist")} lead={t("sl.lead")} />
+      {cards.length > 0 && <FamilyPanel t={t} link={famLink} voters={voters} />}
       {cards.length === 0 ? (
         <div className="card px-6">
           <EmptyState art="saved" title={t("empty.slTitle")}
@@ -191,6 +194,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
         <ul id="saved-list" className={peopleGrid(v.isMember)}>
           {cards.map((c) => (
             <ProfileCard key={c.id} card={c} isMember={v.isMember} saved ask={v.isMember} guna={gunas.get(c.id)} after={<>
+              <FamilyAnswers t={t} votes={votes.get(c.id)} className="py-1.5" />
               <NoteTags viewer={v.id} id={c.id} s={noteS} />
             </>} />
           ))}

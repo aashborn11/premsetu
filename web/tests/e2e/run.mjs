@@ -645,6 +645,33 @@ await check('heart on a card pops and confirms with a toast; Share with family o
   const wa = await kavya.$eval('[data-toast] a', (a) => decodeURIComponent(a.href));
   assert(wa.includes(`/p/${ROHAN}`) && wa.includes('profile on PremSetu'), `share link: ${wa}`);
 });
+await check('ask the family: one link, opened without an account; the answers come back under each person', async () => {
+  await go(kavya, '/me/saved');
+  await transitionsDone(kavya);
+  await clickButton(kavya, 'Send to family');
+  await kavya.waitForSelector('[data-toast] a[href^="https://wa.me/?text="]', { timeout: 10000 });
+  const link = decodeURIComponent(await kavya.$eval('[data-toast] a', (a) => a.href)).match(/\/f\/[A-Za-z0-9_-]{22,64}/)?.[0];
+  assert(link, 'no family link in the WhatsApp text');
+  const mum = await fresh();
+  await go(mum, link);
+  const t = await text(mum);
+  assert(t.includes('wants your opinion') && t.includes('Arjun') && !t.includes('Verma'), `family page: ${t.slice(0, 200)}`);
+  assert(!(await mum.content()).includes('/api/photo/'), 'the family page asks for a photo');
+  assert(!(await mum.$('button[name=answer]')), 'answers are open before anyone says who they are');
+  await clickButton(mum, 'Mummy');
+  await until(mum, () => !!document.querySelector('button[name=answer][value=yes]'), { timeout: 10000 });
+  await mum.click('button[name=answer][value=yes]');
+  await until(mum, () => document.querySelector('button[name=answer][value=yes]')?.getAttribute('aria-pressed') === 'true', { timeout: 10000 });
+  await mum.screenshot({ path: 'shots/31-family.png', fullPage: true });
+  await mum.browserContext().close();
+  await go(kavya, '/me/saved');
+  assert((await text(kavya)).includes('Mummy has answered'), 'the answer did not come back');
+  assert(await kavya.$$eval('#saved-list li', (ls) => ls.some((l) => l.textContent.includes('Mummy: Yes'))), 'no answer under the person');
+  const gone404 = await fresh();
+  await go(gone404, '/f/this-link-was-never-made-1');
+  assert((await text(gone404)).includes('This link has ended'), 'a wrong link shows something');
+  await gone404.browserContext().close();
+});
 await check('block: the profile disappears, and unblocking brings it back', async () => {
   await go(kavya, `/p/${ARJUN}`);
   await kavya.evaluate(() => [...document.querySelectorAll('summary')].find((s) => s.textContent.trim() === 'Block Arjun').click());

@@ -40,7 +40,7 @@ const PAGES = [
   ['terms', '/terms', ''], ['offline', '/offline', ''], ['notfound', '/no-such-page', ''], ['profile-visitor', `/p/${ADITI}`, ''],
   ['browse-empty', '/browse?religion=Jewish&age=35-45', ''],
   ['me', '/me', 'rohan'], ['me-browse', '/browse', 'rohan'], ['me-profile-match', `/p/${ADITI}`, 'rohan'], ['me-profile', `/p/${SNEHA}`, 'rohan'],
-  ['me-guna', `/p/${SNEHA}/guna`, 'rohan'], ['me-saved', '/me/saved', 'rohan'], ['me-activity', '/me/activity', 'rohan'],
+  ['me-guna', `/p/${SNEHA}/guna`, 'rohan'], ['me-saved', '/me/saved', 'rohan'], ['family-link', '/f/demo-family-of-rohan-link', ''], ['me-activity', '/me/activity', 'rohan'],
   ['me-kundali', '/me/kundali', 'rohan'], ['me-biodata', '/me/biodata', 'rohan'], ['me-edit', '/me/edit', 'rohan'],
   ['me-preferences', '/me/preferences', 'rohan'], ['me-account', '/me/account', 'rohan'], ['me-own', `/p/${ROHAN}`, 'rohan'], ['me-membership', '/membership', 'rohan'],
   ['free-me', '/me', 'arjun'], ['free-membership', '/membership', 'arjun'], ['free-profile', `/p/${SNEHA}`, 'arjun'], ['family-me', '/me', 'aditi'],

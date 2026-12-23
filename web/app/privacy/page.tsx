@@ -49,6 +49,10 @@ export default function Page() {
         <ul>
           <li>Interest you send and receive, with any short note, and whether it was accepted.</li>
           <li>Your shortlist, the people you blocked, and reports you file.</li>
+          <li>If you send a family link: the link, and the name each family member types (such as &quot;Mummy&quot;) with their
+            answers, until you end the link or delete your account. Anyone who has
+            the link sees your first name and, for the people on your shortlist, only what every visitor may see (first name,
+            age, city, state, religion and work). It works for 30 days.</li>
           <li>The <strong>date</strong> you were last active (never the time).</li>
           <li>Your email settings (interest and match emails, and the weekly email about new people, which is off until you
             switch it on), and when we last sent you a reminder.</li>

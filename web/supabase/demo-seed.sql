@@ -116,3 +116,16 @@ insert into public.birth_details (user_id, birth_time, birth_place) values
   ('00000000-0000-4000-8000-000000002010', '13:40', 'dehradun'),
   ('00000000-0000-4000-8000-000000002011', '16:30', 'delhi')
 on conflict (user_id) do nothing;
+
+-- Rohan has asked his family about three people, so the demo shows "Ask the family" at work. The link itself is a fixed
+-- one, so it opens on every copy of the demo server.
+insert into public.shortlist (user_id, profile_id, created_at) values
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002010', now() - interval '1 day'),
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002007', now() - interval '2 days'),
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002002', now() - interval '3 days');
+insert into public.family_links (user_id, token) values ('00000000-0000-4000-8000-000000001001', 'demo-family-of-rohan-link');
+insert into public.family_votes (user_id, person_id, voter_key, voter, answer, at) values
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002010', '00000000-0000-4000-8000-00000000f001', 'Mummy', 'yes', now() - interval '9 hours'),
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002007', '00000000-0000-4000-8000-00000000f001', 'Mummy', 'talk', now() - interval '9 hours'),
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002010', '00000000-0000-4000-8000-00000000f002', 'Didi', 'yes', now() - interval '3 hours'),
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002002', '00000000-0000-4000-8000-00000000f002', 'Didi', 'yes', now() - interval '3 hours');

@@ -24,6 +24,9 @@ export const LIMITS = {
   countIp: { max: 240, window: 10 * 60 },
   /** Setu Sathi "please call me back": a few a day is plenty. */
   callback: { max: 3, window: 24 * 60 * 60 },
+  /** "Ask the family": making a link, and answers from people with no account (a whole family can share one address). */
+  familyLink: { max: 20, window: 24 * 60 * 60 },
+  familyIp: { max: 200, window: 60 * 60 },
   /** Photo uploads: each one is resized and cleaned on the server, so scripted uploads are stopped. */
   photoUpload: { max: 30, window: 24 * 60 * 60 },
   /** Profile saves: a live profile goes back to the team on each change, so endless saves would flood review. */

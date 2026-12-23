@@ -613,6 +613,11 @@ export async function savedIds(uid: string): Promise<Set<string>> {
   return new Set(rows.map((r) => r.profile_id));
 }
 
+/** Who is on my shortlist right now, straight from the database (the demo's cookie copy starts from it). */
+export async function dbSavedIds(uid: string): Promise<string[]> {
+  return (await asUser(uid, (q) => q<{ profile_id: string }>(`select profile_id from public.shortlist where user_id = auth.uid() order by created_at desc`))).map((r) => r.profile_id);
+}
+
 export async function myShortlist(uid: string): Promise<Card[]> {
   await restoreDemoShortlist(uid);
   return asUser(uid, (q) => q<Card>(
@@ -1028,6 +1033,10 @@ export async function myDataExport(uid: string, email: string): Promise<Record<s
       seen_by_others_setting: await one(`select jsonb_build_object('hide_my_views', public.my_hide_views()) as j`),
       call_back_requests: await many(`select jsonb_build_object('asked', created_at, 'done', done_at) as j
           from public.callback_requests where user_id = auth.uid() order by created_at`),
+      family_link: await one(`select jsonb_build_object('made', created_at, 'works_until', expires_at) as j
+          from public.family_links where user_id = auth.uid()`),
+      family_answers: await many(`select jsonb_build_object('profile', v.person_id, 'first_name', ${first.replace("%s", "v.person_id")},
+          'who', v.voter, 'answer', v.answer, 'when', v.at) as j from public.family_votes v where v.user_id = auth.uid() order by v.at`),
       membership: await one(`select jsonb_build_object('registered', registered_at, 'plan', plan, 'plan_until', plan_until) as j
           from public.memberships where user_id = auth.uid()`),
     };

@@ -15,7 +15,7 @@ import { sendMail } from "@/lib/mail";
 import { REVIEW_REASONS } from "@/lib/review";
 import { buildExistingAccountMail, buildResetMail } from "@/lib/mail-text";
 import {
-  addCallback, adminCallbackDone, setHideViews, adminResolveReport, adminReview, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
+  addCallback, adminCallbackDone, dbSavedIds, setHideViews, adminResolveReport, adminReview, answerInterest, blockProfile, createProfile, getMyProfile, missingFields,
   reportProfile, savePrefs, getPrefs, countForPrefs, browse, sendInterest, setMyPhotoPath, setMyStatus, setPhotoVisibility, setEmailPrefs,
   addExtraPhoto, removeExtraPhoto, recordUpiClaim, adminReviewUpi, myExtraPaths, extraPhotos, MAX_EXTRA_PHOTOS, setSaved, unblockProfile, updateMyProfile, withdrawInterest, setMyPrompts,
 } from "@/lib/data";
@@ -24,6 +24,9 @@ import { clientIp, peekRate, takeRate } from "@/lib/rate";
 import { isProduct, isLowerPlan, pricePaise } from "@/lib/plans";
 import { saveMyBirth } from "@/lib/astro/store";
 import { cityById } from "@/lib/astro/cities";
+import { ANSWERS, castFamilyVote, endFamilyLink, openFamilyLink, TOKEN, VOTER } from "@/lib/family";
+import { FAMILY_COOKIE, readFamilyCookie } from "@/lib/family-cookie";
+import { cookies } from "next/headers";
 import { gatewayEnabled, startMembershipCheckout } from "@/lib/payments";
 import { currentViewer, requireAdmin, requireViewer } from "@/lib/session";
 import { getLang } from "@/lib/i18n";
@@ -394,7 +397,7 @@ export async function toggleSavedAction(fd: FormData) {
   const id = uuid.safeParse(fd.get("id"));
   if (!id.success) return;
   const save = fd.get("save") === "1";
-  if (await setSaved(v.id, id.data, save)) await rememberDemoSaved(v.id, id.data, save);
+  if (await setSaved(v.id, id.data, save)) await rememberDemoSaved(v.id, id.data, save, () => dbSavedIds(v.id));
   revalidatePath(`/p/${id.data}`);
   revalidatePath("/browse");
   revalidatePath("/");
@@ -547,6 +550,46 @@ export async function adminCallbackAction(fd: FormData) {
   if (!id.success) return;
   await adminCallbackDone(v.id, id.data);
   revalidatePath("/admin");
+}
+
+// ── Ask the family ──────────────────────────────────────────────────────────
+/** Makes (or renews) the member's family link and returns its path. */
+export async function openFamilyLinkAction(): Promise<string | null> {
+  const v = await requireViewer("/me/saved");
+  if (!v.hasProfile || !(await takeRate("familyLink", v.id))) return null;
+  const token = await openFamilyLink(v.id);
+  revalidatePath("/me/saved");
+  return `/f/${token}`;
+}
+
+export async function endFamilyLinkAction() {
+  const v = await requireViewer("/me/saved");
+  await endFamilyLink(v.id);
+  revalidatePath("/me/saved");
+}
+
+/** A family member says who they are. No account: only this browser remembers it. */
+export async function familyNameAction(fd: FormData) {
+  const token = String(fd.get("token") ?? ""), name = String(fd.get("name") ?? "").trim().replace(/\s+/g, " ");
+  if (!TOKEN.test(token)) return;
+  const jar = await cookies();
+  if (VOTER.test(name)) {
+    // A new name is a new person (a phone passed from Mummy to Papa), so each keeps their own answers.
+    const had = readFamilyCookie(jar);
+    jar.set(FAMILY_COOKIE, `${had?.name === name ? had.key : randomUUID()}:${name}`, {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/f", maxAge: 60 * 60 * 24 * 60,
+    });
+  }
+  redirect(`/f/${token}`);
+}
+
+export async function familyAnswerAction(fd: FormData) {
+  const token = String(fd.get("token") ?? ""), person = uuid.safeParse(fd.get("person")), answer = ANSWERS.find((a) => a === fd.get("answer"));
+  const me = readFamilyCookie(await cookies());
+  if (!TOKEN.test(token) || !person.success || !answer || !me) return;
+  if (!(await takeRate("familyIp", await clientIp()))) return;
+  await castFamilyVote(token, person.data, me, answer);
+  revalidatePath(`/f/${token}`);
 }
 
 // ── Kundali ─────────────────────────────────────────────────────────────────

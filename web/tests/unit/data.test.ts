@@ -83,6 +83,7 @@ test("looking around: browse with every filter, profiles, suggestions, IDs", asy
 test("shortlist, compare, block, report", async () => {
   assert.equal(await run("setSaved", ROHAN, PRIYA, true), true);
   assert.ok((await run("savedIds", ROHAN)).has(PRIYA));
+  assert.ok((await run("dbSavedIds", ROHAN)).includes(PRIYA));
   assert.ok((await run("myShortlist", ROHAN)).some((c) => c.id === PRIYA));
   assert.ok((await run("compareProfiles", ROHAN, [PRIYA, SNEHA])).length > 0);
   await run("reportProfile", ARJUN, SNEHA, "Asked for money");

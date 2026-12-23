@@ -21,9 +21,10 @@ async function read(uid: string): Promise<string[] | null> {
 }
 
 /** After a save or unsave (server action only): update the cookie copy. */
-export async function rememberDemoSaved(uid: string, id: string, save: boolean): Promise<void> {
+export async function rememberDemoSaved(uid: string, id: string, save: boolean, inDb: () => Promise<string[]>): Promise<void> {
   if (!isDemo()) return;
-  const now = (await read(uid)) ?? [];
+  // First time: start from what the database holds (some sample people have a shortlist from the start).
+  const now = (await read(uid)) ?? (await inDb());
   const next = save ? [id, ...now.filter((x) => x !== id)] : now.filter((x) => x !== id);
   (await cookies()).set(NAME, `${uid}:${next.slice(0, MAX).join(",")}`, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7,

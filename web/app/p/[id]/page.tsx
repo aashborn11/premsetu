@@ -22,6 +22,8 @@ import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
 import { PrivateNote } from "@/components/private-note";
+import { FamilyAnswers } from "@/components/family-panel";
+import { familyVotes } from "@/lib/family";
 import { pick, heightText, incomeText, siblingsText, managedText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
@@ -200,6 +202,7 @@ export default async function ProfilePage({ params, searchParams }: {
   }
 
   const { profile: p, phone, interest, interestId, note, saved } = view;
+  const family = saved && viewer ? (await familyVotes(viewer.id)).get(p.id) : undefined;
   const first = p.full_name.split(" ")[0];
   const own = viewer?.id === p.id;
   const extras = viewer && p.photo_path && p.photo_ok ? await extraPhotos(viewer.id, p.id) : [];
@@ -569,6 +572,12 @@ export default async function ProfilePage({ params, searchParams }: {
               <ShareButton path={`/p/${p.id}`} label={t("share.btn")} text={t("share.text", { name: first!, id: refText(p.ref) })} copied={t("share.copied")} wa={t("share.wa")} className="btn btn-secondary w-full" />
             </div>
           )}
+          {family?.length ? (
+            <div className="grid gap-2 rounded-2xl bg-marigold-soft/70 p-4">
+              <p className="text-sm font-bold">{t("fam.said")}</p>
+              <FamilyAnswers t={t} votes={family} />
+            </div>
+          ) : null}
           {viewer && !own && viewer.seeking === p.gender && <PrivateNote viewer={viewer.id} id={p.id} s={pick(await getLang(), NOTE_KEYS)} />}
           <ProfileSafety id={p.id} first={first!} />
         </aside>
