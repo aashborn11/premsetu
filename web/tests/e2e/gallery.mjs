@@ -50,7 +50,8 @@ const PAGES = [
   // Moments that need a tap or a special address first.
   ['me-matched', `/p/${ADITI}?matched=1`, 'rohan'], ['me-paid', '/me?paid=1', 'rohan'], ['free-registered', '/me?registered=1', 'arjun'],
   ['guna-result', '/guna-milan', '', (p) => tap(p, 'example|उदाहरण')],
-  ['browse-filters', '/browse', '', async (p) => { await p.click('[aria-controls=filters-panel]'); await p.evaluate(() => document.querySelectorAll('#filters-panel details').forEach((d) => { d.open = true; })); }],
+  ['browse-filters', '/browse', '', async (p) => { await p.click('[aria-controls=filters-panel]').catch(() => {}); // open already on a computer
+    await p.evaluate(() => document.querySelectorAll('#filters-panel details').forEach((d) => { d.open = true; })); }],
   ['menu', '/', '', (p) => p.evaluate(() => { const d = document.querySelector('header details[data-menu]'); if (d) d.open = true; })],
   ['me-menu', '/me', 'rohan', (p) => p.evaluate(() => { const d = document.querySelector('header details[data-menu]'); if (d) d.open = true; })],
   ['pic-biodata', '/me/biodata?phone=1', 'rohan', (p) => picture(p, 'picture|फ़ोटो बनाकर')], ['pic-kundali', '/me/kundali', 'rohan', (p) => picture(p, 'picture|तस्वीर')],
