@@ -1,7 +1,8 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
 import { BadgeCheck, CameraOff, Heart, HeartHandshake, Inbox, Lock, MapPin, Phone, Send } from "lucide-react";
-import { answerInterestAction, sendInterestAction } from "@/app/actions";
+import { answerInterestAction } from "@/app/actions";
+import { AskForm } from "./ask-form";
 import { SubmitButton } from "./submit-button";
 import type { Card } from "@/lib/data";
 import { getLang, getT } from "@/lib/i18n";
@@ -164,12 +165,8 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
         )}
         {/* What you can do sits on the bottom edge, so a row of cards lines up. */}
         {(standing || after || ask) && <div className="mt-auto pt-1">{standing}{after}{ask && !card.rel && (
-          <form action={sendInterestAction} className="ask-form pt-1.5">
-            <input type="hidden" name="to" value={card.id} />
-            <SubmitButton className="relative z-10 btn btn-secondary btn-sm w-full" pending={t("common.sending")} label={t("sv.sendTo", { name: first })}>
-              <Send size={15} aria-hidden="true" />{t("p.sendInterest")}
-            </SubmitButton>
-          </form>
+          <AskForm id={card.id} label={t("sv.sendTo", { name: first })} text={t("p.sendInterest")} sending={t("common.sending")}
+            sent={t("toast.sent", { name: first })} view={t("toast.view")} />
         )}</div>}
       </div>
     </li>

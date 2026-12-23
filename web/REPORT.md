@@ -2448,6 +2448,13 @@ The live site could be opened and used from the cloud for the first time (sample
 - Privacy: the page shows only what any visitor may see (first name, age, city, faith, work): no photo, no surname, no number. Only the member who sent it sees the answers. The link works 30 days, or until it is ended, which also clears the answers. Twelve family members per link; names are letters only.
 - `lib/family.ts`, `app/f/[token]`, migration `20261231000025`, tests in `tests/unit/family.test.ts` and `tests/db/round412.test.mjs`, one new browser check. Privacy policy and "Download my data" updated. On the demo, Rohan has already asked his family.
 
+## Round 413: what to talk about first
+- After a match the site gave the number and stopped. Now it lists five or six things to ask early, picked from where the two profiles differ (city, faith, food, joint or nuclear, language), starting with something the other person wrote and always ending with the wedding question, which says plainly that dowry is against the law. `lib/talk.ts`; no AI, nothing stored.
+
+## Round 414: small things found by using the live site
+- Sending interest from a suggestion made the person vanish without a word. A note now says "Interest sent to Ritu", with a link to their page, where it can be taken back.
+- Visitors saw all the men first, then all the women, always in the same order. The order is now mixed and new each day. "Next profile" for a visitor stays with brides or with grooms.
+
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft. Do more rounds only when the owner asks.
 

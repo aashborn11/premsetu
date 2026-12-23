@@ -345,7 +345,9 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
       // Most recently active first (members only: active_days is null for anyone else, and older than 14 days).
       : f.sort === "active" ? `public.active_days(p.id) asc nulls last, p.updated_at desc, p.id`
       : `public.is_featured(p.id) desc, p.updated_at desc, p.id`)
-    : (f.sort === "age" ? `c.age, c.id` : `public.is_featured(c.id) desc, c.id`);
+    : (f.sort === "age" ? `c.age, c.id`
+      // Visitors: a new order each day, so the same people are not always on top (and brides and grooms come mixed).
+      : `public.is_featured(c.id) desc, md5(c.id::text || current_date::text)`);
   return runBrowse(viewer, where, params, order, f.page, f.size ?? PAGE_SIZE);
 }
 

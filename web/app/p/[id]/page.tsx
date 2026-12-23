@@ -45,6 +45,7 @@ import { RecordView } from "@/components/recently-viewed";
 import { GunaCard } from "@/components/guna-card";
 import { matchWith } from "@/lib/astro/store";
 import { RishtaSteps } from "@/components/rishta-steps";
+import { talkPoints } from "@/lib/talk";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [{ id }, t] = await Promise.all([params, getT()]);
@@ -64,8 +65,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export const dynamic = "force-dynamic";
 
 // "Next" walks the same list Browse shows (newest first), so people can keep going without going back.
-async function nextAfter(viewer: Viewer, id: string): Promise<Card | null> {
-  const { cards } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1, sort: "new" });
+async function nextAfter(viewer: Viewer, id: string, gender?: string | null): Promise<Card | null> {
+  const { cards } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1, sort: "new", size: 60,
+    // A visitor looking at a bride goes on to the next bride.
+    seek: gender === "female" || gender === "male" ? gender : undefined });
   const i = cards.findIndex((c) => c.id === id);
   if (i < 0) return null;
   const n = cards[(i + 1) % cards.length];
@@ -138,7 +141,7 @@ export default async function ProfilePage({ params, searchParams }: {
     const c = view.card;
     const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), t("p.l6"), t("p.l5")];
     // Visitors and non-members can keep going too (the same list they can browse).
-    const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id) : null;
+    const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id, c.gender) : null;
     return (
       <div className="container-page py-8 md:py-12 max-w-4xl">
         {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: cityText(await getLang(), c.city) ?? "" }} />}
@@ -378,6 +381,17 @@ export default async function ProfilePage({ params, searchParams }: {
         {interest === "matched" && (
           <RishtaSteps id={p.id} title={t("rs.title")} doneLabel={t("rs.done")}
             steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} />
+        )}
+        {interest === "matched" && mine && (
+          <section className="card p-5 sm:p-6 grid gap-3" aria-labelledby="talk-h">
+            <div className="grid gap-1">
+              <h2 id="talk-h" className="text-xl font-semibold">{t("tk.title")}</h2>
+              <p className="text-muted">{t("tk.lead")}</p>
+            </div>
+            <ul className="grid divide-y divide-line">
+              {talkPoints(mine, p, await getLang()).map((x) => <li key={x.key} className="py-3 text-lg leading-snug [overflow-wrap:anywhere]">{t(x.key, { name: first!, ...x.vars })}</li>)}
+            </ul>
+          </section>
         )}
         {/* Their own words come before any score or table. */}
         {(p.prompts ?? []).length > 0 && (

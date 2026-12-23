@@ -617,6 +617,9 @@ await check('preferences drive "Suggested for you"', async () => {
 await check('a profile made by family says so', async () => {
   await go(rohan, '/p/00000000-0000-4000-8000-000000002001');
   assert((await text(rohan)).includes('Profile created by her parent'), 'no "created by" line on Aditi');
+  // A match also gets what to talk about first, picked from where the two profiles differ.
+  const talk = await rohan.$eval('section[aria-labelledby=talk-h]', (e) => e.innerText);
+  assert(talk.includes('Pune or Bengaluru') && talk.includes('dowry') && !talk.includes('{'), `talk points: ${talk}`);
 });
 
 // ── Round 2: shortlist, block, filters, badge, accessibility ─────────────
@@ -990,6 +993,7 @@ await check('demo site: notice and one-tap sample accounts (skipped off the demo
   await (await (await lakshmi()).asElement().$('.ask-form button')).click();
   await p.waitForFunction(() => [...document.querySelectorAll('#browse-list > li')].find((l) => l.innerText.includes('Lakshmi'))?.innerText.includes('Interest sent'), { timeout: 10000 });
   assert(!(await (await lakshmi()).asElement().$('.ask-form')), 'interest can be sent twice from the card');
+  await p.waitForFunction(() => document.querySelector('[data-toast]')?.innerText.includes('Interest sent to Lakshmi'), { timeout: 5000 });
   await p.browserContext().close();
 });
 await check('forgot password: a one-time link by email, then log in with the new password', async () => {

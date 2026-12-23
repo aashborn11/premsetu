@@ -16,6 +16,8 @@ before(async () => {
   await c.query(`insert into public.blocks (blocker_id, blocked_id) values ($1, $2) on conflict do nothing`, [SNEHA, ARJUN]);
   await c.query(`insert into public.reports (reporter_id, reported_id, reason) values ($1, $2, 'test')`, [SNEHA, ARJUN]);
   await c.query(`insert into public.callback_requests (user_id) values ($1)`, [SNEHA]);
+  await c.query(`insert into public.family_links (user_id, token) values ($1, 'snehas-private-family-link')`, [SNEHA]);
+  await c.query(`insert into public.family_votes (user_id, person_id, voter_key, voter, answer) values ($1, $2, gen_random_uuid(), 'Appa', 'yes')`, [SNEHA, ROHAN]);
   await c.query(`insert into public.review_replies (user_id, reasons) values ($1, '{about}')`, [SNEHA]);
   await c.query(`insert into public.partner_prefs (id, age_min, age_max) values ($1, 25, 35) on conflict (id) do nothing`, [SNEHA]);
   await c.query(`insert into public.email_prefs (id, on_interest) values ($1, false) on conflict (id) do nothing`, [SNEHA]);
@@ -32,6 +34,8 @@ const PRIVATE = [
   ['blocks', `blocker_id <> auth.uid()`],
   ['callback_requests', `user_id <> auth.uid()`],
   ['email_prefs', `id <> auth.uid()`],
+  ['family_links', `user_id <> auth.uid()`],
+  ['family_votes', `user_id <> auth.uid()`],
   ['interests', `from_id <> auth.uid() and to_id <> auth.uid()`],
   ['memberships', `user_id <> auth.uid()`],
   ['partner_prefs', `id <> auth.uid()`],
@@ -74,7 +78,7 @@ test("a non-member cannot see anyone else's extra photos; a member sees only liv
 });
 
 test('the sweep is not empty: other people do have rows in these tables', async () => {
-  for (const t of ['shortlist', 'review_replies', 'blocks', 'reports', 'callback_requests', 'partner_prefs', 'email_prefs', 'interests']) {
+  for (const t of ['shortlist', 'review_replies', 'blocks', 'reports', 'callback_requests', 'partner_prefs', 'email_prefs', 'interests', 'family_links', 'family_votes']) {
     const { rows } = await c.query(`select count(*)::int n from public.${t}`);
     assert.ok(rows[0].n > 0, `${t} has no rows to hide`);
   }
