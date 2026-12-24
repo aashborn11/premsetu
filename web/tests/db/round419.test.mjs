@@ -55,7 +55,7 @@ test('a sign-up, its payment and its plan go through as the server on a new proj
                    values ($1, 'Nisha Rawat', 'female', 'male', '1996-02-03', 'self', 'draft', false, now())`, [ID]);
     await c.query(`insert into public.profile_contacts (id, phone) values ($1, '+910000000099')`, [ID]);
     await c.query(`insert into public.audit_log (actor_id, action, target_id) values ($1, 'account.created', $1)`, [ID]);
-    await c.query(`insert into public.payments (user_id, provider, provider_order_id, amount_paise, product) values ($1, 'upi', 'ps_test', 49900, 'silver')`, [ID]);
+    await c.query(`insert into public.payments (user_id, provider, provider_order_id, amount_paise, product) values ($1, 'cashfree', 'ps_test', 49900, 'silver')`, [ID]);
     assert.equal((await c.query(`select public.complete_payment('ps_test') as u`)).rows[0].u, ID);
     assert.equal((await c.query(`select plan from public.memberships where user_id = $1`, [ID])).rows[0].plan, 'silver');
   });
