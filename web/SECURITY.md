@@ -177,6 +177,11 @@ Plain notes on how the site is protected, what was tested, and what is still ope
 
 - **Round 377 (Baba topic check, Hindi and tricks).** Tried 20 tricky questions. Now also refused before any AI call: Hindi side questions with a marriage word tucked in (crypto, weather, cricket, politics, medicine), anything about hacking, spying or passwords, and long encoded text (base64), which can hide instructions. Ready-made questions and real Hindi and Hinglish ones still pass. 9 new cases in `tests/unit/astro-guard.test.ts`.
 
+- **Round 419 (before the real database).** Three things found by loading every migration into a database set up like a new Supabase project, where `postgres` is not a superuser:
+  - New Supabase projects no longer give the API roles rights on new tables, and the migrations counted on it: the site could not have saved a sign-up. Migration `20261231000028` writes every right down. Old-style and new-style projects now end up exactly alike (tested), and new tables start closed.
+  - On the site itself (not the API), a team account that had given only its password counted as the team outside `/admin`: it could open any profile, photo and phone number before the second step. The site now tells the database which step was done, and anything unclear counts as password only (tested).
+  - `DATABASE_URL` set without `PREMSETU_MODE=supabase` would have run the simple local logins, with their shared sample password, on the real database. The site now refuses to start like that, and the demo setting is ignored with real members (tested).
+
 ## Still open (needs the owner or a later round)
 - **Before real members:** add a long random `SESSION_SECRET` in Vercel (Project, Settings, Environment Variables). I tried to add one, but my access to his Vercel settings was blocked, so it is his to add.
 - The live site runs in **demo mode** (in-memory sample data, one-tap sample logins). Real members need the Supabase project and keys set in Vercel.

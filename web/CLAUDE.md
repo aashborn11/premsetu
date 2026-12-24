@@ -31,7 +31,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - No Chrome on the build machine: push to the branch `wip` and GitHub Actions runs the journey and photographs every page and email in
   6 looks (`tests/e2e/gallery.mjs`, with axe, sideways scroll "sticks out of its card" and "words wider than their box" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
-- `tests/db/`: 183 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 194 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
 - `tests/e2e/run.mjs`: 70 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
@@ -59,7 +59,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   freed by a refusal), one open claim per person (`payments_one_open_upi`). Confirm emails the member;
   `ADMIN_EMAIL` gets an alert per claim. Gateway payments email the member too (`applyVerifiedPayment`).
 - Photos are private: `/api/photo/[id]` asks the DB (as the viewer) first.
-- Admin = row in `admin_users` + (Supabase mode) TOTP two-step sign-in (AAL2). Every admin
+- Admin = row in `admin_users` + (Supabase mode) TOTP two-step sign-in (AAL2). `asUser` tells the database the sign-in level (`signInLevel`), so a team
+  account with only its password is an ordinary person on every page; `Viewer.isAdmin` only means "on the team's list" and opens the way to `/admin/mfa`. Every admin
   action is written to the append-only `audit_log`.
 - The admin panel is `app/admin` (Today, People, Money, Log), reading through `lib/team.ts`. Every page and
   action calls `requireAdmin()` first, and every database function behind it checks `is_admin()` again, which on
@@ -144,6 +145,8 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 - Every `.grid` defaults to one shrinkable column (`minmax(0,1fr)`, base layer in `globals.css`), so long words or
   no-wrap rows cannot push a page wider than a 360px phone. Use `btn-wrap` on buttons with long labels.
 - No root `loading.tsx`: it makes `notFound()` answer 200. Put loading states on pages that cannot 404.
+- **A migration that adds a table must grant every right the site needs on it**, to `service_role` too: nothing is given by itself, here or on Supabase
+  (`20261231000028`; `tests/db/round419.test.mjs` fails if the server is left out). New functions: `revoke … from public, anon` and grant on purpose.
 - New migrations go in `supabase/migrations/`; `dev:local` applies unapplied ones on start.
 
 ## Going live (not done yet)

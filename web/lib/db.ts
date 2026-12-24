@@ -2,6 +2,7 @@ import "server-only";
 import { Pool, type PoolClient } from "pg";
 import { env } from "./env";
 import { connectDemo, type DemoClient } from "./demo-db";
+import { signInLevel } from "./supabase-server";
 
 // One pool per server process (kept on globalThis so dev hot-reloads reuse it).
 const g = globalThis as unknown as { __psPool?: Pool };
@@ -41,11 +42,15 @@ async function tx<T>(setup: (c: PoolClient | DemoClient) => Promise<void>, fn: (
  * Run queries as a user, exactly like Supabase's API does: the role becomes
  * `authenticated` (or `anon` when signed out) and auth.uid() returns userId.
  * Row Level Security in the database decides what each query may see or change.
+ * On Supabase the database is also told whether the second sign-in step was done:
+ * a team account that gave only its password is an ordinary person on every page.
  */
-export function asUser<T>(userId: string | null, fn: (q: Q) => Promise<T>): Promise<T> {
+export async function asUser<T>(userId: string | null, fn: (q: Q) => Promise<T>): Promise<T> {
+  const aal = userId && env().PREMSETU_MODE === "supabase" ? await signInLevel(userId) : null;
   return tx(async (c) => {
     if (userId) {
       await c.query("select set_config('request.jwt.claim.sub', $1, true)", [userId]);
+      if (aal) await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: userId, role: "authenticated", aal })]);
       await c.query("set local role authenticated");
     } else {
       await c.query("set local role anon");

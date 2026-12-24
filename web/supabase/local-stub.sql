@@ -32,7 +32,6 @@ grant usage on schema public, auth, storage to anon, authenticated, service_role
 grant execute on function auth.uid() to anon, authenticated, service_role;
 grant all on storage.objects to anon, authenticated, service_role;
 grant execute on function storage.foldername(text) to anon, authenticated, service_role;
--- what a stock Supabase project does to every new public object:
-alter default privileges in schema public grant all on tables    to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+-- Like a Supabase project made after May 30, 2026: new tables give anon, authenticated and service_role no rights by
+-- themselves; the migrations grant every right the site uses (20261231000028). tests/db/round419.test.mjs also builds an
+-- old-style project, where everything was granted, and checks that both end up the same.

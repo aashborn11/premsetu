@@ -2480,11 +2480,17 @@ The live site could be opened and used from the cloud for the first time (sample
 - An email bug found on the way: someone who had paid only the ₹99 registration was told their membership was on. They now get their own email.
 - `lib/team.ts`, `lib/team-words.ts`, `components/team.tsx`, `app/admin/*`, migration `20261231000027`, `tests/db/round418.test.mjs`, `tests/unit/team.test.ts`, two new browser checks.
 
-# Handoff (Dec 23, 2026): start here
-Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel. Do more rounds only when the owner asks.
+## Round 419: ready for the real database
+- No page changed. The migrations, the settings and the way in for the team were checked against a database built like a new Supabase project, before one exists.
+- Three faults fixed: missing table rights on new Supabase projects, a team password that opened profiles before the second step, and half-finished settings that could have opened the simple logins on real data. Details in `SECURITY.md`.
+- `GO-LIVE.md` now has the right database address for Vercel (Transaction pooler), says which settings are secret and which are needed on day one, that `UPI_ID` is required until Cashfree, and that `mail.ulki.in` is already verified in Resend.
+- Migration `20261231000028`, `lib/supabase-server.ts`, `lib/sign-in-level.ts`, `tests/db/round419.test.mjs`, `tests/unit/env.test.ts`.
 
-- **Last round:** 418. Nothing is half-done.
-- **Tests:** build, types, unit (122), database (190), the browser journey (72 checks) and the picture run of 384 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
+# Handoff (Dec 23, 2026): start here
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database. Do more rounds only when the owner asks.
+
+- **Last round:** 419. Nothing is half-done.
+- **Tests:** build, types, unit (126), database (194), the browser journey (72 checks) and the picture run of 384 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 23. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 
@@ -2500,7 +2506,7 @@ Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades o
 
 **Only the owner can do**
 1. Keep the promises. On Dec 23, 2026 the owner decided that the ID checks, family calls, office, village camps and Setu Sathi stay on the site (`idChecks` in `lib/business.ts` stays `true`). Do not ask again. Each must be real before the first family pays; the ticks in Admin show whether a profile had its checks.
-2. Supabase project, with every migration up to `20261231000027`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
+2. Supabase project, with every migration up to `20261231000028`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
 3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
 4. Real prices (today's are placeholders) and a lawyer's review of the policies. Gold costs the same per month as Silver (about ₹167), so today only the extras sell it.
 5. Setu Sathi (₹2,499) promises a person from the team who helps the family. Someone has to do that work, or the plan should come off the page.

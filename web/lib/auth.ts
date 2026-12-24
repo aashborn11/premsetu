@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { createServerClient } from "@supabase/ssr";
 import { env, isDemo } from "./env";
 import { asOwner, asService } from "./db";
+import { supabase } from "./supabase-server";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 
@@ -15,24 +15,6 @@ const COOKIE = "ps_session";
 const MAX_AGE = 60 * 60 * 24 * 14; // 14 days
 // Seeded demo accounts have no stored hash; in local mode they share this password.
 const LOCAL_DEMO_PASSWORD = "PremSetu@123";
-
-// ── Supabase mode ───────────────────────────────────────────────────────────
-async function supabase() {
-  const store = await cookies();
-  const e = env();
-  return createServerClient(e.NEXT_PUBLIC_SUPABASE_URL!, e.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    cookies: {
-      getAll: () => store.getAll(),
-      setAll: (list) => {
-        try {
-          for (const { name, value, options } of list) store.set(name, value, options);
-        } catch {
-          // Called from a Server Component: cookies are read-only there. proxy.ts refreshes them.
-        }
-      },
-    },
-  });
-}
 
 // ── Local mode: HMAC-signed cookie "<uid>.<expiry>.<sig>" ────────────────────
 function sign(payload: string) {

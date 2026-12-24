@@ -1,7 +1,6 @@
 // Local Postgres (embedded: no Docker, no cloud) with the parts of Supabase the
-// migrations rely on stubbed: the roles, auth.users + auth.uid(), the storage
-// tables, and Supabase's permissive default grants — so the tests prove RLS is
-// what actually protects each table. Adapted from BeyondWay's scripts/lib/localdb.mjs.
+// migrations rely on stubbed: the roles, auth.users + auth.uid() and the storage
+// tables. Adapted from BeyondWay's scripts/lib/localdb.mjs.
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
 import { readdir, readFile, mkdtemp, rm, chmod } from 'node:fs/promises';
@@ -25,7 +24,11 @@ const freePort = () => new Promise((resolve, reject) => {
 });
 const PG_CTL = join(root, 'node_modules', '@embedded-postgres', 'windows-x64', 'native', 'bin', 'pg_ctl.exe');
 
-export async function startDb({ seed = false } = {}) {
+// What Supabase projects made before May 30, 2026 did to every new public object.
+const OLD_DEFAULTS = ['tables', 'sequences', 'functions']
+  .map((k) => `alter default privileges in schema public grant all on ${k} to anon, authenticated, service_role;`).join('\n');
+
+export async function startDb({ seed = false, oldDefaults = false } = {}) {
   const port = await freePort();
   const dir = await mkdtemp(join(tmpdir(), 'ps-pg-'));
   // Run as root (CI containers), embedded Postgres drops to its own user, which must reach this folder.
@@ -41,6 +44,7 @@ export async function startDb({ seed = false } = {}) {
   const client = new pg.Client({ host: '127.0.0.1', port, user: 'postgres', password: 'pw', database: 'postgres' });
   await client.connect();
   await client.query(SUPABASE_STUB);
+  if (oldDefaults) await client.query(OLD_DEFAULTS);
   const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
   for (const f of files) {
     try {

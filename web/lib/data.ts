@@ -124,17 +124,21 @@ const PROFILE_COLS = `${PLAIN_COLS},
   public.age_of(p.id) as age, coalesce(public.dob_of(p.id)::text, '') as date_of_birth,
   public.photo_visible(p.id) as photo_ok, public.active_days(p.id) as active_days`;
 
+// On the team's list. It only opens the way to the second sign-in step: what the team may see or do is decided by the
+// database's is_admin(), which wants that step too, and by requireAdmin().
+const LISTED = "exists (select 1 from public.admin_users t where t.user_id = auth.uid())";
+
 export async function getViewer(user: { id: string; email: string }): Promise<Viewer> {
   return asUser(user.id, async (q) => {
     const [row] = await q<{ is_member: boolean; seeking: Gender; status: Status; full_name: string; admin: boolean; photo_path: string | null; updated_at: Date | string;
       registered: boolean; plan: Viewer["plan"]; plan_until: string | null; ref: number }>(
-      `select public.is_member() as is_member, p.ref, p.seeking, p.status, p.full_name, p.photo_path, p.updated_at, public.is_admin() as admin,
+      `select public.is_member() as is_member, p.ref, p.seeking, p.status, p.full_name, p.photo_path, p.updated_at, ${LISTED} as admin,
               public.is_registered() as registered,
               case when m.plan_until > now() then m.plan end as plan,
               case when m.plan_until > now() then m.plan_until::text end as plan_until
          from public.profiles p left join public.memberships m on m.user_id = p.id where p.id = auth.uid()`,
     );
-    const [adm] = row ? [{ admin: row.admin }] : await q<{ admin: boolean }>("select public.is_admin() as admin");
+    const [adm] = row ? [{ admin: row.admin }] : await q<{ admin: boolean }>(`select ${LISTED} as admin`);
     if (row) await q("select public.touch_active()"); // date only, at most one write a day
     return {
       id: user.id,

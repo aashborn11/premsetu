@@ -65,6 +65,8 @@ export function siteUrl(): string {
  */
 function withDefaults(src: NodeJS.ProcessEnv): Record<string, string | undefined> {
   const out: Record<string, string | undefined> = { ...src, SITE_URL: siteUrl() };
+  // Real members: never the demo's sample accounts or notices, even if the old setting is still there.
+  if (src.PREMSETU_MODE === "supabase") out.PREMSETU_DEMO = "0";
   const vercelDemo = !!src.VERCEL && !src.DATABASE_URL && src.PREMSETU_MODE !== "supabase";
   if (vercelDemo) {
     out.DATABASE_URL = "pglite";
@@ -76,14 +78,30 @@ function withDefaults(src: NodeJS.ProcessEnv): Record<string, string | undefined
   return out;
 }
 
+const onThisMachine = (url: string) => url === "pglite" || /@(localhost|127\.0\.0\.1)[:/]/.test(url);
+
 export function env(): Env {
-  if (cached) return cached;
-  const parsed = schema.safeParse(withDefaults(process.env));
+  return (cached ??= readEnv(process.env));
+}
+
+/** Checks the settings and refuses combinations that would open or break the site. */
+export function readEnv(src: NodeJS.ProcessEnv): Env {
+  const parsed = schema.safeParse(withDefaults(src));
   if (!parsed.success) {
     const msg = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid server configuration: ${msg}`);
   }
   const e = parsed.data;
+  // Local mode has its own simple logins: a shared sample password and no second step for the team. Never on a real database.
+  if (e.PREMSETU_MODE === "local" && !onThisMachine(e.DATABASE_URL)) {
+    throw new Error("DATABASE_URL is a real database, so PREMSETU_MODE must be supabase");
+  }
+  if (e.PREMSETU_MODE === "supabase" && e.DATABASE_URL === "pglite") {
+    throw new Error("Supabase mode needs the real DATABASE_URL, not the demo's");
+  }
+  if (e.PREMSETU_DEMO === "1" && e.DATABASE_URL !== "pglite") {
+    throw new Error("PREMSETU_DEMO=1 is only for the demo database (DATABASE_URL=pglite)");
+  }
   if (e.PREMSETU_MODE === "supabase" && (!e.NEXT_PUBLIC_SUPABASE_URL || !e.NEXT_PUBLIC_SUPABASE_ANON_KEY || !e.SUPABASE_SERVICE_ROLE_KEY)) {
     throw new Error("Supabase mode needs NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY");
   }
@@ -96,10 +114,9 @@ export function env(): Env {
   if (e.MAIL_PROVIDER === "resend" && (!e.RESEND_API_KEY || !e.MAIL_FROM)) {
     throw new Error("MAIL_PROVIDER=resend needs RESEND_API_KEY and MAIL_FROM (e.g. PremSetu <hello@your-domain>)");
   }
-  if (process.env.NODE_ENV === "production" && e.PAYMENT_PROVIDER === "mock" && e.PREMSETU_MODE === "supabase") {
+  if (src.NODE_ENV === "production" && e.PAYMENT_PROVIDER === "mock" && e.PREMSETU_MODE === "supabase") {
     throw new Error("The mock payment provider cannot run in production");
   }
-  cached = e;
   return e;
 }
 
