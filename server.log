@@ -1,0 +1,9 @@
+
+> premsetu-web@2.0.0 start:demo
+> node scripts/start-demo.mjs
+
+▲ Next.js 16.4.6
+- Local:         http://localhost:3000
+- Network:       http://10.1.0.215:3000
+✓ Ready in 103ms
+✓ Running next.config.ts took 29ms
