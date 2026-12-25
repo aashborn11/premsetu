@@ -2486,6 +2486,27 @@ The live site could be opened and used from the cloud for the first time (sample
 - `GO-LIVE.md` now has the right database address for Vercel (Transaction pooler), says which settings are secret and which are needed on day one, that `UPI_ID` is required until Cashfree, and that `mail.ulki.in` is already verified in Resend.
 - Migration `20261231000028`, `lib/supabase-server.ts`, `lib/sign-in-level.ts`, `tests/db/round419.test.mjs`, `tests/unit/env.test.ts`.
 
+# Fifth run (Dec 25, 2026): criticise first, then fix
+The owner asked for the site to be criticised before anything is changed. Every page was looked at again (phone, computer, dark, Hindi) and the live demo was used as a visitor, as Rohan (member), Arjun (no plan) and the team, with the earlier lists set aside.
+
+## Round 420: what is weak, worst first
+1. **It says "every community" and then treats everyone as Hindu.** Rohan sees "17.5/36 gunas" on Sana Khan, Zoya Ansari and Grace D'Souza. A Muslim or Christian member is asked "Manglik?", gets "See your kundali" as a step to going live, "Not manglik" as a filter and "Your kundali" as the first line of the menu. Hurts: every family the headline promises to welcome. It reads as a site that did not think of them.
+2. **One page gives two answers about Mangal dosha.** Sneha's Guna Milan says "both of you"; the table under it says "Not manglik". Rohan's own kundali calls his "mild", his biodata says "not manglik", and the match card says he has it. Hurts: parents, for whom this one line can end a rishta. Cause: the match card looks at the Moon only and never says that the other line is what the family wrote.
+3. **The tick means nothing.** Every profile carries the same tick. Grace has 1 of 4 checks done and has it too. Tapping it does nothing, and no profile says what was checked, though "Why PremSetu" sells exactly that. Hurts: anyone deciding whether to trust a stranger, and the owner, who decided to keep the promise.
+4. **Browse opens on ages 18 to 60.** A woman of 24 is shown men of 58, a man of 45 is shown girls of 18, even when they have already said "27 to 36". Hurts: women first. It looks careless at best.
+5. **On a phone the first person is half a screen down.** Title, an ID link nobody needs, a big filter box, a row of chips, a count, and only then a face. For visitors a paragraph more.
+6. **A profile does not open with what families ask.** Under the photo: age, city, job, ID number. Height, religion, community and education wait in a table five screens later, after the prompts, the gunas and the preferences.
+7. **"Send interest" does not send interest.** On a profile the big button at the bottom of the phone jumps down to a second button with the same words.
+8. **"100% complete", then four things to add.** Arjun is told both, one above the other. The number stops at the minimum the team needs.
+9. **A new member sees no one until they answer a question.** "Suggested for you" is a compass and "What age are you looking for?". We know the person's age and whom they seek: show people first.
+10. **Sign-up asks in the wrong order.** "This profile is for: a man / a woman", then "Looking for", then "Who is creating this profile?". A mother thinks "my daughter", which answers all three at once. On a phone the ₹99 is never mentioned before the account is made.
+11. **A biodata no mother would send.** Every printed biodata has the date of birth; for kundali families the time and place too. Ours says "Age 32" and cannot be made to say more.
+12. **Things on top of things.** The "not now" cross sits on the guna badge on every phone card. Petals fall across the headline. "With photo" is offered to visitors, who see no photos.
+13. **Words from an office.** "Prompts", "Low match" in red about a real person, "Activity".
+14. **Small untidiness.** Six suggestions in rows of four. Plain browser triangles on the kundali page. The signed-in footer on a phone repeats twelve links under a tab bar.
+
+What is good and stays: the pictures and the lettering, the front page's example, the family link, the match page, the plain English and Hindi, the admin panel. The automatic checks (contrast, labels, sideways scroll) found nothing, so none of the above would ever have shown up there.
+
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database. Do more rounds only when the owner asks.
 
