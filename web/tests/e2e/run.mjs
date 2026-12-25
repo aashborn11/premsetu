@@ -46,8 +46,20 @@ const photoFile = join(tmpdir(), `ps-e2e-${Date.now()}.png`);
 await writeFile(photoFile, png());
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
-const fresh = async () => { const ctx = await browser.createBrowserContext(); const p = await ctx.newPage(); await p.setViewport({ width: 1280, height: 900 }); return p; };
-const go = (p, path) => p.goto(BASE + path, { waitUntil: 'networkidle0' });
+const fresh = async () => { const ctx = await browser.createBrowserContext(); const p = await ctx.newPage(); await p.setViewport({ width: 1280, height: 900 }); watch(p); return p; };
+// Requests still open per page, so a page that never goes quiet says which one kept it waiting.
+const inFlight = new WeakMap();
+const watch = (p) => {
+  const open = new Set(); inFlight.set(p, open);
+  p.on('request', (r) => open.add(r)); p.on('requestfinished', (r) => open.delete(r)); p.on('requestfailed', (r) => open.delete(r));
+};
+const go = async (p, path) => {
+  const r = await p.goto(BASE + path, { waitUntil: 'load' });
+  await p.waitForNetworkIdle({ idleTime: 500, timeout: 12000 }).catch(() => {
+    console.log(`(still loading on ${path} after 12s: ${[...(inFlight.get(p) ?? [])].map((x) => `${x.method()} ${x.url().replace(BASE, '')} ${x.resourceType()}`).join(', ')})`);
+  });
+  return r;
+};
 const text = (p) => p.evaluate(() => document.body.innerText);
 // A server action answers with a POST; a redirect then fetches the next page. Wait for both, without
 // sitting out a 30-second navigation timeout when the action only shows an error in place.
@@ -303,7 +315,7 @@ await check('profile goes to review', async () => {
   });
   const t = await text(kavya);
   assert(t.includes('Being checked'), 'status not pending');
-  newId = await kavya.$eval('a[href^="/p/"]', (a) => a.getAttribute('href').slice(3));
+  newId = await kavya.$eval('section[aria-labelledby=profile-h] a[href^="/p/"]', (a) => a.getAttribute('href').slice(3)); // their own "View", not a suggestion
 });
 await check('a new profile gets one "next steps" checklist instead of empty boxes', async () => {
   const t = await text(kavya);
@@ -1064,7 +1076,9 @@ await check('demo site: notice and one-tap sample accounts (skipped off the demo
   await go(p, '/browse');
   const cardText = async (name) => (await p.$$eval('main li.card', (ls, n) => ls.map((l) => l.innerText).find((x) => x.includes(n)) ?? '', name));
   assert((await cardText('Aditi')).includes('Matched') && (await cardText('Harleen')).includes('Waiting for you'), 'Browse cards do not show the interest state');
-  // One tap on a card sends interest, and the card says so; "Not now" is only a small cross on the photo.
+  // One tap on a card sends interest, and the card says so; (Lakshmi is outside the ages Rohan saved: ask for everyone)
+  await go(p, '/browse?minAge=18&maxAge=80');
+  // "Not now" is only a small cross on the photo.
   const lakshmi = () => p.evaluateHandle(() => [...document.querySelectorAll('#browse-list > li')].find((l) => l.innerText.includes('Lakshmi')));
   assert(await (await lakshmi()).asElement().$('.hide-btn[aria-label="Not now for Lakshmi"]'), 'no way to set someone aside on the card');
   await transitionsDone(p);

@@ -151,7 +151,7 @@ async function run(look, who) {
   await ctx.close();
 }
 
-const jobs = sets.flatMap((look) => ['', 'rohan', 'arjun', 'aditi', 'meera', 'admin'].map((who) => () => run(look, who)));
+const jobs = sets.flatMap((look) => ['', 'rohan', 'arjun', 'aditi', 'meera', 'sana', 'admin'].map((who) => () => run(look, who)));
 await Promise.all(Array.from({ length: 4 }, async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j(); }));
 await browser.close();
 await writeFile('shots/gallery/audit.json', JSON.stringify(audit, null, 1));
