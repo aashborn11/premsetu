@@ -46,6 +46,7 @@ import { RecordView } from "@/components/recently-viewed";
 import { GunaCard } from "@/components/guna-card";
 import { matchWith, myBirth } from "@/lib/astro/store";
 import { usesKundali } from "@/lib/faith";
+import { ageWindow, type AgeWindow } from "@/lib/age-window";
 import { NEEDED_CHECKS } from "@/lib/team-words";
 import { RishtaSteps } from "@/components/rishta-steps";
 import { talkPoints } from "@/lib/talk";
@@ -68,11 +69,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export const dynamic = "force-dynamic";
 
 // "Next" walks the same list Browse shows (newest first), so people can keep going without going back.
-async function nextAfter(viewer: Viewer, id: string, gender?: string | null): Promise<Card | null> {
-  const { cards } = await browse(viewer, { minAge: 18, maxAge: 80, page: 1, sort: "new", size: 60,
-    // A visitor looking at a bride goes on to the next bride.
-    seek: gender === "female" || gender === "male" ? gender : undefined });
-  const i = cards.findIndex((c) => c.id === id);
+async function nextAfter(viewer: Viewer, id: string, gender?: string | null, ages?: AgeWindow | null): Promise<Card | null> {
+  const list = async (w: AgeWindow) => {
+    const { cards } = await browse(viewer, { minAge: w.a, maxAge: w.b, page: 1, sort: "new", size: 60,
+      // A visitor looking at a bride goes on to the next bride.
+      seek: gender === "female" || gender === "male" ? gender : undefined });
+    return { cards, i: cards.findIndex((c) => c.id === id) };
+  };
+  let { cards, i } = await list(ages ?? { a: 18, b: 80 });
+  // Reached from outside the usual ages (a shared link, an ID): go on through everyone.
+  if (ages && (i < 0 || cards.length < 2)) ({ cards, i } = await list({ a: 18, b: 80 }));
   if (i < 0) return null;
   const n = cards[(i + 1) % cards.length];
   return n && n.id !== id ? n : null;
@@ -143,10 +149,11 @@ export default async function ProfilePage({ params, searchParams }: {
   if (view.kind === "card") {
     const c = view.card;
     // Guna Milan is only promised where it means something: their family's custom, and (signed in) yours.
-    const myFaith = viewer?.hasProfile ? (await getMyProfile(viewer.id))?.religion : c.religion;
+    const [me, wants] = viewer?.hasProfile ? await Promise.all([getMyProfile(viewer.id), getPrefs(viewer.id)]) : [null, null];
+    const myFaith = me ? me.religion : c.religion;
     const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), ...(usesKundali(c.religion) && usesKundali(myFaith) ? [t("p.l6")] : []), t("p.l5")];
     // Visitors and non-members can keep going too (the same list they can browse).
-    const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id, c.gender) : null;
+    const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id, c.gender, wants ? { a: wants.age_min, b: wants.age_max } : me && ageWindow(me)) : null;
     return (
       <div className="container-page py-8 md:py-12 max-w-4xl">
         {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: cityText(await getLang(), c.city) ?? "" }} />}
@@ -258,7 +265,7 @@ export default async function ProfilePage({ params, searchParams }: {
   // How this person sits against the viewer's own "who I'm looking for" settings, if they set any.
   const prefs = mine ? await getPrefs(viewer!.id) : null;
   const fit = prefs ? prefFit(prefs, p) : [];
-  const next = viewer?.isMember && !own && viewer.seeking === p.gender ? await nextAfter(viewer, p.id) : null;
+  const next = viewer?.isMember && !own && viewer.seeking === p.gender ? await nextAfter(viewer, p.id, null, prefs ? { a: prefs.age_min, b: prefs.age_max } : mine && ageWindow(mine)) : null;
   // They looked at my profile too: a gentle nudge to send interest.
   const sawMe = viewer?.isMember && !own ? await viewedMeAt(viewer.id, p.id) : null;
   const pageLang = await getLang();

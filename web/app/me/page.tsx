@@ -3,6 +3,7 @@ import { gunaScores, myBirth } from "@/lib/astro/store";
 import { RECENT_KEYS } from "@/lib/i18n-keys";
 import { refText } from "@/lib/ref";
 import { usesKundali } from "@/lib/faith";
+import { ageWindow } from "@/lib/age-window";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -105,7 +106,10 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const [p, ints, prefs, birth, mail] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id), myBirth(v.id), getEmailPrefs(v.id)]);
   const callbackAt = v.isMember && v.plan === "setu_sathi" ? await myOpenCallback(v.id) : null;
   const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
-  const [suggested, saved, extraPaths] = await Promise.all([prefs ? suggestions(v, prefs) : [], savedIds(v.id), myExtraPaths(v.id)]);
+  // Nothing chosen yet: start with ages around their own, so there are people to look at on the first visit.
+  const start = !prefs && p ? ageWindow(p) : null;
+  const wants = prefs ?? (start && { age_min: start.a, age_max: start.b, religions: [], states: [], marital: [] });
+  const [suggested, saved, extraPaths] = await Promise.all([wants ? suggestions(v, wants) : [], savedIds(v.id), myExtraPaths(v.id)]);
   // Members with birth details see the Guna Milan score on each suggestion too.
   const gunas = v.isMember && birth?.place ? await gunaScores(v.id, suggested.map((c) => c.id)) : new Map<string, number>();
   // Few suggestions: find the one loosened choice that adds the most people, and offer it as one tap.
@@ -473,7 +477,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           )}
           {fresh && nextSteps}
 
-          {(!fresh || !!prefs) && (
+          {(
 <section className="grid gap-4 pt-2" aria-labelledby="suggested-h">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="suggested-h" className="text-3xl scroll-mt-2">{t("me.suggested")}</h2>
@@ -481,20 +485,19 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" />{t("browse.qPrefs")}
               </Link>}
             </div>
-            {!prefs ? (
-              // One tap on an age range saves it and fills this list; the full form is one link away.
-              <EmptyState art="prefs" title={t("empty.prefsTitle")}
-                actions={<>
-                  <form action={quickPrefsAction} className="flex flex-wrap gap-2" aria-label={t("me.prefsQuick")}>
-                    {QUICK_AGES.map(([a, b]) => (
-                      <button key={a} type="submit" name="range" value={`${a}-${b}`} className="chip hover:border-rose hover:text-rose-ink">{a}–{b}</button>
-                    ))}
-                  </form>
+            {start && (
+              // One tap on an age range saves it and fills this list again; the full form is one link away.
+              <div className="grid gap-2">
+                <p className="text-muted">{t("me.startAges", { a: start.a, b: start.b })}</p>
+                <form action={quickPrefsAction} className="flex flex-wrap items-center gap-2" aria-label={t("me.prefsQuick")}>
+                  {QUICK_AGES.map(([a, b]) => (
+                    <button key={a} type="submit" name="range" value={`${a}-${b}`} className="chip chip-sm hover:border-rose hover:text-rose-ink">{a}–{b}</button>
+                  ))}
                   <Link href="/me/preferences" className="btn btn-quiet btn-sm">{t("me.prefsMore")}</Link>
-                </>}>
-                {t("me.prefsQuick")}
-              </EmptyState>
-            ) : suggested.length === 0 ? (
+                </form>
+              </div>
+            )}
+            {suggested.length === 0 ? (
               <EmptyState art="suggest" title={t("empty.suggestTitle")}
                 actions={<>
                   <Link href="/me/preferences" className="btn btn-secondary">{t("empty.widen")}</Link>

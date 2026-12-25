@@ -3,6 +3,7 @@ import { pricePaise } from "@/lib/plans";
 import { HIDE_KEYS, VIEW_TOGGLE_KEYS } from "@/lib/i18n-keys";
 import { gunaScores, myBirth } from "@/lib/astro/store";
 import { usesKundali } from "@/lib/faith";
+import { ageWindow } from "@/lib/age-window";
 
 /** Every profile the filters allow, best Guna Milan first; profiles without birth details keep their usual order after them. */
 async function rankByGuna(viewer: Viewer, f: Parameters<typeof browseIds>[1]) {
@@ -53,15 +54,20 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const f = browseSchema.parse(raw);
   if (f.minAge > f.maxAge) [f.minAge, f.maxAge] = [f.maxAge, f.minAge];
   const [viewer, t] = await Promise.all([currentViewer(), getT()]);
+  const [me, prefs] = viewer?.hasProfile ? await Promise.all([getMyProfile(viewer.id), getPrefs(viewer.id)]) : [null, null];
+  // No ages asked for: start where this person would (their saved range, or a few years around their own age).
+  if (me && raw.minAge === undefined && raw.maxAge === undefined) {
+    const w = prefs ? { a: prefs.age_min, b: prefs.age_max } : ageWindow(me);
+    f.minAge = w.a; f.maxAge = w.b;
+  }
   const lang = await getLang();
   const hideS = pick(lang, HIDE_KEYS);
   // "Most gunas first" (members): every match's score is worked out on the server, then one page is shown in that order.
   const byGuna = viewer?.isMember && f.sort === "guna";
   const ranked = byGuna ? await rankByGuna(viewer, f) : null;
-  const [{ cards, total: shown }, saved, me, prefs] = await Promise.all([
+  const [{ cards, total: shown }, saved] = await Promise.all([
     ranked ? browse(viewer, { ...f, ids: ranked.ids.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE) }) : browse(viewer, f),
-    viewer?.seeking ? savedIds(viewer.id) : null, viewer?.hasProfile ? getMyProfile(viewer.id) : null,
-    viewer?.hasProfile ? getPrefs(viewer.id) : null,
+    viewer?.seeking ? savedIds(viewer.id) : null,
   ]);
   const total = ranked ? ranked.ids.length : shown;
   // Members with birth details see their Guna Milan score on each card (a number only).
@@ -78,9 +84,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const relax: { key: Key; href: string; n: number }[] = [];
   let everyone = 0;
   let faces: { id: string; name: string; photo: boolean }[] = [];
-  const DEFAULT_AGE = { minAge: 18, maxAge: 60 };
-  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.community || f.manglik || f.minHeight || f.clean ||
-    f.minAge !== DEFAULT_AGE.minAge || f.maxAge !== DEFAULT_AGE.maxAge);
+  const ageSet = f.minAge > 18 || f.maxAge < 60;
+  const EVERY_AGE = "/browse?minAge=18&maxAge=80";
+  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.community || f.manglik || f.minHeight || f.clean || ageSet);
   if (total === 0 && f.page === 1 && anyFilter) {
     const drops: [Key, string[], Partial<typeof f>][] = [];
     if (f.state) drops.push(["empty.drop.state", ["state"], { state: undefined }]);
@@ -117,8 +123,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     const qs = q.toString();
     return qs ? `/browse?${qs}` : "/browse";
   };
+  // Quick filters: one tap adds a common filter (it then shows up as a chip with an X).
+  const add = (set: Record<string, string>) => {
+    const q = new URLSearchParams();
+    for (const [k, val] of Object.entries({ ...raw, ...set })) if (val && k !== "page") q.set(k, val);
+    return `/browse?${q}`;
+  };
   const chips: { label: string; href: string }[] = [];
-  if (f.minAge !== DEFAULT_AGE.minAge || f.maxAge !== DEFAULT_AGE.maxAge) chips.push({ label: t("browse.ageChip", { a: f.minAge, b: f.maxAge }), href: without("minAge", "maxAge") });
+  if (ageSet) chips.push({ label: t("browse.ageChip", { a: f.minAge, b: f.maxAge }), href: me ? add({ minAge: "18", maxAge: "80" }) : without("minAge", "maxAge") });
   if (f.religion) chips.push({ label: relLabel(t, f.religion) ?? f.religion, href: without("religion") });
   if (f.state) chips.push({ label: stateLabel(lang, f.state), href: without("state") });
   if (viewer?.isMember && f.marital) chips.push({ label: optLabel(t, f.marital) ?? f.marital, href: without("marital") });
@@ -131,12 +143,6 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (f.photo) chips.push({ label: t("browse.withPhoto"), href: without("photo") });
   if (viewer?.isMember && f.sort === "active") chips.push({ label: t("browse.qActive"), href: without("sort") });
   if (byGuna) chips.push({ label: t("browse.byGuna"), href: without("sort") });
-  // Quick filters: one tap adds a common filter (it then shows up above as a chip with an X).
-  const add = (set: Record<string, string>) => {
-    const q = new URLSearchParams();
-    for (const [k, val] of Object.entries({ ...raw, ...set })) if (val && k !== "page") q.set(k, val);
-    return `/browse?${q}`;
-  };
   const myState = me?.state && (STATES as readonly string[]).includes(me.state) ? me.state : null;
   const quick: { label: string; href: string; prefs?: boolean }[] = [];
   // Saved partner preferences, as one tap. Browse takes one religion, state and status, so a list of several stays open.
@@ -161,7 +167,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     if (!same) quick.push({ label: t("browse.qPrefs"), href, prefs: true });
   }
   if (myState && !f.state) quick.push({ label: t("browse.qState", { s: stateLabel(lang, myState) }), href: add({ state: myState }) });
-  if (!f.photo) quick.push({ label: t("browse.withPhoto"), href: add({ photo: "1" }) });
+  // Only members see photos, so only they are offered the filter.
+  if (viewer?.isMember && !f.photo) quick.push({ label: t("browse.withPhoto"), href: add({ photo: "1" }) });
   if (viewer?.isMember) {
     if (f.sort !== "active") quick.push({ label: t("browse.qActive"), href: add({ sort: "active" }) });
     if (f.sort !== "guna" && gunas.size) quick.push({ label: t("browse.byGuna"), href: add({ sort: "guna" }) });
@@ -192,10 +199,31 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       return { label: t(key), href: qs ? `/browse?${qs}` : "/browse", on: f.seek === val };
     });
 
+  const idFinder = (id: string) => (
+    <>
+      <summary className="inline-flex min-h-11 items-center cursor-pointer font-semibold text-rose-ink underline underline-offset-4 decoration-rose/40 list-none [&::-webkit-details-marker]:hidden">{t("ref.find")}</summary>
+      <form action="/id" method="get" className="mt-1 inline-flex gap-1.5">
+        <label htmlFor={id} className="sr-only">{t("ref.line")}</label>
+        <input id={id} name="q" className="input !min-h-11 !py-1.5 w-36 uppercase tracking-wide" placeholder={t("ref.ph")} inputMode="text"
+               autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={14} required />
+        <button type="submit" className="btn btn-secondary btn-sm min-h-11">{t("ref.go")}</button>
+      </form>
+    </>
+  );
+
   return (
-    <div className="container-page py-7 sm:py-10 grid gap-6 sm:gap-8">
+    <div className="container-page py-4 sm:py-10 grid gap-4 sm:gap-8">
       <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-6 [&>.notice]:col-span-full">
-        <h1 className="text-4xl font-semibold">{title}</h1>
+        {/* One line on a phone: what this is, how many, and the view switch, so the first person starts near the top. */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h1 className="text-[1.75rem] leading-tight sm:text-4xl font-semibold">{title}</h1>
+            {total > 0 && cards.length > 0 && (
+              <div role="status"><h2 className="font-sans font-bold text-base tracking-normal text-muted">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
+            )}
+          </div>
+          {viewer?.isMember && cards.length > 0 && <ViewToggle listId="browse-list" s={pick(lang, VIEW_TOGGLE_KEYS)} />}
+        </div>
         {segs.length > 0 && (
           <nav aria-label={t("browse.seg")} className="justify-self-start inline-flex rounded-full border border-line-strong bg-surface p-1 my-1">
             {segs.map((sg) => (
@@ -206,18 +234,11 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             ))}
           </nav>
         )}
-        {/* Most people browse; the few with an ID from a relative open this small box. Open when the last ID was wrong. */}
-        <details className="text-sm max-sm:-mt-1 sm:col-start-2 sm:row-start-1 sm:text-right" open={!!noid}>
-          <summary className="inline-flex min-h-11 items-center cursor-pointer font-semibold text-rose-ink underline underline-offset-4 decoration-rose/40 list-none [&::-webkit-details-marker]:hidden">{t("ref.find")}</summary>
-          <form action="/id" method="get" className="mt-1 inline-flex gap-1.5">
-            <label htmlFor="ref-q" className="sr-only">{t("ref.line")}</label>
-            <input id="ref-q" name="q" className="input !min-h-11 !py-1.5 w-36 uppercase tracking-wide" placeholder={t("ref.ph")} inputMode="text"
-                   autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={14} required />
-            <button type="submit" className="btn btn-secondary btn-sm min-h-11">{t("ref.go")}</button>
-          </form>
-        </details>
+        {/* Most people browse; the few with an ID from a relative open this small box. On a phone it waits under the list,
+            unless the last ID was wrong. */}
+        <details className={`text-sm sm:col-start-2 sm:row-start-1 sm:text-right ${noid ? "" : "max-sm:hidden"}`} open={!!noid}>{idFinder("ref-q")}</details>
         {noid && <p className="notice notice-warn" role="status">{t(noid === "bad" ? "ref.bad" : noid === "busy" ? "err.busy" : "ref.none")}</p>}
-        {!viewer && <p className="col-span-full max-w-2xl text-muted">{t("browse.openTo")} <Link href="/register" className="font-semibold">{t("nav.create")}</Link></p>}
+        {!viewer && <p className="col-span-full max-w-2xl text-muted max-sm:text-sm">{t("browse.openTo")} <Link href="/register" className="font-semibold">{t("nav.create")}</Link></p>}
         {viewer && !viewer.isMember && (
           <p className="notice notice-info">
             {t("browse.memberA")} <Link href="/membership" className="font-semibold">{t("browse.memberB", { price: rupees(pricePaise("silver")) })}</Link>
@@ -225,7 +246,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         )}
       </div>
 
-      <form method="get" className="card p-3 sm:p-5 grid gap-4" aria-label={t("browse.filter")}>
+      <form method="get" className="card px-3 py-2 sm:p-5 grid gap-4" aria-label={t("browse.filter")}>
        {!viewer?.seeking && f.seek && <input type="hidden" name="seek" value={f.seek} />}
        <FilterToggle label={t("browse.filtersBtn")} count={chips.length} countLabel={chips.length === 1 ? t("browse.filterOn") : t("browse.filtersOn", { n: chips.length })}
          summary={summary}>
@@ -337,10 +358,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
                 {t("browse.clean")}
               </label>
             )}
-            <label className="flex gap-2 items-center h-11 font-medium">
+            {viewer?.isMember && <label className="flex gap-2 items-center h-11 font-medium">
               <input type="checkbox" name="photo" value="1" defaultChecked={!!f.photo} className="size-4" />
               {t("browse.photo")}
-            </label>
+            </label>}
             {!viewer?.isMember && <p className="text-sm text-muted sm:col-span-full">{t("browse.memberOnly")}</p>}
           </div>
         </details>
@@ -349,7 +370,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       {/* One scrolling row: filters that are on (tap to remove), then quick ones to add (only while people show). */}
       {(chips.length > 0 || (total > 0 && quick.length > 0)) && (
-        <div className="-mt-4 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto no-scrollbar sm:flex-wrap py-0.5">
+        <div className="-mt-1 sm:-mt-4 -mx-4 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto no-scrollbar sm:flex-wrap py-0.5">
           {chips.length > 0 && <span className="sr-only">{t("browse.active")}:</span>}
           {chips.map((c) => (
             <Link key={c.href} href={c.href} className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-transparent bg-rose-soft text-rose-ink pl-3.5 pr-2.5 py-1.5 text-sm font-semibold no-underline hover:bg-rose hover:text-white transition-colors"
@@ -363,12 +384,6 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
               {c.prefs ? <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" /> : <Plus size={15} aria-hidden="true" className="text-rose" />}{c.label}
             </Link>
           ))}
-        </div>
-      )}
-      {total > 0 && cards.length > 0 && (
-        <div className="-mt-2 flex items-center justify-between gap-3">
-          <div role="status"><h2 className="font-sans font-bold text-base tracking-normal">{`${total} ${total === 1 ? t("browse.person") : t("browse.people")}`}</h2></div>
-          {viewer?.isMember && <ViewToggle listId="browse-list" s={pick(lang, VIEW_TOGGLE_KEYS)} />}
         </div>
       )}
       {viewer?.seeking && cards.length > 0 && <HiddenBar viewer={viewer.id} ids={cards.map((c) => c.id)} listId="browse-list" s={hideS} />}
@@ -386,7 +401,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             <EmptyState art="search" title={t("empty.browseTitle")}
               actions={<>
                 {relax.map((r) => <Link key={r.key} href={r.href} className="btn btn-secondary">{t(r.key, { n: r.n })}</Link>)}
-                <Link href={relax.length ? "/browse" : "/browse?minAge=18&maxAge=80"} className={relax.length ? "btn btn-quiet" : "btn btn-primary btn-wrap"}>
+                <Link href={relax.length && !me ? "/browse" : EVERY_AGE} className={relax.length ? "btn btn-quiet" : "btn btn-primary btn-wrap"}>
                   {/* Who is waiting past the filters: a few faces, so clearing them feels worth it. */}
                   {!relax.length && faces.length > 0 && (
                     <span className="flex -space-x-2 shrink-0" aria-hidden="true">
@@ -439,6 +454,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           {f.page < pages && <Link href={link(f.page + 1)} className="btn btn-secondary">{t("browse.next")}</Link>}
         </nav>
       )}
+      {!noid && <details className="text-sm text-center sm:hidden">{idFinder("ref-q2")}</details>}
     </div>
   );
 }

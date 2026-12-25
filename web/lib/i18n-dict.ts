@@ -424,7 +424,8 @@ const en = {
 
   "me.prefsIntro": "Tell us the age, religion and places you prefer, and we will suggest people here.",
   "me.prefsCta": "Set what you are looking for",
-  "me.prefsQuick": "Tap an age range to start. Add more later.",
+  "me.prefsQuick": "Choose an age range",
+  "me.startAges": "To start, here are people aged {a} to {b}. Which ages suit you?",
   "me.prefsMore": "More choices",
  
   "me.matches": "Matches",
@@ -724,7 +725,6 @@ const en = {
   "empty.suggestBody": "You have met everyone who fits for now. Widen the age range or add states to see more.",
   "empty.widen": "Widen preferences",
   "empty.browseAll": "Browse everyone",
-  "empty.prefsTitle": "What age are you looking for?",
   "empty.matchesTitle": "No matches yet",
   "empty.answerOne": "Answer the interest waiting for you",
   "empty.answerN": "Answer {n} interests waiting for you",
@@ -1935,7 +1935,8 @@ const hi: Record<Key, string> = {
 
   "me.prefsIntro": "उम्र, धर्म और जगह की अपनी पसंद बताइए, हम यहाँ लोग सुझाएँगे।",
   "me.prefsCta": "बताएँ आप किसे ढूँढ रहे हैं",
-  "me.prefsQuick": "शुरू करने के लिए उम्र चुनें। बाकी बाद में जोड़ें।",
+  "me.prefsQuick": "उम्र चुनें",
+  "me.startAges": "शुरुआत के लिए {a} से {b} साल के लोग। आपके लिए कौन सी उम्र ठीक है?",
   "me.prefsMore": "और विकल्प",
  
   "me.matches": "मैच",
@@ -2235,7 +2236,6 @@ const hi: Record<Key, string> = {
   "empty.suggestBody": "अभी आपकी पसंद के सभी लोगों से बात हो चुकी है। और लोगों के लिए उम्र बढ़ाएँ या राज्य जोड़ें।",
   "empty.widen": "पसंद बढ़ाएँ",
   "empty.browseAll": "सबको देखें",
-  "empty.prefsTitle": "किस उम्र का रिश्ता ढूँढ रहे हैं?",
   "empty.matchesTitle": "अभी कोई मैच नहीं",
   "empty.answerOne": "आपके लिए आई रुचि का जवाब दें",
   "empty.answerN": "आपके लिए आई {n} रुचियों का जवाब दें",

@@ -2514,6 +2514,18 @@ What is good and stays: the pictures and the lettering, the front page's example
 - Mangal dosha is one answer per person (no, mild, yes), the same on the card, the report and the kundali page. When the chart plainly disagrees with what the family wrote on the profile, both sides are told so in one line.
 - The two folds on the kundali page use the site's own arrow.
 
+## Round 422: the tick is earned, and a profile answers the first questions first (points 3, 6 and 7)
+- The tick by a name is only for people whose ID, address, photo and family call the team has ticked in the admin panel. Before, every live profile had it. A new database function (`is_checked`, migration 29) decides; members and visitors still cannot read the team's list.
+- Each profile says in one line what was checked and what is not yet, with a link to how we check. A half-checked profile says so plainly.
+- Under the name: height and marital status, faith, community and language, studies, work. These were four screens down.
+- On a phone, the button that follows you down a profile now sends the interest instead of only scrolling to another button. A small second button next to it leads to the note.
+
+## Round 423: Browse starts with people who could fit, near the top of the screen (points 4, 5 and 9)
+- Signed-in people start with ages around their own (or the range they saved), shown as a filter with an X that opens every age. Before, a 26-year-old woman started with men of 18 to 60. "Next" on a profile walks the same ages.
+- My PremSetu suggests people from the first visit and asks "Which ages suit you?" above them, instead of showing nobody until an age was tapped.
+- On a phone the title, the number of people and the view switch share one line, the filter bar is slimmer and "Have a PremSetu ID?" moved under the list.
+- The "With photo" filter is only offered to members, who are the ones who see photos.
+
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database. Do more rounds only when the owner asks.
 

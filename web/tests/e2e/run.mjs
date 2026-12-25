@@ -602,7 +602,8 @@ await check('Hindi reaches signed-in pages and form errors', async () => {
 // ── Round 3: preferences, suggestions, "created by" ──────────────────────
 await check('preferences drive "Suggested for you"', async () => {
   await go(kavya, '/me');
-  assert((await text(kavya)).includes('What age are you looking for?'), 'no prompt before preferences');
+  assert((await text(kavya)).includes('Which ages suit you?'), 'no question about ages before preferences');
+  assert((await kavya.$$('#suggest-list li[data-pid]')).length > 0, 'nobody suggested before preferences');
   await go(kavya, '/me/preferences');
   await kavya.select('#ageMin', '28');
   await kavya.select('#ageMax', '40');
@@ -1417,6 +1418,46 @@ await check('vegetarian-only preference: saved, narrows the count, and shows on 
   assert(await p.$eval('input[name=vegOnly]', (e) => e.checked), 'vegetarian only was not saved');
   await go(p, `/p/${ADITI}`);
   assert((await text(p)).includes('Vegetarian'), 'the fit list should show the diet');
+  await p.browserContext().close();
+});
+
+await check('a Muslim family is not asked about kundalis or manglik, and can still find them if they want', async () => {
+  const p = await fresh();
+  await login(p, 'sana@premsetu.test');
+  for (const path of ['/me', '/browse', '/me/edit', '/me/preferences', '/p/00000000-0000-4000-8000-000000001004']) {
+    await go(p, path);
+    const tx = await p.$eval('main', (e) => e.innerText);
+    assert(!/kundali|manglik|guna milan/i.test(tx), `${path} still talks about kundalis: ${tx.match(/.{0,40}(kundali|manglik|guna milan).{0,40}/i)?.[0]}`);
+  }
+  await go(p, '/me/edit');
+  assert(!(await p.$('input[name=manglik]')), 'the form still asks for manglik');
+  await p.$eval('#religion', (e) => { e.closest('details').open = true; });
+  await p.select('#religion', 'Hindu');
+  await p.waitForSelector('input[name=manglik]', { timeout: 5000 });
+  await go(p, '/me/account');
+  assert((await text(p)).includes('Want a kundali?'), 'no way in from Account');
+  await p.browserContext().close();
+});
+
+await check('the tick is only for people the team has fully checked, and a profile says what was checked', async () => {
+  const tick = (p) => p.$('h1 svg[role=img]');
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  await go(p, '/p/00000000-0000-4000-8000-000000002002');
+  assert((await text(p)).includes('spoken to the family') && await tick(p), 'a fully checked profile should say so');
+  await go(p, '/p/00000000-0000-4000-8000-000000002009'); // only the ID was seen
+  assert((await text(p)).includes('Not yet: address, photo, call with the family') && !(await tick(p)), 'a half-checked profile should say what is left, without a tick');
+  await p.browserContext().close();
+});
+
+await check('one tap on the button that follows you down a profile sends the interest', async () => {
+  const p = await fresh();
+  await p.setViewport({ width: 390, height: 800 });
+  await login(p, 'rohan@premsetu.test');
+  await go(p, '/p/00000000-0000-4000-8000-000000002009');
+  await clickButton(p, 'Send interest to Grace');
+  await until(p, () => document.querySelector('#act')?.innerText.includes('Withdraw interest'), { timeout: 10000 });
+  await clickButton(p, 'Withdraw interest');
   await p.browserContext().close();
 });
 

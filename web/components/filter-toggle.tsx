@@ -22,10 +22,10 @@ export function FilterToggle({ label, summary, count, countLabel, children }: {
         aria-controls="filters-panel"
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="size-10 shrink-0 grid place-items-center rounded-full bg-rose-soft text-rose-ink">
-          <SlidersHorizontal size={18} aria-hidden="true" />
+        <span className="size-9 shrink-0 grid place-items-center rounded-full bg-rose-soft text-rose-ink">
+          <SlidersHorizontal size={17} aria-hidden="true" />
         </span>
-        <span className="grid min-w-0 flex-1">
+        <span className="grid min-w-0 flex-1 leading-tight">
           <span className="font-bold flex items-center gap-2">
             {label}
             {count > 0 && (

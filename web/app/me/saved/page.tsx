@@ -7,6 +7,7 @@ import { z } from "zod";
 import { browse, compareProfiles, getMyProfile, getPrefs, myShortlist, suggestions, type Card, type Profile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { gunaScores } from "@/lib/astro/store";
+import { ageWindow } from "@/lib/age-window";
 import { peopleGrid, ProfileCard } from "@/components/profile-card";
 import { getLang, getT } from "@/lib/i18n";
 import { NoteFilter, NoteTags } from "@/components/private-note";
@@ -67,8 +68,10 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   if (cards.length < 4 && v.seeking) {
     const prefs = await getPrefs(v.id);
     const savedIds = new Set(cards.map((c) => c.id));
-    // No preferences yet: the newest profiles, so an empty shortlist still has someone to heart.
-    const pool = prefs ? await suggestions(v, prefs) : (await browse(v, { minAge: 18, maxAge: 80, page: 1, sort: "new" })).cards;
+    // No preferences yet: the newest profiles around their own age, so an empty shortlist still has someone to heart.
+    const own = prefs ? null : await getMyProfile(v.id);
+    const w = own ? ageWindow(own) : { a: 18, b: 80 };
+    const pool = prefs ? await suggestions(v, prefs) : (await browse(v, { minAge: w.a, maxAge: w.b, page: 1, sort: "new" })).cards;
     ideas = pool.filter((c) => !savedIds.has(c.id)).slice(0, 4);
   }
   // Members with birth details see the Guna Milan score on each card: handy for comparing.
