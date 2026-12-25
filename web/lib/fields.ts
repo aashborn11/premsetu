@@ -117,6 +117,15 @@ export const MANAGED_BY = [
   { value: "friend", label: "A friend" },
 ] as const;
 
+/** The first question at sign-up, in the words a family uses. Most answers already say who creates the profile and whether
+ *  it is for a man or a woman; the last three leave that to the next question. */
+export const PROFILE_FOR = {
+  self: { managedBy: "self", gender: null }, son: { managedBy: "parent", gender: "male" }, daughter: { managedBy: "parent", gender: "female" },
+  brother: { managedBy: "sibling", gender: "male" }, sister: { managedBy: "sibling", gender: "female" },
+  relative: { managedBy: "relative", gender: null }, friend: { managedBy: "friend", gender: null },
+} as const;
+export type ProfileFor = keyof typeof PROFILE_FOR;
+
 /** "Profile created by her parent", or null when the person made it themself. */
 export function managedLabel(by: string | null | undefined, gender: "male" | "female"): string | null {
   const their = gender === "male" ? "his" : "her";

@@ -7,7 +7,7 @@ import { mockSignature } from "../../lib/payments/mock.ts";
 import { ORDER_ID } from "../../lib/payments/types.ts";
 
 const base = {
-  gender: "male", seeking: "female", fullName: "Test Person", email: "T@Example.com", password: "Ramesh123",
+  who: "self", gender: "male", seeking: "female", fullName: "Test Person", email: "T@Example.com", password: "Ramesh123",
   phone: "98765 43210", dobDay: "1", dobMonth: "1", dobYear: "1995", consentTerms: "on", consentData: "on",
 };
 
@@ -26,6 +26,18 @@ test("register: valid input passes, email is lower-cased, consents are required"
   assert.equal(ok.data.email, "t@example.com");
   assert.equal(registerSchema.safeParse({ ...base, consentData: undefined }).success, false);
   assert.equal(registerSchema.safeParse({ ...base, consentTerms: undefined }).success, false);
+});
+
+test("register: who the profile is for also says who creates it, and settles man or woman", () => {
+  const { gender: _g, ...noGender } = base;
+  const son = registerSchema.safeParse({ ...noGender, who: "son" });
+  assert.ok(son.success);
+  assert.deepEqual([son.data.gender, son.data.managedBy], ["male", "parent"]);
+  const sister = registerSchema.safeParse({ ...base, who: "sister", gender: "male", seeking: "male" });
+  assert.ok(sister.success);
+  assert.deepEqual([sister.data.gender, sister.data.managedBy], ["female", "sibling"], "the plain words win over a stale choice");
+  assert.equal(registerSchema.safeParse({ ...noGender, who: "relative" }).success, false, "a relative can be either");
+  for (const who of [undefined, "", "constructor"]) assert.equal(registerSchema.safeParse({ ...base, who }).success, false, String(who));
 });
 
 test("register: legal age is 21 for men and 18 for women", () => {

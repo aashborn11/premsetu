@@ -186,8 +186,10 @@ await check('sign-up refuses a 19-year-old man', async () => {
   await kavya.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Next: your account').click());
   await kavya.waitForFunction(() => document.body.innerText.includes('Please fill in everything on this step'), { timeout: 5000 });
   assert(!(await kavya.$eval('#phone', (e) => !!e.offsetParent)), 'step 2 opened with step 1 empty');
-  await kavya.click('input[name=gender][value=male]');
-  await kavya.click('input[name=seeking][value=female]');
+  // "My son" answers the next two questions by itself.
+  await kavya.click('input[name=who][value=son]');
+  assert(!(await kavya.$eval('input[name=gender][value=male]', (e) => !!e.closest('fieldset').offsetParent)), 'still asks man or woman for a son');
+  assert(await kavya.$eval('input[name=gender][value=male]', (e) => e.checked) && await kavya.$eval('input[name=seeking][value=female]', (e) => e.checked), 'a son should be a man looking for a bride');
   await kavya.type('#fullName', 'Too Young');
   await kavya.select('select[name=dobDay]', '1');
   await kavya.select('select[name=dobMonth]', '1');
@@ -201,8 +203,9 @@ await check('sign-up refuses a 19-year-old man', async () => {
 });
 await check('a woman of 26 can sign up and lands on her profile editor', async () => {
   await go(kavya, '/register');
+  await kavya.click('input[name=who][value=self]');
   await kavya.click('input[name=gender][value=female]');
-  await kavya.click('input[name=seeking][value=male]');
+  assert(await kavya.$eval('input[name=seeking][value=male]', (e) => e.checked), 'groom not picked for a woman');
   await kavya.type('#fullName', 'Kavya Sharma');
   await kavya.select('select[name=dobDay]', '14');
   await kavya.select('select[name=dobMonth]', '3');
@@ -267,11 +270,11 @@ await check('a second photo can be added (up to 4 more)', async () => {
 await check('prompts: contact details refused; an answer shows on the profile', async () => {
   await kavya.$eval('input[name=q0][value=sunday]', (e) => e.click());
   await kavya.type('#a0', 'Message me on insta @kavya.j');
-  await clickButton(kavya, 'Save prompts');
+  await clickButton(kavya, 'Save answers');
   await kavya.waitForSelector('#a0-err', { timeout: 10000 });
   await kavya.$eval('#a0', (e) => { e.value = ''; });
   await kavya.type('#a0', 'Morning chai on the terrace and a long phone call with my sister.');
-  await clickButton(kavya, 'Save prompts');
+  await clickButton(kavya, 'Save answers');
   await kavya.waitForFunction(() => !document.querySelector('#a0-err') && document.body.innerText.includes('Saved.'), { timeout: 10000 });
   const id = await kavya.$eval('img[src*="/api/photo/"]', (e) => e.getAttribute('src').split('/')[3].split('?')[0]);
   await go(kavya, `/p/${id}`);
@@ -1316,6 +1319,20 @@ await check('no raw translation keys show on main pages, in English or Hindi', a
   }
   await p.browserContext().close();
   assert(leaks.length === 0, `raw keys on screen: ${leaks.slice(0, 8).join(', ')}`);
+});
+
+await check('biodata: birth details stay off until the owner switches them on, one at a time', async () => {
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  await go(p, '/me/biodata');
+  const sheet = () => p.$eval('.bio-sheet', (e) => e.innerText);
+  assert(!/1994|Birth time/.test(await sheet()), 'birth details on the biodata without asking');
+  await p.click('a[role=switch][href*="dob=1"]');
+  await until(p, () => /10 May 1994/.test(document.querySelector('.bio-sheet')?.innerText ?? ''), { timeout: 10000 });
+  assert(!/Birth time/.test(await sheet()), 'the birth time came along');
+  await p.click('a[role=switch][href*="birth=1"]');
+  await until(p, () => { const x = document.querySelector('.bio-sheet')?.innerText ?? ''; return /10 May 1994/.test(x) && /Birth time/.test(x); }, { timeout: 10000 });
+  await p.browserContext().close();
 });
 
 await check('family details: saved from the editor and shown on the profile and biodata', async () => {

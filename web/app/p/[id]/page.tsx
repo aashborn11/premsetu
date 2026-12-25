@@ -427,7 +427,7 @@ export default async function ProfilePage({ params, searchParams }: {
         {/* Their own words come before any score or table. */}
         {(p.prompts ?? []).length > 0 && (
           <section className="grid gap-x-10 gap-y-6 px-1 py-2 sm:px-3 md:grid-cols-2" aria-labelledby="prompts">
-            <h2 id="prompts" className="sr-only">{t("pq.title")}</h2>
+            <h2 id="prompts" className="sr-only">{t("p.l2")}</h2>
             {p.prompts.map((x, i) => (
               <figure key={x.q} className={`grid gap-1.5 content-start border-t-2 border-gold pt-4 ${p.prompts.length % 2 === 1 && i === p.prompts.length - 1 ? "md:col-span-2" : ""}`}>
                 <figcaption className="font-bold text-rose-ink">{t(`pq.${x.q}` as Key)}</figcaption>

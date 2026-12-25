@@ -2526,6 +2526,17 @@ What is good and stays: the pictures and the lettering, the front page's example
 - On a phone the title, the number of people and the view switch share one line, the filter bar is slimmer and "Have a PremSetu ID?" moved under the list.
 - The "With photo" filter is only offered to members, who are the ones who see photos.
 
+## Round 424: sign-up in the family's words, an honest percentage, clearer words (points 8, 10, 12, 13 and 14)
+- Sign-up opens with "Who is this profile for?": myself, my son, my daughter, my brother, my sister, a relative, a friend. "My son" answers the next two questions by itself. It works without JavaScript too (the server fills it in). The page says at the top that filling in is free and ₹99 comes once, at the end.
+- "100% complete" now needs the extra things the tips ask for, so it never stands next to a to-do list.
+- "Prompts" is "In your own words". The low Guna Milan result is "Fewer than the usual 18" in plain ink, not a red "Low match".
+- On phone cards the gunas badge no longer slides under the "Not now" button. The petals on the home page fall at the sides, not over the headline. Six suggestions sit in two rows of three.
+- Signed in on a phone, the foot of the page has help, safety and the legal pages only.
+- "Registration done" no longer tells someone who is already live to send the profile for review.
+
+## Round 425: a biodata families can use (point 11)
+- The biodata can carry the date of birth, and the birth time and place, each switched on by the owner for that copy. Off by default, and the page says who will be able to read them. The picture and the print follow the same switches.
+
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database. Do more rounds only when the owner asks.
 

@@ -41,7 +41,7 @@ export async function GunaCard({ viewer, otherId, name, t, lang, relevant, said 
   }
   const pct = r.total / 36;
   const clash = mangalClash(said, r.them.mangal);
-  const [label, tone] = r.total >= 24 ? [t("gm.good"), "text-ok"] : r.total >= 18 ? [t("gm.ok"), "text-saffron-ink"] : [t("gm.low"), "text-rose-ink"];
+  const [label, tone] = r.total >= 24 ? [t("gm.good"), "text-ok"] : r.total >= 18 ? [t("gm.ok"), "text-saffron-ink"] : [t("gm.low"), "text-ink"];
   return (
     <section className="card p-5 grid gap-4" aria-labelledby="guna-h">
       <div className="flex items-center gap-4">

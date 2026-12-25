@@ -5,6 +5,8 @@ import { currentViewer } from "@/lib/session";
 import { Phone } from "lucide-react";
 import { RegisterForm } from "./register-form";
 import { BUSINESS } from "@/lib/business";
+import { rupees } from "@/lib/fields";
+import { pricePaise } from "@/lib/plans";
 import { AuthShell } from "@/components/auth-shell";
 import { AuthSync } from "@/components/auth-sync";
 import { getLang, getT } from "@/lib/i18n";
@@ -25,6 +27,7 @@ export default async function RegisterPage() {
       <AuthSync signedIn={false} />
       <div className="grid gap-1">
         <h1 className="text-4xl font-semibold">{t("reg.title")}</h1>
+        <p className="text-muted">{t("reg.free", { price: rupees(pricePaise("registration")) })}</p>
       </div>
       <div className="card p-5 md:p-7">
         <RegisterForm lang={lang} strings={pick(lang, REGISTER_KEYS)} />

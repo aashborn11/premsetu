@@ -44,7 +44,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       {/* Hero: the tagline over the bridge picture (dawn, or evening in the dark theme), and the search on the water. */}
       <section className="hero relative isolate overflow-hidden">
         <div aria-hidden="true" className="hero-scene" />
-        <Petals />
+        <Petals className="petals-aside" />
         <Toran id="hero-toran" tall className="relative opacity-95" />
         <div className="container-page relative grid justify-items-center gap-3 pt-3 text-center sm:gap-4 md:pt-4">
           <p className="font-display text-xl text-tagline sm:text-2xl" lang="hi">रिश्तों का प्रेम सेतु</p>

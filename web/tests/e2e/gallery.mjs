@@ -41,7 +41,7 @@ const PAGES = [
   ['browse-empty', '/browse?religion=Jewish&age=35-45', ''],
   ['me', '/me', 'rohan'], ['me-browse', '/browse', 'rohan'], ['me-profile-match', `/p/${ADITI}`, 'rohan'], ['me-profile', `/p/${SNEHA}`, 'rohan'],
   ['me-guna', `/p/${SNEHA}/guna`, 'rohan'], ['me-saved', '/me/saved', 'rohan'], ['family-link', '/f/demo-family-of-rohan-link', ''], ['me-activity', '/me/activity', 'rohan'],
-  ['me-kundali', '/me/kundali', 'rohan'], ['me-biodata', '/me/biodata', 'rohan'], ['me-edit', '/me/edit', 'rohan'],
+  ['me-kundali', '/me/kundali', 'rohan'], ['me-biodata', '/me/biodata', 'rohan'], ['me-biodata-full', '/me/biodata?phone=1&dob=1&birth=1', 'rohan'], ['me-edit', '/me/edit', 'rohan'],
   ['me-preferences', '/me/preferences', 'rohan'], ['me-account', '/me/account', 'rohan'], ['me-own', `/p/${ROHAN}`, 'rohan'], ['me-membership', '/membership', 'rohan'],
   ['free-me', '/me', 'arjun'], ['free-membership', '/membership', 'arjun'], ['free-profile', `/p/${SNEHA}`, 'arjun'], ['family-me', '/me', 'aditi'],
   // A family that does not match kundalis, and someone the team has only half checked.
@@ -57,7 +57,7 @@ const PAGES = [
     await p.evaluate(() => document.querySelectorAll('#filters-panel details').forEach((d) => { d.open = true; })); }],
   ['menu', '/', '', (p) => p.evaluate(() => { const d = document.querySelector('header details[data-menu]'); if (d) d.open = true; })],
   ['me-menu', '/me', 'rohan', (p) => p.evaluate(() => { const d = document.querySelector('header details[data-menu]'); if (d) d.open = true; })],
-  ['pic-biodata', '/me/biodata?phone=1', 'rohan', (p) => picture(p, 'picture|फ़ोटो बनाकर')], ['pic-kundali', '/me/kundali', 'rohan', (p) => picture(p, 'picture|तस्वीर')],
+  ['pic-biodata', '/me/biodata?phone=1&dob=1&birth=1', 'rohan', (p) => picture(p, 'picture|फ़ोटो बनाकर')], ['pic-kundali', '/me/kundali', 'rohan', (p) => picture(p, 'picture|तस्वीर')],
   ['pay', '/membership', 'rohan', async (p) => { await tap(p, 'gold|गोल्ड|months|महीने', 'main form button'); await p.waitForFunction(() => location.pathname.startsWith('/pay/'), { timeout: 15000 }); }],
 ];
 /** Presses a "send as a picture" button and shows only the picture it drew. */

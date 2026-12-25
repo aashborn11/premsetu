@@ -88,7 +88,7 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
 
         <div className="grid justify-items-center gap-1">
           <p className="font-display text-5xl font-semibold leading-none">{total}<span className="text-xl text-muted"> / 36</span></p>
-          <p className={`font-semibold ${r.total >= 24 ? "text-ok" : r.total >= 18 ? "text-saffron-ink" : "text-rose-ink"}`}>{verdict}</p>
+          <p className={`font-semibold ${r.total >= 24 ? "text-ok" : r.total >= 18 ? "text-saffron-ink" : "text-ink"}`}>{verdict}</p>
         </div>
 
         <table className="w-full text-sm">

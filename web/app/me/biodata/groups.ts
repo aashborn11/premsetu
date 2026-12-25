@@ -3,14 +3,17 @@ import { heightText, incomeText, optLabel, relLabel, siblingsText, type T } from
 import { placeText, workText } from "@/lib/words";
 import type { Profile } from "@/lib/data";
 
-/** The biodata's fact groups, shared by the page and the image so both say the same thing. Empty rows are dropped. */
-/** Kundali facts for the biodata, when the person added birth details: names only, never the birth time or place. */
-export type BioAstro = { rashi: string; nakshatra: string } | null;
+/** Kundali facts for the biodata, when the person added birth details. */
+export type BioAstro = { rashi: string; nakshatra: string; time: string | null; place: string } | null;
+/** What the owner chose to put on this copy: a biodata is passed around, so the birth details stay off until they say so. */
+export type BioShow = { dob: boolean; birth: boolean };
 
-export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" | "hi" = "en"): { title: string; rows: [string, string][] }[] {
+/** The biodata's fact groups, shared by the page and the image so both say the same thing. Empty rows are dropped. */
+export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" | "hi" = "en", show: BioShow = { dob: false, birth: false }): { title: string; rows: [string, string][] }[] {
   const groups: { title: string; rows: [string, string | null][] }[] = [
     { title: t("p.secBasics"), rows: [
       [t("p.age"), `${p.age}`],
+      [t("reg.dob"), show.dob && p.date_of_birth ? new Date(`${p.date_of_birth.slice(0, 10)}T12:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null],
       [t("p.lives"), placeText(p.city, p.state, lang) || null],
       [t("p.marital"), optLabel(t, p.marital_status)],
       [t("p.height"), heightText(t, p.height_cm)],
@@ -30,7 +33,7 @@ export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" |
       [t("p.diet"), optLabel(t, p.diet)],
       [t("p.manglik"), optLabel(t, p.manglik)],
     ] },
-    ...(astro ? [{ title: t("hk.eyebrow"), rows: [[t("kd.rashi"), astro.rashi], [t("kd.nakshatra"), astro.nakshatra]] as [string, string | null][] }] : []),
+    ...(astro ? [{ title: t("hk.eyebrow"), rows: [[t("kd.rashi"), astro.rashi], [t("kd.nakshatra"), astro.nakshatra], [t("kd.time"), show.birth ? astro.time : null], [t("kd.place"), show.birth ? astro.place : null]] as [string, string | null][] }] : []),
   ];
   return groups
     .map((g) => ({ title: g.title, rows: g.rows.filter((r): r is [string, string] => !!r[1]) }))

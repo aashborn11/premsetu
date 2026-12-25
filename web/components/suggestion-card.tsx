@@ -101,6 +101,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
   }
 
   const days = card.active_days;
+  const gunaText = guna === undefined ? undefined : guna % 1 ? guna.toFixed(1) : `${guna}`;
   const active = days == null ? null : days === 0 ? t("act.today") : days <= 7 ? t("act.week") : t("act.twoWeeks");
   // One line that always fits: the city (the state is on the profile) and the height.
   const place = join([cityText(lang, card.city) ?? placeText(null, card.state, lang), heightText(t, card.height_cm, false)]);
@@ -128,7 +129,9 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
         )}
         {guna !== undefined && (
           <span className="badge badge-glass absolute bottom-2.5 left-2.5 text-xs sm:text-[0.8rem] font-bold">
-            <span aria-hidden="true" className="text-saffron-ink">✦</span>{t("sc.guna", { n: guna % 1 ? guna.toFixed(1) : guna })}
+            <span aria-hidden="true" className="text-saffron-ink">✦</span>
+            {/* Next to the "Not now" button there is only room for the number on a phone. */}
+            {corner ? <><span aria-hidden="true" className="sm:hidden">{gunaText}/36</span><span className="max-sm:sr-only">{t("sc.guna", { n: gunaText! })}</span></> : t("sc.guna", { n: gunaText! })}
           </span>
         )}
         {heart}

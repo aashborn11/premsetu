@@ -62,7 +62,7 @@ export function GunaCalc({ lang, strings }: { lang: Lang; strings: Strings<(type
     </fieldset>
   );
 
-  const label = r ? (r.total >= 24 ? [t("gm.good"), "text-ok"] : r.total >= 18 ? [t("gm.ok"), "text-saffron-ink"] : [t("gm.low"), "text-rose-ink"]) : null;
+  const label = r ? (r.total >= 24 ? [t("gm.good"), "text-ok"] : r.total >= 18 ? [t("gm.ok"), "text-saffron-ink"] : [t("gm.low"), "text-ink"]) : null;
   const who = (lon: number) => `${signName(signOf(lon), lang).split(" (")[0]}, ${nakshatraName(nakshatraOf(lon), lang)}`;
   return (
     <div className="grid gap-5">

@@ -9,7 +9,7 @@ import { MailSent } from "@/components/mail-sent";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
 import { useFormKey } from "@/components/use-form-key";
-import { ageOn, MANAGED_BY, MIN_AGE, MONTHS } from "@/lib/fields";
+import { ageOn, MIN_AGE, MONTHS, PROFILE_FOR, type ProfileFor } from "@/lib/fields";
 import type { Lang } from "@/lib/i18n-dict";
 import { tr, type Strings } from "@/lib/i18n-client";
 import type { REGISTER_KEYS } from "@/lib/i18n-keys";
@@ -20,7 +20,7 @@ const thisYear = new Date().getFullYear();
 const YEARS = Array.from({ length: thisYear - 18 - 1940 + 1 }, (_, i) => thisYear - 18 - i);
 
 // Fields on step 1; a server error on one of them sends the person back there.
-const STEP1 = new Set(["gender", "seeking", "managedBy", "fullName", "dobDay", "dobMonth", "dobYear", "dob"]);
+const STEP1 = new Set(["who", "gender", "seeking", "fullName", "dobDay", "dobMonth", "dobYear", "dob"]);
 
 function Err({ s, k }: { s: FormState; k: string }) {
   const m = s.errors?.[k];
@@ -60,11 +60,13 @@ export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<R
   // Live checks on step 1, read from the form itself so a server reply (which remounts the form) can't leave them stale:
   // the name label follows who is filling it in, and the date of birth shows the age at once, or says straight away
   // that it is under the legal age, instead of after the person has filled in step 2.
-  const [live, setLive] = useState<{ self: boolean; age: number | null; bad: RK | null }>({ self: (v.managedBy ?? "self") === "self", age: null, bad: null });
+  const [live, setLive] = useState<{ who: string; age: number | null; bad: RK | null }>({ who: v.who ?? "", age: null, bad: null });
+  // "My son" already says a man, so the next question goes away (it stays without JavaScript, where the server fills it in).
+  const known = Object.hasOwn(PROFILE_FOR, live.who) ? PROFILE_FOR[live.who as ProfileFor].gender : null;
   const readLive = (e: React.FormEvent<HTMLFormElement>) => {
     const f = e.currentTarget.elements;
     const val = (n: string) => (f.namedItem(n) as HTMLInputElement | RadioNodeList | null)?.value ?? "";
-    const self = (val("managedBy") || "self") === "self";
+    const who = val("who");
     const [d, m, y] = [Number(val("dobDay")), Number(val("dobMonth")), Number(val("dobYear"))];
     let age: number | null = null;
     let bad: RK | null = null;
@@ -77,13 +79,18 @@ export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<R
         if (g && age < MIN_AGE[g]) bad = g === "male" ? "err.men" : "err.women";
       }
     }
-    if (self !== live.self || age !== live.age || bad !== live.bad) setLive({ self, age, bad });
+    if (who !== live.who || age !== live.age || bad !== live.bad) setLive({ who, age, bad });
   };
 
   // Most people look for the other gender: pre-pick it once, unless "Looking for" is already answered.
-  const pickSeeking = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const seeking = e.currentTarget.form?.elements.namedItem("seeking") as RadioNodeList | null;
-    if (seeking && !seeking.value) seeking.value = e.currentTarget.value === "male" ? "female" : "male";
+  const setSeeking = (form: HTMLFormElement | null, gender: string) => {
+    const seeking = form?.elements.namedItem("seeking") as RadioNodeList | null;
+    if (seeking) seeking.value = gender === "male" ? "female" : "male";
+  };
+  const pickWho = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const g = PROFILE_FOR[e.currentTarget.value as ProfileFor].gender;
+    const gender = e.currentTarget.form?.elements.namedItem("gender") as RadioNodeList | null;
+    if (g && gender) { gender.value = g; setSeeking(e.currentTarget.form, g); }
   };
 
   if (s.ok) return <MailSent message={s.message} strings={strings} href="/register" />;
@@ -103,12 +110,26 @@ export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<R
       </div>
       <div ref={one} data-step="1" className={`grid gap-5 ${step === 1 ? "" : "hidden"}`}>
       <p className="eyebrow hidden" data-step-label="">1 · {t("reg.step1")}</p>
-      <fieldset className="grid gap-3">
+      <fieldset className="grid gap-2.5">
         <legend className="label mb-1">{t("reg.for")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(PROFILE_FOR) as ProfileFor[]).map((w) => (
+            <label key={w} className="chip">
+              <input type="radio" name="who" value={w} defaultChecked={v.who === w} required onChange={pickWho} />
+              {t(`who.${w}`)}
+            </label>
+          ))}
+        </div>
+        {live.who && live.who !== "self" && <p className="hint">{t("reg.managedHint")}</p>}
+        <Err s={s} k="who" />
+      </fieldset>
+
+      <fieldset className={`gap-3 ${known ? "hidden" : "grid"}`}>
+        <legend className="label mb-1">{t("reg.gender")}</legend>
         <div className="grid grid-cols-2 gap-3">
           {[["male", t("reg.man"), "arjun"], ["female", t("reg.woman"), "aditi"]].map(([val, lab, art]) => (
             <label key={val} className="flex flex-col items-center gap-2 cursor-pointer rounded-2xl border border-line-strong bg-surface px-3 pt-3 pb-2.5 font-semibold transition hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-rose relative">
-              <input type="radio" name="gender" value={val} defaultChecked={v.gender === val} required onChange={pickSeeking} className="sr-only" />
+              <input type="radio" name="gender" value={val} defaultChecked={v.gender === val} required onChange={(e) => setSeeking(e.currentTarget.form, e.currentTarget.value)} className="sr-only" />
               <span aria-hidden="true" className="relative size-14 overflow-hidden rounded-full border-2 border-gold bg-sunken"><Image src={`/art/${art}.webp`} alt="" fill sizes="56px" className="object-cover object-top scale-125 origin-top" /></span>
               {lab}
             </label>
@@ -117,35 +138,19 @@ export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<R
         <Err s={s} k="gender" />
       </fieldset>
 
-      <fieldset className="grid gap-3">
+      {/* Picked for them once the answer above is known; one tap changes it. */}
+      <fieldset className="grid gap-2">
         <legend className="label mb-1">{t("reg.seeking")}</legend>
-        <div className="grid grid-cols-2 gap-3">
-          {[["female", t("reg.bride"), "sneha"], ["male", t("reg.groom"), "rohan"]].map(([val, lab, art]) => (
-            <label key={val} className="flex flex-col items-center gap-2 cursor-pointer rounded-2xl border border-line-strong bg-surface px-3 pt-3 pb-2.5 font-semibold transition hover:border-ink has-[:checked]:border-rose has-[:checked]:bg-rose-soft has-[:checked]:text-rose-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-rose relative">
-              <input type="radio" name="seeking" value={val} defaultChecked={v.seeking === val} required className="sr-only" />
-              <span aria-hidden="true" className="relative size-14 overflow-hidden rounded-full border-2 border-gold bg-sunken"><Image src={`/art/${art}.webp`} alt="" fill sizes="56px" className="object-cover object-top scale-125 origin-top" /></span>
-              {lab}
-            </label>
+        <div className="seg max-w-xs">
+          {[["female", t("reg.bride")], ["male", t("reg.groom")]].map(([val, lab]) => (
+            <label key={val}><input type="radio" name="seeking" value={val} defaultChecked={v.seeking === val} required />{lab}</label>
           ))}
         </div>
         <Err s={s} k="seeking" />
       </fieldset>
 
-      <fieldset className="grid gap-2.5">
-        <legend className="label mb-1">{t("reg.managedBy")}</legend>
-        <div className="flex flex-wrap gap-2">
-          {MANAGED_BY.map((m) => (
-            <label key={m.value} className="chip chip-sm">
-              <input type="radio" name="managedBy" value={m.value} defaultChecked={(v.managedBy ?? "self") === m.value} />
-              {t(`mb.${m.value}` as RK)}
-            </label>
-          ))}
-        </div>
-        <p className="hint">{t("reg.managedHint")}</p>
-      </fieldset>
-
       <div className="field">
-        <label htmlFor="fullName">{live.self ? t("reg.nameSelf") : t("reg.name")}</label>
+        <label htmlFor="fullName">{live.who === "self" ? t("reg.nameSelf") : t("reg.name")}</label>
         <input id="fullName" name="fullName" className="input" autoComplete="name" defaultValue={v.fullName} required {...inv("fullName")} />
         <Err s={s} k="fullName" />
       </div>

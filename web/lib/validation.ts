@@ -6,7 +6,7 @@ import { env } from "./env";
 import { hasContactDetails } from "./contact-check";
 import { isCommonPassword } from "./common-password";
 export { isCommonPassword };
-import { ageOn, MIN_AGE, PROMPT_IDS, RELIGIONS, STATES, type Prompt, type PromptId } from "./fields";
+import { ageOn, MIN_AGE, PROFILE_FOR, type ProfileFor, PROMPT_IDS, RELIGIONS, STATES, type Prompt, type PromptId } from "./fields";
 
 // Every form is checked here on the server before anything touches the database.
 // The database has its own checks too (enums, lengths, legal age), so a bypass of
@@ -52,21 +52,25 @@ const dateParts = z.object({
   dobYear: z.coerce.number().int().min(1940).max(new Date().getFullYear()),
 });
 
+/** "My son" already says a man: the answer to the next question is filled in, with or without JavaScript. */
+const fillGender = (raw: unknown) => {
+  const v = raw as Record<string, unknown> | null;
+  const g = v && typeof v.who === "string" && Object.hasOwn(PROFILE_FOR, v.who) ? PROFILE_FOR[v.who as ProfileFor].gender : null;
+  return g ? { ...v, gender: g } : raw;
+};
+
 export const registerSchema = z
-  .object({
+  .preprocess(fillGender, z.object({
     fullName: trimmed(80).min(2, "Enter your full name.").refine((t) => !hasContactDetails(t), { message: NO_CONTACT }),
     email: z.string().trim().toLowerCase().email("Enter a valid email address."),
     password,
     phone,
-    gender: z.enum(["male", "female"], { message: "Choose who this profile is for." }),
+    who: z.enum(Object.keys(PROFILE_FOR) as [ProfileFor, ...ProfileFor[]], { message: "Choose who this profile is for." }),
+    gender: z.enum(["male", "female"], { message: "Say if this profile is for a man or a woman." }),
     seeking: z.enum(["male", "female"], { message: "Choose who you are looking for." }),
-    smokes: optionalEnum(["no", "sometimes", "yes"]),
-  drinks: optionalEnum(["no", "sometimes", "yes"]),
-  moves: optionalEnum(["yes", "maybe", "no"]),
-  managedBy: z.enum(["self", "parent", "sibling", "relative", "friend"]).catch("self"),
     consentTerms: z.literal("on", { message: "Agree to the Terms and Privacy Policy to continue." }),
     consentData: z.literal("on", { message: "Agree to how your details are shown to continue." }),
-  })
+  }))
   .and(dateParts)
   .transform((v, ctx) => {
     const iso = `${v.dobYear}-${String(v.dobMonth).padStart(2, "0")}-${String(v.dobDay).padStart(2, "0")}`;
@@ -84,7 +88,7 @@ export const registerSchema = z
       });
       return z.NEVER;
     }
-    return { ...v, dateOfBirth: iso };
+    return { ...v, managedBy: PROFILE_FOR[v.who].managedBy, dateOfBirth: iso };
   });
 
 export const loginSchema = z.object({

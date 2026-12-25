@@ -13,6 +13,8 @@ export async function SiteFooter() {
   const signedIn = !!(await currentViewer());
   const row = "flex flex-wrap gap-x-5 gap-y-0.5 content-start [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a]:no-underline [&_a:hover]:underline text-[0.95rem]";
   const nav = signedIn ? row : `${row} md:grid md:grid-flow-col md:grid-rows-4 md:gap-x-8 md:justify-start md:text-base`;
+  // On a phone the tab bar and My page already lead to these; only help, safety and the legal pages stay.
+  const more = signedIn ? "max-md:!hidden" : undefined;
   const head = `font-sans text-sm font-bold text-white/65 pb-1.5${signedIn ? " sr-only" : ""}`;
   return (
     <footer className="site-footer mt-auto bg-plum text-white/75 [&_a]:text-white [&_a:hover]:text-[#f6c878]">
@@ -27,12 +29,12 @@ export async function SiteFooter() {
         <nav aria-label="PremSetu">
           <h2 className={head}>{t("footer.site")}</h2>
           <div className={nav}>
-          <Link href="/browse">{t("nav.browse")}</Link>
-          <Link href="/how-it-works">{t("nav.how")}</Link>
-          <Link href="/guna-milan">{t("gc.title")}</Link>
-          <Link href="/verified">{t("nav.why")}</Link>
-          <Link href="/membership">{t("nav.membership")}</Link>
-          <Link href="/about">{t("footer.aboutUs")}</Link>
+          <Link href="/browse" className={more}>{t("nav.browse")}</Link>
+          <Link href="/how-it-works" className={more}>{t("nav.how")}</Link>
+          <Link href="/guna-milan" className={more}>{t("gc.title")}</Link>
+          <Link href="/verified" className={more}>{t("nav.why")}</Link>
+          <Link href="/membership" className={more}>{t("nav.membership")}</Link>
+          <Link href="/about" className={more}>{t("footer.aboutUs")}</Link>
           <Link href="/safety">{t("footer.safety")}</Link>
           <Link href="/contact">{t("footer.contact")}</Link>
           </div>

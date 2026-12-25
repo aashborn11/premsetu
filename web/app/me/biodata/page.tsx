@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
-import { Phone } from "lucide-react";
+import { CalendarDays, Clock, Phone } from "lucide-react";
 import { getMyProfile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { getLang, getT } from "@/lib/i18n";
@@ -26,19 +26,32 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** A one-page biodata of your own profile, the way families pass them around: print it or save it as a PDF.
-    Only your own details, and your phone number only when you switch it on. */
+    Only your own details; your phone number, date of birth and birth time only when you switch them on. */
 // Section heads: a small marigold diamond and spaced capitals, like printed biodata.
 const HEAD = "flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-saffron-ink before:size-2 before:rotate-45 before:bg-saffron before:content-['']";
 
-export default async function BiodataPage({ searchParams }: { searchParams: Promise<{ phone?: string }> }) {
-  const [{ phone: withPhone }, v] = await Promise.all([searchParams, requireViewer("/me/biodata")]);
+export default async function BiodataPage({ searchParams }: { searchParams: Promise<{ phone?: string; dob?: string; birth?: string }> }) {
+  const [q, v] = await Promise.all([searchParams, requireViewer("/me/biodata")]);
   const p = await getMyProfile(v.id);
   if (!p) redirect("/me");
   const t = await getT();
-  const showPhone = withPhone === "1" && !!p.phone;
+  const showPhone = q.phone === "1" && !!p.phone;
+  const show = { dob: q.dob === "1", birth: q.birth === "1" };
   const qr = `data:image/svg+xml;base64,${Buffer.from(await QRCode.toString(`${siteUrl().replace(/\/$/, "")}/p/${p.id}`, { type: "svg", margin: 1, errorCorrectionLevel: "M" })).toString("base64")}`;
   const lang = await getLang();
-  const groups = bioGroups(t, p, await bioAstro(v.id, lang), lang);
+  const astro = await bioAstro(v.id, lang);
+  const groups = bioGroups(t, p, astro, lang, show);
+  // Switches for what families ask for and not everyone wants to pass around. Each keeps the others as they are.
+  const flip = (k: "phone" | "dob" | "birth") => {
+    const on = { phone: q.phone, dob: q.dob, birth: q.birth, [k]: q[k] === "1" ? undefined : "1" };
+    const qs = Object.entries(on).filter(([, x]) => x === "1").map(([n]) => `${n}=1`).join("&");
+    return qs ? `/me/biodata?${qs}` : "/me/biodata";
+  };
+  const switches = [
+    ...(p.phone ? [{ k: "phone" as const, on: showPhone, label: t("bio.phoneOn"), Icon: Phone }] : []),
+    { k: "dob" as const, on: show.dob, label: t("bio.dobOn"), Icon: CalendarDays },
+    ...(astro ? [{ k: "birth" as const, on: show.birth, label: t("bio.birthOn"), Icon: Clock }] : []),
+  ];
   const fileName = `biodata-${(p.full_name.trim().split(/\s+/)[0] ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "") || "premsetu"}.png`;
   // The picture is drawn on the phone, in the reader's language (see ../paper.ts).
   const prompt = (p.prompts ?? [])[0];
@@ -54,16 +67,22 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
   return (
     <div className="container-narrow max-w-3xl pt-6 pb-10 grid gap-5">
       <MeHead back={t("common.back")} title={t("bio.title")} className="print:hidden" />
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center print:hidden [&>*:first-child]:col-span-2 [&>*]:justify-center [&>*]:whitespace-normal [&>*]:text-center [&_svg]:shrink-0">
+      <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center print:hidden [&>*]:justify-center [&>*]:whitespace-normal [&>*]:text-center [&_svg]:shrink-0">
         <BiodataPictureButton data={picture} file={fileName} label={t("bio.image")} busy={t("bio.imageBusy")} failed={t("bio.imageFailed")} />
         <PrintButton label={t("bio.print")} />
-        {p.phone && (
-          <Link href={showPhone ? "/me/biodata" : "/me/biodata?phone=1"} replace scroll={false} role="switch" aria-checked={showPhone}
-            className={`chip no-underline ${showPhone ? "!border-rose bg-rose-soft text-rose-ink" : "text-ink"}`}>
-            <Phone size={15} aria-hidden="true" />{t("bio.phoneOn")}
-          </Link>
-        )}
       </div>
+      <fieldset className="grid gap-2 print:hidden">
+        <legend className="text-sm font-bold mb-2">{t("bio.add")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {switches.map(({ k, on, label, Icon }) => (
+            <Link key={k} href={flip(k)} replace scroll={false} role="switch" aria-checked={on}
+              className={`chip no-underline ${on ? "!border-rose bg-rose-soft text-rose-ink" : "text-ink"}`}>
+              <Icon size={15} aria-hidden="true" />{label}
+            </Link>
+          ))}
+        </div>
+        <p className="hint">{t("bio.addHint")}</p>
+      </fieldset>
 
       <article className="bio-sheet card relative overflow-hidden px-6 pb-6 pt-16 md:px-9 md:pb-9 md:pt-16 grid gap-6" aria-labelledby="bio-name">
         {/* A thin gold inner frame and a toran across the top: it reads as a biodata families pass around, not a form. */}

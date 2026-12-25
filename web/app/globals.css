@@ -592,6 +592,8 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
 
 .petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; display: none; }
 .petals > i { position: absolute; top: -2rem; border-radius: 60% 10% 60% 10%; opacity: 0; }
+/* Over a headline they fall at the two sides only. */
+.petals-aside { mask-image: linear-gradient(to right, #000 8%, transparent 20%, transparent 80%, #000 92%); }
 @media (prefers-reduced-motion: no-preference) {
   .petals { display: block; }
   .petals > i { animation: petal linear infinite; }

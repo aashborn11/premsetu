@@ -139,10 +139,12 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const TOTAL_FIELDS = 9;
   // Name, gender, date of birth and phone came with sign-up: they count, so a new profile starts above zero.
   const BASICS = 4;
-  const percent = Math.round(((BASICS + TOTAL_FIELDS - missing.length) / (BASICS + TOTAL_FIELDS)) * 100);
+  // The nudges below count too, so "100%" never stands next to a list of things still to do.
+  const promptCount = p.prompts?.length ?? 0;
+  const extras = [promptCount / 3, extraPaths.length ? 1 : 0, p.father_work || p.mother_work || p.brothers != null || p.sisters != null ? 1 : 0, p.smokes || p.drinks || p.moves ? 1 : 0];
+  const percent = Math.round(((BASICS + TOTAL_FIELDS - missing.length + extras.reduce((a, b) => a + b, 0)) / (BASICS + TOTAL_FIELDS + extras.length)) * 100);
 
   // Nudges once the basics are done: things that make people stop and read.
-  const promptCount = p.prompts?.length ?? 0;
   const tips: { href: string; icon: typeof Camera; text: string }[] = p.status === "draft" && missing.length ? [] : [
     ...(!p.photo_path ? [{ href: "/me/edit#photo-h", icon: Camera, text: t("tip.photo") }] : []),
     ...(promptCount === 0 ? [{ href: "/me/edit#prompts-h", icon: MessageSquareQuote, text: t("tip.prompt") }]
@@ -444,7 +446,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         )}
       </div>
       {registered && v.isRegistered && (
-        <p className="notice notice-ok flex items-center gap-4" role="status"><Mark name="checked" className="size-16" eager /><span>{t("me.registered")}</span></p>
+        <p className="notice notice-ok flex items-center gap-4" role="status"><Mark name="checked" className="size-16" eager /><span>{t("me.registered")}{p.status === "draft" && !missing.length && <> {t("me.registeredNext")}</>}</span></p>
       )}
       {planNotice}
       <InstallApp title={t("app.title")} body={t("app.body")} add={t("app.add")} close={t("app.close")} />
@@ -506,7 +508,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {t("empty.suggestBody")}
               </EmptyState>
             ) : (
-              <ul id="suggest-list" className={v.isMember ? "snap-row md:grid md:grid-flow-row md:grid-cols-3 xl:grid-cols-4 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]" : "grid gap-3 sm:grid-cols-2"}>
+              <ul id="suggest-list" className={v.isMember ? "snap-row md:grid md:grid-flow-row md:grid-cols-3 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]" : "grid gap-3 sm:grid-cols-2"}>
                 {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} ask={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} guna={gunas.get(c.id)} />)}
                 {loosen && (
                   <li className="snap-start">

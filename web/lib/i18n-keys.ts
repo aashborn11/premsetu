@@ -19,10 +19,10 @@ export const RESET_KEYS = ["common.saving", "rp.new", "rp.submit", ...PASSWORD_K
 export const GUNA_CALC_KEYS = ["gc.bride", "gc.date", "gc.empty", "gc.example", "gc.groom", "gc.shareText", "gc.time", "gc.timeHint", "gm.all", "gm.bhakoot", "gm.good", "gm.low", "gm.nadi", "gm.ok", "gm.score", "gm.title", "reg.day", "reg.month", "reg.year", "month.1", "month.2", "month.3", "month.4", "month.5", "month.6", "month.7", "month.8", "month.9", "month.10", "month.11", "month.12", "share.btn", "share.copied", "share.wa"] as const satisfies readonly Key[];
 export const REGISTER_KEYS = [
   "nav.login", "reg.ageIs", "reg.back", "reg.bride", "reg.day", "reg.dob", "reg.dobHint", "reg.email", "reg.fillStep", "reg.for",
-  "reg.groom", "reg.have", "reg.man", "reg.managedBy", "reg.managedHint", "reg.month", "reg.name", "reg.nameSelf", "reg.next",
+  "reg.groom", "reg.have", "reg.man", "reg.gender", "reg.managedHint", "reg.month", "reg.name", "reg.nameSelf", "reg.next",
   "reg.password", "reg.passwordHint", "reg.pending", "reg.phone", "reg.phoneHint", "reg.seeking", "reg.stepOf", "reg.submit",
   "reg.woman", "reg.year", "err.date", "err.men", "err.women", "reg.consent2", "reg.step1", "reg.step2", "reg.consent1a", "reg.consent1b", "reg.consent1c", "reg.consent1d", "reg.consent1e",
-  "mb.self", "mb.parent", "mb.sibling", "mb.relative", "mb.friend",
+  "who.self", "who.son", "who.daughter", "who.brother", "who.sister", "who.relative", "who.friend",
   "month.1", "month.2", "month.3", "month.4", "month.5", "month.6", "month.7", "month.8", "month.9", "month.10", "month.11", "month.12",
   ...PASSWORD_KEYS, ...MAIL_SENT_KEYS,
 ] as const satisfies readonly Key[];
