@@ -47,17 +47,23 @@ await writeFile(photoFile, png());
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 const fresh = async () => { const ctx = await browser.createBrowserContext(); const p = await ctx.newPage(); await p.setViewport({ width: 1280, height: 900 }); watch(p); return p; };
-// Requests still open per page, so a page that never goes quiet says which one kept it waiting.
+// Requests still open per page. Opening the next page forgets those of the last one: Chrome never reports the end of a
+// link prefetch that a navigation cut off, and waiting for it cost 12 to 30 seconds a page.
 const inFlight = new WeakMap();
 const watch = (p) => {
   const open = new Set(); inFlight.set(p, open);
   p.on('request', (r) => open.add(r)); p.on('requestfinished', (r) => open.delete(r)); p.on('requestfailed', (r) => open.delete(r));
 };
 const go = async (p, path) => {
+  const open = inFlight.get(p);
+  open.clear();
   const r = await p.goto(BASE + path, { waitUntil: 'load' });
-  await p.waitForNetworkIdle({ idleTime: 500, timeout: 12000 }).catch(() => {
-    console.log(`(still loading on ${path} after 12s: ${[...(inFlight.get(p) ?? [])].map((x) => `${x.method()} ${x.url().replace(BASE, '')} ${x.resourceType()}`).join(', ')})`);
-  });
+  const end = Date.now() + 12000;
+  for (let quiet = 0; quiet < 10;) { // half a second with nothing open
+    quiet = open.size ? 0 : quiet + 1;
+    if (Date.now() > end) { console.log(`(still loading on ${path} after 12s: ${[...open].map((x) => `${x.method()} ${x.url().replace(BASE, '')}`).join(', ')})`); break; }
+    await new Promise((res) => setTimeout(res, 50));
+  }
   return r;
 };
 const text = (p) => p.evaluate(() => document.body.innerText);
@@ -1465,6 +1471,7 @@ await check('a Muslim family is not asked about kundalis or manglik, and can sti
   await p.$eval('#religion', (e) => { e.closest('details').open = true; });
   await p.select('#religion', 'Hindu');
   await p.waitForSelector('input[name=manglik]', { timeout: 5000 });
+  p.once('dialog', (d) => d.accept()); // leaving with unsaved changes asks first
   await go(p, '/me/account');
   assert((await text(p)).includes('Want a kundali?'), 'no way in from Account');
   await p.browserContext().close();
