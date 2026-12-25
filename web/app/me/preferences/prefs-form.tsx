@@ -17,7 +17,7 @@ const PRESETS: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35
 export type PrefsDefaults = { ageMin: number; ageMax: number; religions: string[]; states: string[]; marital: string[];
   noManglik: boolean; minHeight: number | null; community: string; vegOnly: boolean };
 
-export function PrefsForm({ d, fit, isMember, lang, strings }: { d: PrefsDefaults; fit: number; isMember: boolean; lang: Lang; strings: Partial<Record<Key, string>> }) {
+export function PrefsForm({ d, fit, isMember, askManglik, lang, strings }: { d: PrefsDefaults; fit: number; isMember: boolean; /** Only where the family matches kundalis. */ askManglik: boolean; lang: Lang; strings: Partial<Record<Key, string>> }) {
   const t = trKeys<Key>(strings);
   const [s, action] = useActionState<FormState, FormData>(savePrefsAction, {});
   const key = useFormKey(s);
@@ -138,10 +138,10 @@ export function PrefsForm({ d, fit, isMember, lang, strings }: { d: PrefsDefault
       <fieldset className="grid gap-3">
         <legend className="text-lg font-semibold mb-1">{t("pr.more")}</legend>
         {!isMember && <p className="hint">{t("pr.onceMember").trim()}</p>}
-        <label className="chip chip-check w-fit">
+        {askManglik && <label className="chip chip-check w-fit">
           <input type="checkbox" name="noManglik" value="1" defaultChecked={d.noManglik} />
           {t("pr.noManglik")}
-        </label>
+        </label>}
         <label className="chip chip-check w-fit">
           <input type="checkbox" name="vegOnly" value="1" defaultChecked={d.vegOnly} />
           {t("pr.vegOnly")}

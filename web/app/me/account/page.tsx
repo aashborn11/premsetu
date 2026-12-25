@@ -1,7 +1,7 @@
 import { EmptyState } from "@/components/empty-state";
 import { CHANGE_PW_KEYS, DELETE_KEYS, SIGN_OUT_OTHERS_KEYS } from "@/lib/i18n-keys";
 import { pick } from "@/lib/i18n-dict";
-import { Ban, ChevronDown, Download, Eye, EyeOff, Globe, HeartHandshake, KeyRound, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
+import { Ban, ChevronDown, ChevronRight, Download, Eye, EyeOff, Globe, HeartHandshake, KeyRound, ShieldCheck, Sparkles, Trash2, Users, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -19,6 +19,8 @@ import { cookies } from "next/headers";
 import { ThemePicker } from "@/components/theme-toggle";
 import { TextSizePicker } from "@/components/text-size";
 import { themeFromCookie } from "@/lib/theme";
+import { usesKundali } from "@/lib/faith";
+import { myBirth } from "@/lib/astro/store";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -28,6 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ photo?: string; email?: string; views?: string }> }) {
   const v = await requireViewer("/me/account");
   const [{ photo, email, views }, blocks, me, mail, hideViews, prefs] = await Promise.all([searchParams, myBlocks(v.id), getMyProfile(v.id), getEmailPrefs(v.id), getHideViews(v.id), getPrefs(v.id)]);
+  // The menu leaves the kundali out for faiths that do not match them; this is the way in for those who want it all the same.
+  const offerKundali = !!me?.religion && !usesKundali(me.religion, !!(await myBirth(v.id))?.place);
   const vis = me?.photo_visibility ?? "members";
   const [t, lang] = [await getT(), await getLang()];
   const theme = themeFromCookie((await cookies()).get("theme")?.value);
@@ -106,6 +110,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <p className="text-sm font-semibold mt-1">{t("ts.label")}</p>
         <TextSizePicker initial={(await cookies()).get("ts")?.value === "lg"} legend={t("ts.label")} normal={t("ts.normal")} large={t("ts.large")} />
       </section>
+
+      {offerKundali && (
+        <Link href="/me/kundali" className="card card-hover p-5 flex items-center gap-3 no-underline text-ink">
+          <Sparkles size={19} className="text-rose shrink-0" aria-hidden="true" />
+          <span className="grid gap-0.5"><span className="font-semibold">{t("ac.kundali")}</span><span className="text-sm text-muted">{t("ac.kundaliD")}</span></span>
+          <ChevronRight size={18} className="ml-auto shrink-0 text-muted" aria-hidden="true" />
+        </Link>
+      )}
 
 
       {/* Things people rarely need: one tap opens each, so the page is short. */}

@@ -7,11 +7,16 @@ import { MATCH_BABA_KEYS } from "@/lib/i18n-keys";
 import { babaReady } from "@/lib/astro/baba";
 import { MatchBaba } from "@/components/match-baba";
 import type { Viewer } from "@/lib/data";
+import { mangalOf } from "@/lib/astro/koota";
+import { mangalClash, mangalPair } from "@/lib/astro/mangal-text";
 
 /** Guna Milan with this profile: the score out of 36 as a ring and any dosha up front; the eight checks as bars in a fold. */
-export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Viewer; otherId: string; name: string; t: T; lang: string }) {
+export async function GunaCard({ viewer, otherId, name, t, lang, relevant, said }: { viewer: Viewer; otherId: string; name: string; t: T; lang: string;
+  /** Both families are ones who match kundalis: only then is anyone asked for birth details here. */ relevant: boolean;
+  /** What their family wrote about manglik on the profile. */ said: string | null }) {
   if (!viewer.hasProfile || viewer.id === otherId) return null;
   if (!viewer.isMember) {
+    if (!relevant) return null;
     return (
       <section className="card p-5 flex items-center gap-4" aria-labelledby="guna-h">
         <span className="grid place-items-center size-14 shrink-0 rounded-full bg-marigold-soft text-saffron-ink"><Lock size={22} aria-hidden="true" /></span>
@@ -23,7 +28,7 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
     );
   }
   const r = await matchWith(viewer.id, otherId);
-  if (r === "no_access") return null;
+  if (r === "no_access" || (typeof r === "string" && !relevant)) return null;
   if (r === "mine_missing" || r === "theirs_missing") {
     return (
       <section className="card p-5 grid gap-2" aria-labelledby="guna-h">
@@ -35,6 +40,7 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
     );
   }
   const pct = r.total / 36;
+  const clash = mangalClash(said, r.them.mangal);
   const [label, tone] = r.total >= 24 ? [t("gm.good"), "text-ok"] : r.total >= 18 ? [t("gm.ok"), "text-saffron-ink"] : [t("gm.low"), "text-rose-ink"];
   return (
     <section className="card p-5 grid gap-4" aria-labelledby="guna-h">
@@ -57,7 +63,7 @@ export async function GunaCard({ viewer, otherId, name, t, lang }: { viewer: Vie
           {[r.nadiDosha ? t("gm.nadi") : null, r.bhakootDosha ? t("gm.bhakoot") : null].filter(Boolean).join(" · ")}
         </p>
       )}
-      <p className="text-sm text-muted">{t(r.me.manglikMoon ? (r.them.manglikMoon ? "gm.mBoth" : "gm.mYou") : (r.them.manglikMoon ? "gm.mThem" : "gm.mNone"), { name })}</p>
+      <p className="text-sm text-muted">{mangalPair(t, mangalOf(r.me), r.them.mangal, name)}{clash && <> {t(clash === "yes" ? "gm.saidYes" : "gm.saidNo")}</>}</p>
       {/* The eight parts are there for those who want them, folded so the card stays short. */}
       <details className="group rounded-xl border border-line">
         <summary className="flex items-center justify-between gap-2 px-4 py-3 cursor-pointer font-semibold text-sm list-none [&::-webkit-details-marker]:hidden">

@@ -2,6 +2,7 @@ import { cityText, placeName, workText } from "@/lib/words";
 import { gunaScores, myBirth } from "@/lib/astro/store";
 import { RECENT_KEYS } from "@/lib/i18n-keys";
 import { refText } from "@/lib/ref";
+import { usesKundali } from "@/lib/faith";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -129,6 +130,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     );
   }
   const missing = missingFields(p);
+  const kundali = usesKundali(p.religion, !!birth?.place);
   const reply = p.status === "draft" ? await myReviewReply(v.id) : null;
   const TOTAL_FIELDS = 9;
   // Name, gender, date of birth and phone came with sign-up: they count, so a new profile starts above zero.
@@ -227,12 +229,13 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       body: prefs ? t("nx.prefsDone") : t("me.prefsIntro"),
       action: prefs ? undefined : <Link href="/me/preferences" className="btn btn-secondary btn-sm btn-wrap">{t("me.prefsCta")}</Link>,
     },
-    {
+    // Only for families who match kundalis; anyone else finds the page from Account if they want it.
+    ...(kundali ? [{
       title: t("nx.kundali"),
       done: !!birth?.place,
       body: birth?.place ? t("nx.kundaliDone") : t("nx.kundaliBody"),
       action: birth?.place ? undefined : <Link href="/me/kundali" className="btn btn-secondary btn-sm btn-wrap">{t("nx.kundaliCta")}</Link>,
-    },
+    }] : []),
     {
       title: t("nx.check"),
       done: false,
@@ -407,7 +410,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               )}
             </div>
             {[
-              { href: "/me/kundali", label: t("kd.title"), Icon: Sparkles },
+              ...(kundali ? [{ href: "/me/kundali", label: t("kd.title"), Icon: Sparkles }] : []),
               { href: "/me/biodata", label: t("bio.title"), Icon: FileText },
               { href: "/me/preferences", label: t("pr.title"), Icon: SlidersHorizontal },
               { href: "/membership", label: t("me.plans"), Icon: Crown },

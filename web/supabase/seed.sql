@@ -98,9 +98,9 @@ insert into public.memberships (user_id, registered_at)
 select id, now() from public.profiles
 on conflict (user_id) do update set registered_at = coalesce(public.memberships.registered_at, excluded.registered_at);
 
--- Kundali (Dec 21): made-up birth details for the sample people.
+-- Kundali (Dec 21): made-up birth details for the sample people whose families match kundalis.
 insert into public.birth_details (user_id, birth_time, birth_place)
 select id, time '06:40' + (row_number() over (order by id)) * interval '97 minutes',
        (array['jaipur','delhi','lucknow','meerut','pune','kochi','chandigarh','hyderabad','kolkata','mumbai','bengaluru','chennai'])[1 + (row_number() over (order by id))::int % 12]
-  from public.profiles
+  from public.profiles where religion in ('Hindu', 'Jain')
 on conflict (user_id) do nothing;

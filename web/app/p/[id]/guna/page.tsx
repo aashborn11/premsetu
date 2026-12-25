@@ -11,6 +11,8 @@ import { askerOf, matchKey, readingKey, savedReading } from "@/lib/astro/baba";
 import { plain } from "@/lib/astro/plain";
 import { kootaMeaning, kootaName, nakshatraName, signName } from "@/lib/astro/names";
 import { Toran } from "@/components/festive";
+import { mangalOf } from "@/lib/astro/koota";
+import { mangalClash, mangalPair } from "@/lib/astro/mangal-text";
 import { PrintButton } from "@/app/me/biodata/print-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -56,7 +58,8 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
   const baba = birth?.place
     ? await savedReading(v.id, matchKey(readingKey(birth.dob, birth.time, birth.place, askerOf(me.managed_by, birth.gender)), id, r), lang)
     : null;
-  const manglik = t(r.me.manglikMoon ? (r.them.manglikMoon ? "gm.mBoth" : "gm.mYou") : (r.them.manglikMoon ? "gm.mThem" : "gm.mNone"), { name: them });
+  const manglik = mangalPair(t, mangalOf(r.me), r.them.mangal, them);
+  const clash = mangalClash(view.kind === "full" ? view.profile.manglik : null, r.them.mangal);
 
   return (
     <div className="container-narrow max-w-3xl py-8 grid gap-5">
@@ -116,7 +119,7 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
               {[r.nadiDosha ? t("gm.nadi") : null, r.bhakootDosha ? t("gm.bhakoot") : null].filter(Boolean).join(" · ")}
             </p>
           )}
-          <p>{manglik}</p>
+          <p>{manglik}{clash && <> {t(clash === "yes" ? "gm.saidYes" : "gm.saidNo")}</>}</p>
           {baba && (
             <section className="grid gap-1.5 rounded-2xl bg-sunken/60 p-4 my-2" aria-labelledby="gr-baba">
               <h2 id="gr-baba" className="font-sans tracking-normal font-bold text-base">{t("gb.title")}</h2>

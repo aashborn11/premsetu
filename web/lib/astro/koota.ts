@@ -114,6 +114,12 @@ export function gunaMilan(brideMoon: number, groomMoon: number): GunaResult {
 }
 
 /** Mangal dosha: Mars in the 1st, 4th, 7th, 8th or 12th house, counted from the ascendant and from the Moon. */
+export type Mangal = "no" | "mild" | "yes";
+/** One answer per person, the same everywhere on the site: "yes" when both ways of checking find it (or the Moon does and
+ *  there is no birth time to check the other way), "mild" when only one does, "no" when neither does. */
+export const mangalOf = (k: { manglikMoon: boolean; manglikLagna: boolean | null }): Mangal =>
+  k.manglikLagna === null ? (k.manglikMoon ? "yes" : "no") : k.manglikMoon && k.manglikLagna ? "yes" : k.manglikMoon || k.manglikLagna ? "mild" : "no";
+
 export function manglik(mars: number, ref: number | null): boolean | null {
   if (ref === null) return null;
   const house = ((signOf(mars) - signOf(ref) + 12) % 12) + 1;

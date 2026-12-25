@@ -43,7 +43,8 @@ import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
 import { RecordView } from "@/components/recently-viewed";
 import { GunaCard } from "@/components/guna-card";
-import { matchWith } from "@/lib/astro/store";
+import { matchWith, myBirth } from "@/lib/astro/store";
+import { usesKundali } from "@/lib/faith";
 import { RishtaSteps } from "@/components/rishta-steps";
 import { talkPoints } from "@/lib/talk";
 
@@ -139,7 +140,9 @@ export default async function ProfilePage({ params, searchParams }: {
 
   if (view.kind === "card") {
     const c = view.card;
-    const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), t("p.l6"), t("p.l5")];
+    // Guna Milan is only promised where it means something: their family's custom, and (signed in) yours.
+    const myFaith = viewer?.hasProfile ? (await getMyProfile(viewer.id))?.religion : c.religion;
+    const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), ...(usesKundali(c.religion) && usesKundali(myFaith) ? [t("p.l6")] : []), t("p.l5")];
     // Visitors and non-members can keep going too (the same list they can browse).
     const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id, c.gender) : null;
     return (
@@ -208,6 +211,8 @@ export default async function ProfilePage({ params, searchParams }: {
   const family = saved && viewer ? (await familyVotes(viewer.id)).get(p.id) : undefined;
   const first = p.full_name.split(" ")[0];
   const own = viewer?.id === p.id;
+  const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
+  const kundali = usesKundali(p.religion) && usesKundali(mine?.religion, !own && viewer?.hasProfile ? !!(await myBirth(viewer.id))?.place : false);
   const extras = viewer && p.photo_path && p.photo_ok ? await extraPhotos(viewer.id, p.id) : [];
   const groups: { title: string; rows: [string, string | null][] }[] = [
     { title: t("p.secBasics"), rows: [
@@ -234,7 +239,6 @@ export default async function ProfilePage({ params, searchParams }: {
     ] },
   ];
   const showPhoto = !!p.photo_path && p.photo_ok;
-  const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
   const shared = mine ? inCommon(mine, p) : [];
   const left = viewer?.isMember && view.interest === "none" ? await interestsLeft(viewer.id) : 99;
   // A good Guna Milan is a natural first line for families: offered as an opener when it is 24 or more (a "good match" on the card).
@@ -446,7 +450,7 @@ export default async function ProfilePage({ params, searchParams }: {
             )}
           </section>
         )}
-        {viewer && !own && <GunaCard viewer={viewer} otherId={p.id} name={first ?? p.full_name} t={t} lang={await getLang()} />}
+        {viewer && !own && <GunaCard viewer={viewer} otherId={p.id} name={first ?? p.full_name} t={t} lang={await getLang()} relevant={kundali} said={p.manglik} />}
         <section className="grid gap-4" aria-labelledby="details">
           <h2 id="details" className="text-3xl">{t("p.details")}</h2>
           {/* Everything open, once: family and faith are what families come to read. */}

@@ -2507,6 +2507,13 @@ The owner asked for the site to be criticised before anything is changed. Every 
 
 What is good and stays: the pictures and the lettering, the front page's example, the family link, the match page, the plain English and Hindi, the admin panel. The automatic checks (contrast, labels, sideways scroll) found nothing, so none of the above would ever have shown up there.
 
+## Round 421: kundali only where a family uses it, and one answer on Mangal dosha (points 1 and 2)
+- New rule in `lib/faith.ts`: gunas, manglik and birth charts are offered to Hindu and Jain families, and to anyone else only once they add birth details themselves. Used on My PremSetu (the "See your kundali" step and the menu), Browse (the manglik filter, "Most gunas first"), the profile form, preferences, the Guna Milan card and the locked list on a visitor's profile page. Account has a quiet "Want a kundali?" for everyone else.
+- The home page asks "Does your family match kundalis?" instead of promising 36 gunas with every profile; the plan pages say the same.
+- The Muslim, Christian, Sikh and Buddhist sample people no longer have birth details, so nobody on the demo sees "22/36 gunas" on them.
+- Mangal dosha is one answer per person (no, mild, yes), the same on the card, the report and the kundali page. When the chart plainly disagrees with what the family wrote on the profile, both sides are told so in one line.
+- The two folds on the kundali page use the site's own arrow.
+
 # Handoff (Dec 23, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database. Do more rounds only when the owner asks.
 

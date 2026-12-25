@@ -66,14 +66,14 @@ export function chartFacts(k: Kundali, dob: string, time: string | null, gender:
 }
 
 /**
- * The other person's side of a match, for the model: only their Moon sign, nakshatra and Mangal dosha from the Moon
+ * The other person's side of a match, for the model: only their Moon sign, nakshatra and Mangal dosha
  * (what the Guna Milan card already shows), and the site's own Guna Milan result. Never their name, birth date,
  * time or place.
  */
 export function matchFacts(r: MatchResult): string {
   return [
     `Kundali matching with a possible partner (${r.brideIsMe ? "this person is the bride" : "this person is the groom"}).`,
-    `Partner: Moon sign ${SIGN_EN[r.them.moonSign]}, nakshatra ${NAK_EN[r.them.nakshatra]}, Mangal dosha from Moon ${r.them.manglikMoon ? "yes" : "no"}.`,
+    `Partner: Moon sign ${SIGN_EN[r.them.moonSign]}, nakshatra ${NAK_EN[r.them.nakshatra]}, Mangal dosha ${r.them.mangal}.`,
     `Guna Milan worked out by the site: ${r.total} of 36. ${r.kootas.map((k) => `${k.key} ${k.got}/${k.max}`).join(", ")}.`,
     `Nadi dosha: ${r.nadiDosha ? "yes" : "no"}. Bhakoot dosha: ${r.bhakootDosha ? "yes" : "no"}.`,
   ].join("\n");
@@ -154,7 +154,7 @@ export const readingKey = (dob: string, time: string | null, place: string, aske
 
 /** A key for a saved match reading: changes when either chart or the result changes. */
 export const matchKey = (mine: string, otherId: string, r: MatchResult) =>
-  createHash("sha256").update(`match|${mine}|${otherId}|${r.them.moonSign}|${r.them.nakshatra}|${r.them.manglikMoon}|${r.total}`).digest("hex").slice(0, 32);
+  createHash("sha256").update(`match|${mine}|${otherId}|${r.them.moonSign}|${r.them.nakshatra}|${r.them.mangal}|${r.total}`).digest("hex").slice(0, 32);
 
 export async function savedReading(uid: string, key: string, lang: string): Promise<string | null> {
   const [r] = await asUser(uid, (q) => q<{ body: string }>(

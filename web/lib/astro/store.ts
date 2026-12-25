@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { asService, asUser } from "../db";
 import { chart, nakshatraOf, padaOf, signOf, type Chart } from "./ephem";
-import { gunaMilan, manglik, type GunaResult } from "./koota";
+import { gunaMilan, mangalOf, manglik, type GunaResult, type Mangal } from "./koota";
 import { cityById, type City } from "./cities";
 
 export type Birth = { time: string | null; place: string };
@@ -57,8 +57,8 @@ export async function saveMyBirth(uid: string, b: Birth) {
     [b.time, b.place]));
 }
 
-/** What you may learn about the other person: their Moon sign, nakshatra and Mangal dosha from the Moon. Nothing else. */
-export type Their = { moonSign: number; nakshatra: number; manglikMoon: boolean };
+/** What you may learn about the other person: their Moon sign, nakshatra and Mangal dosha (no, mild or yes). Nothing else. */
+export type Their = { moonSign: number; nakshatra: number; mangal: Mangal };
 export type MatchResult = GunaResult & { me: Kundali; them: Their; brideIsMe: boolean };
 
 /**
@@ -82,7 +82,7 @@ async function matchWithUncached(uid: string, otherId: string): Promise<MatchRes
   if (!a || !b) return "theirs_missing";
   const brideIsMe = mine.gender === "female";
   const g = brideIsMe ? gunaMilan(a.chart.lon.moon, b.chart.lon.moon) : gunaMilan(b.chart.lon.moon, a.chart.lon.moon);
-  return { ...g, me: a, them: { moonSign: b.moonSign, nakshatra: b.nakshatra, manglikMoon: b.manglikMoon }, brideIsMe };
+  return { ...g, me: a, them: { moonSign: b.moonSign, nakshatra: b.nakshatra, mangal: mangalOf(b) }, brideIsMe };
 }
 
 /**

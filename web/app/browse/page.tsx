@@ -1,7 +1,8 @@
 import { TONGUES, tongueText } from "@/lib/tongues";
 import { pricePaise } from "@/lib/plans";
 import { HIDE_KEYS, VIEW_TOGGLE_KEYS } from "@/lib/i18n-keys";
-import { gunaScores } from "@/lib/astro/store";
+import { gunaScores, myBirth } from "@/lib/astro/store";
+import { usesKundali } from "@/lib/faith";
 
 /** Every profile the filters allow, best Guna Milan first; profiles without birth details keep their usual order after them. */
 async function rankByGuna(viewer: Viewer, f: Parameters<typeof browseIds>[1]) {
@@ -65,6 +66,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const total = ranked ? ranked.ids.length : shown;
   // Members with birth details see their Guna Milan score on each card (a number only).
   const gunas = ranked ? ranked.scores : viewer?.isMember ? await gunaScores(viewer.id, cards.map((c) => c.id)) : new Map<string, number>();
+  // Gunas and manglik only for families who match kundalis (or who added birth details, or already filter by them).
+  const kundali = !!f.manglik || !!byGuna || usesKundali(me?.religion, viewer?.isMember && me ? !!(await myBirth(viewer.id))?.place : false);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (page: number) => {
     const q = new URLSearchParams();
@@ -164,7 +167,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     if (f.sort !== "guna" && gunas.size) quick.push({ label: t("browse.byGuna"), href: add({ sort: "guna" }) });
     if (!f.diet) quick.push({ label: optLabel(t, "veg") ?? "veg", href: add({ diet: "veg" }) });
     if (!f.marital) quick.push({ label: optLabel(t, "never_married") ?? "never_married", href: add({ marital: "never_married" }) });
-    if (!f.manglik) quick.push({ label: optLabel(t, "no") ?? "no", href: add({ manglik: "no" }) });
+    if (kundali && !f.manglik) quick.push({ label: optLabel(t, "no") ?? "no", href: add({ manglik: "no" }) });
   }
   // One line for the phone filter bar: the main three always, then any extra filter that is on.
   const summary = [
@@ -302,14 +305,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
                   <label htmlFor="community">{t("browse.community")}</label>
                   <input id="community" name="community" className="input" defaultValue={f.community ?? ""} placeholder={t("browse.communityPh")} maxLength={40} autoComplete="off" />
                 </div>
-                <div className="field">
+                {kundali && <div className="field">
                   <label htmlFor="manglik">{t("browse.manglik")}</label>
                   <select id="manglik" name="manglik" className="input" defaultValue={f.manglik ?? ""}>
                     <option value="">{t("browse.any")}</option>
                     <option value="no">{optLabel(t, "no")}</option>
                     <option value="yes">{optLabel(t, "yes")}</option>
                   </select>
-                </div>
+                </div>}
                 <div className="field">
                   <label htmlFor="minHeight">{t("browse.minHeight")}</label>
                   <select id="minHeight" name="minHeight" className="input" defaultValue={f.minHeight ? String(f.minHeight) : ""}>
@@ -325,7 +328,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
                 <option value="new">{t("browse.recent")}</option>
                 <option value="age">{t("browse.youngest")}</option>
                 {viewer?.isMember && <option value="active">{t("browse.byActive")}</option>}
-                {viewer?.isMember && <option value="guna">{t("browse.byGuna")}</option>}
+                {viewer?.isMember && kundali && <option value="guna">{t("browse.byGuna")}</option>}
               </select>
             </div>
             {viewer?.isMember && (

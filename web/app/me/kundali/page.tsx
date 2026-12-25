@@ -5,7 +5,7 @@ import { ListenButton } from "@/components/listen-button";
 import Link from "next/link";
 import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
-import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock, Hourglass, Sparkles, ChevronRight } from "lucide-react";
+import { Moon, Star, Sunrise, Sun, Flame, Pencil, Lock, Hourglass, Sparkles, ChevronDown, ChevronRight } from "lucide-react";
 import { requireViewer } from "@/lib/session";
 import { getLang, getT } from "@/lib/i18n";
 import { birthUtc, myBirth, kundaliFor } from "@/lib/astro/store";
@@ -23,6 +23,8 @@ import { BabaPanel } from "./baba";
 import { KundaliPictureButton, type KundaliPicture } from "./canvas-kundali";
 import { bodyShort } from "@/lib/astro/names";
 import { cityById } from "@/lib/astro/cities";
+import { mangalOf } from "@/lib/astro/koota";
+import { mangalClash } from "@/lib/astro/mangal-text";
 import { askedToday, askerOf, babaReady, dailyLimit, readingKey, savedReading } from "@/lib/astro/baba";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,6 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("kd.title"), robots: { index: false } };
 }
 export const dynamic = "force-dynamic";
+
+const FOLD = "inline-flex w-fit min-h-9 items-center gap-1.5 cursor-pointer list-none text-sm font-semibold text-rose-ink [&::-webkit-details-marker]:hidden";
 
 export default async function KundaliPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   const [{ edit }, v] = await Promise.all([searchParams, requireViewer("/me/kundali")]);
@@ -58,14 +62,13 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
     {
       icon: Flame, label: t("kd.manglik"),
       // One plain word: Yes, No, or Mild when only one of the two ways of checking finds it.
-      value: k.manglikLagna === null || k.manglikLagna === k.manglikMoon
-        ? (k.manglikMoon ? t("kd.yes") : t("kd.no"))
-        : t(k.manglikMoon ? "kd.mildMoon" : "kd.mildLagna"),
+      value: mangalOf(k) === "mild" ? t(k.manglikMoon ? "kd.mildMoon" : "kd.mildLagna") : t(mangalOf(k) === "yes" ? "kd.yes" : "kd.no"),
       wide: true,
     },
     // The running Vimshottari period, worked out in code: the planet "in charge" now and until when.
     ...(dasha ? [{ icon: Hourglass, label: t("kd.dasha"), value: t("kd.dashaNow", { maha: bodyName(dasha.maha.lord, lang), antar: bodyName(dasha.antar.lord, lang), to: month(dasha.antar.to) }), wide: true }] : []),
   ];
+  const clash = k ? mangalClash(meP?.manglik, mangalOf(k)) : null;
   // The picture is drawn on the phone, in the reader's language (see ../paper.ts).
   let picture: KundaliPicture | null = null;
   if (k && birth && facts) {
@@ -111,9 +114,15 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
                 </li>
               ))}
             </ul>
+            {/* The profile and the chart must not tell a family two different things without a word. */}
+            {clash && (
+              <p className="notice notice-info -mt-3">
+                {t(clash === "yes" ? "kd.saidYes" : "kd.saidNo")} <Link href="/me/edit#manglik" className="font-semibold">{t("kd.saidFix")}</Link>
+              </p>
+            )}
             {/* One plain line per word, for anyone new to kundalis. Folded: most people know them. */}
             <details className="group -mt-3">
-              <summary className="cursor-pointer text-sm font-semibold text-rose-ink w-fit">{t("kd.meansQ")}</summary>
+              <summary className={FOLD}>{t("kd.meansQ")}<ChevronDown size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" /></summary>
               <dl className="mt-2 grid gap-1.5 text-sm">
                 {(["rashi", "nakshatra", "lagna", "manglik", "dasha"] as const).map((w) => (
                   <div key={w} className="grid grid-cols-[7.5rem_1fr] gap-2">
@@ -133,7 +142,7 @@ export default async function KundaliPage({ searchParams }: { searchParams: Prom
               {picture && <KundaliPictureButton data={picture} file="kundali.png" label={t("kd.sendPic")} busy={t("bio.imageBusy")} failed={t("bio.imageFailed")} className="btn btn-primary w-full max-w-[22rem] mx-auto" />}
               {!k.timeKnown && <p className="text-sm text-muted text-center">{t("kd.noTime")}</p>}
               <details className="group">
-                <summary className="cursor-pointer text-sm font-semibold text-rose-ink">{t("kd.planets")}</summary>
+                <summary className={FOLD}>{t("kd.planets")}<ChevronDown size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" /></summary>
                 <ul className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-sm">
                   {BODIES.map((b) => (
                     <li key={b} className="flex justify-between gap-2 border-b border-line/60 py-1">

@@ -9,6 +9,7 @@ import { useFormKey } from "@/components/use-form-key";
 import { DIETS, FAMILY, HABITS, MANAGED_BY, MANGLIK, MARITAL, MOVES, RELIGIONS, stateLabel, stateOptions } from "@/lib/fields";
 import type { Key, Lang } from "@/lib/i18n-dict";
 import { trKeys } from "@/lib/i18n-client";
+import { usesKundali } from "@/lib/faith";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
 
 // Brothers and sisters: one tap each, 0 to 5.
@@ -33,6 +34,9 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
   }, [dirty]);
   const [aboutBad, checkAbout] = useContactCheck(s.values?.about ?? d.about ?? "");
   const v = { ...d, ...(s.values ?? {}) };
+  // Manglik is only asked where families match kundalis (or where it was answered before).
+  const [faith, setFaith] = useState(v.religion ?? "");
+  const askManglik = usesKundali(faith, v.manglik === "yes" || v.manglik === "no");
   // Written by the person themselves, or by family about them: the sentence starters follow.
   const self = (v.managedBy ?? "self") === "self";
   const err = (k: string) => s.errors?.[k];
@@ -101,7 +105,7 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
   );
 
   return (
-    <form key={formKey} action={action} className="grid gap-8" onChange={() => setDirty(true)} onInput={() => setDirty(true)} onSubmit={() => setDirty(false)}>
+    <form key={formKey} action={action} className="grid gap-8" onChange={(e) => { setDirty(true); const el: EventTarget = e.target; if (el instanceof HTMLSelectElement && el.name === "religion") setFaith(el.value); }} onInput={() => setDirty(true)} onSubmit={() => setDirty(false)}>
       {s.message && <p className={`notice ${s.ok ? "notice-ok" : "notice-bad"}`} role="status">{s.message}</p>}
       {s.errors && !s.ok && <p className="notice notice-bad" role="alert">{t("ed.check")}</p>}
 
@@ -122,7 +126,7 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
         {text("community", t("ed.community"), { hint: t("ed.communityHint") })}
         {text("motherTongue", t("p.tongue"), { ph: "Hindi", list: TONGUES })}
         {chips("diet", t("p.diet"), opts(DIETS, "opt."))}
-        {chips("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}
+        {askManglik && <div id="manglik" className="sm:col-span-2 scroll-mt-32">{chips("manglik", t("p.manglik"), opts(MANGLIK, "opt."))}</div>}
       </Section>
 
       {/* All optional: folded shut, so a new profile's form stays short. */}
