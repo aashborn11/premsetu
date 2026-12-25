@@ -2537,11 +2537,16 @@ What is good and stays: the pictures and the lettering, the front page's example
 ## Round 425: a biodata families can use (point 11)
 - The biodata can carry the date of birth, and the birth time and place, each switched on by the owner for that copy. Off by default, and the page says who will be able to read them. The picture and the print follow the same switches.
 
-# Handoff (Dec 23, 2026): start here
-Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database. Do more rounds only when the owner asks.
+## Round 426: a second look at the changed pages
+- New pictures of every changed page in six looks (phone, computer, tablet, light, dark, Hindi) had no accessibility errors, no sideways scroll and nothing sticking out of its card.
+- Fixed on the way: when both sides have only a mild Mangal dosha the card says so, instead of "both of you" next to "Not manglik". "Clear" on Browse shows only when it clears something.
+- What is left is small: "Activity" is still an office word, and the full table on a profile repeats the first facts, as families expect from a biodata.
 
-- **Last round:** 419. Nothing is half-done.
-- **Tests:** build, types, unit (126), database (194), the browser journey (72 checks) and the picture run of 384 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
+# Handoff (Dec 25, 2026): start here
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it. Do more rounds only when the owner asks.
+
+- **Last round:** 426. Nothing is half-done.
+- **Tests:** build, types, unit (132), database (198), the browser journey (76 checks) and the picture run of 420 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 23. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 
@@ -2556,8 +2561,8 @@ Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades o
 3. Ideas not started: a line in Activity when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
 
 **Only the owner can do**
-1. Keep the promises. On Dec 23, 2026 the owner decided that the ID checks, family calls, office, village camps and Setu Sathi stay on the site (`idChecks` in `lib/business.ts` stays `true`). Do not ask again. Each must be real before the first family pays; the ticks in Admin show whether a profile had its checks.
-2. Supabase project, with every migration up to `20261231000028`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
+1. Keep the promises. On Dec 23, 2026 the owner decided that the ID checks, family calls, office, village camps and Setu Sathi stay on the site (`idChecks` in `lib/business.ts` stays `true`). Do not ask again. Each must be real before the first family pays; the ticks in Admin show whether a profile had its checks, and since Round 422 families see the same on the profile.
+2. Supabase project, with every migration up to `20261231000029`, and its mail sent through Resend with the two templates in `supabase/email-templates`.
 3. Resend domain and key, Cashfree account, and the keys `SESSION_SECRET`, `CRON_SECRET`, `ANTHROPIC_API_KEY` (Baba).
 4. Real prices (today's are placeholders) and a lawyer's review of the policies. Gold costs the same per month as Silver (about ₹167), so today only the extras sell it.
 5. Setu Sathi (₹2,499) promises a person from the team who helps the family. Someone has to do that work, or the plan should come off the page.

@@ -31,10 +31,14 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - No Chrome on the build machine: push to the branch `wip` and GitHub Actions runs the journey and photographs every page and email in
   6 looks (`tests/e2e/gallery.mjs`, with axe, sideways scroll "sticks out of its card" and "words wider than their box" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
-- `tests/db/`: 194 RLS tests against a real Postgres (the security model lives here).
+- `tests/db/`: 198 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
-- `tests/e2e/run.mjs`: 70 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
+- `tests/e2e/run.mjs`: 76 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
 
+- Kundali, gunas and manglik show only where a family uses them: `usesKundali(religion, hasBirth)` in `lib/faith.ts` (Hindu and Jain, or anyone who added
+  birth details). Check it before any new kundali link, filter or question. Mangal dosha is one answer per person (`mangalOf`) in one wording (`mangalPair`).
+- The tick is earned: `CheckedTick` (`components/checks-line.tsx`) shows it only when `is_checked()` says all four team checks are done (migration 29). Never draw it by hand.
+- Ages start from `ageWindow()` (`lib/age-window.ts`) until the person saves a range; `/browse?minAge=18&maxAge=80` is everyone.
 - `lib/family.ts` + `app/f/[token]`: "Ask the family", the one page someone without an account can answer on. It shows public card facts only; answers go in
   through the service role after the token is checked. `lib/talk.ts`: "What to talk about first" on a match's page, pure rules, no AI.
 
