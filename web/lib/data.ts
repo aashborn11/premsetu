@@ -107,6 +107,8 @@ export type Card = {
   rel?: "sent" | "received" | "matched" | null;
   /** Their pending interest to the viewer, so a card can answer it in one tap (Browse and the shortlist). */
   rcv_id?: string | null;
+  /** The team has done all four checks (ID, address, photo, family call): the tick by the name. */
+  checked?: boolean;
   /** On Gold or Setu Sathi: shown first, with a small mark. */
   featured?: boolean;
   /** What the viewer shares with them (suggestions only). */
@@ -380,7 +382,7 @@ async function runBrowse(viewer: Viewer | null, where: string[], params: unknown
               p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
-              public.active_days(p.id) as active_days, p.prompts -> 0 as quote, public.is_featured(p.id) as featured,
+              public.active_days(p.id) as active_days, p.prompts -> 0 as quote, public.is_featured(p.id) as featured, public.is_checked(p.id) as checked,
               (select case when i.status = 'accepted' then 'matched'
                       when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
                       when i.status = 'pending' then 'received' end
@@ -392,7 +394,7 @@ async function runBrowse(viewer: Viewer | null, where: string[], params: unknown
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
         order by ${order} ${lim}`
-    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches, public.is_featured(c.id) as featured,
+    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches, public.is_featured(c.id) as featured, public.is_checked(c.id) as checked,
               ${viewer ? `(select case when i.status = 'accepted' then 'matched'
                       when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
                       when i.status = 'pending' then 'received' end
@@ -479,10 +481,10 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
               p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
-              public.active_days(p.id) as active_days, p.prompts -> 0 as quote, p.mother_tongue, p.diet, p.family_type
+              public.active_days(p.id) as active_days, p.prompts -> 0 as quote, public.is_checked(p.id) as checked, p.mother_tongue, p.diet, p.family_type
          from public.profiles p where ${where.join(" and ")}
         order by coalesce(public.active_days(p.id), 99), p.updated_at desc limit 120`
-    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches,
+    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches, public.is_checked(c.id) as checked,
               null as mother_tongue, null as diet, null as family_type
          from public.profile_cards c where ${where.join(" and ")}
         order by c.has_photo desc, c.id limit 120`;
@@ -529,7 +531,7 @@ export async function countForPrefs(viewer: Viewer, prefs: Prefs): Promise<numbe
 export type InterestState = "none" | "sent" | "received" | "matched" | "declined";
 
 export type ProfileView =
-  | { kind: "full"; profile: Profile; phone: string | null; interest: InterestState; interestId: string | null; note: string | null; saved: boolean }
+  | { kind: "full"; profile: Profile; /** What the team has checked, by hand. */ checks: string[]; phone: string | null; interest: InterestState; interestId: string | null; note: string | null; saved: boolean }
   | { kind: "card"; card: Card; saved: boolean;
       /** Their interest in the viewer, still waiting for an answer (so it can be answered right here). */
       received: { id: string; note: string | null } | null };
@@ -569,11 +571,12 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
         else if (i?.status === "declined") interest = "declined";
         else if (i) interest = i.from_id === viewer.id ? "sent" : "received";
         const saved = await isSaved(q, id);
-        return { kind: "full", profile: p, phone: c?.phone ?? null, interest, interestId: i?.id ?? null, note: i?.note ?? null, saved };
+        const [k] = await q<{ checks: string[] }>(`select public.checks_of($1) as checks`, [id]);
+        return { kind: "full", profile: p, checks: k?.checks ?? [], phone: c?.phone ?? null, interest, interestId: i?.id ?? null, note: i?.note ?? null, saved };
       }
     }
     const [card] = await q<Card>(
-      `select id, ref, first_name as name, gender, age, city, state, religion, profession, has_photo, photo_for_matches
+      `select id, ref, first_name as name, gender, age, city, state, religion, profession, has_photo, photo_for_matches, public.is_checked(id) as checked
          from public.profile_cards where id = $1`,
       [id],
     );
@@ -637,7 +640,7 @@ export async function dbSavedIds(uid: string): Promise<string[]> {
 export async function myShortlist(uid: string): Promise<Card[]> {
   await restoreDemoShortlist(uid);
   return asUser(uid, (q) => q<Card>(
-    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
+    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, public.is_checked(c.id) as checked,
             c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown,
             -- Members' own access rules let them read the full row: the same height, education and
             -- activity their other lists show. For anyone else the join finds nothing and these stay empty.
@@ -1051,7 +1054,7 @@ export type ViewerCard = Card & { viewed_at: string; has_interest: boolean };
 /** Members: who viewed me in the last 30 days, as cards, newest first. Empty for others. */
 export async function myViewers(uid: string): Promise<ViewerCard[]> {
   return asUser(uid, (q) => q<ViewerCard>(
-    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo,
+    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, public.is_checked(c.id) as checked,
             c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown, v.last_at::text as viewed_at, c.gender,
             exists (select 1 from public.interests i
                      where (i.from_id = auth.uid() and i.to_id = c.id) or (i.to_id = auth.uid() and i.from_id = c.id)) as has_interest

@@ -1,6 +1,6 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
-import { BadgeCheck, CameraOff, Heart, HeartHandshake, Inbox, Lock, MapPin, Phone, Send } from "lucide-react";
+import { CameraOff, Heart, HeartHandshake, Inbox, Lock, MapPin, Phone, Send } from "lucide-react";
 import { answerInterestAction } from "@/app/actions";
 import { AskForm } from "./ask-form";
 import { SubmitButton } from "./submit-button";
@@ -11,12 +11,13 @@ import { cityText, placeName, placeText, workText } from "@/lib/words";
 import { tongueText } from "@/lib/tongues";
 import { Portrait } from "./portrait";
 import { HeartButton } from "./heart-button";
+import { CheckedTick } from "./checks-line";
 
 // A person, photo first (the way people look at matrimony profiles, and at every modern
 // people app). The photo only loads when the database says this viewer may see it (members;
 // or only matches, if the person chose that), through /api/photo, which asks the database
 // again. Visitors and free members can see no photo, so for them a person is a short row led by the name (a wall of
-// empty photo frames says nothing about anyone). Every card on the site is an approved profile, hence the check.
+// empty photo frames says nothing about anyone). The tick is only for people the team has fully checked.
 export async function SuggestionCard({ card, isMember, priority = false, saved, morph = true, after, corner, ask, guna }: {
   card: Card;
   /** Guna Milan total with the viewer (members with birth details only). */
@@ -84,7 +85,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
         </ViewTransition>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 p-4">
           <h3 className={`font-bold text-lg leading-tight ${heart ? "pr-10" : ""}`}>
-            <Link href={`/p/${card.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] [overflow-wrap:anywhere]">{first}, {card.age}</Link>
+            <Link href={`/p/${card.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] [overflow-wrap:anywhere]">{first}, {card.age}<CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} /></Link>
           </h3>
           {(card.city || card.state) && <p className="text-muted">{placeText(card.city, card.state, lang)}</p>}
           {faithWork && <p>{faithWork}</p>}
@@ -151,7 +152,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
               tick never do. All inline (not flex), so "Name, 29" stays one phrase for screen readers and copy. */}
           <Link href={`/p/${card.id}`} className="block text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] whitespace-nowrap overflow-hidden">
             <span className="inline-block max-w-[calc(100%-4.1em)] truncate align-bottom">{first}</span>, {card.age}
-            <BadgeCheck size={17} className="inline-block text-rose ml-1.5 align-[-3px]" aria-label={t("sc.checked")} role="img" />
+            <CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} />
           </Link>
         </h3>
         {place && <p className="text-sm text-muted flex items-center gap-1 min-w-0"><MapPin size={14} aria-hidden="true" className="shrink-0 max-sm:hidden" /><span className="truncate">{place}</span></p>}

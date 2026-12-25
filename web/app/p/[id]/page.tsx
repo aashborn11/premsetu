@@ -11,7 +11,7 @@ import Link from "next/link";
 import { SwipeNext } from "@/components/swipe-next";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import { ArrowRight, BadgeCheck, Check, X, SlidersHorizontal, Heart, ShieldCheck, Home as HomeIcon, Camera, HeartHandshake, Languages, Lock, MapPin, Phone, Flower2, UsersRound, UtensilsCrossed, Eye } from "lucide-react";
+import { ArrowRight, Briefcase, Check, GraduationCap, Ruler, X, SlidersHorizontal, Heart, ShieldCheck, Home as HomeIcon, Camera, HeartHandshake, Languages, Lock, MapPin, MessageSquareQuote, Phone, Flower2, UsersRound, UtensilsCrossed, Eye } from "lucide-react";
 import { ago } from "@/lib/ago";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
@@ -39,12 +39,14 @@ import { SubmitButton } from "@/components/submit-button";
 import { NoteComposer } from "@/components/note-composer";
 import { StickyAct } from "@/components/sticky-act";
 import { SuggestionCard } from "@/components/suggestion-card";
+import { CheckedTick, ChecksLine } from "@/components/checks-line";
 import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
 import { RecordView } from "@/components/recently-viewed";
 import { GunaCard } from "@/components/guna-card";
 import { matchWith, myBirth } from "@/lib/astro/store";
 import { usesKundali } from "@/lib/faith";
+import { NEEDED_CHECKS } from "@/lib/team-words";
 import { RishtaSteps } from "@/components/rishta-steps";
 import { talkPoints } from "@/lib/talk";
 
@@ -155,7 +157,7 @@ export default async function ProfilePage({ params, searchParams }: {
               <Portrait id={c.id} name={c.name.split(" ")[0] ?? c.name} className="relative h-36 w-28 shrink-0 rounded-t-full rounded-b-2xl md:h-56 md:w-44" textSize="text-6xl md:text-8xl" />
             </ViewTransition>
             <div className="grid min-w-0 gap-1">
-              <h1 className="text-[2.4rem] leading-none md:text-6xl [overflow-wrap:anywhere]">{c.name}, {c.age} <BadgeCheck size={24} className="inline-block align-baseline text-rose" aria-label={t("sc.checked")} role="img" /></h1>
+              <h1 className="text-[2.4rem] leading-none md:text-6xl [overflow-wrap:anywhere]">{c.name}, {c.age} <CheckedTick on={c.checked} size={24} className="inline-block align-baseline" t={t} /></h1>
               <p className="mt-1 text-lg text-muted">{placeText(c.city, c.state, await getLang())}</p>
               <p className="text-lg">{[relLabel(t, c.religion), workText(await getLang(), c.profession)].filter(Boolean).join(" · ")}</p>
               {c.ref && <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(c.ref)}</span></p>}
@@ -207,10 +209,11 @@ export default async function ProfilePage({ params, searchParams }: {
     );
   }
 
-  const { profile: p, phone, interest, interestId, note, saved } = view;
+  const { profile: p, checks, phone, interest, interestId, note, saved } = view;
   const family = saved && viewer ? (await familyVotes(viewer.id)).get(p.id) : undefined;
   const first = p.full_name.split(" ")[0];
   const own = viewer?.id === p.id;
+  const checked = NEEDED_CHECKS.every((k) => checks.includes(k));
   const mine = !own && viewer?.hasProfile ? await getMyProfile(viewer.id) : null;
   const kundali = usesKundali(p.religion) && usesKundali(mine?.religion, !own && viewer?.hasProfile ? !!(await myBirth(viewer.id))?.place : false);
   const extras = viewer && p.photo_path && p.photo_ok ? await extraPhotos(viewer.id, p.id) : [];
@@ -239,6 +242,14 @@ export default async function ProfilePage({ params, searchParams }: {
     ] },
   ];
   const showPhoto = !!p.photo_path && p.photo_ok;
+  const glance = ([
+    [Ruler, [heightText(t, p.height_cm, false), optLabel(t, p.marital_status)]],
+    [Flower2, [relLabel(t, p.religion), p.community, tongueText(await getLang(), p.mother_tongue)]],
+    [GraduationCap, [p.education]],
+    [Briefcase, [workText(await getLang(), p.profession)]],
+  ] as [typeof Ruler, (string | null | undefined)[]][])
+    // A community and a mother tongue are often the same word (Gujarati, Gujarati): said once.
+    .map(([icon, xs]) => [icon, [...new Set(xs.filter(Boolean))].join(" · ")] as const).filter(([, x]) => x);
   const shared = mine ? inCommon(mine, p) : [];
   const left = viewer?.isMember && view.interest === "none" ? await interestsLeft(viewer.id) : 99;
   // A good Guna Milan is a natural first line for families: offered as an opener when it is 24 or more (a "good match" on the card).
@@ -361,10 +372,15 @@ export default async function ProfilePage({ params, searchParams }: {
               {!own && <ActiveBadge days={p.active_days} t={t} />}
               <h1 className="text-4xl md:text-5xl font-semibold flex flex-wrap items-center gap-x-2">
                 {p.full_name}
-                <BadgeCheck size={26} className="text-rose shrink-0" aria-label={t("sc.checked")} role="img" />
+                <CheckedTick on={checked} size={26} t={t} />
               </h1>
               <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {placeText(p.city, p.state, await getLang())}</p>
-              {(p.profession || p.education) && <p className="text-lg">{[workText(await getLang(), p.profession), p.education].filter(Boolean).join(" · ")}</p>}
+              {/* What families ask first, before anyone scrolls: height, faith, studies, work. */}
+              <ul className="grid gap-1.5 py-1.5 text-lg leading-snug">
+                {glance.map(([Icon, text]) => (
+                  <li key={text} className="flex items-start gap-2.5"><Icon size={18} className="mt-1 shrink-0 text-rose" aria-hidden="true" /><span className="[overflow-wrap:anywhere]">{text}</span></li>
+                ))}
+              </ul>
               {managedText(t, p.managed_by, p.gender) && <p className="text-sm text-muted">{managedText(t, p.managed_by, p.gender)}</p>}
               <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
               {sawMe && (
@@ -384,6 +400,7 @@ export default async function ProfilePage({ params, searchParams }: {
             )}
           </div>
         </div>
+        <ChecksLine done={checks} t={t} />
         {/* The person first; how far the two families have come sits right under them. */}
         {interest === "matched" && (
           <RishtaSteps id={p.id} title={t("rs.title")} doneLabel={t("rs.done")}
@@ -483,11 +500,23 @@ export default async function ProfilePage({ params, searchParams }: {
       )}
       {!own && ((viewer?.isMember && (interest === "none" || interest === "received")) || (interest === "matched" && !!phone && matched !== "1")) && (
         <StickyAct targetId="act">
-          <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full md:max-w-md shadow-[var(--shadow-glow)]">
-            {interest === "matched" ? <Phone size={19} aria-hidden="true" /> : <HeartHandshake size={19} aria-hidden="true" />}
-            {interest === "matched" ? t("p.contactT", { name: first! })
-              : interest === "received" ? t("p.receivedT", { name: first! }) : t("p.sendInterest")}
-          </a>
+          {interest === "none" ? (
+            // It does what it says: one tap sends. The note is the smaller second choice, lower on the page.
+            <div className="pointer-events-auto flex w-full gap-2 md:max-w-md">
+              <form action={sendInterestAction} className="flex-1 min-w-0">
+                <input type="hidden" name="to" value={p.id} />
+                <SubmitButton className="btn btn-primary btn-lg w-full shadow-[var(--shadow-glow)]" pending={t("common.sending")}>
+                  <HeartHandshake size={19} className="shrink-0" aria-hidden="true" /><span className="truncate">{t("sv.sendTo", { name: first! })}</span>
+                </SubmitButton>
+              </form>
+              <a href="#act" className="btn btn-secondary btn-lg shrink-0 px-4 shadow-card" aria-label={t("p.noteLabel")}><MessageSquareQuote size={20} aria-hidden="true" /></a>
+            </div>
+          ) : (
+            <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full md:max-w-md shadow-[var(--shadow-glow)]">
+              {interest === "matched" ? <Phone size={19} aria-hidden="true" /> : <HeartHandshake size={19} aria-hidden="true" />}
+              {t(interest === "matched" ? "p.contactT" : "p.receivedT", { name: first! })}
+            </a>
+          )}
         </StickyAct>
       )}
 
@@ -499,7 +528,7 @@ export default async function ProfilePage({ params, searchParams }: {
           id: p.id, name: first ?? p.full_name, age: p.age, city: p.city, state: p.state, religion: p.religion,
           profession: p.profession, education: p.education, height_cm: p.height_cm, gender: p.gender,
           has_photo: !!p.photo_path, photo_shown: !!p.photo_path && p.photo_visibility !== "matches",
-          photo_for_matches: p.photo_visibility === "matches", active_days: 0, quote: p.prompts?.[0] ?? null,
+          photo_for_matches: p.photo_visibility === "matches", checked, active_days: 0, quote: p.prompts?.[0] ?? null,
         };
         return (
           <aside className="grid gap-3 lg:sticky lg:top-24" aria-labelledby="preview-h">
