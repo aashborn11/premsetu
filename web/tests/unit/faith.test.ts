@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { usesKundali } from "../../lib/faith.ts";
-import { mangalOf } from "../../lib/astro/koota.ts";
-import { mangalClash } from "../../lib/astro/mangal-text.ts";
+import { mangalOf, type Mangal } from "../../lib/astro/koota.ts";
+import { mangalClash, mangalPair } from "../../lib/astro/mangal-text.ts";
 
 test("kundali is offered to Hindu and Jain families, and to anyone who added birth details", () => {
   assert.ok(usesKundali("Hindu") && usesKundali("Jain"));
@@ -28,4 +28,12 @@ test("a family's own manglik answer is pointed out only when the chart plainly s
   for (const [said, chart] of [["yes", "mild"], ["no", "mild"], ["yes", "yes"], ["no", "no"], ["dont_know", "yes"], [null, "yes"]] as const) {
     assert.equal(mangalClash(said, chart), null, `${said} ${chart}`);
   }
+});
+
+test("the line for the two of you names a mild dosha as mild, whoever has it", () => {
+  const t = ((k: string) => k) as unknown as Parameters<typeof mangalPair>[0];
+  const say = (a: Mangal, b: Mangal) => mangalPair(t, a, b, "Sneha");
+  assert.deepEqual([say("no", "no"), say("yes", "yes"), say("mild", "mild")], ["gm.mNone", "gm.mBoth", "gm.mBothMild"]);
+  assert.deepEqual([say("yes", "no"), say("mild", "no"), say("no", "yes"), say("no", "mild")], ["gm.mYou", "gm.mYouMild", "gm.mThem", "gm.mThemMild"]);
+  assert.deepEqual([say("yes", "mild"), say("mild", "yes")], ["gm.mYesMild", "gm.mMildYes"]);
 });

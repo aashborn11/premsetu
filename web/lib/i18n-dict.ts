@@ -1245,6 +1245,9 @@ const en = {
   "gm.locked": "Members see Guna Milan where both families have added birth details",
  
   "gm.mBoth": "Mangal dosha: both of you, which is usually seen as balanced.",
+  "gm.mBothMild": "Mangal dosha: only mild, for both of you. Many families do not count it.",
+  "gm.mYesMild": "Mangal dosha: yes for you, mild for {name}.",
+  "gm.mMildYes": "Mangal dosha: mild for you, yes for {name}.",
   "gm.mNone": "Mangal dosha: neither of you.",
   "gm.mYou": "Mangal dosha: yes for you, no for {name}.",
   "gm.mYouMild": "Mangal dosha: mild for you, no for {name}.",
@@ -2770,6 +2773,9 @@ const hi: Record<Key, string> = {
   "gm.locked": "जहाँ दोनों परिवारों ने जन्म ब्योरा जोड़ा हो, सदस्य गुण मिलान देखते हैं",
  
   "gm.mBoth": "मंगल दोष: आप दोनों में, जिसे आमतौर पर संतुलित माना जाता है।",
+  "gm.mBothMild": "मंगल दोष: आप दोनों में सिर्फ़ आंशिक। कई परिवार इसे नहीं गिनते।",
+  "gm.mYesMild": "मंगल दोष: आप में है, {name} में आंशिक।",
+  "gm.mMildYes": "मंगल दोष: आप में आंशिक, {name} में है।",
   "gm.mNone": "मंगल दोष: किसी में नहीं।",
   "gm.mYou": "मंगल दोष: आप में है, {name} में नहीं।",
   "gm.mYouMild": "मंगल दोष: आप में आंशिक, {name} में नहीं।",
