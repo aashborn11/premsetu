@@ -11,7 +11,7 @@ import { ageWindow } from "@/lib/age-window";
 import { peopleGrid, ProfileCard } from "@/components/profile-card";
 import { getLang, getT } from "@/lib/i18n";
 import { NoteFilter, NoteTags } from "@/components/private-note";
-import { pick, heightText, maritalLabel, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
+import { pick, heightText, incomeText, maritalLabel, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { cityText, placeText, workText } from "@/lib/words";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
@@ -45,6 +45,7 @@ function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profil
   if (!full) return rows;
   return rows.concat([
     row(t("p.education"), (x) => p(x).education),
+    row(t("p.income"), (x) => incomeText(t, p(x).annual_income_lakh)),
     row(t("p.height"), (x) => heightText(t, p(x).height_cm)),
     row(t("p.tongue"), (x) => tongueText(lang, p(x).mother_tongue), (x) => same(me?.mother_tongue, p(x).mother_tongue)),
     row(t("p.diet"), (x) => optLabel(t, p(x).diet), (x) => same(me?.diet, p(x).diet)),

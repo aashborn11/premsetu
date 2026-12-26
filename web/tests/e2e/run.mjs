@@ -801,7 +801,7 @@ await check('members filter by work or studies and by income; each is a chip wit
   await go(kavya, '/browse?job=engineer&minAge=18&maxAge=60');
   const jobs = await kavya.$$eval('#browse-list > li', (ls) => ls.map((l) => l.innerText));
   assert(jobs.length > 0 && jobs.every((x) => /engineer/i.test(x)), `not only engineers: ${jobs.map((x) => x.split('\n')[0])}`);
-  assert(await kavya.$('a[aria-label*="engineer"]'), 'no chip for the work filter');
+  assert(await kavya.$('a[aria-label*="engineer" i]'), 'no chip for the work filter');
   const some = jobs.length;
   await go(kavya, '/browse?minIncome=50&job=engineer&minAge=18&maxAge=60');
   const after = await kavya.$$eval('#browse-list > li', (ls) => ls.length).catch(() => 0);

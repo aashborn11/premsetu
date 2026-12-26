@@ -2628,13 +2628,17 @@ The owner asked for a long session that prompts itself. It runs in cycles: write
 - For members only, like the other facts of the full profile: the server ignores the income filter for anyone else, so nobody can sort strangers by what they earn.
 - Measured on a slow phone (4G at 1.6 Mbit/s, slow processor): every main page shows its first words in about one second, the front page's picture in 2.3, nothing jumps, and a first visit weighs about 370 KB. Nothing to fix there.
 
-# Handoff (Dec 25, 2026): start here
-Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it. Do more rounds only when the owner asks.
+## Round 440: a last look with fresh eyes
+- "Compare side by side" has the income too, which is the first line families put next to each other.
+- Looked at again after that, the changed pages on the live demo and the rest in the pictures: what is left is small and by choice. The profile's full table repeats the first facts (a biodata does); "What you are looking for" has no line for work (Browse has the filter; saving it needs a database change, so it waits for the real database).
 
-- **Last round:** 426. Nothing is half-done.
-- **Tests:** build, types, unit (132), database (198), the browser journey (76 checks) and the picture run of 420 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
+# Handoff (Dec 27, 2026): start here
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 440 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
+
+- **Last round:** 440. Nothing is half-done.
+- **Tests:** build, types, unit (132), database (198), the browser journey (78 checks) and the picture run of 480 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
-- **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 23. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
+- **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 27; the guided first profile (`/me/start`) has only been walked through by the browser test, because it needs a new account. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 
 **Working on the PC**
 - An old copy on the PC may hold changes from Dec 17 that were never pushed. Look at `git status` first and keep them on a branch of their own; do not overwrite them.
@@ -2644,7 +2648,7 @@ Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades o
 **Next focus, in order**
 1. Go through the live site on a real phone in Hindi and English: sign up, edit a profile, browse, kundali, Guna Milan report, biodata, report someone.
 2. Put the real services in, one at a time, following GO-LIVE.md, and try each for real.
-3. Ideas not started: a line in Activity when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
+3. Ideas not started: work and income in "What you are looking for" (needs a migration); a line in "What's new" when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
 
 **Only the owner can do**
 1. Keep the promises. On Dec 23, 2026 the owner decided that the ID checks, family calls, office, village camps and Setu Sathi stay on the site (`idChecks` in `lib/business.ts` stays `true`). Do not ask again. Each must be real before the first family pays; the ticks in Admin show whether a profile had its checks, and since Round 422 families see the same on the profile.
