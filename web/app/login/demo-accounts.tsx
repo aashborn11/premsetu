@@ -3,7 +3,7 @@ import { DEMO_ACCOUNTS } from "@/lib/auth";
 import type { Key } from "@/lib/i18n-dict";
 import { Avatar } from "@/components/avatar";
 import Image from "next/image";
-import { ChevronRight } from "lucide-react";
+import { PendingRow } from "@/components/pending-row";
 
 const LABEL: Record<(typeof DEMO_ACCOUNTS)[number], Key> = {
   "rohan@premsetu.test": "demo.rohan",
@@ -34,7 +34,7 @@ export function DemoAccounts({ t, bare = false }: { t: (k: Key) => string; /** N
             <li key={email}>
               <form action={demoLoginAction} data-demo="">
                 <input type="hidden" name="email" value={email} />
-                <button type="submit" className="group w-full flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left cursor-pointer transition hover:border-rose/40 hover:bg-rose-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose">
+                <PendingRow className="group w-full flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left cursor-pointer transition hover:border-rose/40 hover:bg-rose-soft/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose">
                   {ART[email] ? (
                     <Image src={ART[email]!} alt="" width={42} height={42} className="size-[42px] shrink-0 rounded-full object-cover object-top bg-sunken" />
                   ) : (
@@ -44,8 +44,7 @@ export function DemoAccounts({ t, bare = false }: { t: (k: Key) => string; /** N
                     <span className="font-bold text-ink">{who}</span>
                     {role && <span className="text-sm text-muted">{role}</span>}
                   </span>
-                  <ChevronRight size={18} aria-hidden="true" className="text-muted shrink-0 transition group-hover:translate-x-0.5 group-hover:text-rose" />
-                </button>
+                </PendingRow>
               </form>
             </li>
           );

@@ -31,14 +31,18 @@ export function tone(id: string): readonly [string, string] {
   return [p[0], p[2]];
 }
 
-function slot(id: string) {
-  return [...id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length;
+/** Mixes the ID well, so people whose IDs are close still get different cloth. */
+function mix(id: string) {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  return (h ^ (h >>> 13)) >>> 0;
 }
 
-/** Which print, 1 to 6. Counted differently from the colour, so two people who share a colour rarely share a print. */
-export function clothOf(id: string) {
-  return ([...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % 6) + 1;
-}
+const slot = (id: string) => mix(id) % PALETTE.length;
+
+/** Which print, 1 to 6, picked apart from the colour. */
+export const clothOf = (id: string) => (Math.floor(mix(id) / 97) % 6) + 1;
 
 function palette(id: string) {
   return PALETTE[slot(id)]!;

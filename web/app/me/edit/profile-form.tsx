@@ -1,7 +1,7 @@
 "use client";
 
 import { TONGUES } from "@/lib/tongues";
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -33,8 +33,6 @@ export function ProfileForm({ d, lang, lists, states, strings }: { d: ProfileDef
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  // The state follows a town we know, unless one is already chosen.
-  const own = useRef(!!d.state);
   const [aboutBad, checkAbout] = useContactCheck(s.values?.about ?? d.about ?? "");
   const v = { ...d, ...(s.values ?? {}) };
   // Manglik is only asked where families match kundalis (or where it was answered before).
@@ -157,7 +155,7 @@ export function ProfileForm({ d, lang, lists, states, strings }: { d: ProfileDef
       </Section>
 
       <Section title={t("ed.where")} empty={t("ed.notSet")} cols summary={sum(v.city ?? "", v.state ? stateLabel(lang, v.state) : "")} open={openIf(["city", "state"])}>
-        {text("city", t("ed.city"), { ph: "Meerut", list: lists.city, onInput: (x) => { fillState(x, states, own); } })}
+        {text("city", t("ed.city"), { ph: "Meerut", list: lists.city, onInput: (x) => { fillState(x, states); } })}
         {select("state", t("browse.state"), stateOptions(lang), t("ed.chooseState"))}
       </Section>
 

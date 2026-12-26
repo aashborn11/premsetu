@@ -4,7 +4,7 @@ import { Avatar } from "@/components/avatar";
 import { Toran } from "@/components/festive";
 import type { Profile } from "@/lib/data";
 import type { Step } from "@/lib/start-steps";
-import { heightText, optLabel, relLabel, siblingsText, type Key, type Lang, type T } from "@/lib/i18n-dict";
+import { heightText, maritalLabel, optLabel, relLabel, siblingsText, type Key, type Lang, type T } from "@/lib/i18n-dict";
 import { placeText, workText } from "@/lib/words";
 import { tongueText } from "@/lib/tongues";
 
@@ -12,7 +12,7 @@ import { tongueText } from "@/lib/tongues";
 export function sheetRows(p: Profile, t: T, lang: Lang): { key: Key; value: string | null; step: Step }[] {
   const join = (...xs: (string | null | undefined)[]) => xs.filter(Boolean).join(", ") || null;
   return [
-    { key: "gs.height", value: join(heightText(t, p.height_cm, false), p.height_cm ? optLabel(t, p.marital_status) : null), step: "body" },
+    { key: "gs.height", value: join(heightText(t, p.height_cm, false), p.height_cm ? maritalLabel(t, p.marital_status, p.gender) : null), step: "body" },
     { key: "p.religion", value: join(relLabel(t, p.religion), p.community), step: "faith" },
     { key: "p.tongue", value: tongueText(lang, p.mother_tongue), step: "faith" },
     { key: "gs.lives", value: placeText(p.city, p.state, lang) || null, step: "home" },
@@ -28,7 +28,7 @@ export function ProfileSheet({ p, t, lang, edit = false }: { p: Profile; t: T; l
   const rows = sheetRows(p, t, lang);
   const face = <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={edit ? 104 : 84} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />;
   const link = (step: Step, what: string, body: React.ReactNode, className: string) => (edit
-    ? <Link href={`/me/start?s=${step}&then=done`} aria-label={t("gs.change", { what })} className={`text-ink no-underline ${className}`}>{body}</Link>
+    ? <Link href={`/me/start?s=${step}&then=done`} className={`text-ink no-underline ${className}`}><span className="sr-only">{t("gs.change", { what })}: </span>{body}</Link>
     : <div className={className}>{body}</div>);
   return (
     <div className="relative overflow-hidden rounded-[22px] border-2 border-gold bg-surface shadow-[var(--shadow-card)]">
@@ -44,10 +44,12 @@ export function ProfileSheet({ p, t, lang, edit = false }: { p: Profile; t: T; l
         </div>
         <dl className="grid">
           {rows.map((r) => (
-            <div key={r.key} className={`relative grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-line ${edit ? "min-h-12 hover:bg-page" : "min-h-9"}`}>
+            <div key={r.key} className={`relative grid grid-cols-[7.25rem_minmax(0,1fr)] items-center gap-x-3 border-b border-line ${edit ? "min-h-12 hover:bg-page" : "min-h-9"}`}>
               <dt className="text-muted text-[0.95rem]">{t(r.key)}</dt>
-              <dd className="font-semibold [overflow-wrap:anywhere]">{r.value ?? (edit ? <span className="text-warn font-semibold">{t("gs.fill")}</span> : <span className="sr-only">{t("ed.notSet")}</span>)}</dd>
-              {edit && <Link href={`/me/start?s=${r.step}&then=done`} aria-label={t("gs.change", { what: t(r.key) })} className="text-muted after:absolute after:inset-0"><ChevronRight size={17} aria-hidden="true" /></Link>}
+              <dd className="flex items-center justify-between gap-3 font-semibold [overflow-wrap:anywhere]">
+                {r.value ? <span>{r.value}</span> : edit ? <span className="text-warn">{t("gs.fill")}</span> : <span className="sr-only">{t("ed.notSet")}</span>}
+                {edit && <Link href={`/me/start?s=${r.step}&then=done`} aria-label={t("gs.change", { what: t(r.key) })} className="shrink-0 text-muted after:absolute after:inset-0"><ChevronRight size={17} aria-hidden="true" /></Link>}
+              </dd>
             </div>
           ))}
         </dl>

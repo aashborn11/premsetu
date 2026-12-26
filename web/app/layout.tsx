@@ -10,6 +10,8 @@ import { BottomNav } from "@/components/bottom-nav";
 import { HashScroll } from "@/components/hash-scroll";
 import { Toaster } from "@/components/toaster";
 import { SwRegister } from "@/components/sw-register";
+import { TapBar } from "@/components/tap-bar";
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { themeAttr, themeFromCookie } from "@/lib/theme";
 import "./globals.css";
@@ -78,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteFooter />
         <BottomNav />
         <HashScroll />
+        <Suspense fallback={null}><TapBar /></Suspense>
         <Toaster />
         <SwRegister />
       </body>

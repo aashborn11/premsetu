@@ -508,7 +508,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {t("empty.suggestBody")}
               </EmptyState>
             ) : (
-              <ul id="suggest-list" className={v.isMember ? "snap-row md:grid md:grid-flow-row md:grid-cols-3 md:overflow-visible -mx-1 px-1 pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]" : "grid gap-3 sm:grid-cols-2"}>
+              <ul id="suggest-list" className={v.isMember ? "snap-row snap-bleed md:grid md:grid-flow-row md:grid-cols-3 md:overflow-visible pb-1 [grid-auto-columns:11.5rem] sm:[grid-auto-columns:13rem]" : "grid gap-3 sm:grid-cols-2"}>
                 {suggested.map((c) => <SuggestionCard key={c.id} card={c} isMember={v.isMember} ask={v.isMember} saved={v.seeking ? saved.has(c.id) : undefined} guna={gunas.get(c.id)} />)}
                 {loosen && (
                   <li className="snap-start">

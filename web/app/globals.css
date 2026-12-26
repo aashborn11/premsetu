@@ -300,6 +300,8 @@ a.card:active, a.chip:active, label.chip:active, .card-hover:active { transform:
   .snap-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 1fr); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .snap-row::-webkit-scrollbar { display: none; }
   .snap-row > * { scroll-snap-align: start; }
+  /* On a phone the row runs to both edges of the screen, so the next person is cut by the screen and not by thin air. */
+  @media (max-width: 47.98rem) { .snap-bleed { margin-inline: -1.25rem; padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; } }
 
   .prose-legal h2 { font-size: 1.45rem; margin-top: 2rem; margin-bottom: 0.5rem; }
   .prose-legal h3 { font-size: 1.05rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.35rem; }
@@ -624,6 +626,11 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
   90% { opacity: 0.6; }
   100% { transform: translate3d(-1rem, 50rem, 0) rotate(420deg); opacity: 0; }
 }
+
+/* The line along the top while the next page is on its way (components/tap-bar). */
+.tap-bar { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; background: linear-gradient(90deg, var(--color-rose), var(--color-saffron)); transform-origin: left; animation: tap-bar 8s cubic-bezier(0.1, 0.7, 0.2, 1) both; }
+@keyframes tap-bar { from { transform: scaleX(0.08); } to { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) { .tap-bar { animation: none; } }
 
 /* The guided first profile (/me/start) is one question at a time: the tab bar and the foot of the page step aside, and
    on a phone "Next" stays under the thumb. */

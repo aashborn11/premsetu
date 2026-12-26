@@ -24,7 +24,7 @@ import { WaOpener } from "@/components/wa-opener";
 import { PrivateNote } from "@/components/private-note";
 import { FamilyAnswers } from "@/components/family-panel";
 import { familyVotes } from "@/lib/family";
-import { pick, heightText, incomeText, siblingsText, managedText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
+import { pick, heightText, incomeText, siblingsText, managedText, maritalLabel, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
@@ -32,7 +32,7 @@ import { ShareButton } from "@/components/share-button";
 import { PhotoStrip } from "@/components/photo-strip";
 import { Lightbox } from "@/components/lightbox";
 import { ActiveBadge } from "@/components/active-badge";
-import { Portrait, initialsOf, toneVars } from "@/components/portrait";
+import { Portrait } from "@/components/portrait";
 import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
@@ -121,7 +121,7 @@ async function NextCard({ next, t }: { next: Card; t: T }) {
   return (
     <>
       <Link href={`/p/${next.id}`} aria-keyshortcuts="ArrowRight" className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
-        <span className="portrait pt-ink grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-medium" style={toneVars(next.id)} aria-hidden="true">{initialsOf(next.name)}</span>
+        <Avatar id={next.id} name={next.name} showPhoto={!!next.photo_shown} size={56} alt="" />
         <span className="grid min-w-0 flex-1">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("p.next")}<span className="hidden pointer-coarse:inline normal-case tracking-normal font-medium"> · {t("p.swipe")}</span><span className="hidden pointer-fine:inline normal-case tracking-normal font-medium"> · {t("p.key")}</span></span>
           <span className="truncate font-semibold">{next.name.split(" ")[0]}, {next.age}{next.city ? ` · ${cityText(await getLang(), next.city)}` : ""}</span>
@@ -227,7 +227,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const groups: { title: string; rows: [string, string | null][] }[] = [
     { title: t("p.secBasics"), rows: [
       [t("p.height"), heightText(t, p.height_cm)],
-      [t("p.marital"), optLabel(t, p.marital_status)],
+      [t("p.marital"), maritalLabel(t, p.marital_status, p.gender)],
       [t("p.tongue"), tongueText(await getLang(), p.mother_tongue)],
       [t("p.diet"), optLabel(t, p.diet)],
       [t("p.smokes"), p.smokes ? t(`hb.${p.smokes}` as Key) : null],
@@ -250,7 +250,7 @@ export default async function ProfilePage({ params, searchParams }: {
   ];
   const showPhoto = !!p.photo_path && p.photo_ok;
   const glance = ([
-    [Ruler, [heightText(t, p.height_cm, false), optLabel(t, p.marital_status)]],
+    [Ruler, [heightText(t, p.height_cm, false), maritalLabel(t, p.marital_status, p.gender)]],
     [Flower2, [relLabel(t, p.religion), p.community, tongueText(await getLang(), p.mother_tongue)]],
     [GraduationCap, [p.education]],
     [Briefcase, [workText(await getLang(), p.profession)]],
@@ -271,7 +271,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const pageLang = await getLang();
   const fitText = (k: (typeof fit)[number]["kind"]) =>
     k === "age" ? t("pf.age", { n: p.age }) : k === "religion" ? relLabel(t, p.religion) ?? ""
-    : k === "marital" ? optLabel(t, p.marital_status) ?? ""
+    : k === "marital" ? maritalLabel(t, p.marital_status, p.gender) ?? ""
     : k === "manglik" ? optLabel(t, p.manglik ?? "dont_know") ?? ""
     : k === "height" ? heightText(t, p.height_cm, false) ?? t("pf.noHeight")
     : k === "community" ? p.community || t("pf.noCommunity")
@@ -283,6 +283,18 @@ export default async function ProfilePage({ params, searchParams }: {
     : c.kind === "tongue" ? t("cm.tongue", { x: tongueText(pageLang, c.value) ?? c.value })
     : c.kind === "religion" ? relLabel(t, c.value) ?? c.value
     : optLabel(t, c.value) ?? c.value;
+
+  // Matched: the number, a first message and the safety line. Beside the profile on a computer, right under the photo on a phone.
+  const reach = interest === "matched" && phone ? (
+    <>
+      <a href={`tel:${phone}`} className="btn btn-primary btn-lg"><Phone size={18} aria-hidden="true" /> {phoneLabel(phone)}</a>
+      <WaOpener phone={phone} name={first!} s={pick(await getLang(), WA_OPENER_KEYS)} linkClass="btn btn-secondary btn-lg" />
+      <p className="text-sm text-muted flex gap-1.5 items-start">
+        <ShieldCheck size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
+        <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
+      </p>
+    </>
+  ) : null;
 
   return (
     <div className="container-page py-8 md:py-10 grid gap-6 lg:gap-8 lg:grid-cols-[1fr_21rem] items-start">
@@ -407,6 +419,12 @@ export default async function ProfilePage({ params, searchParams }: {
             )}
           </div>
         </div>
+        {reach && matched !== "1" && (
+          <section id="reach" className="card p-5 grid gap-3 border-t-4 border-t-rose scroll-mt-20 lg:hidden" aria-label={t("p.contactT", { name: first! })}>
+            <p className="badge badge-ok justify-self-start text-sm py-1 px-3"><HeartHandshake size={15} aria-hidden="true" />{t("p.match")}</p>
+            {reach}
+          </section>
+        )}
         <ChecksLine done={checks} t={t} />
         {/* The person first; how far the two families have come sits right under them. */}
         {interest === "matched" && (
@@ -506,7 +524,7 @@ export default async function ProfilePage({ params, searchParams }: {
         <div className="lg:hidden h-10 order-last" aria-hidden="true" />
       )}
       {!own && ((viewer?.isMember && (interest === "none" || interest === "received")) || (interest === "matched" && !!phone && matched !== "1")) && (
-        <StickyAct targetId="act">
+        <StickyAct targetId={interest === "matched" ? "reach" : "act"}>
           {interest === "none" ? (
             // It does what it says: one tap sends. The note is the smaller second choice, lower on the page.
             <div className="pointer-events-auto flex w-full gap-2 md:max-w-md">
@@ -519,7 +537,7 @@ export default async function ProfilePage({ params, searchParams }: {
               <a href="#act" className="btn btn-secondary btn-lg shrink-0 px-4 shadow-card" aria-label={t("p.noteLabel")}><MessageSquareQuote size={20} aria-hidden="true" /></a>
             </div>
           ) : (
-            <a href="#act" className="pointer-events-auto btn btn-primary btn-lg w-full md:max-w-md shadow-[var(--shadow-glow)]">
+            <a href={interest === "matched" ? "#reach" : "#act"} className="pointer-events-auto btn btn-primary btn-lg w-full md:max-w-md shadow-[var(--shadow-glow)]">
               {interest === "matched" ? <Phone size={19} aria-hidden="true" /> : <HeartHandshake size={19} aria-hidden="true" />}
               {t(interest === "matched" ? "p.contactT" : "p.receivedT", { name: first! })}
             </a>
@@ -561,20 +579,13 @@ export default async function ProfilePage({ params, searchParams }: {
 
       {!own && (
         <aside id="act" className="grid gap-4 lg:sticky lg:top-24 scroll-mt-2">
-          {!(matched === "1" && interest === "matched" && phone) && <div className="card p-5 grid gap-3 border-t-4 border-t-rose">
+          {!(matched === "1" && interest === "matched" && phone) && <div className={`card p-5 grid gap-3 border-t-4 border-t-rose ${reach ? "max-lg:hidden" : ""}`}>
             {interest === "matched" ? (
               <>
                 <p className="badge badge-ok justify-self-start text-sm py-1 px-3"><HeartHandshake size={15} aria-hidden="true" />{t("p.match")}</p>
                 <p>{t("p.matchBody")}</p>
                 {phone ? (
-                  <>
-                  <a href={`tel:${phone}`} className="btn btn-primary btn-lg"><Phone size={18} aria-hidden="true" /> {phoneLabel(phone)}</a>
-                  <WaOpener phone={phone} name={first!} s={pick(await getLang(), WA_OPENER_KEYS)} linkClass="btn btn-secondary btn-lg" />
-                  <p className="text-sm text-muted flex gap-1.5 items-start">
-                    <ShieldCheck size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
-                    <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
-                  </p>
-                  </>
+                  reach
                 ) : (
                   <p className="text-muted">{viewer?.isMember ? t("p.phoneNone") : t("p.phoneLater")}</p>
                 )}

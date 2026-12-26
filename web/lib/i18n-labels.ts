@@ -4,6 +4,11 @@ import type { Key } from "./i18n-dict";
 
 type T = (key: Key, vars?: Record<string, string | number>) => string;
 
+/** Marital status in the words that fit the person (Hindi has one word for a widow and one for a widower). */
+export function maritalLabel(t: T, status: string | null | undefined, gender: "male" | "female" | null | undefined): string | null {
+  return status === "widowed" && gender ? t(gender === "female" ? "opt.widowedF" : "opt.widowedM") : optLabel(t, status);
+}
+
 /** Label for a stored option value (marital status, diet, family, manglik). */
 export function optLabel(t: T, value: string | null | undefined): string | null {
   return value ? t(`opt.${value}` as Key) : null;

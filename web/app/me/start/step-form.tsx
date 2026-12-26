@@ -75,7 +75,6 @@ export function StepForm({ step, v: saved, self, cities, states, stateList, tong
   );
 
   // The state follows the town until the family picks a state themselves.
-  const own = useRef(!!v.state);
   const [filled, setFilled] = useState(false);
   const [bad, checkAbout] = useContactCheck(v.about ?? "");
   const [hasAbout, setHasAbout] = useState(!!v.about);
@@ -103,10 +102,10 @@ export function StepForm({ step, v: saved, self, cities, states, stateList, tong
       </>}
 
       {step === "home" && <>
-        {text("city", t("ed.city"), { ph: "Meerut", list: cities, onInput: (x) => setFilled(fillState(x, states, own)) })}
+        {text("city", t("ed.city"), { ph: "Meerut", list: cities, onInput: (x) => setFilled(fillState(x, states)) })}
         <div className="field">
           <label htmlFor="state">{t("browse.state")}</label>
-          <select id="state" name="state" className="input text-lg" defaultValue={v.state ?? ""} onChange={(e) => { own.current = !!e.currentTarget.value; setFilled(false); }} {...inv("state")}>
+          <select id="state" name="state" className="input text-lg" defaultValue={v.state ?? ""} onChange={() => setFilled(false)} {...inv("state")}>
             <option value="">{t("ed.chooseState")}</option>
             {stateList.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>

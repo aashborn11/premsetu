@@ -11,11 +11,11 @@ import { ageWindow } from "@/lib/age-window";
 import { peopleGrid, ProfileCard } from "@/components/profile-card";
 import { getLang, getT } from "@/lib/i18n";
 import { NoteFilter, NoteTags } from "@/components/private-note";
-import { pick, heightText, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
+import { pick, heightText, maritalLabel, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { cityText, placeText, workText } from "@/lib/words";
 import { EmptyState } from "@/components/empty-state";
 import { Avatar } from "@/components/avatar";
-import { Columns3, Lock, Send, X } from "lucide-react";
+import { Columns3, Lock, Send, UsersRound, X } from "lucide-react";
 import { FamilyAnswers, FamilyPanel } from "@/components/family-panel";
 import { familyVotes, myFamilyLink } from "@/lib/family";
 
@@ -52,7 +52,7 @@ function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profil
     row(t("p.drinks"), (x) => (p(x).drinks ? t(`hb.${p(x).drinks}` as Key) : null), (x) => same(me?.drinks, p(x).drinks)),
     row(t("p.moves"), (x) => (p(x).moves ? t(`mv.${p(x).moves}` as Key) : null)),
     row(t("p.family"), (x) => optLabel(t, p(x).family_type), (x) => same(me?.family_type, p(x).family_type)),
-    row(t("p.marital"), (x) => optLabel(t, p(x).marital_status)),
+    row(t("p.marital"), (x) => maritalLabel(t, p(x).marital_status, p(x).gender)),
   ]);
 }
 
@@ -112,10 +112,79 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
     })) });
   }
 
+  const compare = cards.length >= 2 && (
+    <section id="compare" className="card p-4 sm:p-6 grid gap-4 scroll-mt-24" aria-labelledby="cmp-h">
+      <div className="flex items-start justify-between gap-3">
+        <div className="grid gap-0.5">
+          <h2 id="cmp-h" className="text-xl font-semibold flex items-center gap-2"><Columns3 size={20} aria-hidden="true" />{t("cmp.title")}</h2>
+          <p className="text-sm text-muted">{t("cmp.pick")}</p>
+        </div>
+        {comparing && (
+          <Link href="/me/saved" className="btn btn-quiet btn-sm shrink-0"><X size={16} aria-hidden="true" />{t("cmp.close")}</Link>
+        )}
+      </div>
+      <form action="/me/saved#compare" method="get" className="grid gap-3">
+        <div className="flex flex-wrap gap-2">
+          {cards.map((c) => (
+            <label key={c.id} className="chip chip-sm chip-check">
+              {/* With three or fewer saved, all start ticked so Compare is one tap. */}
+              <input type="checkbox" name="c" value={c.id} defaultChecked={comparing ? asked.includes(c.id) : cards.length <= 3} />
+              {c.name}
+            </label>
+          ))}
+        </div>
+        <button type="submit" className="btn btn-primary justify-self-start">{t("cmp.go")}</button>
+      </form>
+
+      {comparing && chosen.length < 2 && <p className="notice" role="status">{t("cmp.need2")}</p>}
+      {picked.length > 3 && <p className="hint" role="status">{t("cmp.max")}</p>}
+
+      {rows.length > 0 && (
+        <div className="grid gap-0 border-t border-line pt-2" role="table" aria-label={t("cmp.title")}>
+          <div role="row" className="grid gap-2 py-2" style={{ gridTemplateColumns: `repeat(${chosen.length}, minmax(0, 1fr))` }}>
+            {chosen.map((c) => (
+              <Link key={c.id} role="columnheader" href={`/p/${c.id}`} className="grid justify-items-center gap-1.5 text-center no-underline text-ink font-semibold">
+                <Avatar id={c.id} name={c.name} showPhoto={!!c.photo_shown} size={56} alt="" />
+                <span className="leading-tight">{c.name}</span>
+              </Link>
+            ))}
+          </div>
+          {rows.map((r) => (
+            <div key={r.label} role="row" className="grid gap-1 py-2.5 border-t border-line">
+              <span role="rowheader" className="text-xs font-bold uppercase tracking-wide text-muted">{r.label}</span>
+              <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${chosen.length}, minmax(0, 1fr))` }}>
+                {r.cells.map((cell, i) => (
+                  <span key={i} role="cell" className={`text-sm text-center break-words rounded-xl px-1.5 py-1 ${cell.same ? "bg-rose-soft text-rose-ink font-semibold" : cell.best ? "bg-ok-soft text-ok font-bold" : ""}`}>
+                    {cell.text ?? "—"}
+                    {cell.same && <span className="sr-only"> ({t("cmp.same")})</span>}
+                    {cell.best && <span className="sr-only"> ({t("cmp.best")})</span>}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted pt-3 border-t border-line">
+            {rows.some((r) => r.cells.some((c) => c.same)) && (
+              <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-rose-soft border border-rose/30" aria-hidden="true" />{t("cmp.same")}</span>
+            )}
+            {!full && <span className="inline-flex items-center gap-1.5"><Lock size={12} aria-hidden="true" />{t("cmp.lock")}</span>}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+
   return (
     <div className="container-page pt-6 pb-10 grid gap-6">
       <MeHead back={t("common.back")} title={t("me.shortlist")} lead={t("sl.lead")} />
-      {cards.length > 0 && <FamilyPanel t={t} lang={lang} link={famLink} voters={voters} />}
+      {/* The people come first; what can be done with the list is one tap away and stands under it. */}
+      {cards.length > 0 && !comparing && (
+        <nav className="flex flex-wrap gap-2 -mt-2" aria-label={t("me.shortlist")}>
+          <a href="#family" className="btn btn-secondary btn-sm"><UsersRound size={16} aria-hidden="true" />{t("sl.askShort")}</a>
+          {cards.length >= 2 && <a href="#compare" className="btn btn-secondary btn-sm"><Columns3 size={16} aria-hidden="true" />{t("cmp.title")}</a>}
+        </nav>
+      )}
+      {comparing && compare}
       {cards.length === 0 ? (
         <div className="card px-6">
           <EmptyState art="saved" title={t("empty.slTitle")}
@@ -133,68 +202,6 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      {cards.length >= 2 && (
-        <section id="compare" className="card p-4 sm:p-6 grid gap-4 scroll-mt-24" aria-labelledby="cmp-h">
-          <div className="flex items-start justify-between gap-3">
-            <div className="grid gap-0.5">
-              <h2 id="cmp-h" className="text-xl font-semibold flex items-center gap-2"><Columns3 size={20} aria-hidden="true" />{t("cmp.title")}</h2>
-              <p className="text-sm text-muted">{t("cmp.pick")}</p>
-            </div>
-            {comparing && (
-              <Link href="/me/saved" className="btn btn-quiet btn-sm shrink-0"><X size={16} aria-hidden="true" />{t("cmp.close")}</Link>
-            )}
-          </div>
-          <form action="/me/saved#compare" method="get" className="grid gap-3">
-            <div className="flex flex-wrap gap-2">
-              {cards.map((c) => (
-                <label key={c.id} className="chip chip-sm chip-check">
-                  {/* With three or fewer saved, all start ticked so Compare is one tap. */}
-                  <input type="checkbox" name="c" value={c.id} defaultChecked={comparing ? asked.includes(c.id) : cards.length <= 3} />
-                  {c.name}
-                </label>
-              ))}
-            </div>
-            <button type="submit" className="btn btn-primary justify-self-start">{t("cmp.go")}</button>
-          </form>
-
-          {comparing && chosen.length < 2 && <p className="notice" role="status">{t("cmp.need2")}</p>}
-          {picked.length > 3 && <p className="hint" role="status">{t("cmp.max")}</p>}
-
-          {rows.length > 0 && (
-            <div className="grid gap-0 border-t border-line pt-2" role="table" aria-label={t("cmp.title")}>
-              <div role="row" className="grid gap-2 py-2" style={{ gridTemplateColumns: `repeat(${chosen.length}, minmax(0, 1fr))` }}>
-                {chosen.map((c) => (
-                  <Link key={c.id} role="columnheader" href={`/p/${c.id}`} className="grid justify-items-center gap-1.5 text-center no-underline text-ink font-semibold">
-                    <Avatar id={c.id} name={c.name} showPhoto={!!c.photo_shown} size={56} alt="" />
-                    <span className="leading-tight">{c.name}</span>
-                  </Link>
-                ))}
-              </div>
-              {rows.map((r) => (
-                <div key={r.label} role="row" className="grid gap-1 py-2.5 border-t border-line">
-                  <span role="rowheader" className="text-xs font-bold uppercase tracking-wide text-muted">{r.label}</span>
-                  <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${chosen.length}, minmax(0, 1fr))` }}>
-                    {r.cells.map((cell, i) => (
-                      <span key={i} role="cell" className={`text-sm text-center break-words rounded-xl px-1.5 py-1 ${cell.same ? "bg-rose-soft text-rose-ink font-semibold" : cell.best ? "bg-ok-soft text-ok font-bold" : ""}`}>
-                        {cell.text ?? "—"}
-                        {cell.same && <span className="sr-only"> ({t("cmp.same")})</span>}
-                        {cell.best && <span className="sr-only"> ({t("cmp.best")})</span>}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted pt-3 border-t border-line">
-                {rows.some((r) => r.cells.some((c) => c.same)) && (
-                  <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-rose-soft border border-rose/30" aria-hidden="true" />{t("cmp.same")}</span>
-                )}
-                {!full && <span className="inline-flex items-center gap-1.5"><Lock size={12} aria-hidden="true" />{t("cmp.lock")}</span>}
-              </p>
-            </div>
-          )}
-        </section>
-      )}
-
       {cards.length > 0 && <NoteFilter viewer={v.id} ids={cards.map((c) => c.id)} listId="saved-list" s={noteS} />}
       {cards.length > 0 && (
         <ul id="saved-list" className={peopleGrid(v.isMember)}>
@@ -206,6 +213,8 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
           ))}
         </ul>
       )}
+      {cards.length > 0 && <FamilyPanel t={t} lang={lang} link={famLink} voters={voters} />}
+      {!comparing && compare}
       {/* Non-members can only look here: one quiet way forward, not a button on every card. */}
       {cards.length > 0 && !v.isMember && (
         <div className="card p-4 flex flex-wrap items-center justify-between gap-3 bg-rose-soft border-rose/20">

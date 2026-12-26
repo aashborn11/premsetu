@@ -1,5 +1,5 @@
 import { tongueText } from "@/lib/tongues";
-import { heightText, incomeText, optLabel, relLabel, siblingsText, type T } from "@/lib/i18n-dict";
+import { heightText, incomeText, maritalLabel, optLabel, relLabel, siblingsText, type T } from "@/lib/i18n-dict";
 import { placeText, workText } from "@/lib/words";
 import type { Profile } from "@/lib/data";
 
@@ -15,7 +15,7 @@ export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" |
       [t("p.age"), `${p.age}`],
       [t("reg.dob"), show.dob && p.date_of_birth ? new Date(`${p.date_of_birth.slice(0, 10)}T12:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null],
       [t("p.lives"), placeText(p.city, p.state, lang) || null],
-      [t("p.marital"), optLabel(t, p.marital_status)],
+      [t("p.marital"), maritalLabel(t, p.marital_status, p.gender)],
       [t("p.height"), heightText(t, p.height_cm)],
       [t("p.tongue"), tongueText(lang, p.mother_tongue)],
     ] },

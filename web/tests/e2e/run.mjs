@@ -245,36 +245,42 @@ await check('a woman of 26 can sign up and lands on her first question', async (
   assert(t.includes('Welcome!') && t.includes('How tall are you?') && t.includes('1 of 8'), 'no first question after sign-up');
 });
 await check('the first profile, one question to a screen: errors, the state fills itself, a first draft, skipping', async () => {
-  const at = (step) => kavya.waitForFunction((x) => document.querySelector(`[data-builder="${x}"]`), { timeout: 15000 }, step);
+  const at = async (step) => {
+    await kavya.waitForFunction((x) => document.querySelector(`[data-builder="${x}"] h1`)?.offsetParent, { timeout: 15000 }, step);
+    await transitionsDone(kavya);
+  };
   const next = async (step) => { await clickButton(kavya, 'Next'); await at(step); };
+  // Buttons that only fill something in: no request to wait for.
+  const tap = (label) => kavya.evaluate((x) => [...document.querySelectorAll('main button')].find((e) => e.textContent.trim() === x).click(), label);
   // Nothing picked: the question says so and stays.
   await clickButton(kavya, 'Next');
   await kavya.waitForSelector('#heightCm-err', { timeout: 10000 });
   await kavya.select('#heightCm', '160');
   await next('faith');
   await kavya.click('input[name=religion][value=Hindu]');
-  await clickButton(kavya, 'Hindi');
+  await tap('Hindi');
   assert(await kavya.$eval('#motherTongue', (e) => e.value === 'Hindi'), 'the language button did not fill the box');
   await next('home');
   await kavya.type('#city', 'Jaipur');
   await kavya.waitForFunction(() => document.querySelector('#state').value === 'Rajasthan', { timeout: 5000 });
   await kavya.screenshot({ path: 'shots/02-start-home.png', fullPage: true });
   await next('work');
-  await clickButton(kavya, 'Teacher');
+  await tap('Teacher');
   await kavya.type('#education', 'M.Sc. Chemistry');
   await next('family');
   await kavya.evaluate(() => [...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Skip for now').click());
   await at('habits');
   await kavya.click('input[name=diet][value=veg]');
   await next('about');
-  await clickButton(kavya, 'Write a first draft from my answers');
+  await tap('Write a first draft from my answers');
   const draft = await kavya.$eval('#about', (e) => e.value);
   assert(draft.includes('Jaipur') && draft.includes('teacher'), 'the draft does not use the answers: ' + draft);
   await next('photo');
   await kavya.evaluate(() => [...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Skip for now').click());
   await at('done');
   const t = await text(kavya);
-  assert(t.includes('Almost there') && t.includes('Jaipur') && t.includes('M.Sc. Chemistry') && t.includes('5 ft 3 in'), 'the last page does not show the biodata: ' + t.slice(0, 600));
+  const lost = ['Almost there', 'Jaipur', 'M.Sc. Chemistry', '5 ft 3 in'].filter((x) => !t.includes(x));
+  assert(!lost.length, `the last page does not show the biodata: no ${lost.join(', ')} in ${t.replace(/\s+/g, ' ').slice(0, 500)}`);
   await kavya.screenshot({ path: 'shots/02-start-done.png', fullPage: true });
   // On a phone the questions have the screen to themselves: no tab bar, and Next is always in reach.
   await kavya.setViewport({ width: 390, height: 844 });
@@ -557,6 +563,11 @@ await check('the receiver accepts → both see each other\'s number', async () =
   const wa = await rohan.$$eval('a[href^="https://wa.me/"]', (as) => as.map((x) => x.getAttribute('href')));
   assert(wa.length && wa.every((h) => h.startsWith('https://wa.me/919123456780?text=') && h.includes('PremSetu')), `no WhatsApp link after the match: ${wa}`);
   assert((await text(rohan)).includes('never send money'), 'no safety line where the number is shown');
+  // On a phone the call buttons stand right under the person, not at the end of a long page.
+  await rohan.setViewport({ width: 390, height: 844 });
+  const order = await rohan.evaluate(() => { const y = (q) => document.querySelector(q)?.getBoundingClientRect().top; return { call: y('#reach a[href^="tel:"]'), details: y('#details'), bottom: document.querySelector('#act a[href^="tel:"]')?.offsetParent ?? null }; });
+  assert(order.call && order.call < order.details && !order.bottom, `on a phone the call button is not near the top, or is there twice: ${JSON.stringify(order)}`);
+  await rohan.setViewport({ width: 1280, height: 900 });
   const img = await rohan.$eval(`img[src^="/api/photo/${newId}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);
   assert(img, 'after the match Rohan still cannot see Kavya\'s photo (only-matches setting)');
   const more = await rohan.$eval(`section[aria-labelledby=more-photos] img[src="${extraSrc}"]`, (e) => e.complete && e.naturalWidth > 0).catch(() => false);

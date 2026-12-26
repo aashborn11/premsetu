@@ -1113,7 +1113,7 @@ const en = {
   "ago.hours": "{n} hours ago",
   "ago.day": "Yesterday",
   "ago.days": "{n} days ago",
-  "ev.title": "Activity",
+  "ev.title": "What's new",
   "ev.today": "Today",
   "ev.week": "This week",
   "ev.earlier": "Earlier",
@@ -1128,7 +1128,7 @@ const en = {
   "ev.call": "Call or message",
   "ev.empty": "Nothing here yet",
   "ev.emptyBody": "Interest you send or get shows up here.",
-  "ev.open": "Activity",
+  "ev.open": "What's new",
   "ev.new": "{n} new",
   "kd.title": "Your kundali",
   "kd.bestGuna": "See whose gunas match yours best",
@@ -1591,6 +1591,9 @@ const en = {
   "gs.lives": "Lives in",
   "err.needed": "Fill this in, or tap Skip for now.",
   "gs.guide": "Go one question at a time",
+  "sl.askShort": "Ask the family",
+  "opt.widowedF": "Widowed",
+  "opt.widowedM": "Widowed",
 };
 
 export type Key = keyof typeof en;
@@ -2697,7 +2700,7 @@ const hi: Record<Key, string> = {
   "ago.hours": "{n} घंटे पहले",
   "ago.day": "कल",
   "ago.days": "{n} दिन पहले",
-  "ev.title": "गतिविधि",
+  "ev.title": "क्या नया है",
   "ev.today": "आज",
   "ev.week": "इस हफ़्ते",
   "ev.earlier": "पहले",
@@ -2712,7 +2715,7 @@ const hi: Record<Key, string> = {
   "ev.call": "कॉल या मैसेज",
   "ev.empty": "अभी यहाँ कुछ नहीं",
   "ev.emptyBody": "आप जो रुचि भेजेंगे या पाएँगे, वह यहाँ दिखेगी।",
-  "ev.open": "गतिविधि",
+  "ev.open": "क्या नया है",
   "ev.new": "{n} नई",
   "kd.title": "आपकी कुंडली",
   "kd.bestGuna": "देखें किससे आपके गुण सबसे ज़्यादा मिलते हैं",
@@ -3175,6 +3178,9 @@ const hi: Record<Key, string> = {
   "gs.lives": "शहर",
   "err.needed": "इसे भरें, या \"अभी छोड़ें\" पर टैप करें।",
   "gs.guide": "एक-एक सवाल करके भरें",
+  "sl.askShort": "परिवार से पूछें",
+  "opt.widowedF": "विधवा",
+  "opt.widowedM": "विधुर",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };
@@ -3216,4 +3222,4 @@ export function localise(lang: Lang, msg: string): string {
 }
 
 // Labels that only need a translate function live in i18n-labels.ts (no dictionary), so client parts can use them.
-export { optLabel, relLabel, heightText, incomeText, managedText, listText, siblingsText } from "./i18n-labels";
+export { optLabel, maritalLabel, relLabel, heightText, incomeText, managedText, listText, siblingsText } from "./i18n-labels";

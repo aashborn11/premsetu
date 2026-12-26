@@ -102,7 +102,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               {(back || prev) && <span className="text-sm font-semibold text-muted">{t("gs.of", { n: n + 1, total: STEPS.length })}</span>}
               <Link href="/me" className="-mr-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold no-underline hover:underline">{t("gs.later")}</Link>
             </div>
-            <div className="grid grid-flow-col gap-1.5" role="progressbar" aria-label={t("gs.progress")} aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={n}>
+            <div className="grid grid-cols-8 gap-1.5" role="progressbar" aria-label={t("gs.progress")} aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={n}>
               {STEPS.map((x, i) => <span key={x} className={`h-1.5 rounded-full ${i < n ? "bg-rose" : i === n ? "bg-saffron" : "bg-line"}`} />)}
             </div>
           </div>

@@ -2575,6 +2575,28 @@ The owner asked for a long session that prompts itself. It runs in cycles: write
 ## Round 431: sign-up asks one thing first (point 6)
 - Only "Who is this profile for?" shows at first; the answer opens the rest, and man or woman opens "Looking for". It is plain CSS, so a tap before the page has finished loading counts, and without JavaScript everything shows.
 
+## Cycle 2 prompt
+> You are Rohan, 32, on the train home with one hand free, and on Sunday you are his mother with the same phone. Someone said yes two days ago. Six people are on the shortlist. Do what you came for: call the one who said yes, show the family, find one more person. Count the thumb-lengths before each of those. Then do it on a bad connection.
+
+## Round 432: what is weak, worst first
+1. **You are matched, and the number is at the very bottom.** On a phone the call and WhatsApp buttons came after the photo, the steps, the questions, the prompts, the gunas, the table and "next profile".
+2. **The shortlist opens with two big boxes and no people.** "Ask the family" and "Compare" fill the first screen; the faces start under them.
+3. **"Suggested for you" is cut in thin air.** The row stopped short of the edge of the screen, so it looked broken instead of "there is more".
+4. **A tap on a slow connection does nothing for seconds.** No sign that it was felt, above all on the log-in page.
+5. **The next person is two letters** on a page where members see photos.
+6. **"Activity" is an office word.**
+7. In Hindi a widow's profile says "widow / widower".
+
+## Round 433: the next step first (points 1, 2, 3 and 5)
+- Matched, on a phone: number, WhatsApp with a first message, and the safety line stand right under the photo. On a computer they stay beside it.
+- The shortlist shows the people first; two small buttons lead to "Ask the family" and "Compare side by side" under them. While comparing, the table is on top.
+- The suggestions run to both edges of the screen. "Next profile" shows the photo where the member may see it.
+
+## Round 434: every tap answers (points 4, 6 and 7)
+- A thin line runs along the top while the next page is on its way (only when it takes longer than a moment). The sample log-ins show a turning circle.
+- "Activity" is "What's new" ("क्या नया है"). Widow and widower each have their own word in Hindi.
+- From the pictures of rounds 428 to 431: the progress bar on the guided profile showed one long piece instead of eight, the last page's list was not a proper list for screen readers, and too many people shared the same cloth. All three fixed.
+
 # Handoff (Dec 25, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it. Do more rounds only when the owner asks.
 
