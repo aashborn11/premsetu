@@ -2542,6 +2542,39 @@ What is good and stays: the pictures and the lettering, the front page's example
 - Fixed on the way: when both sides have only a mild Mangal dosha the card says so, instead of "both of you" next to "Not manglik". "Clear" on Browse shows only when it clears something.
 - What is left is small: "Activity" is still an office word, and the full table on a profile repeats the first facts, as families expect from a biodata.
 
+# Sixth run (from Dec 27, 2026): a long session that writes its own prompts
+The owner asked for a long session that prompts itself. It runs in cycles: write a fresh prompt, use the site as that person, criticise worst first, fix from the top, test, look again. Each prompt stands here with its rounds.
+
+## Cycle 1 prompt
+> You are Sunita, 54, in Meerut. Your daughter sent you a link and you are making her profile on your phone while the dal is on the stove. You read Hindi easily and English slowly. You know her height in feet. You have never used a "form". Then be the daughter, 26, who opens what you made. Go from the first tap to the moment the profile is ready to send. Where do you stop, and why? Do not look at anything else until that hour is good.
+
+## Round 427: what is weak, worst first
+1. **After signing up you are dropped in front of seven folded drawers and three save buttons.** Nothing says what to do first, how long it takes or what it is for. This is the moment most people leave any matrimony site.
+2. **Height is asked in centimetres.** No Indian family says 160.
+3. **The town is asked, then the state of that town.** Religion hides in a list; studies and work must be typed.
+4. **"About" is an empty box.** The hardest question of all, with no help.
+5. **Anyone without a visible photo is a grey ghost with a letter on the chest.** That is every single person a visitor or a free member ever sees.
+6. **Sign-up shows five questions at once,** also the ones the first answer settles.
+7. **Nothing to look forward to.** After an hour of typing there is no "this is what families will read".
+8. **"Complete your profile" on My PremSetu leads back to the drawers.**
+
+## Round 428: the first profile, one question to a screen (points 1, 3, 4, 7 and 8)
+- After sign-up a person lands on `/me/start`: eight short screens (height, faith and language, home, work, family, habits, a few lines, a photo). Next saves and moves on; every screen can be skipped; "Finish later" always works, and coming back opens the first thing still missing.
+- The questions use the person's name when family fills it in ("What does Kavya do?"). Common answers are one tap: languages, studies, work.
+- Naming a town fills in the state (`lib/city-state.ts`), here and in the editor.
+- "Write a first draft from my answers" puts a plain, true paragraph in the box from what was already said. No AI, nothing invented; the family is told to make it their own.
+- On a computer the biodata fills up next to the questions. The last screen shows the whole biodata, every line a link to its question, and says what happens next and what it costs.
+- On a phone the tab bar steps aside and Next stays under the thumb. The editor stays for later changes, with a button to go one question at a time.
+
+## Round 429: heights in feet and inches (point 2)
+- A list from 4 ft to 7 ft with the centimetres behind each, in both forms. The database still keeps centimetres.
+
+## Round 430: a person without a photo is a piece of cloth (point 5)
+- Six Indian prints and weaves drawn for the site (tied dots, block-print flowers, lehariya, ikat, phulkari, jaali), in the six quiet colours we had, with the initials on a plain round. Picked by the person's ID, never by faith or place. A page of hidden photos now looks like different people.
+
+## Round 431: sign-up asks one thing first (point 6)
+- Only "Who is this profile for?" shows at first; the answer opens the rest, and man or woman opens "Looking for". It is plain CSS, so a tap before the page has finished loading counts, and without JavaScript everything shows.
+
 # Handoff (Dec 25, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it. Do more rounds only when the owner asks.
 

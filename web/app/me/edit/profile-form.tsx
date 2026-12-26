@@ -1,7 +1,7 @@
 "use client";
 
 import { TONGUES } from "@/lib/tongues";
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { saveProfileAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -10,6 +10,7 @@ import { DIETS, FAMILY, HABITS, MANAGED_BY, MANGLIK, MARITAL, MOVES, RELIGIONS, 
 import type { Key, Lang } from "@/lib/i18n-dict";
 import { trKeys } from "@/lib/i18n-client";
 import { usesKundali } from "@/lib/faith";
+import { fillState, HeightSelect } from "@/components/form-bits";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
 
 // Brothers and sisters: one tap each, 0 to 5.
@@ -17,7 +18,7 @@ const COUNTS = ["0", "1", "2", "3", "4", "5"].map((n) => ({ value: n, label: n }
 
 export type ProfileDefaults = Record<string, string>;
 
-export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; lang: Lang; /** Suggestions while typing. */ lists: { city: string[]; work: string[] }; strings: Partial<Record<Key, string>> }) {
+export function ProfileForm({ d, lang, lists, states, strings }: { d: ProfileDefaults; lang: Lang; /** Suggestions while typing. */ lists: { city: string[]; work: string[] }; /** Town → state. */ states: Record<string, string>; strings: Partial<Record<Key, string>> }) {
   const t = trKeys<Key>(strings);
   const opts = (list: readonly { value: string }[], prefix: string) => list.map((o) => ({ value: o.value, label: t(`${prefix}${o.value}` as Key) }));
   const religions = RELIGIONS.map((r) => ({ value: r, label: t(`rel.${r}` as Key) }));
@@ -32,6 +33,8 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+  // The state follows a town we know, unless one is already chosen.
+  const own = useRef(!!d.state);
   const [aboutBad, checkAbout] = useContactCheck(s.values?.about ?? d.about ?? "");
   const v = { ...d, ...(s.values ?? {}) };
   // Manglik is only asked where families match kundalis (or where it was answered before).
@@ -68,10 +71,11 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
   }, []);
   const E = ({ k }: { k: string }) => (err(k) ? <p id={`${k}-err`} className="error">{err(k)}</p> : null);
 
-  const text = (k: string, lab: string, opts: { hint?: string; ph?: string; type?: string; mode?: "numeric" | "tel"; list?: readonly string[] } = {}) => (
+  const text = (k: string, lab: string, opts: { hint?: string; ph?: string; type?: string; mode?: "numeric" | "tel"; list?: readonly string[]; onInput?: (x: string) => void } = {}) => (
     <div className="field">
       <label htmlFor={k}>{lab}</label>
-      <input id={k} name={k} type={opts.type ?? "text"} inputMode={opts.mode} className="input" defaultValue={v[k] ?? ""} placeholder={opts.ph} list={opts.list ? `${k}-list` : undefined} {...inv(k)} />
+      <input id={k} name={k} type={opts.type ?? "text"} inputMode={opts.mode} className="input" defaultValue={v[k] ?? ""} placeholder={opts.ph} list={opts.list ? `${k}-list` : undefined}
+        onInput={opts.onInput && ((e) => opts.onInput!(e.currentTarget.value))} {...inv(k)} />
       {opts.list && <datalist id={`${k}-list`}>{opts.list.map((o) => <option key={o} value={o} />)}</datalist>}
       {opts.hint && <p className="hint">{opts.hint}</p>}
       <E k={k} />
@@ -115,7 +119,11 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
         {text("fullName", t("ed.fullName"))}
         {text("phone", t("ed.phone"), { type: "tel", mode: "tel", hint: t("ed.phoneHint") })}
         {chips("maritalStatus", t("p.marital"), opts(MARITAL, "opt."), null)}
-        {text("heightCm", t("ed.heightCm"), { mode: "numeric", ph: "165", hint: t("ed.heightHint") })}
+        <div className="field">
+          <label htmlFor="heightCm">{t("gs.height")}</label>
+          <HeightSelect value={v.heightCm ?? ""} empty={t("gs.heightPick")} ftIn={t("p.ftIn")} {...inv("heightCm")} />
+          <E k="heightCm" />
+        </div>
         {chips("managedBy", t("ed.createdBy"), opts(MANAGED_BY, "mb."), null)}
       </Section>
 
@@ -149,7 +157,7 @@ export function ProfileForm({ d, lang, lists, strings }: { d: ProfileDefaults; l
       </Section>
 
       <Section title={t("ed.where")} empty={t("ed.notSet")} cols summary={sum(v.city ?? "", v.state ? stateLabel(lang, v.state) : "")} open={openIf(["city", "state"])}>
-        {text("city", t("ed.city"), { ph: "Meerut", list: lists.city })}
+        {text("city", t("ed.city"), { ph: "Meerut", list: lists.city, onInput: (x) => { fillState(x, states, own); } })}
         {select("state", t("browse.state"), stateOptions(lang), t("ed.chooseState"))}
       </Section>
 

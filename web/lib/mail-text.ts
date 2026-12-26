@@ -230,7 +230,7 @@ export function supabaseMail(kind: (typeof SUPABASE_MAILS)[number]): Mail {
     to: "", site, subject: "Confirm your email for PremSetu", art: "letter",
     en: ["One tap and your account is ready.", "Confirm that this is your email. Then finish the profile and send it to us for a check."],
     hi: ["बस एक टैप, और आपका खाता तैयार।", "पक्का करें कि यह आपका ईमेल है। फिर प्रोफ़ाइल पूरी करें और हमें जाँच के लिए भेजें।"],
-    link: link("email", "/me/edit?welcome=1"), label: "Confirm my email",
+    link: link("email", "/me/start?welcome=1"), label: "Confirm my email",
     foot: ["If you did not sign up on PremSetu, ignore this email: nothing happens.", "अगर आपने PremSetu पर साइन अप नहीं किया, तो इस ईमेल को अनदेखा करें: कुछ नहीं होगा।"],
   });
 }

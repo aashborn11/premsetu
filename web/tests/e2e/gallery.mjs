@@ -48,10 +48,13 @@ const PAGES = [
   ['sana-me', '/me', 'sana'], ['sana-browse', '/browse', 'sana'], ['sana-edit', '/me/edit', 'sana'], ['sana-profile', `/p/${id(1004)}`, 'sana'], ['me-profile-part', `/p/${id(2009)}`, 'rohan'],
   ['admin', '/admin', 'admin'], ['admin-people', '/admin/people', 'admin'], ['admin-person', '/admin/people/00000000-0000-4000-8000-000000002010', 'admin'],
   ['admin-money', '/admin/money', 'admin'], ['admin-log', '/admin/log', 'admin'], ['back-me', '/me', 'meera'], ['back-edit', '/me/edit', 'meera'],
+  // The guided first profile, screen by screen.
+  ...['body', 'faith', 'home', 'work', 'family', 'habits', 'about', 'photo', 'done'].map((x) => [`start-${x}`, `/me/start?s=${x}`, 'meera']),
   ['admin-back', '/admin', 'admin', (p) => p.evaluate(() => { const d = document.querySelector('main article details'); if (d) d.open = true; })],
   ...MAILS.map((k) => [`mail-${k}`, '/about', '', (p) => mail(p, k)]),
   // Moments that need a tap or a special address first.
   ['me-matched', `/p/${ADITI}?matched=1`, 'rohan'], ['me-paid', '/me?paid=1', 'rohan'], ['free-registered', '/me?registered=1', 'arjun'],
+  ['register-open', '/register', '', (p) => p.click('input[name=who][value=daughter]')],
   ['guna-result', '/guna-milan', '', (p) => tap(p, 'example|उदाहरण')],
   ['browse-filters', '/browse', '', async (p) => { await p.click('[aria-controls=filters-panel]').catch(() => {}); // open already on a computer
     await p.evaluate(() => document.querySelectorAll('#filters-panel details').forEach((d) => { d.open = true; })); }],

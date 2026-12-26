@@ -169,7 +169,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   }[p.status];
 
   const receivedHint: { body: string; action: React.ReactNode } =
-    p.status === "draft" ? { body: t("empty.receivedDraft"), action: <Link href="/me/edit" className="btn btn-secondary">{t("empty.finish")}</Link> }
+    p.status === "draft" ? { body: t("empty.receivedDraft"), action: <Link href="/me/start" className="btn btn-secondary">{t("empty.finish")}</Link> }
     : p.status === "pending_review" ? { body: t("empty.receivedPending"), action: null }
     : p.status === "hidden" ? { body: t("empty.receivedHidden"), action: null }
     : !p.photo_path ? { body: t("empty.receivedPhoto"), action: <Link href="/me/edit#photo-h" className="btn btn-secondary">{t("empty.addPhoto")}</Link> }
@@ -219,7 +219,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       body: p.status !== "draft" ? t("nx.profileDone") : reply ? t("rv.body") : missing.length ? t("nx.profileLeft", { n: TOTAL_FIELDS - missing.length, total: TOTAL_FIELDS }) : t("me.st.readyBody"),
       // Sent back: the card at the top has the buttons.
       action: p.status === "draft" && !(reply && !missing.length) ? (missing.length
-        ? <Link href="/me/edit" className="btn btn-primary btn-wrap">{t("me.completeCta")}</Link>
+        ? <Link href="/me/start" className="btn btn-primary btn-wrap">{t("me.completeCta")}</Link>
         : review) : undefined,
     },
     {
@@ -592,7 +592,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 review
               )}
               {p.status === "draft" && missing.length > 0 && !fresh && (
-                <Link href="/me/edit" className="btn btn-primary">{t("me.completeCta")}</Link>
+                <Link href="/me/start" className="btn btn-primary">{t("me.completeCta")}</Link>
               )}
               {(p.status === "approved" || p.status === "pending_review") && (
                 <form action={hideProfileAction}><SubmitButton className="btn btn-quiet btn-sm -ml-3 text-muted" pending={t("me.hiding")}><EyeOff size={15} aria-hidden="true" />{t("me.hide")}</SubmitButton></form>

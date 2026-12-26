@@ -35,6 +35,8 @@ import { getLang } from "@/lib/i18n";
 import { localise } from "@/lib/i18n-dict";
 import { browseSchema, fieldErrors, interestNoteSchema, loginSchema, password, prefsSchema, profileSchema, promptsSchema, registerSchema, reportSchema } from "@/lib/validation";
 import { safePath } from "@/lib/safe-path";
+import { isStep, nextStep, profileValues, STEP_FIELDS, STEP_NEEDS } from "@/lib/start-steps";
+import { stateOf } from "@/lib/words";
 
 // Every action: validate with Zod, take the user id from the session (never from
 // the form), and let the database's own rules have the final say.
@@ -75,7 +77,7 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
   }
   await createProfile(res.userId, d);
   if (res.needsEmailConfirm) return out({ ok: true, message: sent });
-  redirect("/me/edit?welcome=1");
+  redirect("/me/start?welcome=1");
 }
 
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -174,7 +176,7 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
   if (!(await takeRate("profileSave", v.id))) return out({ message: "You have saved many times in the last hour. Please wait a little and try again.", values: values(fd) });
   const parsed = profileSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return out({ errors: fieldErrors(parsed.error), values: values(fd) });
-  await updateMyProfile(v.id, parsed.data);
+  await updateMyProfile(v.id, { ...parsed.data, state: parsed.data.state ?? (stateOf(parsed.data.city) as typeof parsed.data.state) });
   tellTeamIfLive(v);
   revalidatePath("/me");
   const p = await getMyProfile(v.id);
@@ -187,6 +189,29 @@ export async function saveProfileAction(_: FormState, fd: FormData): Promise<For
         ? "Saved. Your profile is complete: send it for review from My PremSetu."
         : "Saved.",
   });
+}
+
+/** One screen of the guided profile (/me/start): checks and saves only that screen's fields, then opens the next one. */
+export async function saveStepAction(_: FormState, fd: FormData): Promise<FormState> {
+  const v = await requireViewer("/me/start");
+  const step = fd.get("step");
+  if (!isStep(step) || step === "photo") redirect("/me/start");
+  const p = await getMyProfile(v.id);
+  // Only a profile that is not live yet: a live one is changed in the editor, which says that changes are checked first.
+  if (!p || p.status !== "draft") redirect("/me/edit");
+  if (!(await takeRate("profileSave", v.id))) return out({ message: "You have saved many times in the last hour. Please wait a little and try again.", values: values(fd) });
+  const merged = profileValues(p);
+  for (const k of STEP_FIELDS[step]) merged[k] = String(fd.get(k) ?? "").trim();
+  if (step === "home" && !merged.state) merged.state = stateOf(merged.city) ?? "";
+  const parsed = profileSchema.safeParse(merged);
+  const errors = parsed.success ? {} : fieldErrors(parsed.error);
+  for (const [k] of STEP_NEEDS[step] ?? []) if (!merged[k]) errors[k] = "Fill this in, or tap Skip for now.";
+  if (Object.keys(errors).some((k) => STEP_FIELDS[step].includes(k))) return out({ errors, values: values(fd) });
+  // Something saved earlier no longer passes (an old phone number, say): the editor shows it next to its field.
+  if (!parsed.success) redirect("/me/edit?incomplete=1");
+  await updateMyProfile(v.id, parsed.data);
+  revalidatePath("/me");
+  redirect(`/me/start?s=${fd.get("then") === "done" ? "done" : nextStep(step)}`);
 }
 
 export async function savePromptsAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -217,6 +242,7 @@ export async function uploadPhotoAction(_: FormState, fd: FormData): Promise<For
   if (before?.photo_path) await deletePhoto(before.photo_path, v.id).catch(() => {});
   revalidatePath("/me");
   revalidatePath("/me/edit");
+  revalidatePath("/me/start");
   return out({ ok: true, message: v.status === "approved" ? "Photo added. Our team checks it before others see it." : "Photo saved." });
 }
 
@@ -257,6 +283,7 @@ export async function removePhotoAction() {
     await deletePhoto(p.photo_path, v.id).catch(() => {});
   }
   revalidatePath("/me/edit");
+  revalidatePath("/me/start");
 }
 
 export async function submitForReviewAction(fd?: FormData) {
@@ -264,7 +291,7 @@ export async function submitForReviewAction(fd?: FormData) {
   // The registration fee comes first (the database refuses the review otherwise).
   if (!v.isRegistered) redirect("/membership#registration");
   const p = await getMyProfile(v.id);
-  if (!p || missingFields(p).length) redirect("/me/edit?incomplete=1");
+  if (!p || missingFields(p).length) redirect("/me/start");
   await setMyStatus(v.id, "pending_review");
   after(() => notifyTeamSafely("review"));
   revalidatePath("/me");

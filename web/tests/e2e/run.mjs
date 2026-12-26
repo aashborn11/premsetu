@@ -200,6 +200,10 @@ await check('admin area needs a login', async () => {
 const kavya = await fresh();
 await check('sign-up refuses a 19-year-old man', async () => {
   await go(kavya, '/register');
+  // One question at first; the answer opens the rest.
+  assert(!(await kavya.$eval('#fullName', (e) => !!e.offsetParent)), 'sign-up asks everything at once');
+  await kavya.click('input[name=who][value=self]');
+  assert(await kavya.$eval('#fullName', (e) => !!e.offsetParent) && !(await kavya.$eval('input[name=seeking]', (e) => !!e.closest('fieldset').offsetParent)), 'the next questions did not open in order');
   // Step 1 must be complete before step 2 opens.
   await kavya.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Next: your account').click());
   await kavya.waitForFunction(() => document.body.innerText.includes('Please fill in everything on this step'), { timeout: 5000 });
@@ -219,7 +223,7 @@ await check('sign-up refuses a 19-year-old man', async () => {
   assert(!(await kavya.$eval('#phone', (e) => !!e.offsetParent)), 'step 2 opened for a 19-year-old man');
   assert(kavya.url().includes('/register'), 'was let through');
 });
-await check('a woman of 26 can sign up and lands on her profile editor', async () => {
+await check('a woman of 26 can sign up and lands on her first question', async () => {
   await go(kavya, '/register');
   await kavya.click('input[name=who][value=self]');
   await kavya.click('input[name=gender][value=female]');
@@ -236,22 +240,56 @@ await check('a woman of 26 can sign up and lands on her profile editor', async (
   await kavya.click('input[name=consentData]');
   await kavya.screenshot({ path: 'shots/02-register.png', fullPage: true });
   await clickButton(kavya, 'Create profile');
-  await until(kavya, () => location.pathname === '/me/edit', { timeout: 15000 });
-  assert((await text(kavya)).includes('Welcome'), 'no welcome');
-  // A checklist of what is left before review, each item a jump link to its field.
-  assert((await text(kavya)).includes('0 of 9 done'), 'no review checklist');
-  assert(await kavya.$('section[aria-labelledby="todo-h"] a[href="#city"]') && await kavya.$('section[aria-labelledby="todo-h"] a[href="#photo-h"]'), 'checklist does not link to the fields');
+  await until(kavya, () => location.pathname === '/me/start', { timeout: 15000 });
+  const t = await text(kavya);
+  assert(t.includes('Welcome!') && t.includes('How tall are you?') && t.includes('1 of 8'), 'no first question after sign-up');
 });
-await check('"About" with a phone number in it is refused', async () => {
+await check('the first profile, one question to a screen: errors, the state fills itself, a first draft, skipping', async () => {
+  const at = (step) => kavya.waitForFunction((x) => document.querySelector(`[data-builder="${x}"]`), { timeout: 15000 }, step);
+  const next = async (step) => { await clickButton(kavya, 'Next'); await at(step); };
+  // Nothing picked: the question says so and stays.
+  await clickButton(kavya, 'Next');
+  await kavya.waitForSelector('#heightCm-err', { timeout: 10000 });
+  await kavya.select('#heightCm', '160');
+  await next('faith');
+  await kavya.click('input[name=religion][value=Hindu]');
+  await clickButton(kavya, 'Hindi');
+  assert(await kavya.$eval('#motherTongue', (e) => e.value === 'Hindi'), 'the language button did not fill the box');
+  await next('home');
+  await kavya.type('#city', 'Jaipur');
+  await kavya.waitForFunction(() => document.querySelector('#state').value === 'Rajasthan', { timeout: 5000 });
+  await kavya.screenshot({ path: 'shots/02-start-home.png', fullPage: true });
+  await next('work');
+  await clickButton(kavya, 'Teacher');
+  await kavya.type('#education', 'M.Sc. Chemistry');
+  await next('family');
+  await kavya.evaluate(() => [...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Skip for now').click());
+  await at('habits');
+  await kavya.click('input[name=diet][value=veg]');
+  await next('about');
+  await clickButton(kavya, 'Write a first draft from my answers');
+  const draft = await kavya.$eval('#about', (e) => e.value);
+  assert(draft.includes('Jaipur') && draft.includes('teacher'), 'the draft does not use the answers: ' + draft);
+  await next('photo');
+  await kavya.evaluate(() => [...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Skip for now').click());
+  await at('done');
+  const t = await text(kavya);
+  assert(t.includes('Almost there') && t.includes('Jaipur') && t.includes('M.Sc. Chemistry') && t.includes('5 ft 3 in'), 'the last page does not show the biodata: ' + t.slice(0, 600));
+  await kavya.screenshot({ path: 'shots/02-start-done.png', fullPage: true });
+  // On a phone the questions have the screen to themselves: no tab bar, and Next is always in reach.
+  await kavya.setViewport({ width: 390, height: 844 });
+  await go(kavya, '/me/start?s=family');
+  assert(await kavya.evaluate(() => { const b = [...document.querySelectorAll('main button')].find((x) => x.textContent.trim() === 'Next').getBoundingClientRect(); const tabs = document.querySelector('nav[data-tabs], [data-tabspace]'); return b.top > 0 && b.bottom <= innerHeight && (!tabs || !tabs.getBoundingClientRect().height); }), 'on a phone Next is out of reach, or the tab bar is in the way');
+  await kavya.setViewport({ width: 1280, height: 900 });
+});
+await check('the editor picks up from there; "About" with a phone number in it is refused', async () => {
+  await go(kavya, '/me/edit');
+  // A checklist of what is left before review, each item a jump link to its field.
+  assert((await text(kavya)).includes('8 of 9 done'), 'no review checklist, or the answers were not kept');
+  assert(await kavya.$('section[aria-labelledby="todo-h"] a[href="#photo-h"]'), 'checklist does not link to the fields');
   // The editor folds its sections; open them all so every field can be typed in.
   await kavya.$$eval('main form details', (ds) => ds.forEach((d) => { d.open = true; }));
-  await kavya.select('#religion', 'Hindu');
-  await kavya.type('#motherTongue', 'Hindi');
-  await kavya.type('#city', 'Jaipur');
-  await kavya.select('#state', 'Rajasthan');
-  await kavya.type('#education', 'M.Sc. Chemistry');
-  await kavya.type('#profession', 'Teacher');
-  await kavya.type('#heightCm', '160');
+  await kavya.$eval('#about', (e) => { e.value = ''; });
   await kavya.type('#about', 'Call me on 98765 43210');
   await clickButton(kavya, 'Save profile');
   await kavya.waitForSelector('#about-err', { timeout: 10000 });
@@ -585,11 +623,11 @@ await check('हिंदी switch: whole page in Hindi, same place, and back',
   await go(p, '/');
   assert((await text(p)).includes('दो परिवार, एक प्रेम सेतु'), 'home not in Hindi');
   await go(p, '/register');
-  assert((await text(p)).includes('जन्म तिथि'), 'register not in Hindi');
+  assert((await text(p)).includes('यह प्रोफ़ाइल किसके लिए है?'), 'register not in Hindi');
   await p.screenshot({ path: 'shots/09-hindi-register.png', fullPage: true });
   await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('header button[lang=en]')]);
   assert((await p.$eval('html', (h) => h.lang)) === 'en-IN', 'html lang is not en-IN');
-  assert((await text(p)).includes('Date of birth'), 'did not switch back');
+  assert((await text(p)).includes('Who is this profile for?'), 'did not switch back');
   await p.browserContext().close();
 });
 

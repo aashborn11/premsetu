@@ -161,7 +161,7 @@ export default async function ProfilePage({ params, searchParams }: {
           {/* No photo to show here, so the arch stays small and the name leads. */}
           <div className="flex items-center gap-5 md:gap-8">
             <ViewTransition name={`ph-${c.id}`} share="morph" default="none">
-              <Portrait id={c.id} name={c.name.split(" ")[0] ?? c.name} className="relative h-36 w-28 shrink-0 rounded-t-full rounded-b-2xl md:h-56 md:w-44" textSize="text-6xl md:text-8xl" />
+              <Portrait id={c.id} name={c.name.split(" ")[0] ?? c.name} className="relative h-36 w-28 shrink-0 rounded-t-full rounded-b-2xl md:h-56 md:w-44" textSize="text-5xl md:text-7xl" />
             </ViewTransition>
             <div className="grid min-w-0 gap-1">
               <h1 className="text-[2.4rem] leading-none md:text-6xl [overflow-wrap:anywhere]">{c.name}, {c.age} <CheckedTick on={c.checked} size={24} className="inline-block align-baseline" t={t} /></h1>

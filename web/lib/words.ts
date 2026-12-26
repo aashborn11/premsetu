@@ -3,6 +3,7 @@
 // form gets the two lists of names as props, so browsers do not download the Hindi or the coordinates.
 import { CITIES } from "./astro/cities";
 import { stateLabel } from "./fields";
+import { STATE_OF } from "./city-state";
 
 type Lang = "en" | "hi";
 const key = (s: string) => s.trim().toLowerCase().normalize("NFC").replace(/[\s.-]+/g, " ");
@@ -19,6 +20,11 @@ export const CITY_NAMES = CITIES.map((c) => c.name).sort();
 /** "bangalore" and "बेंगलुरु" are both stored as "Bengaluru". Unknown towns stay as typed. */
 export const cleanCity = (s: string) => CITY.get(key(s))?.[0] ?? s.trim();
 export const cityText = (lang: Lang, s: string | null | undefined) => (s && lang === "hi" ? CITY.get(key(s))?.[1] ?? s : s ?? null);
+
+/** The state of a town we know ("bangalore" → "Karnataka"), or null. */
+export const stateOf = (city: string | null | undefined): string | null => (city ? STATE_OF[cleanCity(city).toLowerCase()] ?? null : null);
+/** For the form: every way of writing a town we know, with its state. */
+export const CITY_STATES: Record<string, string> = Object.fromEntries([...CITY].flatMap(([k, [en]]) => (STATE_OF[en.toLowerCase()] ? [[k, STATE_OF[en.toLowerCase()]!]] : [])));
 
 /** A city or a state on its own ("Both in पुणे"). */
 export const placeName = (lang: Lang, s: string) => (CITY.has(key(s)) ? cityText(lang, s)! : stateLabel(lang, s));
@@ -49,4 +55,6 @@ const WORK: readonly (readonly [string, string])[] = [
 ];
 const JOB = new Map(WORK.flatMap(([en, hi]) => [[key(en), [en, hi] as const], [key(hi), [en, hi] as const]]));
 export const WORK_NAMES = WORK.map(([en]) => en).filter((x) => !/^(Actor|Runs (?!a family).*|Retired .*|Stationery business|Operations lead)$/.test(x)).sort();
+/** "शिक्षक" and "teacher" are both stored as "Teacher". Anything not listed stays as typed. */
+export const cleanWork = (s: string) => JOB.get(key(s))?.[0] ?? s.trim();
 export const workText = (lang: Lang, s: string | null | undefined) => (s && lang === "hi" ? JOB.get(key(s))?.[1] ?? s : s ?? null);

@@ -124,6 +124,8 @@ export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<R
         <Err s={s} k="who" />
       </fieldset>
 
+      {/* One question first; its answer opens the rest (CSS, .after-who, so a tap before the page is ready counts too). */}
+      <div className="after-who gap-5">
       <fieldset className={`gap-3 ${known ? "hidden" : "grid"}`}>
         <legend className="label mb-1">{t("reg.gender")}</legend>
         <div className="grid grid-cols-2 gap-3">
@@ -139,7 +141,7 @@ export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<R
       </fieldset>
 
       {/* Picked for them once the answer above is known; one tap changes it. */}
-      <fieldset className="grid gap-2">
+      <fieldset className="after-gender gap-2">
         <legend className="label mb-1">{t("reg.seeking")}</legend>
         <div className="seg max-w-xs">
           {[["female", t("reg.bride")], ["male", t("reg.groom")]].map(([val, lab]) => (
@@ -186,6 +188,7 @@ export function RegisterForm({ lang, strings }: { lang: Lang; strings: Strings<R
       <button type="button" onClick={next} className="btn btn-primary btn-lg w-full" data-step-nav="">
         {t("reg.next")}<ArrowRight size={18} aria-hidden="true" />
       </button>
+      </div>
       </div>
 
       <div data-step="2" className={`grid gap-5 ${step === 2 ? "" : "hidden"}`}>

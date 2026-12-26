@@ -1,5 +1,5 @@
 import { REPORT_KINDS, type ReportKind } from "./fields";
-import { cleanCity } from "./words";
+import { cleanCity, cleanWork } from "./words";
 import { cleanTongue } from "./tongues";
 import { z } from "zod";
 import { env } from "./env";
@@ -104,7 +104,7 @@ export const profileSchema = z.object({
   city: shortText(60).transform((v) => (v ? cleanCity(v) : v)),
   state: z.union([z.enum(STATES), z.literal("")]).transform((v) => v || null),
   education: shortText(80),
-  profession: shortText(80),
+  profession: shortText(80).transform((v) => (v ? cleanWork(v) : v)),
   annualIncomeLakh: z
     .union([z.literal(""), z.coerce.number().int().min(0).max(10000)])
     .transform((v) => (v === "" ? null : v)),
@@ -114,8 +114,8 @@ export const profileSchema = z.object({
   maritalStatus: z.enum(["never_married", "divorced", "widowed", "awaiting_divorce"], { message: "Choose an option." }),
   diet: optionalEnum(["veg", "non_veg", "eggetarian", "vegan"]),
   familyType: optionalEnum(["nuclear", "joint"]),
-  fatherWork: shortText(60),
-  motherWork: shortText(60),
+  fatherWork: shortText(60).transform((v) => (v ? cleanWork(v) : v)),
+  motherWork: shortText(60).transform((v) => (v ? cleanWork(v) : v)),
   brothers: z.union([z.literal(""), z.coerce.number().int().min(0).max(9)]).transform((v) => (v === "" ? null : v)).optional(),
   sisters: z.union([z.literal(""), z.coerce.number().int().min(0).max(9)]).transform((v) => (v === "" ? null : v)).optional(),
   manglik: optionalEnum(["yes", "no", "dont_know"]),

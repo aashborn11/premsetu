@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EDIT_KEYS, EDIT_PREFIXES } from "@/lib/i18n-keys";
-import { CITY_NAMES, WORK_NAMES } from "@/lib/words";
+import { CITY_NAMES, CITY_STATES, cityText, WORK_NAMES, workText } from "@/lib/words";
+import { profileValues } from "@/lib/start-steps";
 import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
 import { extraPhotos, getMyProfile, MAX_EXTRA_PHOTOS, missingFields, myReviewReply, NEEDED_FIELDS, type NeededField } from "@/lib/data";
@@ -12,7 +13,8 @@ import { Avatar } from "@/components/avatar";
 import { PhotoForm } from "./photo-form";
 import { ProfileForm } from "./profile-form";
 import { PromptsForm } from "./prompts-form";
-import { MessageSquareQuote, Plus } from "lucide-react";
+import { ListChecks, MessageSquareQuote, Plus } from "lucide-react";
+import Link from "next/link";
 import { ReviewReplyCard } from "@/components/review-reply";
 import { getLang, getT } from "@/lib/i18n";
 import { pickPrefix, listText } from "@/lib/i18n-dict";
@@ -23,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-export default async function EditPage({ searchParams }: { searchParams: Promise<{ welcome?: string; incomplete?: string }> }) {
-  const [{ welcome, incomplete }, v] = await Promise.all([searchParams, requireViewer("/me/edit")]);
+export default async function EditPage({ searchParams }: { searchParams: Promise<{ incomplete?: string }> }) {
+  const [{ incomplete }, v] = await Promise.all([searchParams, requireViewer("/me/edit")]);
   const p = await getMyProfile(v.id);
   if (!p) redirect("/me");
   const missing = missingFields(p);
@@ -32,19 +34,11 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
   const reply = p.status === "draft" ? await myReviewReply(v.id) : null;
   const [t, lang] = [await getT(), await getLang()];
   const editS = pickPrefix(lang, EDIT_PREFIXES, EDIT_KEYS);
-  const str = (x: unknown) => (x == null ? "" : String(x));
-  const defaults = {
-    fullName: p.full_name, managedBy: p.managed_by, phone: str(p.phone)?.replace(/^\+91/, ""), maritalStatus: p.marital_status,
-    heightCm: str(p.height_cm), religion: str(p.religion), community: str(p.community), motherTongue: str(p.mother_tongue),
-    familyType: str(p.family_type), fatherWork: str(p.father_work), motherWork: str(p.mother_work),
-    brothers: str(p.brothers), sisters: str(p.sisters), diet: str(p.diet), manglik: str(p.manglik), smokes: str(p.smokes), drinks: str(p.drinks), moves: str(p.moves), city: str(p.city), state: str(p.state),
-    education: str(p.education), profession: str(p.profession), annualIncomeLakh: str(p.annual_income_lakh), about: str(p.about),
-  };
 
   return (
     <div className="container-narrow max-w-3xl pt-6 pb-10 grid gap-6">
       <MeHead back={t("common.back")}
-        title={welcome ? t("ed.welcome") : p.managed_by !== "self" ? t("ed.titleFor", { name: p.full_name.split(" ")[0]! }) : t("ed.title")}
+        title={p.managed_by !== "self" ? t("ed.titleFor", { name: p.full_name.split(" ")[0]! }) : t("ed.title")}
         lead={p.status === "approved" ? t("ed.live") : undefined} />
 
       <nav aria-label={t("ed.jump")} className="sticky top-[4.25rem] z-20 -mx-1 px-1 py-2 bg-page/90 backdrop-blur flex gap-2 overflow-x-auto">
@@ -83,6 +77,9 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
                 </li>
               ))}
             </ul>
+            {p.status === "draft" && missing.length > 1 && (
+              <Link href="/me/start" className="btn btn-secondary justify-self-start btn-wrap"><ListChecks size={17} aria-hidden="true" />{t("gs.guide")}</Link>
+            )}
           </section>
         );
       })()}
@@ -127,7 +124,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
       )}
 
       <section id="details" className="scroll-mt-12" aria-label={t("ed.details")}>
-        <ProfileForm d={defaults} lang={lang} lists={{ city: CITY_NAMES, work: WORK_NAMES }} strings={editS} />
+        <ProfileForm d={profileValues(p)} lang={lang} lists={{ city: CITY_NAMES.map((c) => cityText(lang, c) ?? c), work: WORK_NAMES.map((w) => workText(lang, w) ?? w) }} states={CITY_STATES} strings={editS} />
       </section>
 
       <section className="card p-5 md:p-7 grid gap-4" aria-labelledby="prompts-h">

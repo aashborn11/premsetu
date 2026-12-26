@@ -1,10 +1,11 @@
-// What shows in place of a photo: a muted paper tone with a window-arch outline and the
-// person's initials, the same colours every time for the same person. Decorative only
+// What shows in place of a photo: a piece of cloth (one of six Indian prints and weaves, in
+// one of six quiet colours) with the person's initials, the same every time for the same
+// person, so a page of hidden photos still looks like different people. Decorative only
 // (aria-hidden); the name is always written next to it. Earthy tones on purpose: a
 // placeholder should sit quietly next to real photos, not compete with them.
 
 const PALETTE = [
-  // [background, arch, ink]
+  // [cloth, the round for the initials, ink]
   ["#eadfd2", "#f4ece2", "#7a5a44"],
   ["#e7d6d6", "#f2e6e5", "#7d4552"],
   ["#dde2d3", "#ebeee3", "#53613f"],
@@ -34,6 +35,11 @@ function slot(id: string) {
   return [...id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length;
 }
 
+/** Which print, 1 to 6. Counted differently from the colour, so two people who share a colour rarely share a print. */
+export function clothOf(id: string) {
+  return ([...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % 6) + 1;
+}
+
 function palette(id: string) {
   return PALETTE[slot(id)]!;
 }
@@ -61,17 +67,8 @@ export function Portrait({ id, name, className = "", textSize = "text-5xl", chil
 }) {
   const vars = toneVars(id);
   return (
-    <div className={`portrait overflow-hidden grid place-items-center select-none ${className || "relative"}`} style={vars}>
-      <svg aria-hidden="true" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
-        <path d="M70 520 V230 C70 140 130 82 200 82 C270 82 330 140 330 230 V520 Z" className="pt-arch" />
-        <path d="M88 520 V234 C88 152 140 100 200 100 C260 100 312 152 312 234 V520" fill="none" className="pt-line" strokeOpacity="0.18" strokeWidth="2" />
-        {/* a soft head-and-shoulders: a person is here, the photo is not shown */}
-        <g className="pt-ink" fill="currentColor" opacity="0.13">
-          <circle cx="200" cy="250" r="74" />
-          <path d="M66 520 C66 410 124 352 200 352 C276 352 334 410 334 520 Z" />
-        </g>
-      </svg>
-      <span aria-hidden="true" className={`pt-ink relative leading-none font-display font-medium tracking-wide ${textSize}`}>
+    <div data-cloth={clothOf(id)} className={`portrait cloth overflow-hidden grid place-items-center select-none ${className || "relative"}`} style={vars}>
+      <span aria-hidden="true" className={`cloth-face pt-ink leading-none font-display font-medium ${textSize}`}>
         {initialsOf(name)}
       </span>
       {children}

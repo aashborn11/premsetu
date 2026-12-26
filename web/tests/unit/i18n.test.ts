@@ -50,3 +50,10 @@ test("the profile editor is sent every word it uses", async () => {
   const used = new Set([...src.matchAll(/"((?:p|ed|browse|common)\.[A-Za-z0-9.]+)"/g)].map((m) => m[1]!));
   assert.deepEqual([...used].filter((k) => !(EDIT_KEYS as readonly string[]).includes(k)), []);
 });
+
+test("the guided profile is sent every word it uses", async () => {
+  const { START_KEYS } = await import("../../lib/i18n-keys.ts");
+  const src = readFileSync("app/me/start/step-form.tsx", "utf8") + readFileSync("app/me/edit/photo-form.tsx", "utf8") + readFileSync("components/photo-picker.tsx", "utf8");
+  const used = new Set([...src.matchAll(/"((?:p|ed|gs|browse|common|crop|err)\.[A-Za-z0-9.]+)"/g)].map((m) => m[1]!));
+  assert.deepEqual([...used].filter((k) => !(START_KEYS as readonly string[]).includes(k)), []);
+});

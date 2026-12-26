@@ -119,9 +119,12 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   `morph` on). Clicks during the ~0.3s transition are swallowed, so e2e `clickButton` waits for it (`transitionsDone`).
 - Photo uploads: `PhotoPicker` crops to 4:5 in the browser and swaps the file for a 960×1200 JPEG (no EXIF, well under 1 MB).
   Server actions accept 6 MB (`next.config.ts`) so the no-JavaScript path still works; `savePhoto` keeps its 5 MB check.
-- People without a visible photo get `<Portrait>` (muted paper tone + arch + initials, same colours per id); every person
+- People without a visible photo get `<Portrait>` (one of six cloth prints in one of six quiet tones + initials, the same per id; `.cloth` in `globals.css`); every person
   in a list uses one component (`SuggestionCard`, wrapped by `ProfileCard`): a photo card for members, a short row led by the
   name for anyone who sees no photos. Lists lay out with `peopleGrid()`.
+- First profile: `/me/start`, one question to a screen (`lib/start-steps.ts` says which fields each screen owns), for `draft` profiles only; later changes go
+  through `/me/edit`. A field the team needs goes in `STEP_NEEDS` too. Heights are shown in feet and inches (`lib/heights.ts`), kept in cm. A known town
+  fills in its state (`stateOf`). The "first draft" text (`lib/about-draft.ts`) only repeats the family's answers.
 - "Suggested for you" is ordered by `lib/rank.ts` (fit both ways, shared facts, photo, activity, not opened yet, a daily shuffle).
   It reads the other person's wishes on the server only and never shows them.
 - Phones and tablets (below `lg`, 1024px), signed in: the app-style bottom tab bar (`components/bottom-nav.tsx`); the header uses the compact menu there too.
