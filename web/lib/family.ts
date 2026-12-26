@@ -9,7 +9,7 @@ import { asService, asUser } from "./db";
 export const ANSWERS = ["yes", "talk", "no"] as const;
 export type Answer = (typeof ANSWERS)[number];
 export type FamilyVote = { person_id: string; voter: string; answer: Answer };
-export type FamilyPerson = { id: string; name: string; age: number; city: string | null; state: string | null; religion: string | null; profession: string | null; answer: Answer | null };
+export type FamilyPerson = { id: string; name: string; gender: "male" | "female"; age: number; city: string | null; state: string | null; religion: string | null; profession: string | null; answer: Answer | null };
 
 export const TOKEN = /^[A-Za-z0-9_-]{22,64}$/;
 /** A name a family member gives themselves: letters of any script, spaces, dots and apostrophes. No digits, so no numbers or links. */
@@ -65,7 +65,7 @@ export async function familyPage(token: string, voterKey: string | null): Promis
          from public.family_links f join public.profiles p on p.id = f.user_id where f.token = $1 and f.expires_at > now()`, [token]);
     if (!l) return null;
     const people = await q<FamilyPerson>(
-      `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession,
+      `select c.id, c.first_name as name, c.gender, c.age, c.city, c.state, c.religion, c.profession,
               (select v.answer from public.family_votes v where v.user_id = s.user_id and v.person_id = c.id and v.voter_key = $2::uuid) as answer
          ${PEOPLE} order by s.created_at desc, c.id limit ${MAX_PEOPLE}`, [l.user_id, voterKey]);
     return { name: l.name, people };

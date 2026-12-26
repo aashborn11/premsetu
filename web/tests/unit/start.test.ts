@@ -52,7 +52,7 @@ test("the first draft says only what the family told us, in their voice", () => 
   assert.equal(aboutDraft("en", { ...kavya, managed_by: "sibling", gender: "male", full_name: "Arjun Verma", city: null, profession: "Runs a family business", education: null, father_work: "Retired", mother_work: null, family_type: "nuclear", brothers: 0, sisters: 0, diet: "non_veg" }),
     "Arjun runs a family business. We are a small, nuclear family. His father is retired.");
   assert.equal(aboutDraft("en", { ...kavya, city: null, education: null, profession: null, family_type: null, father_work: null, mother_work: null, brothers: null, sisters: null, diet: null }), "");
-  assert.match(aboutDraft("hi", kavya), /^मैं जयपुर में रहती हूँ। पेशे से शिक्षक हूँ।/);
-  assert.match(aboutDraft("hi", { ...kavya, managed_by: "parent" }), /^Kavya जयपुर में रहती हैं। पेशे से शिक्षक हैं।/);
+  assert.match(aboutDraft("hi", kavya), /^मैं जयपुर में रहती हूँ। पेशे से शिक्षिका हूँ।/);
+  assert.match(aboutDraft("hi", { ...kavya, managed_by: "parent" }), /^Kavya जयपुर में रहती हैं। पेशे से शिक्षिका हैं।/);
   for (const l of ["en", "hi"] as const) assert.equal(hasContactDetails(aboutDraft(l, kavya)), false);
 });

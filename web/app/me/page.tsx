@@ -73,7 +73,7 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
           <Link href={`/p/${r.other_id}`} className="font-bold text-lg text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
           <span className="text-sm text-muted">{[cityText(lang, r.city), ago(t, r.created_at)].filter(Boolean).join(" · ")}</span>
           {(r.religion || r.profession) && (
-            <span className="text-sm text-muted">{[r.religion ? relLabel(t, r.religion) ?? r.religion : null, workText(lang, r.profession)].filter(Boolean).join(" · ")}</span>
+            <span className="text-sm text-muted">{[r.religion ? relLabel(t, r.religion) ?? r.religion : null, workText(lang, r.profession, r.gender)].filter(Boolean).join(" · ")}</span>
           )}
         </div>
       </div>

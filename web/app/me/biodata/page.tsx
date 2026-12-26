@@ -11,7 +11,7 @@ import { getMyProfile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { getLang, getT } from "@/lib/i18n";
 import type { Key } from "@/lib/i18n-dict";
-import { phoneLabel } from "@/lib/fields";
+import { forGender, phoneLabel } from "@/lib/fields";
 import { placeText } from "@/lib/words";
 import { Avatar } from "@/components/avatar";
 import { PrintButton } from "./print-button";
@@ -58,7 +58,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
   const picture = {
     name: p.full_name, sub: [`${p.age}`, placeText(p.city, p.state, lang)].filter(Boolean).join(" · "),
     phone: showPhone ? phoneLabel(p.phone) : null, id: `${t("ref.line")} ${refText(p.ref)}`,
-    about: p.about, prompt: prompt ? { q: t(`pq.${prompt.q}` as Key), a: prompt.a } : null, groups,
+    about: p.about, prompt: prompt ? { q: forGender(t(`pq.${prompt.q}` as Key), p.gender), a: prompt.a } : null, groups,
     photo: p.photo_path ? `/api/photo/${p.id}?own=1&v=${encodeURIComponent(p.updated_at)}` : null, initials: initialsOf(p.full_name), tone: tone(p.id),
     qr: await QRCode.toDataURL(`${siteUrl().replace(/\/$/, "")}/p/${p.id}`, { margin: 1, width: 240, errorCorrectionLevel: "M" }),
     brand: lang === "hi" ? "प्रेम सेतु" : "PremSetu", biodata: t("bio.title"), scan: t("bio.scan"), footer: `${siteUrl().replace(/^https?:\/\//, "").replace(/\/$/, "")}`,
@@ -120,7 +120,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
           <section className="grid gap-3 break-inside-avoid">
             {(p.prompts ?? []).map((x) => (
               <figure key={x.q} className="grid gap-0.5">
-                <figcaption className="text-sm font-bold text-rose-ink">{t(`pq.${x.q}` as Key)}</figcaption>
+                <figcaption className="text-sm font-bold text-rose-ink">{forGender(t(`pq.${x.q}` as Key), p.gender)}</figcaption>
                 <blockquote>{x.a}</blockquote>
               </figure>
             ))}

@@ -18,7 +18,7 @@ test("a link opens the shortlist with public facts only, takes answers, and ends
 
   const page = (await f.familyPage(token, null))!;
   assert.equal(page.name, "Aditi");
-  assert.deepEqual(page.people, [{ id: ROHAN, name: "Rohan", age: page.people[0]!.age, city: "Pune", state: "Maharashtra", religion: "Hindu", profession: "Software engineer", answer: null }]);
+  assert.deepEqual(page.people, [{ id: ROHAN, name: "Rohan", gender: "male", age: page.people[0]!.age, city: "Pune", state: "Maharashtra", religion: "Hindu", profession: "Software engineer", answer: null }]);
 
   assert.equal(await f.castFamilyVote(token, ROHAN, mummy, "yes"), true);
   assert.equal((await f.familyPage(token, mummy.key))!.people[0]!.answer, "yes");

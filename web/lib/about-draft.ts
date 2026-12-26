@@ -19,6 +19,12 @@ function does(who: string, be: "is" | "am", job: string): string {
   if (/^runs?\b/i.test(j)) return `${who} ${be === "am" ? "run" : "runs"} ${j.replace(/^runs?\s+/i, "")}`;
   if (/^retired\b/i.test(j) && !/(officer|teacher|professor|engineer|doctor|clerk|manager|banker|lawyer)/i.test(j)) return `${who} ${be} ${low(j)}`;
   if (/^not working$/i.test(j)) return `${who} ${be} not working at the moment`;
+  if (/^works? from home$/i.test(j)) return `${who} ${be === "am" ? "work" : "works"} from home`;
+  if (/^preparing for /i.test(j)) return `${who} ${be} ${low(j)}`;
+  if (/^merchant navy$/i.test(j)) return `${who} ${be} in the merchant navy`;
+  if (/^cabin crew$/i.test(j)) return `${who} ${be} cabin crew`;
+  if (/^call cent(re|er) work$/i.test(j)) return `${who} ${be === "am" ? "work" : "works"} in a call centre`;
+  if (/^private job$/i.test(j)) return `${who} ${be === "am" ? "have" : "has"} a private job`;
   if (/business$/i.test(j)) return `${who} ${be === "am" ? "have" : "has"} ${an(j)} ${low(j)}`;
   if (/^(government|railway) employee$/i.test(j)) return `${who} ${be === "am" ? "work" : "works"} for the ${/^g/i.test(j) ? "government" : "railways"}`;
   return `${who} ${be} ${an(j)} ${low(j)}`;
@@ -34,7 +40,7 @@ export function aboutDraft(lang: "en" | "hi", p: DraftFacts): string {
     const who = self ? "मैं" : first;
     const am = self ? "हूँ" : "हैं";
     if (p.city) out.push(`${who} ${cityText("hi", p.city)} में ${man ? (self ? "रहता" : "रहते") : "रहती"} ${am}।`);
-    if (p.profession && !/^runs?\b|business|not working/i.test(p.profession)) out.push(`पेशे से ${workText("hi", p.profession)} ${am}।`);
+    if (p.profession && !/^runs?\b|business$|^business owner|not working|^works? from home|^preparing for |^merchant navy|^cabin crew|^call cent|^private job/i.test(p.profession)) out.push(`${/^(homemaker|student|retired\b.*)$/i.test(p.profession) ? "" : "पेशे से "}${workText("hi", p.profession, p.gender)} ${am}।`);
     if (p.education) out.push(`${self ? "मेरी" : "उनकी"} पढ़ाई: ${p.education}।`);
     if (p.family_type) out.push(p.family_type === "joint" ? "हमारा संयुक्त परिवार है।" : "हमारा छोटा, एकल परिवार है।");
     const sib = [p.brothers ? `${NUM_HI[p.brothers] ?? p.brothers} भाई` : "", p.sisters ? `${NUM_HI[p.sisters] ?? p.sisters} बहन` : ""].filter(Boolean).join(" और ");

@@ -2632,11 +2632,18 @@ The owner asked for a long session that prompts itself. It runs in cycles: write
 - "Compare side by side" has the income too, which is the first line families put next to each other.
 - Looked at again after that, the changed pages on the live demo and the rest in the pictures: what is left is small and by choice. The profile's full table repeats the first facts (a biodata does); "What you are looking for" has no line for work (Browse has the filter; saving it needs a database change, so it waits for the real database).
 
-# Handoff (Dec 27, 2026): start here
-Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 440 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
+## Round 441: Hindi, read by a Hindi-speaking mother
+**Prompt I wrote myself:** "Read only the Hindi pages. Where does the site still speak English, or a Hindi nobody would say about her daughter?"
+- The profile editor and the guided first profile showed the city, work, mother tongue and community in English on a Hindi page. They now show "पुणे" and "शिक्षक"; saving turns them back into the one spelling in the database (a test checks every city and job goes there and back unchanged).
+- Jobs: about 50 more names with Hindi (software developer, private job, soldier, physiotherapist, preparing for government exams…), and other ways families write them ("govt job", "CA", "housewife", "सरकारी नौकरी") land on one spelling, so the work filter finds them. A short word in the filter ("army", "business") stays as wide as typed.
+- A woman who teaches is "शिक्षिका", a mother who sings "गायिका"; questions on a profile say "सकती" or "सकता", not both.
+- Height is "फ़ुट" everywhere (the home page said "फ़ीट"). The first draft of "about you" handles the new jobs ("I work from home", "I am in the merchant navy").
 
-- **Last round:** 440. Nothing is half-done.
-- **Tests:** build, types, unit (132), database (198), the browser journey (78 checks) and the picture run of 480 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
+# Handoff (Dec 27, 2026): start here
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 441 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
+
+- **Last round:** 441. Nothing is half-done.
+- **Tests:** build, types, unit (135), database (198), the browser journey (78 checks) and the picture run of 480 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 27; the guided first profile (`/me/start`) has only been walked through by the browser test, because it needs a new account. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 

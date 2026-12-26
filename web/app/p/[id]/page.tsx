@@ -16,7 +16,7 @@ import { ago } from "@/lib/ago";
 import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
-import { phoneLabel, rupees, stateLabel } from "@/lib/fields";
+import { forGender, phoneLabel, rupees, stateLabel } from "@/lib/fields";
 import { cityText, communityText, placeName, placeText, workText } from "@/lib/words";
 import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
@@ -166,7 +166,7 @@ export default async function ProfilePage({ params, searchParams }: {
             <div className="grid min-w-0 gap-1">
               <h1 className="text-[2.4rem] leading-none md:text-6xl [overflow-wrap:anywhere]">{c.name}, {c.age} <CheckedTick on={c.checked} size={24} className="inline-block align-baseline" t={t} /></h1>
               <p className="mt-1 text-lg text-muted">{placeText(c.city, c.state, await getLang())}</p>
-              <p className="text-lg">{[relLabel(t, c.religion), workText(await getLang(), c.profession)].filter(Boolean).join(" · ")}</p>
+              <p className="text-lg">{[relLabel(t, c.religion), workText(await getLang(), c.profession, c.gender)].filter(Boolean).join(" · ")}</p>
               {c.ref && <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(c.ref)}</span></p>}
             </div>
           </div>
@@ -235,7 +235,7 @@ export default async function ProfilePage({ params, searchParams }: {
     ] },
     { title: t("p.secWork"), rows: [
       [t("p.education"), p.education],
-      [t("p.work"), workText(await getLang(), p.profession)],
+      [t("p.work"), workText(await getLang(), p.profession, p.gender)],
       [t("p.income"), incomeText(t, p.annual_income_lakh)],
       [t("p.moves"), p.moves ? t(`mv.${p.moves}` as Key) : null],
     ] },
@@ -243,7 +243,7 @@ export default async function ProfilePage({ params, searchParams }: {
       [t("p.religion"), [relLabel(t, p.religion), communityText(await getLang(), p.community)].filter(Boolean).join(", ") || null],
       [t("p.family"), optLabel(t, p.family_type)],
       [t("p.father"), workText(await getLang(), p.father_work)],
-      [t("p.mother"), workText(await getLang(), p.mother_work)],
+      [t("p.mother"), workText(await getLang(), p.mother_work, "female")],
       [t("p.siblings"), siblingsText(t, p.brothers, p.sisters)],
       [t("p.manglik"), optLabel(t, p.manglik)],
     ] },
@@ -253,7 +253,7 @@ export default async function ProfilePage({ params, searchParams }: {
     [Ruler, [heightText(t, p.height_cm, false), maritalLabel(t, p.marital_status, p.gender)]],
     [Flower2, [relLabel(t, p.religion), communityText(await getLang(), p.community), tongueText(await getLang(), p.mother_tongue)]],
     [GraduationCap, [p.education]],
-    [Briefcase, [workText(await getLang(), p.profession)]],
+    [Briefcase, [workText(await getLang(), p.profession, p.gender)]],
   ] as [typeof Ruler, (string | null | undefined)[]][])
     // A community and a mother tongue are often the same word (Gujarati, Gujarati): said once.
     .map(([icon, xs]) => [icon, [...new Set(xs.filter(Boolean))].join(" · ")] as const).filter(([, x]) => x);
@@ -448,7 +448,7 @@ export default async function ProfilePage({ params, searchParams }: {
             <h2 id="prompts" className="sr-only">{t("p.l2")}</h2>
             {p.prompts.map((x, i) => (
               <figure key={x.q} className={`grid gap-1.5 content-start border-t-2 border-gold pt-4 ${p.prompts.length % 2 === 1 && i === p.prompts.length - 1 ? "md:col-span-2" : ""}`}>
-                <figcaption className="font-bold text-rose-ink">{t(`pq.${x.q}` as Key)}</figcaption>
+                <figcaption className="font-bold text-rose-ink">{forGender(t(`pq.${x.q}` as Key), p.gender)}</figcaption>
                 <blockquote className="font-words text-[1.6rem] leading-snug whitespace-pre-line [overflow-wrap:anywhere]">{x.a}</blockquote>
               </figure>
             ))}
@@ -622,7 +622,7 @@ export default async function ProfilePage({ params, searchParams }: {
                   <NoteComposer label={t("p.noteLabel")} hint={t("p.noteHint")} placeholder={t("p.notePh")} startersLabel={t("ns.title")} contactWarning={t("err.contact")} open={refused === "note"}
                     starters={[
                       t("ns.hello", { name: first! }),
-                      ...(p.prompts ?? []).slice(0, 1).map((x) => t("ns.prompt", { q: t(`pq.${x.q}` as Key).replace(/…$/, "") })),
+                      ...(p.prompts ?? []).slice(0, 1).map((x) => t("ns.prompt", { q: forGender(t(`pq.${x.q}` as Key), p.gender).replace(/…$/, "") })),
                       ...shared.slice(0, 1).map((c) => t("ns.common", { x: sharedText(c) })),
                       ...(gunaTotal ? [t("ns.guna", { n: gunaTotal % 1 ? gunaTotal.toFixed(1) : gunaTotal })] : []),
                       t("ns.talk"),

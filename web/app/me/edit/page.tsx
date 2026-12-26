@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EDIT_KEYS, EDIT_PREFIXES } from "@/lib/i18n-keys";
-import { CITY_NAMES, CITY_STATES, cityText, WORK_NAMES, workText } from "@/lib/words";
+import { CITY_NAMES, CITY_STATES, cityText, shownValues, WORK_NAMES, workText } from "@/lib/words";
 import { profileValues } from "@/lib/start-steps";
 import { MeHead } from "@/components/me-head";
 import { redirect } from "next/navigation";
@@ -124,7 +124,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
       )}
 
       <section id="details" className="scroll-mt-12" aria-label={t("ed.details")}>
-        <ProfileForm d={profileValues(p)} lang={lang} lists={{ city: CITY_NAMES.map((c) => cityText(lang, c) ?? c), work: WORK_NAMES.map((w) => workText(lang, w) ?? w) }} states={CITY_STATES} strings={editS} />
+        <ProfileForm d={shownValues(lang, profileValues(p), p.gender)} lang={lang} lists={{ city: CITY_NAMES.map((c) => cityText(lang, c) ?? c), work: WORK_NAMES.map((w) => workText(lang, w) ?? w) }} states={CITY_STATES} strings={editS} />
       </section>
 
       <section className="card p-5 md:p-7 grid gap-4" aria-labelledby="prompts-h">
@@ -134,7 +134,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
           </h2>
           <p className="text-muted">{t("pq.lead")}</p>
         </div>
-        <PromptsForm strings={editS} prompts={p.prompts ?? []} />
+        <PromptsForm strings={editS} prompts={p.prompts ?? []} gender={p.gender} />
       </section>
     </div>
   );

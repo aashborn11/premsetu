@@ -5,13 +5,13 @@ import { ChevronDown, X } from "lucide-react";
 import { savePromptsAction, type FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
-import { MAX_PROMPTS, PROMPT_IDS, type Prompt } from "@/lib/fields";
+import { forGender, MAX_PROMPTS, PROMPT_IDS, type Prompt } from "@/lib/fields";
 import type { Key } from "@/lib/i18n-dict";
 import { trKeys } from "@/lib/i18n-client";
 import { ContactWarning } from "@/components/contact-warning";
 import { hasContactDetails } from "@/lib/contact-check";
 
-export function PromptsForm({ strings, prompts }: { strings: Partial<Record<Key, string>>; prompts: Prompt[] }) {
+export function PromptsForm({ strings, prompts, gender }: { strings: Partial<Record<Key, string>>; prompts: Prompt[]; gender: "male" | "female" }) {
   const t = trKeys<Key>(strings);
   const [s, action] = useActionState<FormState, FormData>(savePromptsAction, {});
   const formKey = useFormKey(s);
@@ -43,7 +43,7 @@ export function PromptsForm({ strings, prompts }: { strings: Partial<Record<Key,
           <details key={i} open={i === firstEmpty || !!err(`q${i}`) || !!err(`a${i}`)} className="group rounded-2xl border border-line bg-page">
           <summary className="flex items-center gap-3 px-4 py-3.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <span className="grid min-w-0 flex-1">
-              <span className="font-semibold truncate">{qs[i] ? t(`pq.${qs[i]}` as Key) : t("pq.slot", { n: i + 1 })}</span>
+              <span className="font-semibold truncate">{qs[i] ? forGender(t(`pq.${qs[i]}` as Key), gender) : t("pq.slot", { n: i + 1 })}</span>
               <span className={`text-sm truncate ${a.trim() ? "text-muted" : "text-warn"}`}>{a.trim() || t("ed.notSet")}</span>
             </span>
             <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open:rotate-180" />
@@ -57,7 +57,7 @@ export function PromptsForm({ strings, prompts }: { strings: Partial<Record<Key,
                 <label key={id} className="chip chip-sm">
                   <input type="radio" name={`q${i}`} value={id} checked={qs[i] === id}
                     onChange={() => setQs((o) => setAt(o, i, id))} />
-                  {t(`pq.${id}` as Key)}
+                  {forGender(t(`pq.${id}` as Key), gender)}
                 </label>
               ))}
             </div>

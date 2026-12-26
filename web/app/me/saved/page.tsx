@@ -40,7 +40,7 @@ function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profil
     row(t("p.age"), (x) => `${x.age}`),
     row(t("p.lives"), (x) => placeText(x.city, x.state, lang) || null, (x) => same(me?.state, x.state)),
     row(t("p.religion"), (x) => relLabel(t, x.religion), (x) => same(me?.religion, x.religion)),
-    row(t("p.work"), (x) => workText(lang, x.profession)),
+    row(t("p.work"), (x) => workText(lang, x.profession, x.gender)),
   ];
   if (!full) return rows;
   return rows.concat([

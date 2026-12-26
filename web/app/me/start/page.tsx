@@ -17,7 +17,7 @@ import { pricePaise } from "@/lib/plans";
 import { requireViewer } from "@/lib/session";
 import { isStep, nextStep, prevStep, profileValues, resumeAt, stepOf, STEPS } from "@/lib/start-steps";
 import { TONGUES, tongueText } from "@/lib/tongues";
-import { CITY_NAMES, CITY_STATES, cityText, WORK_NAMES, workText } from "@/lib/words";
+import { CITY_NAMES, CITY_STATES, cityText, shownValues, WORK_NAMES, workText } from "@/lib/words";
 import { StepForm } from "./step-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -131,7 +131,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
                 </div>
               </>
             ) : (
-              <StepForm step={step} v={profileValues(p)} self={self} back={back} skip={skip} strings={strings}
+              <StepForm step={step} v={shownValues(lang, profileValues(p), p.gender)} self={self} back={back} skip={skip} strings={strings}
                 cities={step === "home" ? CITY_NAMES.map((c) => cityText(lang, c) ?? c) : []} states={step === "home" ? CITY_STATES : {}} stateList={step === "home" ? stateOptions(lang) : []}
                 tongues={step === "faith" ? [...COMMON_TONGUES, ...TONGUES.filter((x) => !COMMON_TONGUES.includes(x))].map((x) => ({ value: x, label: tongueText(lang, x) ?? x })) : []}
                 jobs={step === "work" || step === "family" ? { all: WORK_NAMES.map((x) => workText(lang, x) ?? x), quick: COMMON_WORK.map((x) => ({ value: x, label: workText(lang, x) ?? x })) } : { all: [], quick: [] }}

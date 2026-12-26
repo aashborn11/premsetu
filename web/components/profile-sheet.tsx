@@ -16,7 +16,7 @@ export function sheetRows(p: Profile, t: T, lang: Lang): { key: Key; value: stri
     { key: "p.religion", value: join(relLabel(t, p.religion), communityText(lang, p.community)), step: "faith" },
     { key: "p.tongue", value: tongueText(lang, p.mother_tongue), step: "faith" },
     { key: "gs.lives", value: placeText(p.city, p.state, lang) || null, step: "home" },
-    { key: "p.work", value: workText(lang, p.profession), step: "work" },
+    { key: "p.work", value: workText(lang, p.profession, p.gender), step: "work" },
     { key: "gs.studies", value: p.education, step: "work" },
     { key: "p.family", value: join(optLabel(t, p.family_type), siblingsText(t, p.brothers, p.sisters)), step: "family" },
     { key: "p.diet", value: optLabel(t, p.diet), step: "habits" },

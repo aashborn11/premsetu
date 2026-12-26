@@ -39,7 +39,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
   const first = card.name.trim().split(/\s+/)[0] || card.name;
   // No-break space before the dot: a wrapped line never starts with "·".
   const join = (xs: (string | null | undefined)[]) => xs.filter(Boolean).join("\u00a0· ");
-  const faithWork = join([relLabel(t, card.religion), workText(lang, card.profession)]);
+  const faithWork = join([relLabel(t, card.religion), workText(lang, card.profession, card.gender)]);
 
   // Why this person: the two strongest things you share. Religion is on the card already.
   const why = (card.common ?? []).filter((c) => c.kind !== "religion").slice(0, 2).map((c) =>

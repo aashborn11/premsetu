@@ -21,14 +21,14 @@ export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" |
     ] },
     { title: t("p.secWork"), rows: [
       [t("p.education"), p.education],
-      [t("p.work"), workText(lang, p.profession)],
+      [t("p.work"), workText(lang, p.profession, p.gender)],
       [t("p.income"), incomeText(t, p.annual_income_lakh)],
     ] },
     { title: t("p.secFamily"), rows: [
       [t("p.religion"), [relLabel(t, p.religion), communityText(lang, p.community)].filter(Boolean).join(", ") || null],
       [t("p.family"), optLabel(t, p.family_type)],
       [t("p.father"), workText(lang, p.father_work)],
-      [t("p.mother"), workText(lang, p.mother_work)],
+      [t("p.mother"), workText(lang, p.mother_work, "female")],
       [t("p.siblings"), siblingsText(t, p.brothers, p.sisters)],
       [t("p.diet"), optLabel(t, p.diet)],
       [t("p.manglik"), optLabel(t, p.manglik)],

@@ -1,5 +1,5 @@
 import { REPORT_KINDS, type ReportKind } from "./fields";
-import { cleanCity, cleanCommunity, cleanWork } from "./words";
+import { cleanCity, cleanCommunity, cleanWork, searchWork } from "./words";
 import { cleanTongue } from "./tongues";
 import { z } from "zod";
 import { env } from "./env";
@@ -168,7 +168,7 @@ export const browseSchema = z.object({
   /** Part of the community or caste the family wrote (members only: the public card does not show it). */
   community: z.string().trim().max(40).optional().transform((v) => (v ? cleanCommunity(v) : undefined)).catch(undefined),
   /** Work or studies, by the start of a word: "doc", "software", "B.Tech" (members only). Letters and numbers, nothing else. */
-  job: z.string().trim().max(40).optional().transform((v) => (v ? cleanWork(v).replace(/\./g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim() || undefined : undefined)).catch(undefined),
+  job: z.string().trim().max(40).optional().transform((v) => (v ? searchWork(v).replace(/\./g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim() || undefined : undefined)).catch(undefined),
   /** Yearly income in lakh, at least (members only: it is on the full profile). */
   minIncome: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
   manglik: z.enum(["yes", "no"]).optional().catch(undefined),

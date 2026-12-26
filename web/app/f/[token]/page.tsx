@@ -87,7 +87,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
                     <div className="grid min-w-0 flex-1 content-center gap-0.5 p-4 sm:p-5">
                       <h2 className="font-sans text-xl font-bold">{first}, {p.age}</h2>
                       {(p.city || p.state) && <p className="text-lg text-muted">{placeText(p.city, p.state, lang)}</p>}
-                      <p className="text-lg">{[relLabel(t, p.religion), workText(lang, p.profession)].filter(Boolean).join(" · ")}</p>
+                      <p className="text-lg">{[relLabel(t, p.religion), workText(lang, p.profession, p.gender)].filter(Boolean).join(" · ")}</p>
                       <Link href={`/p/${p.id}`} className="w-fit text-sm font-semibold">{t("fam.more", { name: first })}</Link>
                     </div>
                   </div>
