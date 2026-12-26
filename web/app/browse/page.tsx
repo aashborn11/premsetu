@@ -17,9 +17,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { browse, browseIds, getMyProfile, getPrefs, PAGE_SIZE, savedIds, type Viewer } from "@/lib/data";
-import { DIETS, MARITAL, RELIGIONS, STATES, stateLabel, rupees } from "@/lib/fields";
+import { DIETS, MARITAL, MIN_INCOMES, RELIGIONS, STATES, STUDIES, stateLabel, rupees } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
+import { communityText, WORK_NAMES, workText } from "@/lib/words";
 import { peopleGrid, ProfileCard } from "@/components/profile-card";
 import { HiddenBar, HideButton } from "@/components/hide-person";
 import { ViewToggle } from "@/components/view-toggle";
@@ -88,7 +89,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   let faces: { id: string; name: string; photo: boolean }[] = [];
   const ageSet = f.minAge > 18 || f.maxAge < 60;
   const EVERY_AGE = "/browse?minAge=18&maxAge=80";
-  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.community || f.manglik || f.minHeight || f.clean || ageSet);
+  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.community || f.job || f.minIncome || f.manglik || f.minHeight || f.clean || ageSet);
   if (total === 0 && f.page === 1 && anyFilter) {
     const drops: [Key, string[], Partial<typeof f>][] = [];
     if (f.state) drops.push(["empty.drop.state", ["state"], { state: undefined }]);
@@ -100,6 +101,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       if (f.diet) drops.push(["empty.drop.diet", ["diet"], { diet: undefined }]);
       if (f.tongue) drops.push(["empty.drop.tongue", ["tongue"], { tongue: undefined }]);
       if (f.community) drops.push(["empty.drop.community", ["community"], { community: undefined }]);
+      if (f.job) drops.push(["empty.drop.job", ["job"], { job: undefined }]);
+      if (f.minIncome) drops.push(["empty.drop.income", ["minIncome"], { minIncome: undefined }]);
       if (f.manglik) drops.push(["empty.drop.manglik", ["manglik"], { manglik: undefined }]);
       if (f.clean) drops.push(["empty.drop.clean", ["clean"], { clean: undefined }]);
       if (f.minHeight) drops.push(["empty.drop.height", ["minHeight"], { minHeight: undefined }]);
@@ -138,7 +141,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (viewer?.isMember && f.marital) chips.push({ label: optLabel(t, f.marital) ?? f.marital, href: without("marital") });
   if (viewer?.isMember && f.diet) chips.push({ label: optLabel(t, f.diet) ?? f.diet, href: without("diet") });
   if (viewer?.isMember && f.tongue) chips.push({ label: tongueText(lang, f.tongue) ?? f.tongue, href: without("tongue") });
-  if (viewer?.isMember && f.community) chips.push({ label: f.community, href: without("community") });
+  if (viewer?.isMember && f.community) chips.push({ label: communityText(lang, f.community) ?? f.community, href: without("community") });
+  if (viewer?.isMember && f.job) chips.push({ label: workText(lang, f.job) ?? f.job, href: without("job") });
+  if (viewer?.isMember && f.minIncome) chips.push({ label: t("browse.incomeChip", { n: f.minIncome }), href: without("minIncome") });
   if (viewer?.isMember && f.manglik) chips.push({ label: optLabel(t, f.manglik) ?? f.manglik, href: without("manglik") });
   if (viewer?.isMember && f.minHeight) chips.push({ label: t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" }), href: without("minHeight") });
   if (viewer?.isMember && f.clean) chips.push({ label: t("browse.clean"), href: without("clean") });
@@ -183,11 +188,11 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     `${f.minAge}–${f.maxAge}`,
     f.religion ? relLabel(t, f.religion) ?? f.religion : t("browse.any"),
     f.state ? stateLabel(lang, f.state) : t("browse.anywhere"),
-    ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), tongueText(lang, f.tongue), f.community,
+    ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), tongueText(lang, f.tongue), communityText(lang, f.community), workText(lang, f.job), f.minIncome && t("browse.incomeChip", { n: f.minIncome }),
       f.manglik && optLabel(t, f.manglik), f.minHeight && t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" }), f.clean && t("browse.clean")] : []),
     f.photo ? t("browse.withPhoto") : null,
   ].filter(Boolean).join(" · ");
-  const moreN = [f.marital, f.diet, f.tongue, f.community, f.manglik, f.minHeight, f.clean, f.photo, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
+  const moreN = [f.marital, f.diet, f.tongue, f.community, f.job, f.minIncome, f.manglik, f.minHeight, f.clean, f.photo, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
   const more = moreN > 0;
   const seek = viewer?.seeking ?? f.seek;
   const title = seek === "female" ? t("browse.title.female") : seek === "male" ? t("browse.title.male") : t("browse.title.profiles");
@@ -305,6 +310,19 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 items-end mt-4">
             {viewer?.isMember ? (
               <>
+                {/* What families ask first after faith and place. */}
+                <div className="field">
+                  <label htmlFor="job">{t("browse.job")}</label>
+                  <input id="job" name="job" className="input" defaultValue={f.job ? workText(lang, f.job) ?? f.job : ""} placeholder={t("browse.jobPh")} maxLength={40} autoComplete="off" list="job-list" />
+                  <datalist id="job-list">{[...WORK_NAMES.map((x) => workText(lang, x) ?? x), ...STUDIES].map((x) => <option key={x} value={x} />)}</datalist>
+                </div>
+                <div className="field">
+                  <label htmlFor="minIncome">{t("browse.income")}</label>
+                  <select id="minIncome" name="minIncome" className="input" defaultValue={f.minIncome ? String(f.minIncome) : ""}>
+                    <option value="">{t("browse.any")}</option>
+                    {[...new Set([...MIN_INCOMES, ...(f.minIncome ? [f.minIncome] : [])])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{t("p.lakh", { n })}</option>)}
+                  </select>
+                </div>
                 <div className="field">
                   <label htmlFor="marital">{t("browse.marital")}</label>
                   <select id="marital" name="marital" className="input" defaultValue={f.marital ?? ""}>

@@ -142,3 +142,9 @@ export const MAX_PROMPTS = 3;
 /** One-tap reasons for a report; the words are what the team reads in Admin. */
 export const REPORT_KINDS = { fake: "Fake photo or profile", money: "Asked for money", rude: "Rude or unwanted messages", wrong: "Wrong details", married: "Already married", other: "Something else" } as const;
 export type ReportKind = keyof typeof REPORT_KINDS;
+
+/** Studies most families name, as one-tap answers and suggestions. */
+export const STUDIES = ["12th", "Diploma", "B.A.", "B.Com", "B.Sc", "B.Tech", "B.Ed", "MBBS", "LLB", "CA", "M.A.", "M.Sc", "M.Tech", "MBA", "PhD"];
+
+/** "Earns at least", in lakh rupees a year. */
+export const MIN_INCOMES = [3, 5, 8, 10, 15, 20, 30, 50];

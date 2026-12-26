@@ -312,7 +312,7 @@ export function missingFields(p: Profile): NeededField[] {
 // ── Browsing ────────────────────────────────────────────────────────────────
 export type BrowseFilters = {
   minAge: number; maxAge: number; religion?: string; state?: string; page: number;
-  marital?: string; diet?: string; tongue?: string; community?: string; manglik?: "yes" | "no"; minHeight?: number; photo?: "1"; clean?: "1"; sort?: "new" | "age" | "active" | "guna";
+  marital?: string; diet?: string; tongue?: string; community?: string; job?: string; minIncome?: number; manglik?: "yes" | "no"; minHeight?: number; photo?: "1"; clean?: "1"; sort?: "new" | "age" | "active" | "guna";
   /** Members only: show exactly these profiles, in this order (one page, already sorted elsewhere). */
   ids?: string[];
   /** Results per page; only the Guna sort asks for more than a page. */
@@ -345,6 +345,9 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
     if (f.tongue) { params.push(f.tongue); where.push(`lower(p.mother_tongue) = lower($${params.length})`); }
     // Community is free text ("Agarwal", "Agrawal Baniya"): a part of it matches; % and _ are taken literally.
     if (f.community) { params.push(likePart(f.community)); where.push(`p.community ilike $${params.length}`); }
+    // Work or studies: any word of either that starts like this ("CA" finds a CA, not a BCA). Dots do not count: "BTech" is "B.Tech".
+    if (f.job) { params.push(f.job); where.push(`replace(concat_ws(' ', p.profession, p.education), '.', '') ~* ('\\m' || $${params.length})`); }
+    if (f.minIncome) { params.push(f.minIncome); where.push(`p.annual_income_lakh >= $${params.length}`); }
     if (f.manglik) { params.push(f.manglik); where.push(`p.manglik = $${params.length}::public.manglik`); }
     if (f.minHeight) { params.push(f.minHeight); where.push(`p.height_cm >= $${params.length}`); }
     // Only people who said "no" to both; someone who left it blank has not answered.

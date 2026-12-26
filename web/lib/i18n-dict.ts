@@ -291,7 +291,7 @@ const en = {
   "browse.manglik": "Manglik",
   "browse.minHeight": "At least this tall",
   "browse.heightChip": "{h} or taller",
-  "browse.memberOnly": "Members can also filter by marital status, diet and mother tongue.",
+  "browse.memberOnly": "Members can also filter by work, income, diet, mother tongue and marital status.",
   "browse.order": "Order",
   "browse.recent": "Recently updated",
   "browse.youngest": "Youngest first",
@@ -1595,6 +1595,12 @@ const en = {
   "opt.widowedF": "Widowed",
   "opt.widowedM": "Widowed",
   "net.off": "No internet. What you typed stays here: press again when it is back.",
+  "browse.job": "Work or studies",
+  "browse.jobPh": "Doctor, MBA, teacher…",
+  "browse.income": "Earns at least",
+  "browse.incomeChip": "₹{n} lakh or more",
+  "empty.drop.job": "Any work ({n})",
+  "empty.drop.income": "Any income ({n})",
 };
 
 export type Key = keyof typeof en;
@@ -1879,7 +1885,7 @@ const hi: Record<Key, string> = {
   "browse.manglik": "मांगलिक",
   "browse.minHeight": "कम से कम लंबाई",
   "browse.heightChip": "{h} या ज़्यादा",
-  "browse.memberOnly": "सदस्य वैवाहिक स्थिति, खान-पान और मातृभाषा से भी फ़िल्टर कर सकते हैं।",
+  "browse.memberOnly": "सदस्य काम, आमदनी, खान-पान, मातृभाषा और वैवाहिक स्थिति से भी छाँट सकते हैं।",
   "browse.order": "क्रम",
   "browse.recent": "हाल में अपडेट",
   "browse.youngest": "कम उम्र पहले",
@@ -3183,6 +3189,12 @@ const hi: Record<Key, string> = {
   "opt.widowedF": "विधवा",
   "opt.widowedM": "विधुर",
   "net.off": "इंटरनेट नहीं है। आपने जो लिखा है वह यहीं रहेगा: नेट आने पर फिर दबाएँ।",
+  "browse.job": "काम या पढ़ाई",
+  "browse.jobPh": "डॉक्टर, MBA, शिक्षक…",
+  "browse.income": "कम से कम आमदनी",
+  "browse.incomeChip": "₹{n} लाख या ज़्यादा",
+  "empty.drop.job": "कोई भी काम ({n})",
+  "empty.drop.income": "कोई भी आमदनी ({n})",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

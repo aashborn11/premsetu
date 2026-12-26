@@ -797,6 +797,16 @@ await check('member filters narrow the results', async () => {
   await kavya.select('select[name=diet]', 'veg');
   await kavya.waitForFunction((n) => document.querySelector('button[data-count]')?.dataset.count === String(n), { timeout: 10000 }, veg);
 });
+await check('members filter by work or studies and by income; each is a chip with an X', async () => {
+  await go(kavya, '/browse?job=engineer&minAge=18&maxAge=60');
+  const jobs = await kavya.$$eval('#browse-list > li', (ls) => ls.map((l) => l.innerText));
+  assert(jobs.length > 0 && jobs.every((x) => /engineer/i.test(x)), `not only engineers: ${jobs.map((x) => x.split('\n')[0])}`);
+  assert(await kavya.$('a[aria-label*="engineer"]'), 'no chip for the work filter');
+  const some = jobs.length;
+  await go(kavya, '/browse?minIncome=50&job=engineer&minAge=18&maxAge=60');
+  const after = await kavya.$$eval('#browse-list > li', (ls) => ls.length).catch(() => 0);
+  assert(after < some, 'income "50 lakh or more" changed nothing');
+});
 await check('no results: offers one filter to take away, with how many it would show', async () => {
   await go(kavya, '/browse?tongue=Klingon&minAge=18&maxAge=60');
   const t = await text(kavya);

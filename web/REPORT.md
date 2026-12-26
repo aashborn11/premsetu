@@ -2620,6 +2620,14 @@ The owner asked for a long session that prompts itself. It runs in cycles: write
 - Names of communities read in Hindi on a Hindi page and in a Hindi biodata ("हिंदू, कायस्थ", not "हिंदू, Kayastha"), typed in either language. What we do not know stays as the family wrote it. "हिंदी" has one spelling on the site.
 - The round with the initials is smaller in lists, so more of the print shows. "Ask the family" and "Compare" share one line. The first-message choices stand together under their label.
 
+## Cycle 6 prompt
+> You are the elder sister, 34. You found your own husband on one of the big sites and now you do this for your brother. You know every trick of those sites. What do you reach for here that is not there?
+
+## Round 439: find people by work, studies and income
+- "More filters" starts with "Work or studies" (a doctor for a doctor, an MBA, a teacher) and "Earns at least". Any word of the work or the studies that starts like the one typed counts, so "CA" finds a CA and not a BCA, and "BTech" finds "B.Tech". In Hindi too ("डॉक्टर").
+- For members only, like the other facts of the full profile: the server ignores the income filter for anyone else, so nobody can sort strangers by what they earn.
+- Measured on a slow phone (4G at 1.6 Mbit/s, slow processor): every main page shows its first words in about one second, the front page's picture in 2.3, nothing jumps, and a first visit weighs about 370 KB. Nothing to fix there.
+
 # Handoff (Dec 25, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it. Do more rounds only when the owner asks.
 

@@ -166,7 +166,11 @@ export const browseSchema = z.object({
   diet: z.enum(["veg", "non_veg", "eggetarian", "vegan"]).optional().catch(undefined),
   tongue: z.string().trim().max(40).optional().transform((v) => (v ? cleanTongue(v) : undefined)).catch(undefined),
   /** Part of the community or caste the family wrote (members only: the public card does not show it). */
-  community: z.string().trim().max(40).optional().transform((v) => v || undefined).catch(undefined),
+  community: z.string().trim().max(40).optional().transform((v) => (v ? cleanCommunity(v) : undefined)).catch(undefined),
+  /** Work or studies, by the start of a word: "doc", "software", "B.Tech" (members only). Letters and numbers, nothing else. */
+  job: z.string().trim().max(40).optional().transform((v) => (v ? cleanWork(v).replace(/\./g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim() || undefined : undefined)).catch(undefined),
+  /** Yearly income in lakh, at least (members only: it is on the full profile). */
+  minIncome: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
   manglik: z.enum(["yes", "no"]).optional().catch(undefined),
   /** Shortest height wanted, in cm (members only). */
   minHeight: z.coerce.number().int().min(140).max(200).optional().catch(undefined),

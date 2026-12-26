@@ -59,9 +59,16 @@ test("signing up, twice", async () => {
 test("looking around: browse with every filter, profiles, suggestions, IDs", async () => {
   const [rohan, arjun] = [await who(ROHAN), await who(ARJUN)];
   const f = { minAge: 18, maxAge: 80, page: 1 };
-  const all = { ...f, religion: "Hindu", state: "Kerala", marital: "never_married", diet: "veg", tongue: "Malayalam", community: "a", manglik: "no", minHeight: 150, photo: "1" } as const;
+  const all = { ...f, religion: "Hindu", state: "Kerala", marital: "never_married", diet: "veg", tongue: "Malayalam", community: "a", job: "teach", minIncome: 1, manglik: "no", minHeight: 150, photo: "1" } as const;
   assert.ok((await run("browse", null, f)).total > 0);
   for (const v of [null, arjun, rohan]) for (const sort of ["new", "age", "active"] as const) await d.browse(v, { ...all, sort });
+  // Work or studies, by the start of a word; income from the full profile, for members only.
+  const mba = (await d.browse(rohan, { ...f, job: "MBA" })).cards;
+  assert.ok(mba.length > 0 && mba.every((c) => /MBA/.test(`${c.profession} ${c.education}`)), "MBA filter");
+  assert.equal((await d.browse(rohan, { ...f, job: "ba" })).cards.filter((c) => !/\bB\.?A/i.test(`${c.profession} ${c.education}`)).length, 0, "a part inside a word matched");
+  const rich = await d.browse(rohan, { ...f, minIncome: 20 });
+  assert.ok(rich.total > 0 && rich.total < (await d.browse(rohan, f)).total, "income filter");
+  assert.equal((await d.browse(arjun, { ...f, minIncome: 400 })).total, (await d.browse(arjun, f)).total, "a non-member can sort people by income");
   const ids = await run("browseIds", rohan, f);
   assert.ok(ids.length > 0);
   assert.equal((await d.browse(rohan, { ...f, ids: ids.slice(0, 2) })).cards.length, Math.min(2, ids.length));

@@ -8,13 +8,12 @@ import { SubmitButton } from "@/components/submit-button";
 import { useFormKey } from "@/components/use-form-key";
 import { ContactWarning, useContactCheck } from "@/components/contact-warning";
 import { fillField, fillState, HeightSelect, Quick } from "@/components/form-bits";
-import { DIETS, FAMILY, HABITS, MARITAL, MOVES, RELIGIONS } from "@/lib/fields";
+import { DIETS, FAMILY, HABITS, MARITAL, MOVES, RELIGIONS, STUDIES } from "@/lib/fields";
 import type { Step } from "@/lib/start-steps";
 import type { Key } from "@/lib/i18n-dict";
 import { trKeys } from "@/lib/i18n-client";
 
 const COUNTS = ["0", "1", "2", "3", "4", "5"].map((n) => ({ value: n, label: n }));
-const STUDIES = ["12th", "Diploma", "B.A.", "B.Com", "B.Sc", "B.Tech", "B.Ed", "MBBS", "LLB", "CA", "M.A.", "M.Sc", "M.Tech", "MBA", "PhD"];
 
 type Option = { value: string; label: string };
 
