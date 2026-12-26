@@ -81,7 +81,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
     return (
       <li data-pid={card.id} className="card card-hover group relative overflow-hidden flex">
         <ViewTransition name={morph ? `ph-${card.id}` : undefined} share="morph" default="none">
-          <Portrait id={card.id} name={first} className="relative w-[5.75rem] shrink-0" textSize="text-[2.6rem]" />
+          <Portrait id={card.id} name={first} className="relative w-[5.75rem] shrink-0" textSize="text-[2.05rem]" />
         </ViewTransition>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 p-4">
           <h3 className={`font-bold text-lg leading-tight ${heart ? "pr-10" : ""}`}>

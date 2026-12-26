@@ -279,7 +279,7 @@ await check('the first profile, one question to a screen: errors, the state fill
   await kavya.evaluate(() => [...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Skip for now').click());
   await at('done');
   const t = await text(kavya);
-  const lost = ['Almost there', 'Jaipur', 'M.Sc. Chemistry', '5 ft 3 in'].filter((x) => !t.includes(x));
+  const lost = ['Almost there', 'Jaipur', 'M.Sc. Chemistry', '5 ft 3 in'].filter((x) => !t.replace(/\s/g, ' ').includes(x)); // a height keeps its words together with no-break spaces
   assert(!lost.length, `the last page does not show the biodata: no ${lost.join(', ')} in ${t.replace(/\s+/g, ' ').slice(0, 500)}`);
   await kavya.screenshot({ path: 'shots/02-start-done.png', fullPage: true });
   // The signal goes away while typing: nothing is lost, and Next works again when it is back.

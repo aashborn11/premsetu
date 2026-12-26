@@ -181,7 +181,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
       {cards.length > 0 && !comparing && (
         <nav className="flex flex-wrap gap-2 -mt-2" aria-label={t("me.shortlist")}>
           <a href="#family" className="btn btn-secondary btn-sm"><UsersRound size={16} aria-hidden="true" />{t("sl.askShort")}</a>
-          {cards.length >= 2 && <a href="#compare" className="btn btn-secondary btn-sm"><Columns3 size={16} aria-hidden="true" />{t("cmp.title")}</a>}
+          {cards.length >= 2 && <a href="#compare" className="btn btn-secondary btn-sm"><Columns3 size={16} aria-hidden="true" />{t("cmp.go")}</a>}
         </nav>
       )}
       {comparing && compare}

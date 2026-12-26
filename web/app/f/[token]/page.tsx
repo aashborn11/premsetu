@@ -83,7 +83,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
               return (
                 <li key={p.id} id={`p-${p.id}`} className="card overflow-hidden scroll-mt-24">
                   <div className="flex">
-                    <Portrait id={p.id} name={first} className="relative w-24 sm:w-28 shrink-0" textSize="text-[2.6rem]" />
+                    <Portrait id={p.id} name={first} className="relative w-24 sm:w-28 shrink-0" textSize="text-[2.2rem]" />
                     <div className="grid min-w-0 flex-1 content-center gap-0.5 p-4 sm:p-5">
                       <h2 className="font-sans text-xl font-bold">{first}, {p.age}</h2>
                       {(p.city || p.state) && <p className="text-lg text-muted">{placeText(p.city, p.state, lang)}</p>}

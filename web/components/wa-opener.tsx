@@ -26,7 +26,7 @@ export function WaOpener({ phone, name, s, linkClass, size = 18, dark = false }:
         <MessageCircle size={size} aria-hidden="true" />WhatsApp
       </a>
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("wo.label")}>
-        <span className={`text-sm ${dark ? "text-white/85" : "text-muted"}`}>{t("wo.label")}</span>
+        <span className={`text-sm w-full sm:w-auto ${dark ? "text-white/85" : "text-muted"}`}>{t("wo.label")}</span>
         {KINDS.map((k) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={chip(kind === k)}>
             {t(`wo.${k}`)}
