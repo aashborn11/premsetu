@@ -58,3 +58,16 @@ export const WORK_NAMES = WORK.map(([en]) => en).filter((x) => !/^(Actor|Runs (?
 /** "शिक्षक" and "teacher" are both stored as "Teacher". Anything not listed stays as typed. */
 export const cleanWork = (s: string) => JOB.get(key(s))?.[0] ?? s.trim();
 export const workText = (lang: Lang, s: string | null | undefined) => (s && lang === "hi" ? JOB.get(key(s))?.[1] ?? s : s ?? null);
+
+// Communities as families write them, so a Hindi page reads in Hindi. Only names we are sure of; anything else stays as typed.
+const COMMUNITY: readonly (readonly [string, string, ...string[]])[] = [
+  ["Agarwal", "अग्रवाल", "Aggarwal", "Agrawal"], ["Ansari", "अंसारी"], ["Arora", "अरोड़ा"], ["Baniya", "बनिया", "Bania"], ["Bhumihar", "भूमिहार"], ["Brahmin", "ब्राह्मण"],
+  ["Catholic", "कैथोलिक"], ["Digambar", "दिगंबर"], ["Ezhava", "एझवा"], ["Garhwali", "गढ़वाली"], ["Goyal", "गोयल"], ["Gujarati", "गुजराती"], ["Gupta", "गुप्ता"], ["Gurjar", "गुर्जर", "Gujjar"],
+  ["Iyengar", "अयंगर"], ["Iyer", "अय्यर"], ["Jain", "जैन"], ["Jat", "जाट"], ["Jat Sikh", "जाट सिख"], ["Jatav", "जाटव"], ["Kamma", "कम्मा"], ["Kashyap", "कश्यप"], ["Kayastha", "कायस्थ"], ["Khatri", "खत्री"], ["Kshatriya", "क्षत्रिय"], ["Kumaoni", "कुमाऊँनी"], ["Kumhar", "कुम्हार"],
+  ["Kunbi", "कुनबी"], ["Kurmi", "कुर्मी"], ["Kushwaha", "कुशवाहा"], ["Lingayat", "लिंगायत"], ["Lodhi", "लोधी"], ["Maheshwari", "माहेश्वरी"], ["Maratha", "मराठा"], ["Marwari", "मारवाड़ी"], ["Meena", "मीणा"], ["Nair", "नायर"], ["Oswal", "ओसवाल"], ["Pal", "पाल"], ["Patel", "पटेल"], ["Pathan", "पठान"], ["Patidar", "पाटीदार"],
+  ["Protestant", "प्रोटेस्टेंट"], ["Punjabi", "पंजाबी"], ["Qureshi", "क़ुरैशी"], ["Rajput", "राजपूत"], ["Reddy", "रेड्डी"], ["Roman Catholic", "रोमन कैथोलिक"], ["Saini", "सैनी"], ["Sheikh", "शेख़", "Shaikh"], ["Shia", "शिया"], ["Shwetambar", "श्वेतांबर"], ["Sindhi", "सिंधी"], ["Soni", "सोनी"], ["Sunni", "सुन्नी"], ["Syed", "सैयद", "Sayyid"], ["Syrian Christian", "सीरियाई ईसाई"],
+  ["Tyagi", "त्यागी"], ["Vaishya", "वैश्य"], ["Valmiki", "वाल्मीकि"], ["Yadav", "यादव"],
+];
+const COMM = new Map<string, readonly [string, string]>(COMMUNITY.flatMap(([en, hi, ...more]) => [en, hi, ...more].map((x) => [key(x), [en, hi] as const] as const)));
+export const cleanCommunity = (s: string) => COMM.get(key(s))?.[0] ?? s.trim();
+export const communityText = (lang: Lang, s: string | null | undefined) => (s && lang === "hi" ? COMM.get(key(s))?.[1] ?? s : s ?? null);

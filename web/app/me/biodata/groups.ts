@@ -1,6 +1,6 @@
 import { tongueText } from "@/lib/tongues";
 import { heightText, incomeText, maritalLabel, optLabel, relLabel, siblingsText, type T } from "@/lib/i18n-dict";
-import { placeText, workText } from "@/lib/words";
+import { communityText, placeText, workText } from "@/lib/words";
 import type { Profile } from "@/lib/data";
 
 /** Kundali facts for the biodata, when the person added birth details. */
@@ -25,7 +25,7 @@ export function bioGroups(t: T, p: Profile, astro: BioAstro = null, lang: "en" |
       [t("p.income"), incomeText(t, p.annual_income_lakh)],
     ] },
     { title: t("p.secFamily"), rows: [
-      [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
+      [t("p.religion"), [relLabel(t, p.religion), communityText(lang, p.community)].filter(Boolean).join(", ") || null],
       [t("p.family"), optLabel(t, p.family_type)],
       [t("p.father"), workText(lang, p.father_work)],
       [t("p.mother"), workText(lang, p.mother_work)],

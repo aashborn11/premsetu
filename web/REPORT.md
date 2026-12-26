@@ -2616,6 +2616,10 @@ The owner asked for a long session that prompts itself. It runs in cycles: write
 ## Round 437: the number next to the checks (cycle 5)
 - "Spoke to the family" is one of the four checks, but the number was on another page. The review card now has Call and WhatsApp, and says who runs the profile.
 
+## Round 438: Hindi all the way through, and more cloth
+- Names of communities read in Hindi on a Hindi page and in a Hindi biodata ("हिंदू, कायस्थ", not "हिंदू, Kayastha"), typed in either language. What we do not know stays as the family wrote it. "हिंदी" has one spelling on the site.
+- The round with the initials is smaller in lists, so more of the print shows. "Ask the family" and "Compare" share one line. The first-message choices stand together under their label.
+
 # Handoff (Dec 25, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it. Do more rounds only when the owner asks.
 

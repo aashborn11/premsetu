@@ -5,7 +5,7 @@ import { Toran } from "@/components/festive";
 import type { Profile } from "@/lib/data";
 import type { Step } from "@/lib/start-steps";
 import { heightText, maritalLabel, optLabel, relLabel, siblingsText, type Key, type Lang, type T } from "@/lib/i18n-dict";
-import { placeText, workText } from "@/lib/words";
+import { communityText, placeText, workText } from "@/lib/words";
 import { tongueText } from "@/lib/tongues";
 
 /** The facts of a profile in the order a family reads a biodata, each with the screen that asks for it. */
@@ -13,7 +13,7 @@ export function sheetRows(p: Profile, t: T, lang: Lang): { key: Key; value: stri
   const join = (...xs: (string | null | undefined)[]) => xs.filter(Boolean).join(", ") || null;
   return [
     { key: "gs.height", value: join(heightText(t, p.height_cm, false), p.height_cm ? maritalLabel(t, p.marital_status, p.gender) : null), step: "body" },
-    { key: "p.religion", value: join(relLabel(t, p.religion), p.community), step: "faith" },
+    { key: "p.religion", value: join(relLabel(t, p.religion), communityText(lang, p.community)), step: "faith" },
     { key: "p.tongue", value: tongueText(lang, p.mother_tongue), step: "faith" },
     { key: "gs.lives", value: placeText(p.city, p.state, lang) || null, step: "home" },
     { key: "p.work", value: workText(lang, p.profession), step: "work" },

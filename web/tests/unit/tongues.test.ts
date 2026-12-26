@@ -9,7 +9,7 @@ test("mother tongues get one spelling, whatever script or case they were typed i
 
 test("shown in Hindi on Hindi pages, and left alone when we do not know the word", () => {
   assert.equal(tongueText("hi", "Gujarati"), "गुजराती");
-  assert.equal(tongueText("hi", "Hindi, English"), "हिन्दी, अंग्रेज़ी");
+  assert.equal(tongueText("hi", "Hindi, English"), "हिंदी, अंग्रेज़ी");
   assert.equal(tongueText("hi", "Kinnauri"), "Kinnauri");
   assert.equal(tongueText("en", "Gujarati"), "Gujarati");
   assert.equal(tongueText("hi", null), null);

@@ -17,7 +17,7 @@ import { z } from "zod";
 import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { phoneLabel, rupees, stateLabel } from "@/lib/fields";
-import { cityText, placeName, placeText, workText } from "@/lib/words";
+import { cityText, communityText, placeName, placeText, workText } from "@/lib/words";
 import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
 import { WaOpener } from "@/components/wa-opener";
@@ -240,7 +240,7 @@ export default async function ProfilePage({ params, searchParams }: {
       [t("p.moves"), p.moves ? t(`mv.${p.moves}` as Key) : null],
     ] },
     { title: t("p.secFamily"), rows: [
-      [t("p.religion"), [relLabel(t, p.religion), p.community].filter(Boolean).join(", ") || null],
+      [t("p.religion"), [relLabel(t, p.religion), communityText(await getLang(), p.community)].filter(Boolean).join(", ") || null],
       [t("p.family"), optLabel(t, p.family_type)],
       [t("p.father"), workText(await getLang(), p.father_work)],
       [t("p.mother"), workText(await getLang(), p.mother_work)],
@@ -251,7 +251,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const showPhoto = !!p.photo_path && p.photo_ok;
   const glance = ([
     [Ruler, [heightText(t, p.height_cm, false), maritalLabel(t, p.marital_status, p.gender)]],
-    [Flower2, [relLabel(t, p.religion), p.community, tongueText(await getLang(), p.mother_tongue)]],
+    [Flower2, [relLabel(t, p.religion), communityText(await getLang(), p.community), tongueText(await getLang(), p.mother_tongue)]],
     [GraduationCap, [p.education]],
     [Briefcase, [workText(await getLang(), p.profession)]],
   ] as [typeof Ruler, (string | null | undefined)[]][])
@@ -274,7 +274,7 @@ export default async function ProfilePage({ params, searchParams }: {
     : k === "marital" ? maritalLabel(t, p.marital_status, p.gender) ?? ""
     : k === "manglik" ? optLabel(t, p.manglik ?? "dont_know") ?? ""
     : k === "height" ? heightText(t, p.height_cm, false) ?? t("pf.noHeight")
-    : k === "community" ? p.community || t("pf.noCommunity")
+    : k === "community" ? communityText(pageLang, p.community) || t("pf.noCommunity")
     : k === "veg" ? optLabel(t, p.diet) ?? t("pf.noDiet")
     : p.state ? stateLabel(pageLang, p.state) : "";
   const sharedIcon = { place: MapPin, tongue: Languages, religion: Flower2, diet: UtensilsCrossed, family: HomeIcon } as const;

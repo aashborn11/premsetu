@@ -2,7 +2,7 @@
 // many more languages than any list), so anything not here is kept and shown as written.
 // [stored name, Hindi name, other spellings people type]
 const LIST: readonly (readonly [string, string, ...string[]])[] = [
-  ["Hindi", "हिन्दी", "हिंदी"], ["Assamese", "असमिया"], ["Awadhi", "अवधी"], ["Bengali", "बांग्ला", "bangla", "बंगाली"], ["Bhojpuri", "भोजपुरी"],
+  ["Hindi", "हिंदी", "हिन्दी"], ["Assamese", "असमिया"], ["Awadhi", "अवधी"], ["Bengali", "बांग्ला", "bangla", "बंगाली"], ["Bhojpuri", "भोजपुरी"],
   ["Bundeli", "बुंदेली", "bundelkhandi"], ["Chhattisgarhi", "छत्तीसगढ़ी", "chattisgarhi"], ["Dogri", "डोगरी"], ["English", "अंग्रेज़ी"], ["Garhwali", "गढ़वाली", "gadhwali"],
   ["Gujarati", "गुजराती", "gujrati"], ["Haryanvi", "हरियाणवी"], ["Himachali", "हिमाचली"], ["Kannada", "कन्नड़"], ["Kashmiri", "कश्मीरी"],
   ["Khasi", "खासी"], ["Konkani", "कोंकणी"], ["Kumaoni", "कुमाऊँनी", "kumauni"], ["Kutchi", "कच्छी", "kachchhi"], ["Magahi", "मगही"],

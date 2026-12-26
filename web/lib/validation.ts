@@ -1,5 +1,5 @@
 import { REPORT_KINDS, type ReportKind } from "./fields";
-import { cleanCity, cleanWork } from "./words";
+import { cleanCity, cleanCommunity, cleanWork } from "./words";
 import { cleanTongue } from "./tongues";
 import { z } from "zod";
 import { env } from "./env";
@@ -99,7 +99,7 @@ export const loginSchema = z.object({
 export const profileSchema = z.object({
   fullName: trimmed(80).min(2, "Enter your full name.").refine((t) => !hasContactDetails(t), { message: NO_CONTACT }),
   religion: z.union([z.enum(RELIGIONS), z.literal("")]).transform((v) => v || null),
-  community: shortText(60),
+  community: shortText(60).transform((v) => (v ? cleanCommunity(v) : v)),
   motherTongue: shortText(40).transform((v) => (v ? cleanTongue(v) : v)),
   city: shortText(60).transform((v) => (v ? cleanCity(v) : v)),
   state: z.union([z.enum(STATES), z.literal("")]).transform((v) => v || null),
