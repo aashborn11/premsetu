@@ -1,3 +1,4 @@
+import { cityText } from "./words";
 import "server-only";
 import { asOwner, asService } from "./db";
 import { env } from "./env";
@@ -45,7 +46,7 @@ async function notify(kind: MailKind, fromId: string, toId: string) {
   if (!r || !r.wants) return;
   const to = await emailOf(recipientId);
   if (!to) return;
-  const other: Person = { firstName: r.first_name, age: r.age, city: r.city };
+  const other: Person = { firstName: r.first_name, age: r.age, city: r.city, cityHi: cityText("hi", r.city) };
   await sendMail(buildMail(kind, to, other, env().SITE_URL));
 }
 

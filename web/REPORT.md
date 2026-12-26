@@ -2639,10 +2639,16 @@ The owner asked for a long session that prompts itself. It runs in cycles: write
 - A woman who teaches is "शिक्षिका", a mother who sings "गायिका"; questions on a profile say "सकती" or "सकता", not both.
 - Height is "फ़ुट" everywhere (the home page said "फ़ीट"). The first draft of "about you" handles the new jobs ("I work from home", "I am in the merchant navy").
 
-# Handoff (Dec 27, 2026): start here
-Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 441 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
+## Round 442: the emails that bring a family back
+- The match email says "You and Kavya both said yes" (subject too), one line about Kavya, and its button is "Call or message Kavya", which opens "What's new" with the call button on the first line. Before: "Kavya, 26, Jaipur and you both said yes" and "Open PremSetu".
+- The interest email's button is "See and answer".
+- Every email has its button again in Hindi under the Hindi half, cities are in Hindi there, and the "stop these emails" address is a real link in every mail app.
+- The two Supabase templates were written again (`node scripts/mail-templates.mjs`).
 
-- **Last round:** 441. Nothing is half-done.
+# Handoff (Dec 27, 2026): start here
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 442 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
+
+- **Last round:** 442. Nothing is half-done.
 - **Tests:** build, types, unit (135), database (198), the browser journey (78 checks) and the picture run of 480 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 27; the guided first profile (`/me/start`) has only been walked through by the browser test, because it needs a new account. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.

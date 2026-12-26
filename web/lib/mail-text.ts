@@ -4,34 +4,39 @@
 // never the interest note, never a photo.
 
 export type Mail = { to: string; subject: string; text: string; html: string };
-export type Person = { firstName: string; age: number; city: string | null };
+export type Person = { firstName: string; age: number; city: string | null; /** The city as the Hindi half says it. */ cityHi?: string | null };
 export type MailKind = "interest" | "match";
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 
-/** "Kavya, 26, Jaipur" — first word of the name only, whatever was stored. */
-export function who(p: Person): string {
-  const first = p.firstName.trim().split(/\s+/)[0] ?? "";
-  return [first, String(p.age), p.city?.trim() || null].filter(Boolean).join(", ");
+/** "Kavya", "26, from Jaipur": first word of the name only, whatever was stored. */
+export function who(p: Person): { first: string; en: string; hi: string } {
+  const city = p.city?.trim() || null;
+  return {
+    first: p.firstName.trim().split(/\s+/)[0] ?? "",
+    en: city ? `${p.age}, from ${city}` : `${p.age}`,
+    hi: city ? `${p.age} साल, ${p.cityHi || city}` : `${p.age} साल`,
+  };
 }
 
 export function buildMail(kind: MailKind, to: string, other: Person, site: string): Mail {
   const w = who(other);
-  const link = `${site.replace(/\/$/, "")}/me`;
-  const settings = `${site.replace(/\/$/, "")}/me/account#email`;
-  const en = kind === "interest"
-    ? { subject: `${w.split(",")[0]} sent you interest on PremSetu`,
-        lines: [`${w} sent you interest.`, `Open PremSetu to see the profile and answer. If you both say yes, you will see each other's phone number.`] }
-    : { subject: `You have a match on PremSetu`,
-        lines: [`${w} and you both said yes.`, `You can now see each other's phone number on PremSetu. Please read our safety tips before you meet.`] };
-  const hi = kind === "interest"
-    ? [`${w} ने आपको रुचि भेजी है।`, `प्रोफ़ाइल देखने और जवाब देने के लिए PremSetu खोलें। आप दोनों हाँ कहें तो एक-दूसरे का फ़ोन नंबर दिखेगा।`]
-    : [`${w} और आप, दोनों ने हाँ कहा है।`, `अब आप PremSetu पर एक-दूसरे का फ़ोन नंबर देख सकते हैं। मिलने से पहले हमारी सुरक्षा सलाह ज़रूर पढ़ें।`];
-  const footEn = `You get this email because you have a PremSetu profile. To stop these emails: ${settings}`;
-  const footHi = `यह ईमेल आपको इसलिए मिला क्योंकि PremSetu पर आपकी प्रोफ़ाइल है। ये ईमेल बंद करने के लिए: ${settings}`;
-
-  return letter({ to, site, subject: en.subject, art: kind === "interest" ? "letter" : "match", en: en.lines, hi, link, label: "Open PremSetu", foot: [footEn, footHi] });
+  const base = site.replace(/\/$/, "");
+  const settings = `${base}/me/account#email`;
+  const foot = [`You get this email because you have a PremSetu profile. To stop these emails: ${settings}`,
+    `यह ईमेल आपको इसलिए मिला क्योंकि PremSetu पर आपकी प्रोफ़ाइल है। ये ईमेल बंद करने के लिए: ${settings}`];
+  if (kind === "interest") return letter({
+    to, site, foot, art: "letter", subject: `${w.first} sent you interest on PremSetu`, link: `${base}/me`, label: "See and answer", hiLabel: "देखें और जवाब दें",
+    en: [`${w.first} sent you interest.`, `${w.first} is ${w.en}. A yes or a no takes one tap. If you both say yes, you will see each other's phone number.`],
+    hi: [`${w.first} ने आपको रुचि भेजी है।`, `${w.first}: ${w.hi}। हाँ या ना, बस एक टैप। आप दोनों हाँ कहें तो एक-दूसरे का फ़ोन नंबर दिखेगा।`],
+  });
+  // The newest match is the first line of "What's new", with the call button on it.
+  return letter({
+    to, site, foot, art: "match", subject: `You and ${w.first} both said yes`, link: `${base}/me/activity`, label: `Call or message ${w.first}`, hiLabel: `${w.first} को कॉल या मैसेज करें`,
+    en: [`You and ${w.first} both said yes.`, `${w.first} is ${w.en}. You can now see each other's phone number on PremSetu.`, "Talk on the phone first, and please read our safety tips before you meet."],
+    hi: [`आपने और ${w.first} ने, दोनों ने हाँ कहा है।`, `${w.first}: ${w.hi}। अब आप PremSetu पर एक-दूसरे का फ़ोन नंबर देख सकते हैं।`, "पहले फ़ोन पर बात करें, और मिलने से पहले हमारी सुरक्षा सलाह ज़रूर पढ़ें।"],
+  });
 }
 
 /** What the team decided about a profile, as admin_review() says it. */
@@ -62,6 +67,8 @@ export function buildReviewMail(to: string, site: string, news: ReviewNews): Mai
 
 type Letter = {
   to: string; site: string; subject: string; en: string[]; hi?: string[]; link: string; label: string;
+  /** The button again under the Hindi, for someone who reads only that half. */
+  hiLabel?: string;
   /** One of public/art/mail/mark-*.png. */
   art?: "letter" | "match" | "checked" | "papers" | "bell" | "key" | "private" | "gold" | "silver";
   /** A second, quieter link. */
@@ -71,9 +78,17 @@ type Letter = {
 
 const SANS = "font-family:'Segoe UI',Roboto,'Noto Sans Devanagari','Nirmala UI',Arial,sans-serif";
 
+/** The buttons in Hindi, for the half of the letter that is. */
+const HI_LABEL: Record<string, string | undefined> = {
+  "Meet people": "लोग देखें", "See your profile": "अपनी प्रोफ़ाइल देखें", "See what to change": "क्या बदलना है, देखें", "Browse profiles": "प्रोफ़ाइल देखें", "Open My PremSetu": "मेरा प्रेमसेतु खोलें",
+  "Answer now": "अभी जवाब दें", "See them": "उन्हें देखें", "See plans": "प्लान देखें", "Choose a new password": "नया पासवर्ड चुनें", "Write to us": "हमें लिखें", "Log in": "लॉग इन करें", "Confirm my email": "ईमेल पक्का करें",
+};
+/** An address in a small line becomes a link; the words around it are already escaped. */
+const linked = (safe: string) => safe.replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:#6b5760;word-break:break-all">${u}</a>`);
+
 /** One look for every email: the garland, a picture, a big first line, one button, Hindi underneath.
     Tables and inline styles, because that is what mail apps understand; it still reads well with pictures off. */
-function letter({ to, site, subject, art, en, hi = [], link, label, more, foot = [] }: Letter): Mail {
+function letter({ to, site, subject, art, en, hi = [], link, label, hiLabel = HI_LABEL[label], more, foot = [] }: Letter): Mail {
   const base = site.replace(/\/$/, "");
   const text = [...en, link, ...(more ? [more.href] : []), ...(hi.length ? ["", ...hi] : []), ...(foot.length ? ["", "—", ...foot] : [])].join("\n");
   const [head = "", ...rest] = en;
@@ -91,9 +106,9 @@ ${art ? `<p style="margin:0 0 14px;font-size:0;line-height:0"><img src="${esc(ba
 ${rest.map((l) => p(l, "font-size:16px;line-height:1.6;color:#4d3b42")).join("\n")}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 ${more ? "14px" : "24px"}"><tr><td style="background:#9b2d40;border-radius:999px"><a href="${esc(link)}" style="display:inline-block;padding:13px 26px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(label)}</a></td></tr></table>
 ${more ? `<p style="margin:0 0 24px;font-size:15px"><a href="${esc(more.href)}" style="color:#9b2d40">${esc(more.label)}</a></p>\n` : ""}${hi.length ? `<div lang="hi" style="border-top:1px solid #f0e0d2;padding-top:18px">${p(hiHead, "font-size:17px;line-height:1.6;font-weight:700")}
-${hiRest.map((l) => p(l, "font-size:15px;line-height:1.75;color:#4d3b42")).join("\n")}</div>` : ""}
+${hiRest.map((l) => p(l, "font-size:15px;line-height:1.75;color:#4d3b42")).join("\n")}${hiLabel ? `\n<p style="margin:0 0 12px;font-size:16px;font-weight:700"><a href="${esc(link)}" style="color:#9b2d40">${esc(hiLabel)}</a></p>` : ""}</div>` : ""}
 </td></tr>
-${foot.length ? `<tr><td style="padding:18px 12px 0;text-align:center">${foot.map((l, i) => `<p${i % 2 ? ' lang="hi"' : ""} style="margin:0 0 6px;font-size:12.5px;line-height:1.6;color:#6b5760">${esc(l)}</p>`).join("\n")}</td></tr>\n` : ""}</table></td></tr></table>
+${foot.length ? `<tr><td style="padding:18px 12px 0;text-align:center">${foot.map((l, i) => `<p${i % 2 ? ' lang="hi"' : ""} style="margin:0 0 6px;font-size:12.5px;line-height:1.6;color:#6b5760">${linked(esc(l))}</p>`).join("\n")}</td></tr>\n` : ""}</table></td></tr></table>
 </body></html>`;
   return { to, subject, text, html };
 }

@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCallbackAlert, buildDigestMail, buildExistingAccountMail, buildMail, buildMemberMail, buildRegisteredMail, buildPeopleMail, buildPlanEndMail, buildResetMail, buildReviewMail, buildSecurityMail, buildTeamAlert, buildUpiAlert, SUPABASE_MAILS, supabaseMail, who } from "../../lib/mail-text.ts";
 
-const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur" };
+const kavya = { firstName: "Kavya Sharma", age: 26, city: "Jaipur", cityHi: "जयपुर" };
 
 test("email names the person by first name, age and city only", () => {
-  assert.equal(who(kavya), "Kavya, 26, Jaipur");
-  assert.equal(who({ firstName: "  Imran  Qureshi ", age: 31, city: null }), "Imran, 31");
+  assert.deepEqual(who(kavya), { first: "Kavya", en: "26, from Jaipur", hi: "26 साल, जयपुर" });
+  assert.deepEqual(who({ firstName: "  Imran  Qureshi ", age: 31, city: null }), { first: "Imran", en: "31", hi: "31 साल" });
   const m = buildMail("interest", "rohan@example.test", kavya, "https://premsetu.example/");
   assert.equal(m.to, "rohan@example.test");
   assert.match(m.subject, /^Kavya sent you interest/);
@@ -14,12 +14,14 @@ test("email names the person by first name, age and city only", () => {
   assert.ok(m.text.includes("https://premsetu.example/me\n"), "no link to My PremSetu");
   assert.ok(m.text.includes("/me/account#email"), "no way to turn emails off");
   assert.ok(m.text.includes("ने आपको रुचि भेजी है"), "no Hindi");
+  assert.ok(m.html.includes("देखें और जवाब दें</a>"), "no Hindi button");
 });
 
 test("match email says what changed, and both languages are there", () => {
-  const m = buildMail("match", "kavya@example.test", { firstName: "Rohan", age: 32, city: "Pune" }, "https://x.test");
-  assert.equal(m.subject, "You have a match on PremSetu");
-  assert.ok(m.text.includes("Rohan, 32, Pune and you both said yes."));
+  const m = buildMail("match", "kavya@example.test", { firstName: "Rohan", age: 32, city: "Pune", cityHi: "पुणे" }, "https://x.test");
+  assert.equal(m.subject, "You and Rohan both said yes");
+  assert.ok(m.text.includes("You and Rohan both said yes.") && m.text.includes("Rohan is 32, from Pune.") && m.text.includes("पुणे"));
+  assert.ok(m.html.includes(">Call or message Rohan</a>") && m.text.includes("/me/activity"));
   assert.ok(m.html.includes('lang="hi"'));
 });
 

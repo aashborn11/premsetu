@@ -199,7 +199,7 @@ test("every email: the site's own queries find the right person and nothing fail
   } finally { console.error = keep; }
   assert.deepEqual(errors, []);
   const subjects = (await lines()).slice(start).map((m) => `${m.to.split("@")[0]}: ${m.subject}`);
-  for (const x of ["rohan: You have a match on PremSetu", "rohan: Your PremSetu password was changed", "arjun: Your PremSetu membership is on", "aniket: Your PremSetu profile needs a small change",
+  for (const x of ["rohan: You and Priya both said yes", "rohan: Your PremSetu password was changed", "arjun: Your PremSetu membership is on", "aniket: Your PremSetu profile needs a small change",
     "team: UPI payment to check: 123456789012", "team: Call back: PS10002", "team: A profile was reported"]) assert.ok(subjects.includes(x), `${x}\n${subjects.join("\n")}`);
 });
 

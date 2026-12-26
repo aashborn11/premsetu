@@ -15,7 +15,7 @@ const [ROHAN, ADITI, SNEHA] = [id(1001), id(2001), id(2002)];
 
 /** The emails, drawn in the page so their pictures load from this server. */
 const M = await import('../../lib/mail-text.ts');
-const P = { firstName: 'Kavya', age: 26, city: 'Jaipur' };
+const P = { firstName: 'Kavya', age: 26, city: 'Jaipur', cityHi: 'जयपुर' };
 const LETTERS = {
   interest: () => M.buildMail('interest', 'a@b.co', P, BASE), match: () => M.buildMail('match', 'a@b.co', P, BASE), member: () => M.buildMemberMail('a@b.co', BASE),
   digest: () => M.buildDigestMail('a@b.co', 3, BASE), live: () => M.buildReviewMail('a@b.co', BASE, 'live'), back: () => M.buildReviewMail('a@b.co', BASE, 'sent_back'),
