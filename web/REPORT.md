@@ -2597,6 +2597,25 @@ The owner asked for a long session that prompts itself. It runs in cycles: write
 - "Activity" is "What's new" ("क्या नया है"). Widow and widower each have their own word in Hindi.
 - From the pictures of rounds 428 to 431: the progress bar on the guided profile showed one long piece instead of eight, the last page's list was not a proper list for screen readers, and too many people shared the same cloth. All three fixed.
 
+## Cycle 3, 4 and 5 prompts
+> 3. You are the person who approves the printed wedding cards. Lay every page out in all six looks (phone, computer, tablet, light, dark, Hindi). Anything that would make you send the proof back: a cut row, a word under a button, two answers in one place, a stranger's grey circle.
+> 4. You are on the Sangam Express between Meerut and Prayagraj, and the signal comes and goes. Type, tap and send on every form. What do you lose? Then read every sentence on the site aloud once.
+> 5. You are the one person in the office on Monday at 10. Four profiles are waiting. How many screens do you open per profile?
+
+## Round 435: small things that would send the proof back (cycle 3)
+- In a list without photos the place ran under the heart ("Andhra Pradesh"). It wraps now.
+- A person without a photo is the same piece of cloth in the interest you received as in the lists.
+- "Log in" stands in the phone's header. It was two taps away, inside the menu, for people who come back every day.
+- "Call or WhatsApp" on a card and in "What's new" opens the profile at the number, on a phone too.
+
+## Round 436: nothing typed is lost without a signal (cycle 4)
+- When the phone loses the internet a line at the top says so, and no form is sent into nothing. Before, it ended on "Something went wrong" and the typed words were gone. Press again when the signal is back.
+- "You can send up to 20 a day" was wrong for Gold and Setu Sathi (40). It no longer names a number.
+- The picture run now also measures the first visit on a slow phone (weight, first picture, jumps), in `shots/gallery/speed.json`.
+
+## Round 437: the number next to the checks (cycle 5)
+- "Spoke to the family" is one of the four checks, but the number was on another page. The review card now has Call and WhatsApp, and says who runs the profile.
+
 # Handoff (Dec 25, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it. Do more rounds only when the owner asks.
 

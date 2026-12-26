@@ -10,6 +10,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { HashScroll } from "@/components/hash-scroll";
 import { Toaster } from "@/components/toaster";
 import { SwRegister } from "@/components/sw-register";
+import { NetGuard } from "@/components/net-guard";
 import { TapBar } from "@/components/tap-bar";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
@@ -81,6 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <BottomNav />
         <HashScroll />
         <Suspense fallback={null}><TapBar /></Suspense>
+        <NetGuard text={translator(lang)("net.off")} />
         <Toaster />
         <SwRegister />
       </body>

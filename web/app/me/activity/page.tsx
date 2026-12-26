@@ -90,7 +90,7 @@ function Item({ r, t, lang, guna }: { r: ActivityRow; t: T; lang: "en" | "hi"; g
         </form>
       )}
       {(kind === "theyYes" || kind === "youYes") && (
-        <Link href={`/p/${r.other_id}#matched-h`} className="col-start-2 btn btn-secondary btn-sm justify-self-start">
+        <Link href={`/p/${r.other_id}#reach`} className="col-start-2 btn btn-secondary btn-sm justify-self-start">
           {t("ev.call")}<ChevronRight size={15} aria-hidden="true" />
         </Link>
       )}

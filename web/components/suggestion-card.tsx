@@ -62,7 +62,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
     // A match is the one card where the next step is talking: one tap to their number.
     <div className="relative z-10 mt-1.5 grid gap-1.5">
       <p className="flex items-center gap-1.5 text-[0.8rem] font-bold text-ok"><HeartHandshake size={14} aria-hidden="true" />{t("sc.relMatched")}</p>
-      <Link href={`/p/${card.id}#act`} className="btn btn-secondary btn-sm w-full" aria-label={t("sc.talkTo", { name: first })}>
+      <Link href={`/p/${card.id}#reach`} className="btn btn-secondary btn-sm w-full" aria-label={t("sc.talkTo", { name: first })}>
         <Phone size={15} aria-hidden="true" />{t("sc.talk")}
       </Link>
     </div>
@@ -87,7 +87,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
           <h3 className={`font-bold text-lg leading-tight ${heart ? "pr-10" : ""}`}>
             <Link href={`/p/${card.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] [overflow-wrap:anywhere]">{first}, {card.age}<CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} /></Link>
           </h3>
-          {(card.city || card.state) && <p className="text-muted">{placeText(card.city, card.state, lang)}</p>}
+          {(card.city || card.state) && <p className={`text-muted ${heart ? "pr-10" : ""}`}>{placeText(card.city, card.state, lang)}</p>}
           {faithWork && <p>{faithWork}</p>}
           {why.length > 0 && <p className="text-sm font-semibold text-ok">{why.join(" · ")}</p>}
           {card.has_photo && <span className="sr-only">{card.photo_for_matches ? t("sc.photoMatches") : t("sc.photoMembers")}</span>}

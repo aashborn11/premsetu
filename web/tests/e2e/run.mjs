@@ -282,6 +282,18 @@ await check('the first profile, one question to a screen: errors, the state fill
   const lost = ['Almost there', 'Jaipur', 'M.Sc. Chemistry', '5 ft 3 in'].filter((x) => !t.includes(x));
   assert(!lost.length, `the last page does not show the biodata: no ${lost.join(', ')} in ${t.replace(/\s+/g, ' ').slice(0, 500)}`);
   await kavya.screenshot({ path: 'shots/02-start-done.png', fullPage: true });
+  // The signal goes away while typing: nothing is lost, and Next works again when it is back.
+  await go(kavya, '/me/start?s=family&then=done');
+  await kavya.type('#fatherWork', 'Postmaster');
+  await kavya.setOfflineMode(true);
+  await kavya.waitForSelector('[data-offline]', { timeout: 5000 });
+  await kavya.evaluate(() => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === 'Save').click());
+  await new Promise((r) => setTimeout(r, 600));
+  assert(await kavya.$eval('#fatherWork', (e) => e.value === 'Postmaster'), 'what was typed is gone without a signal');
+  await kavya.setOfflineMode(false);
+  await kavya.waitForFunction(() => !document.querySelector('[data-offline]'), { timeout: 5000 });
+  await clickButton(kavya, 'Save');
+  await at('done');
   // On a phone the questions have the screen to themselves: no tab bar, and Next is always in reach.
   await kavya.setViewport({ width: 390, height: 844 });
   await go(kavya, '/me/start?s=family');

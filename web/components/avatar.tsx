@@ -1,7 +1,7 @@
 // A person's photo, or their initials when there is none or the viewer may not
 // see it. Photos always come through /api/photo/<id>, which checks access.
 
-import { initialsOf, toneVars } from "./portrait";
+import { clothOf, initialsOf, toneVars } from "./portrait";
 
 export function Avatar({
   id,
@@ -22,7 +22,14 @@ export function Avatar({
   alt?: string;
 }) {
   const radius = rounded === "full" ? "9999px" : "var(--radius-card)";
-  const initials = (
+  // A big square place for a photo gets the same cloth as the cards; small round ones stay plain so the letters read.
+  const cloth = rounded === "card" && size >= 56;
+  const initials = cloth ? (
+    <span aria-hidden="true" data-cloth={clothOf(id)} className="portrait cloth relative overflow-hidden grid place-items-center shrink-0 select-none"
+      style={{ ...toneVars(id), width: size, height: size, borderRadius: radius, fontSize: size * 0.34 }}>
+      <span className="cloth-face pt-ink font-display leading-none">{initialsOf(name)}</span>
+    </span>
+  ) : (
     <span
       aria-hidden="true"
       className="portrait pt-ink grid place-items-center font-display font-semibold shrink-0 select-none"

@@ -519,7 +519,7 @@ const en = {
   "ed.motherPh": "e.g. Homemaker",
   "ed.brothers": "Brothers",
   "ed.sisters": "Sisters",
-  "p.refused": "That interest could not be sent. You can send up to 20 a day, so please try again tomorrow.",
+  "p.refused": "That interest could not be sent. You may have reached today's limit: please try again tomorrow.",
   "p.ownA": "This is your profile as members see it.",
   "p.ownB": "Edit it",
   "p.about": "About",
@@ -1594,6 +1594,7 @@ const en = {
   "sl.askShort": "Ask the family",
   "opt.widowedF": "Widowed",
   "opt.widowedM": "Widowed",
+  "net.off": "No internet. What you typed stays here: press again when it is back.",
 };
 
 export type Key = keyof typeof en;
@@ -2106,7 +2107,7 @@ const hi: Record<Key, string> = {
   "ed.motherPh": "जैसे गृहिणी",
   "ed.brothers": "भाई",
   "ed.sisters": "बहनें",
-  "p.refused": "यह रुचि नहीं भेजी जा सकी। आप दिन में 20 तक भेज सकते हैं, कृपया कल फिर कोशिश करें।",
+  "p.refused": "यह रुचि नहीं भेजी जा सकी। हो सकता है आज की सीमा पूरी हो गई हो, कृपया कल फिर कोशिश करें।",
   "p.ownA": "सदस्यों को आपकी प्रोफ़ाइल ऐसी दिखती है।",
   "p.ownB": "बदलें",
   "p.about": "परिचय",
@@ -3181,6 +3182,7 @@ const hi: Record<Key, string> = {
   "sl.askShort": "परिवार से पूछें",
   "opt.widowedF": "विधवा",
   "opt.widowedM": "विधुर",
+  "net.off": "इंटरनेट नहीं है। आपने जो लिखा है वह यहीं रहेगा: नेट आने पर फिर दबाएँ।",
 };
 
 export const DICTS: Record<Lang, Record<Key, string>> = { en, hi };

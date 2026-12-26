@@ -156,6 +156,37 @@ async function run(look, who) {
 
 const jobs = sets.flatMap((look) => ['', 'rohan', 'arjun', 'aditi', 'meera', 'sana', 'admin'].map((who) => () => run(look, who)));
 await Promise.all(Array.from({ length: 4 }, async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j(); }));
+
+// How heavy the first visit is, on a phone with nothing saved, over a slow mobile connection (1.6 Mbit/s, 150 ms).
+const speed = [];
+if (sets.includes('phone') && !only?.length) for (const [path, who] of [['/', ''], ['/browse', ''], ['/register', ''], ['/login', ''], ['/me', 'rohan'], ['/browse', 'rohan'], [`/p/${ADITI}`, 'rohan'], ['/me/start?s=home', 'meera']]) {
+  const ctx = await browser.createBrowserContext();
+  try {
+    const p = await ctx.newPage();
+    await p.setViewport(LOOKS.phone.viewport);
+    if (who) {
+      await p.goto(BASE + '/login', { waitUntil: 'networkidle0' });
+      await p.type('#email', `${who}@premsetu.test`); await p.type('#password', PW);
+      await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 }).catch(() => {}), p.click('main form:not([data-demo]) button[type=submit]')]);
+    }
+    const cdp = await p.createCDPSession();
+    await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const kb = {}; const kind = new Map();
+    cdp.on('Network.responseReceived', (e) => kind.set(e.requestId, [e.type, e.response.url]));
+    cdp.on('Network.loadingFinished', (e) => { const [t, u] = kind.get(e.requestId) ?? ['Other', '']; kb[t] = (kb[t] ?? 0) + e.encodedDataLength / 1024; if (e.encodedDataLength > 40000) (kb.big ??= []).push(`${Math.round(e.encodedDataLength / 1024)} ${u.replace(BASE, '').slice(0, 90)}`); });
+    await p.evaluateOnNewDocument(() => { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp = [Math.round(e.startTime), (e.element?.tagName ?? '') + ' ' + (e.url || e.element?.innerText || '').slice(0, 60)]; }).observe({ type: 'largest-contentful-paint', buffered: true });
+      window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    await p.goto(BASE + path, { waitUntil: 'networkidle0', timeout: 60000 });
+    const seen = await p.evaluate(() => ({ lcp: window.__lcp, cls: Math.round(window.__cls * 1000) / 1000, fcp: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0), nodes: document.querySelectorAll('*').length }));
+    for (const k of Object.keys(kb)) if (k !== 'big') kb[k] = Math.round(kb[k]);
+    speed.push({ path, who, ...seen, kb });
+  } catch (e) { speed.push({ path, who, failed: String(e).slice(0, 200) }); }
+  await ctx.close();
+}
+for (const x of speed) console.log('speed', JSON.stringify(x));
+await writeFile('shots/gallery/speed.json', JSON.stringify(speed, null, 1));
 await browser.close();
 await writeFile('shots/gallery/audit.json', JSON.stringify(audit, null, 1));
 

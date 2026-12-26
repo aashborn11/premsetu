@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { refText } from "@/lib/ref";
 import Link from "next/link";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, MessageCircle, Phone } from "lucide-react";
 import { REASON_ADMIN, REVIEW_REASONS } from "@/lib/review";
-import { adminBabaToday, adminCallbacks, adminQueue, adminReports, adminUpiQueue, extraPhotos } from "@/lib/data";
+import { adminBabaToday, adminCallbacks, adminQueue, adminReports, adminUpiQueue, extraPhotos, visiblePhones } from "@/lib/data";
 import { adminChecks, adminLog, adminNumbers } from "@/lib/team";
 import { NEEDED_CHECKS, PRODUCT_NAME, teamWhen as when } from "@/lib/team-words";
 import { CheckTicks, LogList, TeamHead } from "@/components/team";
 import { ConfirmButton } from "@/components/confirm-button";
 import { PhotoStrip } from "@/components/photo-strip";
 import { mfaState } from "@/lib/auth";
-import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees } from "@/lib/fields";
+import { DIETS, heightLabel, label, MARITAL, phoneLabel, rupees, whatsappLink } from "@/lib/fields";
 import { requireAdmin } from "@/lib/session";
 import { adminCallbackAction, adminReportAction, adminStatusAction, adminUpiAction } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
@@ -37,7 +37,7 @@ export default async function AdminPage() {
   const v = await requireAdmin();
   const [queue, reports, n, mfa, upi, baba, calls, log] = await Promise.all([adminQueue(v.id), adminReports(v.id), adminNumbers(v.id), mfaState(), adminUpiQueue(v.id), adminBabaToday(), adminCallbacks(v.id), adminLog(v.id, { teamOnly: true, size: 6 })]);
   const ids = queue.map((p) => p.id);
-  const [checks, extraList] = await Promise.all([adminChecks(v.id, ids), Promise.all(ids.map((id) => extraPhotos(v.id, id)))]);
+  const [checks, phones, extraList] = await Promise.all([adminChecks(v.id, ids), visiblePhones(v.id, ids), Promise.all(ids.map((id) => extraPhotos(v.id, id)))]);
   const extras = new Map(ids.map((id, i) => [id, extraList[i]!] as const));
 
   const clear = [
@@ -179,6 +179,14 @@ export default async function AdminPage() {
                 </dl>
               )}
               <PhotoStrip profileId={p.id} ids={extras.get(p.id) ?? []} size={72} label={(n) => `Photo ${n} of ${p.full_name}`} />
+              {/* The call to the family is one of the checks, so the number stands next to them. */}
+              {phones.get(p.id) && (
+                <p className="flex flex-wrap items-center gap-2">
+                  <a href={`tel:${phones.get(p.id)}`} className="btn btn-secondary btn-sm"><Phone size={15} aria-hidden="true" />{phoneLabel(phones.get(p.id)!)}</a>
+                  <a href={whatsappLink(phones.get(p.id)!, `Namaste, this is PremSetu about ${p.full_name.split(" ")[0]}'s profile.`)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm"><MessageCircle size={15} aria-hidden="true" />WhatsApp</a>
+                  {p.managed_by !== "self" && <span className="text-sm text-muted">Run by {p.managed_by}</span>}
+                </p>
+              )}
               <CheckTicks id={p.id} done={checks.get(p.id) ?? new Set()} />
               <p className="text-xs text-muted">Updated {when(p.updated_at)}</p>
             </div>

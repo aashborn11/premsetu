@@ -99,6 +99,8 @@ export async function SiteHeader() {
           <Suspense fallback={null}>
             <LangSwitch lang={lang} s={langS} className="btn btn-quiet px-2!" />
           </Suspense>
+          {/* Coming back is the most common visit: log-in is not hidden in the menu (very narrow phones still find it there). */}
+          {!v && <Link href="/login" className="btn btn-quiet px-2! max-[374px]:hidden in-data-[text=lg]:max-[420px]:hidden">{t("nav.login")}</Link>}
           {bell}
           <MenuCloser />
           <details data-menu className="relative group">

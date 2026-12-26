@@ -204,6 +204,8 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
 
       {cards.length > 0 && <NoteFilter viewer={v.id} ids={cards.map((c) => c.id)} listId="saved-list" s={noteS} />}
       {cards.length > 0 && (
+        <section aria-labelledby="saved-h">
+        <h2 id="saved-h" className="sr-only">{t("p.saved")}</h2>
         <ul id="saved-list" className={peopleGrid(v.isMember)}>
           {cards.map((c) => (
             <ProfileCard key={c.id} card={c} isMember={v.isMember} saved ask={v.isMember} guna={gunas.get(c.id)} after={<>
@@ -212,6 +214,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
             </>} />
           ))}
         </ul>
+        </section>
       )}
       {cards.length > 0 && <FamilyPanel t={t} lang={lang} link={famLink} voters={voters} />}
       {!comparing && compare}
