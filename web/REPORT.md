@@ -2680,6 +2680,40 @@ The sixth run ended when its own questions ran dry. This one starts from other o
 - "What's new" has the family's answers: "Didi answered about your shortlist: Yes to Ritu, Yes to Sneha".
 - An interest that has waited a week says so where it stands.
 
+## Cycle 2 prompt
+> Two people open this site for the first time tonight. One is 28, has seen every "trusted matrimony" page there is and gives it five seconds: what on this page could not stand on any other site? The other is a father who has been cheated before. He reads slowly, believes nothing, and looks for three things: are they real, who gets our number, what will it cost. Write down where each of them stops.
+
+## Round 448: what is weak, worst first
+1. **The maroon band is the most ordinary thing on the page.** "Checked by a person. Number stays private. Families meet first. Every community." Four slogans with four icons: any site could print them, and the father believes none of them, because a slogan is not an answer.
+2. **The price of a profile is learned too late.** A visitor who opens a profile sees "Members see all of Aditi's profile" and "Create profile". He pays ₹99, comes back, and is told he needs a plan as well. That is exactly how he was cheated last time.
+3. **Six padlocks in a column.** The profile a visitor opens says "no" six times and never why.
+4. The line with prices under the search box says the same as the page further down, in the smallest letters on the page.
+5. Good as they are: the bridge picture and the tagline, the example rishta, the biodata with Mummy's reply, who runs PremSetu, the contact page. Left alone.
+
+## Round 449: the family group asks (points 1 and 4)
+- The band is now the chat every family has about a site like this. Papa: "Are these real people?" Mummy: "Who all can see your photo?" Didi: "Will strangers start calling you?" Chacha ji: "And how much do they charge?" Each gets one straight answer, also what the tick means and what it does not. `components/family-asks.tsx`; the prices come from the same place as everywhere else, and the answer about checks follows `idChecks`.
+- The small price line under the search is gone; its facts are Chacha ji's answer.
+
+## Round 450: a locked profile that explains itself (points 2 and 3)
+- "Hidden from strangers. Yours will be too." says why. Each thing a member sees has its own picture instead of a padlock.
+- The whole cost stands there before the form: joining once, and the plan that opens full profiles.
+
+## Cycle 3 prompt
+> Everything so far was tried with nice names, on a good phone, on a good day. Now take the bad days. The other family corrects one line in their profile. Someone finds a match somewhere else. A link sent on WhatsApp in October is opened in December. The mother reads with large letters, his name has 23 letters, and he comes from Dadra and Nagar Haveli and Daman and Diu. What does the person see, and what do they think has happened?
+
+## Round 451: what is weak, worst first
+1. **A match can vanish without a word.** When the other family changes anything in a live profile it goes back to the team for reading, and until then it was gone from your matches, number and all, and its link said "Page not found". To the person it looks as if they were blocked, in the week two families started to talk.
+2. **The best day has no place.** All five steps done, and nothing happens. Nobody says congratulations and nobody says what to do with a profile you no longer need, so strangers go on writing to someone who is engaged.
+3. **Old links end in "404".** Families keep profile links in WhatsApp for months. A closed profile says "Page not found", as if the site were broken.
+4. Large letters and very long names had never been looked at together. They are now two of the looks in the picture run (`large`, `long`).
+
+## Round 452: a match stays a match (points 1 and 3)
+- A match whose profile is being read again, or closed, stays in the list with the reason and the call button, and its page says the same instead of "not found". After a block, by either side, nothing is shown, as before. `awayMatches` in `lib/data.ts`.
+- Any other closed profile: "This profile is not open any more. They may have found someone, or closed it for a while." with a way on.
+
+## Round 453: Mubarak ho (point 2)
+- With the fifth step the bridge closes and the page says so: "Mubarak ho, both of you!" It offers to close your own profile in one tap; the match still finds you, and everyone else sees the page above.
+
 # Handoff (Dec 27, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 442 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
 

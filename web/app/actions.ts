@@ -322,10 +322,12 @@ export async function viewPrefsAction(form: FormData) {
   redirect("/me/account?views=saved#views");
 }
 
-export async function hideProfileAction() {
+export async function hideProfileAction(fd: FormData) {
   const v = await requireViewer();
   await setMyStatus(v.id, "hidden");
   revalidatePath("/me");
+  // Closed because a rishta is fixed (the last step on a match): say so on the page they land on.
+  if (fd.get("fixed") === "1") redirect("/me?fixed=1");
 }
 
 export async function unhideProfileAction() {

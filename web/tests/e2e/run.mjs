@@ -106,12 +106,12 @@ const press = async (p, sel) => {
   await Promise.all([afterSubmit(p), p.click(sel)]);
   await settle(p);
 };
-// A hidden profile shows the "Page not found" page. Pages stream (app/loading.tsx), so the
+// A hidden profile shows the "This profile is not open any more" page. Pages stream (app/loading.tsx), so the
 // status can be 200; what counts is that the page says not found and shows nothing of the person.
 async function gone(p, path, name) {
   const r = await p.goto(BASE + path, { waitUntil: 'networkidle0' });
   const t = await text(p);
-  return (r.status() === 404 || t.includes('Page not found')) && (!name || !t.includes(name));
+  return (r.status() === 404 || /Page not found|This profile is not open any more/.test(t)) && (!name || !t.includes(name));
 }
 
 // Pages fold their sections (<details>); open them so every field and line can be read and typed in.
@@ -150,9 +150,9 @@ await check('home page tells the story; Browse shows approved profiles', async (
   await go(anon, '/');
   const t = await text(anon);
   assert(t.includes('Two families. One bridge of love.'), 'headline missing');
-  for (const s of ['Checked by a person', 'Number stays private', 'Families meet first', 'Every community']) assert(t.includes(s), 'home story missing: ' + s);
+  for (const s of ['The family group has questions.', 'Are these real people?', 'Who all can see your photo?', 'Will strangers start calling you?', 'every Indian family']) assert(t.includes(s), 'home story missing: ' + s);
   assert(!/Rohan|Aditi/.test(t), 'home page shows member details');
-  assert(/Register for ₹99/.test(t), 'home page does not say what registering costs');
+  assert(/Joining is ₹99, once/.test(t), 'home page does not say what registering costs');
   await anon.screenshot({ path: 'shots/01-home.png', fullPage: true });
   for (const [path, s] of [['/how-it-works', 'Three ways to register'], ['/verified', 'A live photo, matched to the ID']]) {
     await go(anon, path);
@@ -185,6 +185,7 @@ await check('signed-out profile page shows the card only: no phone, no photo', a
   await go(anon, `/p/${ROHAN}`);
   const t = await text(anon);
   assert(t.includes("Members see all of Rohan's profile"), 'lock notice missing');
+  assert(/Joining is ₹99, once\. Opening full profiles .* ₹499/.test(t), 'the locked profile does not say what it costs');
   assert(!t.includes('0000000001') && !t.includes('Gujarati'), 'locked field leaked');
   // PremSetu's own help line in the menu is fine; a member's number is not.
   assert(!(await anon.$('a[href^="https://wa.me/"], a[href^="tel:"]:not([href="tel:+917409868966"])')), 'a call or WhatsApp link shown to a visitor');
@@ -1643,6 +1644,31 @@ await check('Guna Milan report: members print it; visitors sign in; others go to
   await go(q, `/p/${SNEHA}/guna`);
   assert(q.url().includes('/membership'), 'non-members go to membership');
   await q.browserContext().close();
+});
+
+// Last, because it closes Rohan's profile.
+await check('all five steps: congratulations, close the profile, and the match still finds you', async () => {
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  await go(p, `/p/${ADITI}`);
+  for (const s of ['First call', 'Families talk', 'Biodata swap', 'Meet for tea', 'Rishta']) await clickButton(p, s);
+  assert((await text(p)).includes('Mubarak ho, both of you!'), 'no congratulations after the last step');
+  await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 }).catch(() => {}), clickButton(p, 'Close my profile')]);
+  await p.waitForFunction(() => /Your profile is closed/.test(document.body.innerText), { timeout: 10000 });
+  await p.browserContext().close();
+  const a = await fresh();
+  await login(a, 'aditi@premsetu.test');
+  await go(a, '/me');
+  await a.click('#tab-matches-h');
+  assert((await text(a)).includes('Has closed their profile for now.'), 'the match vanished without a word');
+  await go(a, `/p/${ROHAN}`);
+  assert((await text(a)).includes('Rohan has closed their profile'), 'the match sees a dead page');
+  await a.browserContext().close();
+  const v = await fresh();
+  await go(v, `/p/${ROHAN}`);
+  const t = await text(v);
+  assert(t.includes('This profile is not open any more') && !t.includes('Rohan'), 'a visitor should learn nothing but that it is closed');
+  await v.browserContext().close();
 });
 
 await browser.close();

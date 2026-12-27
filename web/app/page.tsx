@@ -2,18 +2,17 @@ import Link from "next/link";
 import { KundaliTeaser } from "@/components/kundali-teaser";
 import { babaReady } from "@/lib/astro/baba";
 import { redirect } from "next/navigation";
-import { ArrowRight, BadgeCheck, Lock, Search, Users, UsersRound } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { currentViewer } from "@/lib/session";
 import { getLang, getT } from "@/lib/i18n";
 import { pick, relLabel } from "@/lib/i18n-dict";
 import { EXAMPLE_KEYS } from "@/lib/i18n-keys";
+import { FamilyAsks } from "@/components/family-asks";
 import { ExampleRishta } from "@/components/example-rishta";
 import { BiodataTeaser } from "@/components/biodata-teaser";
 import { RELIGIONS } from "@/lib/fields";
 import { Toran, Petals } from "@/components/festive";
 import { ClosingPanel } from "@/components/closing-panel";
-import { pricePaise } from "@/lib/plans";
-import { rupees } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
@@ -25,13 +24,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const [{ deleted }, viewer, t] = await Promise.all([searchParams, currentViewer(), getT()]);
   // Signed in with a profile: the app's home is "For you" (/me). The pitch is for visitors.
   if (viewer?.hasProfile) redirect("/me");
-
-  const promises = [
-    { Icon: BadgeCheck, label: t("home.p1") },
-    { Icon: Lock, label: t("home.p2") },
-    { Icon: UsersRound, label: t("home.p3") },
-    { Icon: Users, label: t("home.p4") },
-  ];
 
   return (
     <>
@@ -86,10 +78,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
       </section>
 
-      <div className="container-page flex flex-wrap items-center justify-center gap-x-6 text-center">
-        <Link href="/membership" className="inline-flex min-h-11 items-center text-sm text-muted underline decoration-gold/70 underline-offset-4 hover:text-brand-ink">
-          {t("home.priceLine", { reg: rupees(pricePaise("registration")), from: rupees(pricePaise("silver")) })}
-        </Link>
+      <div className="container-page text-center">
         {/* Families often pass on a PremSetu ID (PS10234) by phone or on a printed biodata. */}
         <details className="group">
           <summary className="inline-flex min-h-11 items-center cursor-pointer text-sm font-semibold text-rose-ink underline underline-offset-4 decoration-rose/40 list-none [&::-webkit-details-marker]:hidden">{t("ref.find")}</summary>
@@ -102,16 +91,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </details>
       </div>
 
-      {/* Four promises, as one ribbon of words. */}
-      <section className="mt-6 bg-action text-white" aria-label={t("home.promises")}>
-        <ul className="container-page grid grid-cols-2 gap-x-6 gap-y-5 py-7 lg:flex lg:justify-between lg:py-8">
-          {promises.map(({ Icon, label }) => (
-            <li key={label} className="flex items-center gap-3 font-display text-lg leading-tight sm:text-2xl lg:text-xl xl:text-2xl">
-              <Icon size={24} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-[#f6c878]" />{label}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <FamilyAsks t={t} />
 
       <ExampleRishta s={pick(await getLang(), EXAMPLE_KEYS)} />
 

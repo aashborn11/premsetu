@@ -42,8 +42,8 @@ export function BiodataTeaser({ t, href }: { t: T; href: string }) {
             </div>
           </div>
           {/* What happens next in every family group. */}
-          <p className="absolute -bottom-1 right-0 max-w-[17rem] rounded-2xl rounded-br-md bg-[#dcf5d3] px-4 py-2.5 text-[#17351c] shadow-[var(--shadow-lift)] sm:-right-6">
-            <span className="block text-sm font-bold text-[#8a2440]">{t("bx.who")}</span>
+          <p className="chat chat-out absolute -bottom-1 right-0 !max-w-[17rem] sm:-right-6">
+            <span className="chat-who">{t("bx.who")}</span>
             {t("bx.msg")} <CheckCheck size={16} className="inline text-[#1f6fa8]" aria-hidden="true" />
           </p>
           <figcaption className="sr-only">{t("ex.tag")}</figcaption>

@@ -7,7 +7,7 @@ import { ageWindow } from "@/lib/age-window";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { countForPrefs, getMyProfile, myOpenCallback, getEmailPrefs, getPrefs, missingFields, myExtraPaths, myViewCount, myViewers, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { awayMatches, countForPrefs, getMyProfile, myOpenCallback, getEmailPrefs, getPrefs, missingFields, myExtraPaths, myViewCount, myViewers, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
 import { Mark } from "@/components/mark";
 import { SuggestionCard } from "@/components/suggestion-card";
@@ -103,11 +103,11 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
   );
 }
 
-export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string; callback?: string; reported?: string }> }) {
-  const [{ paid, blocked, reset, registered, callback, reported }, v] = await Promise.all([searchParams, requireViewer()]);
-  const [p, ints, prefs, birth, mail] = await Promise.all([getMyProfile(v.id), myInterests(v.id), getPrefs(v.id), myBirth(v.id), getEmailPrefs(v.id)]);
+export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string; callback?: string; reported?: string; fixed?: string }> }) {
+  const [{ paid, blocked, reset, registered, callback, reported, fixed }, v] = await Promise.all([searchParams, requireViewer()]);
+  const [p, ints, away, prefs, birth, mail] = await Promise.all([getMyProfile(v.id), myInterests(v.id), awayMatches(v.id), getPrefs(v.id), myBirth(v.id), getEmailPrefs(v.id)]);
   const callbackAt = v.isMember && v.plan === "setu_sathi" ? await myOpenCallback(v.id) : null;
-  const phones = await visiblePhones(v.id, ints.matches.map((m) => m.other_id));
+  const phones = await visiblePhones(v.id, [...ints.matches.map((m) => m.other_id), ...away.map((m) => m.id)]);
   // Nothing chosen yet: start with ages around their own, so there are people to look at on the first visit.
   const start = !prefs && p ? ageWindow(p) : null;
   const wants = prefs ?? (start && { age_min: start.a, age_max: start.b, religions: [], states: [], marital: [] });
@@ -212,7 +212,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
     : null;
 
   const fresh = (p.status === "draft" || p.status === "pending_review")
-    && ints.matches.length === 0 && ints.received.length === 0 && ints.sent.length === 0;
+    && ints.matches.length + away.length === 0 && ints.received.length === 0 && ints.sent.length === 0;
   type Step = { title: string; body: string; done: boolean; action?: React.ReactNode };
   const steps: Step[] = [
     {
@@ -285,7 +285,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const matchesSection = (
 <section className="card p-4 sm:p-6 grid gap-1 relative" aria-labelledby="matches-h">
             <h2 id="matches-h" className="sr-only top-0 scroll-mt-40">{t("me.matches")}</h2>
-            {ints.matches.length === 0 ? (
+            {ints.matches.length + away.length === 0 ? (
               <EmptyState art="match" title={t("empty.matchesTitle")}
                 actions={ints.received.length > 0
                   ? <a href="#received-h" className="btn btn-secondary btn-wrap">{ints.received.length === 1 ? t("empty.answerOne") : t("empty.answerN", { n: ints.received.length })}</a>
@@ -313,9 +313,20 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                     </Person>
                   );
                 })}
+                {/* A match whose profile is closed or being read again stays in the list, with the reason. */}
+                {away.map((m) => (
+                  <li key={m.id} className="flex flex-wrap items-center gap-3 py-3.5">
+                    <Avatar id={m.id} name={m.name} showPhoto={false} size={52} alt="" />
+                    <div className="grid min-w-0 flex-1 basis-40">
+                      <Link href={`/p/${m.id}`} className="font-bold text-ink no-underline hover:underline">{m.name}</Link>
+                      <span className="text-sm text-muted">{t(m.updating ? "aw.updating" : "aw.closed")}</span>
+                    </div>
+                    {phones.get(m.id) && <a href={`tel:${phones.get(m.id)}`} className="btn btn-secondary px-3" aria-label={t("mt.call", { name: m.name })}><Phone size={18} aria-hidden="true" /></a>}
+                  </li>
+                ))}
               </ul>
             )}
-            {ints.matches.length > 0 && (
+            {ints.matches.length + away.length > 0 && (
               <p className="text-sm text-muted flex gap-1.5 items-start pt-2">
                 <Shield size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-ok" />
                 <span>{t("sf.line")} <Link href="/safety" className="font-semibold">{t("sf.link")}</Link></span>
@@ -452,6 +463,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
       )}
       {planNotice}
       <InstallApp title={t("app.title")} body={t("app.body")} add={t("app.add")} close={t("app.close")} />
+      {fixed && p.status === "hidden" && <p className="notice notice-ok" role="status">{t("rf.done")}</p>}
       {paid && v.isMember && (
         <p className="notice notice-ok flex items-center gap-4" role="status">
           <Mark name={v.plan === "setu_sathi" ? "sathi" : v.plan ?? "key"} className="size-20" eager />
@@ -474,7 +486,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           {/* Matches, waiting and sent as three tabs: one list at a time, the one that needs you first. */}
           {!fresh && (
             <MeTabs label={t("me.people")} initial={ints.received.length > 0 ? "received-h" : "matches-h"} tabs={[
-              { id: "matches-h", label: t("me.statMatches"), n: ints.matches.length, panel: matchesSection },
+              { id: "matches-h", label: t("me.statMatches"), n: ints.matches.length + away.length, panel: matchesSection },
               { id: "received-h", label: t("me.statWaiting"), n: ints.received.length, hot: ints.received.length > 0, panel: receivedSection },
               { id: "sent-h", label: t("me.statSent"), n: ints.sent.length, panel: sentSection },
             ]} />

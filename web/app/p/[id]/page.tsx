@@ -1,5 +1,5 @@
 import { tongueText } from "@/lib/tongues";
-import { pricePaise } from "@/lib/plans";
+import { PLANS, pricePaise } from "@/lib/plans";
 import { after } from "next/server";
 import { HIDE_KEYS, NOTE_KEYS, WA_OPENER_KEYS } from "@/lib/i18n-keys";
 import { PhotoMark } from "@/components/photo-mark";
@@ -14,7 +14,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Briefcase, Check, GraduationCap, Ruler, X, SlidersHorizontal, Heart, ShieldCheck, Home as HomeIcon, Camera, HeartHandshake, Languages, Lock, MapPin, MessageSquareQuote, Phone, Flower2, UsersRound, UtensilsCrossed, Eye } from "lucide-react";
 import { ago } from "@/lib/ago";
 import { z } from "zod";
-import { viewProfile, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
+import { viewProfile, awayMatches, visiblePhones, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { forGender, phoneLabel, rupees, stateLabel } from "@/lib/fields";
 import { cityText, communityText, placeName, placeText, workText } from "@/lib/words";
@@ -26,7 +26,7 @@ import { FamilyAnswers } from "@/components/family-panel";
 import { familyVotes } from "@/lib/family";
 import { pick, heightText, incomeText, siblingsText, managedText, maritalLabel, optLabel, relLabel, type Key, type T } from "@/lib/i18n-dict";
 import { currentViewer } from "@/lib/session";
-import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
+import { answerInterestAction, hideProfileAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
 import { SaveButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
 import { PhotoStrip } from "@/components/photo-strip";
@@ -42,6 +42,7 @@ import { SuggestionCard } from "@/components/suggestion-card";
 import { CheckedTick, ChecksLine } from "@/components/checks-line";
 import type { Card } from "@/lib/data";
 import { ProfileSafety } from "./profile-safety";
+import { AwayPage } from "./away";
 import { RecordView } from "@/components/recently-viewed";
 import { GunaCard } from "@/components/guna-card";
 import { matchWith, myBirth } from "@/lib/astro/store";
@@ -138,7 +139,12 @@ export default async function ProfilePage({ params, searchParams }: {
   if (!z.string().uuid().safeParse(id).success) notFound();
   const viewer = await currentViewer();
   const view = await viewProfile(viewer, id);
-  if (!view) notFound();
+  if (!view) {
+    // Someone you matched with, whose profile is closed or being read again: say so, and keep the number at hand.
+    const away = viewer ? (await awayMatches(viewer.id)).find((m) => m.id === id) : undefined;
+    if (away) return <AwayPage m={away} phone={(await visiblePhones(viewer!.id, [id])).get(id)} t={await getT()} />;
+    notFound();
+  }
   // "Who viewed my profile": noted after the page is sent; the database decides whether it counts.
   if (viewer?.hasProfile && viewer.id !== id) after(() => recordView(viewer.id, id));
   const t = await getT();
@@ -148,7 +154,9 @@ export default async function ProfilePage({ params, searchParams }: {
     // Guna Milan is only promised where it means something: their family's custom, and (signed in) yours.
     const [me, wants] = viewer?.hasProfile ? await Promise.all([getMyProfile(viewer.id), getPrefs(viewer.id)]) : [null, null];
     const myFaith = me ? me.religion : c.religion;
-    const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), ...(usesKundali(c.religion) && usesKundali(myFaith) ? [t("p.l6")] : []), t("p.l5")];
+    // Each with its own picture: a column of identical padlocks reads as six times "no".
+    const LOCKED = [[Camera, t("p.l1")], [MessageSquareQuote, t("p.l2")], [GraduationCap, t("p.l3")], [UsersRound, t("p.l4")],
+      ...(usesKundali(c.religion) && usesKundali(myFaith) ? [[Flower2, t("p.l6")] as const] : []), [Heart, t("p.l5")]] as const;
     // Visitors and non-members can keep going too (the same list they can browse).
     const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id, c.gender, wants ? { a: wants.age_min, b: wants.age_max } : me && ageWindow(me)) : [];
     return (
@@ -188,10 +196,13 @@ export default async function ProfilePage({ params, searchParams }: {
             </section>
           )}
           <div className="card p-6 md:p-8 grid gap-5">
-            <h2 className="text-2xl md:text-3xl">{t("p.opensMember", { name: c.name.split(" ")[0] ?? c.name })}</h2>
+            <div className="grid gap-1.5">
+              <h2 className="text-2xl md:text-3xl">{t("p.opensMember", { name: c.name.split(" ")[0] ?? c.name })}</h2>
+              {!viewer && <p className="flex items-center gap-2 text-muted"><Lock size={16} className="shrink-0" aria-hidden="true" />{t("p.lockWhy")}</p>}
+            </div>
             <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-              {LOCKED.map((x) => (
-                <li key={x} className="flex gap-2.5 items-center text-lg"><Lock size={16} className="shrink-0 text-rose" aria-hidden="true" />{x}</li>
+              {LOCKED.map(([Icon, x]) => (
+                <li key={x} className="flex gap-3 items-center text-lg"><Icon size={19} strokeWidth={1.8} className="shrink-0 text-rose" aria-hidden="true" />{x}</li>
               ))}
             </ul>
             <div className="flex flex-wrap gap-3">
@@ -204,6 +215,8 @@ export default async function ProfilePage({ params, searchParams }: {
                 </>
               )}
             </div>
+            {/* What it costs, before the form and not after it. */}
+            {!viewer && <p className="text-sm text-muted">{t("p.lockCost", { reg: rupees(pricePaise("registration")), plan: rupees(pricePaise("silver")), n: PLANS.silver.months })}</p>}
           </div>
           {next.length > 0 && <NextPick viewer={viewer?.id ?? null} people={next.map((c) => ({ id: c.id, card: <NextCard key={c.id} next={c} t={t} /> }))} targetId="profile-main" />}
           {next.length > 0 && <MoreLike like={await moreLike(viewer, c)} name={c.name} t={t} />}
@@ -428,7 +441,17 @@ export default async function ProfilePage({ params, searchParams }: {
           <RishtaSteps id={p.id} title={t("rs.title")} doneLabel={t("rs.done")}
             steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} next={t("rs.next", { step: "{step}" })} all={t("rs.all")}
             a={<Avatar id={mine?.id ?? viewer!.id} name={mine?.full_name ?? viewer!.firstName ?? ""} showPhoto={!!mine?.photo_path} size={48} alt="" />}
-            b={<Avatar id={p.id} name={p.full_name} showPhoto={showPhoto} size={48} alt="" />} />
+            b={<Avatar id={p.id} name={p.full_name} showPhoto={showPhoto} size={48} alt="" />}
+            finish={(
+              <div className="grid gap-3 rounded-2xl bg-marigold-soft p-5 text-center justify-items-center animate-rise">
+                <h3 className="text-2xl">{t("rf.title")}</h3>
+                {viewer!.status === "hidden" ? <p>{t("rf.closed")}</p> : <>
+                  <p className="max-w-prose">{t("rf.body", { name: first! })}</p>
+                  <form action={hideProfileAction}><input type="hidden" name="fixed" value="1" />
+                    <SubmitButton className="btn btn-primary btn-wrap" pending={t("me.hiding")}>{t("rf.close")}</SubmitButton></form>
+                </>}
+              </div>
+            )} />
         )}
         {interest === "matched" && mine && (
           <section className="card p-5 sm:p-6 grid gap-3" aria-labelledby="talk-h">

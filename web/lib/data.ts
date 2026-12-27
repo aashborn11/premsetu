@@ -9,7 +9,7 @@ import { rankSuggestions } from "./rank";
 
 // All reads and writes go through here. Each one runs as the signed-in user, so
 // the database's row-level security decides what comes back. Only payment
-// completion and the sign-up bootstrap use asService, after their own checks (and the order of suggestions, see below).
+// completion and the sign-up bootstrap use asService, after their own checks (and the order of suggestions, the names in myBlocks and awayMatches, see below).
 
 export type Gender = "male" | "female";
 export type Status = "draft" | "pending_review" | "approved" | "hidden";
@@ -776,6 +776,24 @@ export async function myInterests(uid: string) {
     );
     return { received, sent, matches };
   });
+}
+
+export type AwayMatch = { id: string; name: string; updating: boolean };
+
+/** Matches whose profile is not open right now: edited and being read by the team, or closed by them. The public cards
+ *  leave them out, so without this a match would vanish without a word whenever the other family corrects a line.
+ *  Only a first name comes from the service role, only for accepted matches, and never across a block (either way). */
+export async function awayMatches(uid: string): Promise<AwayMatch[]> {
+  const ids = await asUser(uid, (q) => q<{ id: string }>(
+    `select case when from_id = auth.uid() then to_id else from_id end as id from public.interests
+      where status = 'accepted' and (from_id = auth.uid() or to_id = auth.uid())`));
+  if (!ids.length) return [];
+  return asService((q) => q<AwayMatch>(
+    `select p.id, split_part(p.full_name, ' ', 1) as name, p.status = 'pending_review' as updating
+       from public.profiles p
+      where p.id = any($1::uuid[]) and p.status in ('pending_review', 'hidden')
+        and not exists (select 1 from public.blocks b where (b.blocker_id = $2 and b.blocked_id = p.id) or (b.blocker_id = p.id and b.blocked_id = $2))
+      order by p.full_name`, [ids.map((i) => i.id), uid]));
 }
 
 export type ActivityRow = InterestRow & { mine: boolean; responded_at: string | null };

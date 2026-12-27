@@ -26,12 +26,14 @@ function useTicks(id: string, n: number): boolean[] {
  * After a match: the usual steps two families take, as taps. Each one adds a span to the bridge between the two of you,
  * from your side and theirs in turn; with the last one you meet in the middle.
  */
-export function RishtaSteps({ id, title, steps, doneLabel, next, all, a, b }: {
+export function RishtaSteps({ id, title, steps, doneLabel, next, all, a, b, finish }: {
   id: string; title: string; steps: string[]; doneLabel: string;
   /** "Next: {step}", and the line once every step is done. */
   next: string; all: string;
   /** The two of you, as small round pictures. */
   a: ReactNode; b: ReactNode;
+  /** Shown once every step is done: congratulations, and closing one's own profile. */
+  finish?: ReactNode;
 }) {
   const done = useTicks(id, steps.length);
   const toggle = (i: number) => {
@@ -65,6 +67,7 @@ export function RishtaSteps({ id, title, steps, doneLabel, next, all, a, b }: {
           );
         })}
       </ol>
+      {todo < 0 && finish}
     </section>
   );
 }

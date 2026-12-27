@@ -1,5 +1,5 @@
 // Takes a picture of every page and checks each one, for a design review: full-page screenshots on a phone and a
-// desktop (light), plus the phone in dark and in Hindi, and for each page an axe scan, sideways scroll at 360px,
+// desktop (light), plus the phone in dark and in Hindi, a small phone with large letters and with the longest names, and for each page an axe scan, sideways scroll at 360px,
 // console errors and tap targets under 24px. Run against start:demo: node tests/e2e/gallery.mjs
 // ONLY=home,browse limits it to some pages; SETS=phone,dark limits the looks. Output: shots/gallery/.
 import puppeteer from 'puppeteer-core';
@@ -56,6 +56,8 @@ const PAGES = [
   ['home-yes', '/', '', async (p) => { await tap(p, 'Send interest|रुचि भेजें'); await new Promise((r) => setTimeout(r, 2800)); }],
   ['me-matches', '/me', 'rohan', async (p) => { await p.click('#tab-matches-h'); }],
   ['me-bridge', `/p/${ADITI}`, 'rohan', async (p) => { for (const n of [1, 2, 3]) await p.click(`section[aria-labelledby=rishta-h] li:nth-child(${n}) button`); await new Promise((r) => setTimeout(r, 1300)); }],
+  ['me-fixed', `/p/${ADITI}`, 'rohan', async (p) => { for (const n of [1, 2, 3, 4, 5]) await p.click(`section[aria-labelledby=rishta-h] li:nth-child(${n}) button[aria-pressed=false]`).catch(() => {}); await new Promise((r) => setTimeout(r, 1300)); }],
+  ['gone', '/p/00000000-0000-4000-8000-000000009999', ''],
   ['me-matched', `/p/${ADITI}?matched=1`, 'rohan'], ['me-paid', '/me?paid=1', 'rohan'], ['free-registered', '/me?registered=1', 'arjun'],
   ['register-open', '/register', '', (p) => p.click('input[name=who][value=daughter]')],
   ['guna-result', '/guna-milan', '', (p) => tap(p, 'example|उदाहरण')],
@@ -88,7 +90,17 @@ const LOOKS = {
   'desktop-dark': { viewport: { width: 1280, height: 860 }, cookies: { theme: 'dark' } },
   tablet: { viewport: { width: 768, height: 1024, isMobile: true, hasTouch: true } },
   hindi: { viewport: { width: 390, height: 844, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true }, cookies: { lang: 'hi' } },
+  // The hard cases on the smallest common phone: a parent who reads with large letters, in Hindi, and in English with the longest names and places.
+  large: { viewport: { width: 360, height: 740, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true }, cookies: { lang: 'hi', ts: 'lg' } },
+  long: { viewport: { width: 360, height: 740, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true }, cookies: { ts: 'lg' }, long: true },
 };
+/** The longest real names, places and jobs, put over the sample ones. */
+const LONG = [['Aditi', 'Thiruvenkatasubramanian'], ['Sneha', 'Lakshminarasimhamma'], ['Rohan', 'Chandrashekharendra'], ['Ananya', 'Venkatanarasimharaju'], ['Priya', 'Anantapadmanabhaswamy'],
+  ['Bengaluru', 'Thiruvananthapuram'], ['Karnataka', 'Dadra and Nagar Haveli and Daman and Diu'], ['Tamil Nadu', 'Andaman and Nicobar Islands'], ['Product manager', 'Assistant executive engineer, Public Works Department'], ['Data analyst', 'Senior physiotherapist and yoga instructor']];
+const lengthen = (p) => p.evaluate((pairs) => {
+  const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement.closest('script,style')) for (const [a, b] of pairs) if (n.data.includes(a)) n.data = n.data.replaceAll(a, b);
+}, LONG);
 const only = process.env.ONLY?.split(',').filter(Boolean);
 const sets = (process.env.SETS?.split(',').filter(Boolean) ?? Object.keys(LOOKS)).filter((s) => LOOKS[s]);
 const pages = only?.length ? PAGES.filter(([n]) => only.includes(n)) : PAGES;
@@ -98,8 +110,8 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
 const audit = [];
 
 async function run(look, who) {
-  const { viewport, cookies = {} } = LOOKS[look];
-  const list = pages.filter((p) => p[2] === who);
+  const { viewport, cookies = {}, long } = LOOKS[look];
+  const list = pages.filter((p) => p[2] === who && !(viewport.width === 360 && /^(mail|pic|admin)/.test(p[0])));
   if (!list.length) return;
   const ctx = await browser.createBrowserContext();
   const p = await ctx.newPage();
@@ -120,6 +132,7 @@ async function run(look, who) {
     try {
       await p.goto(BASE + path, { waitUntil: 'networkidle0', timeout: 30000 });
       if (act) await act(p);
+      if (long) await lengthen(p);
       // Scroll through once so lazy pictures load and on-scroll parts show.
       await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
       await new Promise((r) => setTimeout(r, 450));

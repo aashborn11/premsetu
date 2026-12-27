@@ -122,6 +122,17 @@ test("interest: send, take back, answer, phone after a match, activity", async (
   await run("visiblePhones", ROHAN, [PRIYA, ADITI]);
   assert.ok((await d.visiblePhones(ROHAN, [ADITI])).get(ADITI), "a match's number");
   assert.ok((await run("myActivity", ROHAN)).length > 0);
+  // A match who changes a line or closes the profile stays known to the other side; a block ends that, whoever set it.
+  assert.deepEqual(await run("awayMatches", ROHAN), []);
+  await d.setMyStatus(PRIYA, "hidden");
+  assert.deepEqual(await d.awayMatches(ROHAN), [{ id: PRIYA, name: "Priya", updating: false }]);
+  await d.setMyStatus(PRIYA, "pending_review");
+  assert.equal((await d.awayMatches(ROHAN))[0]!.updating, true);
+  assert.deepEqual(await d.awayMatches(KARAN), []);
+  await d.blockProfile(PRIYA, ROHAN);
+  assert.deepEqual(await d.awayMatches(ROHAN), []);
+  await d.unblockProfile(PRIYA, ROHAN);
+  await d.adminReview(TEAM, PRIYA, "approved", null, [], null);
 });
 
 test("paying: order, UPI, plan, call back", async () => {
