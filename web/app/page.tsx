@@ -57,7 +57,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               <label><input type="radio" name="seek" value="female" defaultChecked />{t("reg.bride")}</label>
               <label><input type="radio" name="seek" value="male" />{t("reg.groom")}</label>
             </div>
-            <div className="grid grid-cols-2 gap-3 md:contents">
+            <div className="qs-pair grid grid-cols-2 gap-3 md:contents">
               <label className="grid">
                 <span className="sr-only">{t("p.age")}</span>
                 <select name="age" className="input" defaultValue="">

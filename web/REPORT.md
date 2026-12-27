@@ -2714,6 +2714,13 @@ The sixth run ended when its own questions ran dry. This one starts from other o
 ## Round 453: Mubarak ho (point 2)
 - With the fifth step the bridge closes and the page says so: "Mubarak ho, both of you!" It offers to close your own profile in one tap; the match still finds you, and everyone else sees the page above.
 
+## Round 454: large letters and very long names (point 4)
+The two hard looks found this on their first run, on a 360px phone:
+- **For someone reading with large letters, people in Browse had no names.** "A…, 30", "S, 31", "H…, 32": the name was the part that gave way. This is the setting made for parents. A name now goes on to a second line and is never cut, and with large letters people come one below the other, with a big photo.
+- The five step buttons ran into each other, "Call or WhatsApp" stuck out of its button, "Active today" went under the heart, and "Age: Any" was cut in the search on the home page. All have room now.
+- A very long name ran off the screen in the greeting, on the profile, the biodata, the Guna Milan report and the family page. Such a name is set a size smaller (`nameProps`), and anything too long breaks instead of running out.
+- Editing a live profile says beforehand that it leaves Browse until the team has read it, and that matches stay.
+
 # Handoff (Dec 27, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 442 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
 

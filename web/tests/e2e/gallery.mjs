@@ -99,7 +99,10 @@ const LONG = [['Aditi', 'Thiruvenkatasubramanian'], ['Sneha', 'Lakshminarasimham
   ['Bengaluru', 'Thiruvananthapuram'], ['Karnataka', 'Dadra and Nagar Haveli and Daman and Diu'], ['Tamil Nadu', 'Andaman and Nicobar Islands'], ['Product manager', 'Assistant executive engineer, Public Works Department'], ['Data analyst', 'Senior physiotherapist and yoga instructor']];
 const lengthen = (p) => p.evaluate((pairs) => {
   const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement.closest('script,style')) for (const [a, b] of pairs) if (n.data.includes(a)) n.data = n.data.replaceAll(a, b);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (!n.parentElement.closest('script,style')) for (const [a, b] of pairs) if (n.data.includes(a)) {
+    n.data = n.data.replaceAll(a, b);
+    n.parentElement.closest('[data-name]')?.classList.add('name-long'); // as nameProps would have done
+  }
 }, LONG);
 const only = process.env.ONLY?.split(',').filter(Boolean);
 const sets = (process.env.SETS?.split(',').filter(Boolean) ?? Object.keys(LOOKS)).filter((s) => LOOKS[s]);

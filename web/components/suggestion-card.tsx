@@ -62,7 +62,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
     // A match is the one card where the next step is talking: one tap to their number.
     <div className="relative z-10 mt-1.5 grid gap-1.5">
       <p className="flex items-center gap-1.5 text-[0.8rem] font-bold text-ok"><HeartHandshake size={14} aria-hidden="true" />{t("sc.relMatched")}</p>
-      <Link href={`/p/${card.id}#reach`} className="btn btn-secondary btn-sm w-full" aria-label={t("sc.talkTo", { name: first })}>
+      <Link href={`/p/${card.id}#reach`} className="btn btn-secondary btn-sm btn-wrap w-full max-sm:px-2" aria-label={t("sc.talkTo", { name: first })}>
         <Phone size={15} aria-hidden="true" />{t("sc.talk")}
       </Link>
     </div>
@@ -127,9 +127,9 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
           />
         )}
         {active && (
-          <span className="badge badge-glass absolute top-2.5 left-2.5 text-xs sm:text-[0.8rem]">
+          <span className="badge badge-glass absolute top-2.5 left-2.5 max-w-[calc(100%-4.25rem)] text-xs sm:text-[0.8rem]">
             <span aria-hidden="true" className={`size-2 rounded-full ${days! <= 7 ? "bg-ok" : "bg-line-strong"}`} />
-            {active}
+            <span className="truncate">{active}</span>
           </span>
         )}
         {guna !== undefined && (
@@ -156,11 +156,10 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
       </ViewTransition>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4 min-w-0">
         <h3 className="font-bold text-[1.05rem] sm:text-lg leading-tight">
-          {/* First name only: full names are on the profile, and lists stay readable. The name may shorten; the age and
-              tick never do. All inline (not flex), so "Name, 29" stays one phrase for screen readers and copy. */}
-          <Link href={`/p/${card.id}`} className="block text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] whitespace-nowrap overflow-hidden">
-            <span className={`inline-block ${seen ? "max-w-[calc(100%-5.4em)]" : "max-w-[calc(100%-4.1em)]"} truncate align-bottom`}>{first}</span>, {card.age}
-            <CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} />{seen}
+          {/* First name only: full names are on the profile, and lists stay readable. A long name goes on to a second line
+              (it used to be cut to "S…" for people who read with large letters); the age, tick and eye stay together. */}
+          <Link href={`/p/${card.id}`} className="block text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] [overflow-wrap:anywhere]">
+            {first}, <span className="whitespace-nowrap">{card.age}<CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} />{seen}</span>
           </Link>
         </h3>
         {place && <p className="text-sm text-muted flex items-center gap-1 min-w-0"><MapPin size={14} aria-hidden="true" className="shrink-0 max-sm:hidden" /><span className="truncate">{place}</span></p>}

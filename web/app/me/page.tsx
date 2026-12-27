@@ -8,7 +8,7 @@ import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { awayMatches, countForPrefs, getMyProfile, myOpenCallback, getEmailPrefs, getPrefs, missingFields, myExtraPaths, myViewCount, myViewers, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
-import { whatsappLink } from "@/lib/fields";
+import { whatsappLink, nameProps } from "@/lib/fields";
 import { Mark } from "@/components/mark";
 import { SuggestionCard } from "@/components/suggestion-card";
 import { GoneSweep } from "@/components/hide-person";
@@ -50,7 +50,7 @@ async function Person({ r, children, when, under }: { r: InterestRow; children?:
       <Avatar id={r.other_id} name={r.name} showPhoto={r.photo_shown} size={52} alt={t("sc.photoOf", { name: r.name })} />
       {/* At least ~10rem for the name: on narrow phones the status and buttons wrap below instead of squeezing it. */}
       <div className="grid min-w-0 flex-1 basis-40">
-        <Link href={`/p/${r.other_id}`} className="font-bold text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
+        <Link href={`/p/${r.other_id}`} className="font-bold text-ink no-underline hover:underline [overflow-wrap:anywhere]">{r.name}, {r.age}</Link>
         {(r.city || when) && <span className="text-sm text-muted">{[cityText(lang, r.city), when ? ago(t, r.created_at) : null].filter(Boolean).join(" · ")}</span>}
         {under}
         {r.note && <blockquote className="quote mt-1">{r.note}</blockquote>}
@@ -72,7 +72,7 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
           <Avatar id={r.other_id} name={r.name} showPhoto={r.photo_shown} size={68} rounded="card" alt="" />
         </Link>
         <div className="grid min-w-0">
-          <Link href={`/p/${r.other_id}`} className="font-bold text-lg text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
+          <Link href={`/p/${r.other_id}`} className="font-bold text-lg text-ink no-underline hover:underline [overflow-wrap:anywhere]">{r.name}, {r.age}</Link>
           <span className="text-sm text-muted">{[cityText(lang, r.city), ago(t, r.created_at)].filter(Boolean).join(" · ")}</span>
           {(r.religion || r.profession) && (
             <span className="text-sm text-muted">{[r.religion ? relLabel(t, r.religion) ?? r.religion : null, workText(lang, r.profession, r.gender)].filter(Boolean).join(" · ")}</span>
@@ -300,7 +300,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                     <Person key={r.id} r={r} under={<RishtaNext id={r.other_id} next={t("rs.next", { step: "{step}" })} all={t("rs.allShort")} steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} />}>
                       {phone ? (
                         // Matched members: reach them from here (the number is theirs to see, by RLS).
-                        <div className="flex gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto [&>a:last-child]:flex-1 sm:[&>a:last-child]:flex-none">
+                        <div className="flex gap-2 w-full pl-16 max-[380px]:pl-0 sm:w-auto sm:pl-0 sm:ml-auto [&>a:last-child]:flex-1 sm:[&>a:last-child]:flex-none">
                           <a href={`tel:${phone}`} className="btn btn-secondary px-3" aria-label={t("mt.call", { name: r.name })}><Phone size={18} aria-hidden="true" /></a>
                           <a href={whatsappLink(phone, t("wa.hello", { name: r.name }))} target="_blank" rel="noopener noreferrer"
                             className="btn btn-secondary" aria-label={t("wa.label", { name: r.name })}>
@@ -318,7 +318,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                   <li key={m.id} className="flex flex-wrap items-center gap-3 py-3.5">
                     <Avatar id={m.id} name={m.name} showPhoto={false} size={52} alt="" />
                     <div className="grid min-w-0 flex-1 basis-40">
-                      <Link href={`/p/${m.id}`} className="font-bold text-ink no-underline hover:underline">{m.name}</Link>
+                      <Link href={`/p/${m.id}`} className="font-bold text-ink no-underline hover:underline [overflow-wrap:anywhere]">{m.name}</Link>
                       <span className="text-sm text-muted">{t(m.updating ? "aw.updating" : "aw.closed")}</span>
                     </div>
                     {phones.get(m.id) && <a href={`tel:${phones.get(m.id)}`} className="btn btn-secondary px-3" aria-label={t("mt.call", { name: m.name })}><Phone size={18} aria-hidden="true" /></a>}
@@ -371,7 +371,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {ints.sent.map((r) => (
                   <Person key={r.id} r={r} when under={r.status === "pending" && daysSince(r.created_at) >= 7 ? <span className="text-sm text-muted">{t("ev.stale")}</span> : undefined}>
                     {r.status === "pending" ? (
-                      <form action={withdrawInterestAction} className="flex items-center gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto">
+                      <form action={withdrawInterestAction} className="flex items-center gap-2 w-full pl-16 max-[380px]:pl-0 sm:w-auto sm:pl-0 sm:ml-auto">
                         <input type="hidden" name="id" value={r.id} />
                         <span className="badge badge-warn">{t("me.waiting")}</span>
                         <SubmitButton className="btn btn-quiet" pending="…">{t("me.withdraw")}</SubmitButton>
@@ -455,7 +455,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             <p className="text-muted">{t("me.forName", { name: p.full_name.split(" ")[0]! })}</p>
           </div>
         ) : (
-          <h1 className="text-[2.3rem] leading-none md:text-6xl">{t("me.hello", { name: p.full_name.split(" ")[0]! })}</h1>
+          <h1 className="text-[2.3rem] leading-none md:text-6xl"><span {...nameProps(p.full_name.split(" ")[0]!)}>{t("me.hello", { name: p.full_name.split(" ")[0]! })}</span></h1>
         )}
       </div>
       {registered && v.isRegistered && (

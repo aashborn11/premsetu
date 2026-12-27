@@ -117,6 +117,8 @@ a.card:active, a.chip:active, label.chip:active, .card-hover:active { transform:
     /* Decorations that bleed past the edge must never make the page slide sideways on a phone.
        "clip" (not "hidden") keeps the sticky header working. */
     overflow-x: clip;
+    /* The longest names and email addresses break rather than run off the screen. */
+    overflow-wrap: break-word;
     font-family: var(--font-sans);
     line-height: 1.55;
     min-height: 100dvh;
@@ -582,6 +584,18 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
   html[data-text="lg"] .hdr-tight { gap: 0; }
   html[data-text="lg"] .hdr-tight .btn { padding-inline: 0.4rem !important; }
 }
+
+/* Larger text on a phone: two narrow columns leave no room for words, so people come one below the other, and the
+   two choices in the search on the home page as well. */
+@media (max-width: 430px) {
+  html[data-text="lg"] .people-grid { grid-template-columns: minmax(0, 1fr); }
+  html[data-text="lg"] .people-grid > li > div:first-child { aspect-ratio: 1; }
+  html[data-text="lg"] .people-grid > li img { object-position: top; }
+  html[data-text="lg"] .qs-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A very long name in a heading (nameProps in lib/fields.ts). */
+.name-long { font-size: 0.7em; line-height: 1.15; }
 
 /* Sign-up with scripts turned off: show both steps at once (no inline <style>, so the CSP can stay strict). */
 @media (scripting: none) {

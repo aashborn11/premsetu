@@ -101,6 +101,11 @@ export function phoneLabel(phone: string | null | undefined): string | null {
   return m ? `+91 ${m[1]} ${m[2]}` : phone;
 }
 
+/** For a heading that holds a name: a very long one is set a size smaller, so "Thiruvenkatasubramanian" stays on a phone. */
+export function nameProps(name: string): { "data-name": string; className?: string } {
+  return { "data-name": "", className: name.split(/[\s-]+/).some((w) => w.length > 13) ? "name-long" : undefined };
+}
+
 /** A WhatsApp chat link with a first message typed in (the person still presses send). Indian
  *  numbers without a country code get +91. Only ever built for numbers the viewer may already see. */
 export function whatsappLink(phone: string, text: string): string {

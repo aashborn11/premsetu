@@ -104,7 +104,7 @@ export async function SiteHeader() {
           {bell}
           <MenuCloser />
           <details data-menu className="relative group">
-            <summary className="btn btn-secondary px-3 list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
+            <summary className="btn btn-secondary px-3 min-w-11 list-none [&::-webkit-details-marker]:hidden" aria-label={t("nav.menu")}>
               <Menu size={20} aria-hidden="true" />
             </summary>
             <div className="absolute right-0 mt-2 w-72 card p-3 grid gap-2 shadow-[var(--shadow-lift)] animate-rise [&_a]:no-underline">

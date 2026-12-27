@@ -57,7 +57,7 @@ export function RishtaSteps({ id, title, steps, doneLabel, next, all, a, b, fini
             <li key={s}>
               <button type="button" aria-pressed={on} onClick={() => toggle(i)}
                 className="group grid w-full justify-items-center gap-1.5 text-center rounded-2xl py-2 transition active:scale-95">
-                <span className={`relative grid place-items-center size-12 sm:size-14 rounded-full border-2 transition ${on ? "bg-action border-action text-white" : i === todo ? "bg-surface border-rose text-rose ring-4 ring-rose-soft" : "bg-surface border-gold text-rose group-hover:border-rose"}`}>
+                <span className={`relative grid place-items-center w-full max-w-12 sm:max-w-14 aspect-square rounded-full border-2 transition ${on ? "bg-action border-action text-white" : i === todo ? "bg-surface border-rose text-rose ring-4 ring-rose-soft" : "bg-surface border-gold text-rose group-hover:border-rose"}`}>
                   {on ? <Check size={22} strokeWidth={2.6} aria-hidden="true" /> : <Icon size={20} strokeWidth={1.8} aria-hidden="true" />}
                 </span>
                 <span className={`text-xs sm:text-sm font-semibold leading-tight ${on ? "text-rose-ink" : ""}`}>{s}</span>

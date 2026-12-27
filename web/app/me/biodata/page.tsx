@@ -11,7 +11,7 @@ import { getMyProfile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { getLang, getT } from "@/lib/i18n";
 import type { Key } from "@/lib/i18n-dict";
-import { forGender, phoneLabel } from "@/lib/fields";
+import { forGender, phoneLabel, nameProps } from "@/lib/fields";
 import { placeText } from "@/lib/words";
 import { Avatar } from "@/components/avatar";
 import { PrintButton } from "./print-button";
@@ -92,7 +92,7 @@ export default async function BiodataPage({ searchParams }: { searchParams: Prom
           <Avatar id={p.id} name={p.full_name} showPhoto={!!p.photo_path} size={104} rounded="card" version={p.updated_at} alt={t("sc.photoOf", { name: p.full_name })} />
           <div className="grid gap-1 min-w-0">
             <p className="text-sm font-bold text-rose-ink">{t("bio.title")}</p>
-            <h2 id="bio-name" className="text-3xl font-semibold leading-tight">{p.full_name}</h2>
+            <h2 id="bio-name" className="text-3xl font-semibold leading-tight [overflow-wrap:anywhere]"><span {...nameProps(p.full_name)}>{p.full_name}</span></h2>
             <p className="text-muted">{[`${p.age}`, placeText(p.city, p.state, await getLang())].filter(Boolean).join(" · ")}</p>
             <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(p.ref)}</span></p>
             {showPhone && <p className="font-semibold flex items-center gap-1.5"><Phone size={15} aria-hidden="true" />{phoneLabel(p.phone)}</p>}

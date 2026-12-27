@@ -1,3 +1,4 @@
+import { nameProps } from "@/lib/fields";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/me-head";
 import { notFound, redirect } from "next/navigation";
@@ -73,13 +74,13 @@ export default async function GunaReport({ params }: { params: Promise<{ id: str
         <Toran id="gr-toran" className="absolute inset-x-0 top-0" />
         <header className="grid gap-1 text-center">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-saffron-ink">{t("gr.title")}</p>
-          <h1 id="gr-h" className="text-3xl font-semibold">{t("gr.pair", { a: mine, b: them })}</h1>
+          <h1 id="gr-h" className="text-3xl font-semibold"><span {...nameProps(`${mine} ${them}`)}>{t("gr.pair", { a: mine, b: them })}</span></h1>
         </header>
 
         <div className="grid grid-cols-2 gap-3 text-center">
           {people.map(([name, s, nak]) => (
             <div key={name} className="rounded-2xl border border-line p-3 grid gap-0.5">
-              <span className="font-semibold">{name}</span>
+              <span className="font-semibold [overflow-wrap:anywhere]">{name}</span>
               <span className="text-sm text-muted">{s}</span>
               <span className="text-sm text-muted">{nak}</span>
             </div>

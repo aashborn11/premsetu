@@ -1,3 +1,4 @@
+import { nameProps } from "@/lib/fields";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -46,7 +47,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
     <div className="bg-glow">
       <div className="container-narrow max-w-3xl pt-8 pb-14 grid gap-7">
         <div className="grid gap-2">
-          <h1 className="text-[2.2rem] leading-tight md:text-5xl">{t("fam.title", { name: page.name })}</h1>
+          <h1 className="text-[2.2rem] leading-tight md:text-5xl"><span {...nameProps(page.name)}>{t("fam.title", { name: page.name })}</span></h1>
           <p className="text-lg text-muted max-w-[52ch]">{t("fam.lead", { name: page.name })}</p>
         </div>
 
@@ -85,7 +86,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
                   <div className="flex">
                     <Portrait id={p.id} name={first} className="relative w-24 sm:w-28 shrink-0" textSize="text-[2.2rem]" />
                     <div className="grid min-w-0 flex-1 content-center gap-0.5 p-4 sm:p-5">
-                      <h2 className="font-sans text-xl font-bold">{first}, {p.age}</h2>
+                      <h2 className="font-sans text-xl font-bold [overflow-wrap:anywhere]">{first}, {p.age}</h2>
                       {(p.city || p.state) && <p className="text-lg text-muted">{placeText(p.city, p.state, lang)}</p>}
                       <p className="text-lg">{[relLabel(t, p.religion), workText(lang, p.profession, p.gender)].filter(Boolean).join(" · ")}</p>
                       <Link href={`/p/${p.id}`} className="w-fit text-sm font-semibold">{t("fam.more", { name: first })}</Link>

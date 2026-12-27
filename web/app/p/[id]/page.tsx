@@ -16,7 +16,7 @@ import { ago } from "@/lib/ago";
 import { z } from "zod";
 import { viewProfile, awayMatches, visiblePhones, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
-import { forGender, phoneLabel, rupees, stateLabel } from "@/lib/fields";
+import { forGender, nameProps, phoneLabel, rupees, stateLabel } from "@/lib/fields";
 import { cityText, communityText, placeName, placeText, workText } from "@/lib/words";
 import { ListenButton } from "@/components/listen-button";
 import { getLang, getT } from "@/lib/i18n";
@@ -164,12 +164,12 @@ export default async function ProfilePage({ params, searchParams }: {
         {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: cityText(await getLang(), c.city) ?? "" }} />}
         <div id="profile-main" className="grid gap-6 md:gap-8">
           {/* No photo to show here, so the arch stays small and the name leads. */}
-          <div className="flex items-center gap-5 md:gap-8">
+          <div className="flex items-center gap-5 md:gap-8 has-[.name-long]:max-sm:flex-col has-[.name-long]:max-sm:items-start">
             <ViewTransition name={`ph-${c.id}`} share="morph" default="none">
               <Portrait id={c.id} name={c.name.split(" ")[0] ?? c.name} className="relative h-36 w-28 shrink-0 rounded-t-full rounded-b-2xl md:h-56 md:w-44" textSize="text-5xl md:text-7xl" />
             </ViewTransition>
             <div className="grid min-w-0 gap-1">
-              <h1 className="text-[2.4rem] leading-none md:text-6xl [overflow-wrap:anywhere]">{c.name}, {c.age} <CheckedTick on={c.checked} size={24} className="inline-block align-baseline" t={t} /></h1>
+              <h1 className="text-[2.4rem] leading-none md:text-6xl [overflow-wrap:anywhere]"><span {...nameProps(c.name)}>{c.name}, {c.age}</span> <CheckedTick on={c.checked} size={24} className="inline-block align-baseline" t={t} /></h1>
               <p className="mt-1 text-lg text-muted">{placeText(c.city, c.state, await getLang())}</p>
               <p className="text-lg">{[relLabel(t, c.religion), workText(await getLang(), c.profession, c.gender)].filter(Boolean).join(" · ")}</p>
               {c.ref && <p className="text-sm text-muted">{t("ref.line")} <span className="font-semibold text-ink tracking-wide">{refText(c.ref)}</span></p>}
@@ -400,10 +400,10 @@ export default async function ProfilePage({ params, searchParams }: {
             <div className="grid gap-1.5">
               {!own && <ActiveBadge days={p.active_days} t={t} />}
               <h1 className="text-4xl md:text-5xl font-semibold flex flex-wrap items-center gap-x-2">
-                {p.full_name}
+                <span {...nameProps(p.full_name)}>{p.full_name}</span>
                 <CheckedTick on={checked} size={26} t={t} />
               </h1>
-              <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" />{p.age} · {placeText(p.city, p.state, await getLang())}</p>
+              <p className="text-lg text-muted flex items-center gap-1.5"><MapPin size={18} aria-hidden="true" className="shrink-0" />{p.age} · {placeText(p.city, p.state, await getLang())}</p>
               {/* What families ask first, before anyone scrolls: height, faith, studies, work. */}
               <ul className="grid gap-1.5 py-1.5 text-lg leading-snug">
                 {glance.map(([Icon, text]) => (
@@ -444,7 +444,7 @@ export default async function ProfilePage({ params, searchParams }: {
             b={<Avatar id={p.id} name={p.full_name} showPhoto={showPhoto} size={48} alt="" />}
             finish={(
               <div className="grid gap-3 rounded-2xl bg-marigold-soft p-5 text-center justify-items-center animate-rise">
-                <h3 className="text-2xl">{t("rf.title")}</h3>
+                <h3 className="font-display text-2xl">{t("rf.title")}</h3>
                 {viewer!.status === "hidden" ? <p>{t("rf.closed")}</p> : <>
                   <p className="max-w-prose">{t("rf.body", { name: first! })}</p>
                   <form action={hideProfileAction}><input type="hidden" name="fixed" value="1" />
@@ -527,7 +527,7 @@ export default async function ProfilePage({ params, searchParams }: {
                   <h3 className="font-bold text-lg text-rose-ink">{g.title}</h3>
                   <dl className="grid">
                     {rows.map(([k, v]) => (
-                      <div key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 border-b border-line py-2.5"><dt className="text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>
+                      <div key={k} className="grid grid-cols-[min(8.5rem,42%)_minmax(0,1fr)] gap-3 border-b border-line py-2.5"><dt className="text-muted">{k}</dt><dd className="font-semibold [overflow-wrap:anywhere]">{v}</dd></div>
                     ))}
                   </dl>
                 </div>
