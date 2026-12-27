@@ -1,0 +1,196 @@
+[
+ {
+  "path": "/",
+  "who": "",
+  "lcp": [
+   2260,
+   "DIV http://localhost:3000/art/scenes/home-phone-dawn.webp"
+  ],
+  "cls": 0,
+  "fcp": 1376,
+  "nodes": 419,
+  "kb": {
+   "Document": 29,
+   "Stylesheet": 26,
+   "Script": 159,
+   "Font": 70,
+   "Image": 77,
+   "big": [
+    "45 /_next/static/chunks/3nflu_u96lli6.js",
+    "72 /_next/static/chunks/10dmy87c5rcto.js",
+    "56 /art/scenes/home-phone-dawn.webp"
+   ],
+   "Other": 3,
+   "Fetch": 12
+  }
+ },
+ {
+  "path": "/browse",
+  "who": "",
+  "lcp": [
+   1220,
+   "P Name, city, faith and work are open to everyone. Members als"
+  ],
+  "cls": 0,
+  "fcp": 1220,
+  "nodes": 615,
+  "kb": {
+   "Document": 28,
+   "Stylesheet": 26,
+   "Script": 180,
+   "Font": 50,
+   "Image": 7,
+   "big": [
+    "45 /_next/static/chunks/3nflu_u96lli6.js",
+    "72 /_next/static/chunks/10dmy87c5rcto.js"
+   ],
+   "Other": 3,
+   "Fetch": 38
+  }
+ },
+ {
+  "path": "/register",
+  "who": "",
+  "lcp": [
+   1128,
+   "P Matrimony for families from every community in India. Every "
+  ],
+  "cls": 0,
+  "fcp": 1128,
+  "nodes": 458,
+  "kb": {
+   "Document": 26,
+   "Stylesheet": 26,
+   "Script": 163,
+   "Font": 50,
+   "Image": 7,
+   "big": [
+    "45 /_next/static/chunks/3nflu_u96lli6.js",
+    "72 /_next/static/chunks/10dmy87c5rcto.js"
+   ],
+   "Other": 3,
+   "Fetch": 28
+  }
+ },
+ {
+  "path": "/login",
+  "who": "",
+  "lcp": [
+   1456,
+   "P Log in to see who is new and who is waiting for your answer."
+  ],
+  "cls": 0,
+  "fcp": 1204,
+  "nodes": 300,
+  "kb": {
+   "Document": 21,
+   "Stylesheet": 26,
+   "Script": 159,
+   "Image": 13,
+   "Font": 50,
+   "big": [
+    "45 /_next/static/chunks/3nflu_u96lli6.js",
+    "72 /_next/static/chunks/10dmy87c5rcto.js"
+   ],
+   "Other": 3,
+   "Fetch": 7
+  }
+ },
+ {
+  "path": "/me",
+  "who": "rohan",
+  "lcp": [
+   1184,
+   "BLOCKQUOTE Harleen wrote:\nNamaste Rohan, my parents and I liked how clo"
+  ],
+  "cls": 0,
+  "fcp": 1184,
+  "nodes": 824,
+  "kb": {
+   "Document": 36,
+   "Stylesheet": 26,
+   "Image": 189,
+   "Font": 58,
+   "Script": 183,
+   "big": [
+    "45 /_next/static/chunks/3nflu_u96lli6.js",
+    "72 /_next/static/chunks/10dmy87c5rcto.js"
+   ],
+   "Fetch": 25,
+   "Other": 3
+  }
+ },
+ {
+  "path": "/browse",
+  "who": "rohan",
+  "lcp": [
+   2224,
+   "IMG http://localhost:3000/api/photo/00000000-0000-4000-8000-0000"
+  ],
+  "cls": 0,
+  "fcp": 1276,
+  "nodes": 1166,
+  "kb": {
+   "Document": 40,
+   "big": [
+    "40 /browse",
+    "45 /_next/static/chunks/3nflu_u96lli6.js",
+    "72 /_next/static/chunks/10dmy87c5rcto.js"
+   ],
+   "Stylesheet": 26,
+   "Font": 58,
+   "Image": 224,
+   "Script": 180,
+   "Fetch": 37,
+   "Other": 3
+  }
+ },
+ {
+  "path": "/p/00000000-0000-4000-8000-000000002001",
+  "who": "rohan",
+  "lcp": [
+   1260,
+   "IMG http://localhost:3000/api/photo/00000000-0000-4000-8000-0000"
+  ],
+  "cls": 0,
+  "fcp": 1252,
+  "nodes": 808,
+  "kb": {
+   "Document": 38,
+   "Stylesheet": 26,
+   "Image": 99,
+   "Font": 58,
+   "Script": 174,
+   "big": [
+    "45 /_next/static/chunks/3nflu_u96lli6.js",
+    "72 /_next/static/chunks/10dmy87c5rcto.js"
+   ],
+   "Other": 3,
+   "Fetch": 23
+  }
+ },
+ {
+  "path": "/me/start?s=home",
+  "who": "meera",
+  "lcp": [
+   1136,
+   "SPAN Hindu, Kayastha · Kolkata, West Bengal · Journalist"
+  ],
+  "cls": 0,
+  "fcp": 1136,
+  "nodes": 491,
+  "kb": {
+   "Document": 29,
+   "Stylesheet": 26,
+   "Font": 38,
+   "Image": 35,
+   "Script": 165,
+   "big": [
+    "45 /_next/static/chunks/3nflu_u96lli6.js",
+    "72 /_next/static/chunks/10dmy87c5rcto.js"
+   ],
+   "Other": 3,
+   "Fetch": 14
+  }
+ }
+]
