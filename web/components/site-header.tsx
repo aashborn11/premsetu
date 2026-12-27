@@ -71,7 +71,7 @@ export async function SiteHeader() {
   );
   // Activity: everything that happened with your interests. A dot when someone is waiting for your answer.
   const bell = v?.hasProfile ? (
-    <Link href="/me/activity" className="btn btn-quiet relative px-2! text-ink" aria-label={waiting > 0 ? `${t("ev.open")}, ${t("ev.new", { n: waiting })}` : t("ev.open")}>
+    <Link href="/me/activity" className="btn btn-quiet relative px-2! in-data-[text=lg]:max-[400px]:px-1! text-ink" aria-label={waiting > 0 ? `${t("ev.open")}, ${t("ev.new", { n: waiting })}` : t("ev.open")}>
       <Bell size={20} aria-hidden="true" />
       {waiting > 0 && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-rose ring-2 ring-surface" aria-hidden="true" />}
     </Link>
@@ -85,7 +85,7 @@ export async function SiteHeader() {
 
   return (
     <header data-signed-in={v ? "1" : "0"} style={{ viewTransitionName: "site-header" }} className="border-b border-line/70 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/70 sticky top-0 z-20">
-      <div className="container-page flex h-[4.25rem] items-center gap-2 sm:gap-4 max-[400px]:px-3.5!">
+      <div className="container-page flex h-[4.25rem] items-center gap-2 in-data-[text=lg]:max-[400px]:gap-1 sm:gap-4 max-[400px]:px-3.5!">
         {/* The name is the logo's own words plus "home", so voice control users can say what they see. */}
         <Link href="/" className="no-underline text-ink shrink-0">
           <Logo size={42} />
@@ -97,7 +97,7 @@ export async function SiteHeader() {
         <div className="ml-auto hidden lg:flex items-center gap-2">{themer}{switcher}{bell}{account}</div>
         <div className="hdr-tight ml-auto flex items-center gap-0.5 lg:hidden">
           <Suspense fallback={null}>
-            <LangSwitch lang={lang} s={langS} className="btn btn-quiet px-2!" />
+            <LangSwitch lang={lang} s={langS} className="btn btn-quiet px-2! in-data-[text=lg]:max-[400px]:px-1!" />
           </Suspense>
           {/* Coming back is the most common visit: log-in is not hidden in the menu (very narrow phones still find it there). */}
           {!v && <Link href="/login" className="btn btn-quiet px-2! max-[374px]:hidden in-data-[text=lg]:max-[420px]:hidden">{t("nav.login")}</Link>}
