@@ -30,7 +30,7 @@ npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next buil
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - No Chrome on the build machine: push to the branch `wip` and GitHub Actions runs the journey and photographs every page and email in
-  8 looks, two of them hard on purpose: `large` (360px, big letters, Hindi) and `long` (360px, big letters, the longest names) (`tests/e2e/gallery.mjs`, with axe, sideways scroll "sticks out of its card" and "words wider than their box" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
+  8 looks, two of them hard on purpose: `large` (360px, big letters, Hindi) and `long` (360px, big letters, the longest names) (`tests/e2e/gallery.mjs`, with axe, sideways scroll "sticks out of its card" and "words wider than their box" checks). Pictures land on `ci-shots-gallery`, `ci-shots-gallery-more` (tablet, Hindi and the two hard looks) and `ci-shots-journey`.
 - `tests/db/`: 198 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
 - `tests/e2e/run.mjs`: 76 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.

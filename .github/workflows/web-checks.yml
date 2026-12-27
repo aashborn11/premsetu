@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [journey, gallery]
+        part: [journey, gallery, gallery-more]
     defaults:
       run:
         working-directory: web
@@ -56,8 +56,11 @@ jobs:
           for i in $(seq 60); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 1; done
       - if: matrix.part == 'journey'
         run: npm run test:e2e
+      # The looks are split over two jobs so that neither takes long.
       - if: matrix.part == 'gallery'
-        run: node tests/e2e/gallery.mjs
+        run: SETS=phone,desktop,dark,desktop-dark node tests/e2e/gallery.mjs
+      - if: matrix.part == 'gallery-more'
+        run: SETS=tablet,hindi,large,long node tests/e2e/gallery.mjs
       - if: always()
         run: tail -n 40 server.log
       - if: always()
