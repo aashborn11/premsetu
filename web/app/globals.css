@@ -585,6 +585,7 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
 @media (max-width: 400px) {
   html[data-text="lg"] .hdr-tight { gap: 0; }
   html[data-text="lg"] .hdr-tight .btn { padding-inline: 0.4rem !important; }
+  html[data-text="lg"] .hdr-tight summary.btn { width: 2.4rem; min-width: 0; height: 2.4rem; min-height: 0; padding: 0 !important; }
 }
 
 /* Larger text on a phone: two narrow columns leave no room for words, so people come one below the other, and the
@@ -597,7 +598,7 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
 }
 
 /* A very long name in a heading (nameProps in lib/fields.ts). */
-.name-long { font-size: 0.7em; line-height: 1.15; }
+.name-long { max-width: 100%; font-size: 0.66em; line-height: 1.15; overflow-wrap: anywhere; }
 
 /* Sign-up with scripts turned off: show both steps at once (no inline <style>, so the CSP can stay strict). */
 @media (scripting: none) {

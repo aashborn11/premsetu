@@ -63,7 +63,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
     <div className="relative z-10 mt-1.5 grid gap-1.5">
       <p className="flex items-center gap-1.5 text-[0.8rem] font-bold text-ok"><HeartHandshake size={14} aria-hidden="true" />{t("sc.relMatched")}</p>
       <Link href={`/p/${card.id}#reach`} className="btn btn-secondary btn-sm btn-wrap w-full max-sm:px-2" aria-label={t("sc.talkTo", { name: first })}>
-        <Phone size={15} aria-hidden="true" />{t("sc.talk")}
+        <Phone size={15} className="max-[430px]:hidden" aria-hidden="true" />{t("sc.talk")}
       </Link>
     </div>
   ) : card.rel ? (
