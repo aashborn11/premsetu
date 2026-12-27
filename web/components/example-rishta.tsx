@@ -54,7 +54,12 @@ export function ExampleRishta({ s }: { s: Strings<(typeof EXAMPLE_KEYS)[number]>
                   <Setu left={2} right={at === 2 ? 2 : 0} mid={at === 2}
                     a={<span className="grid size-11 place-items-center rounded-full bg-action text-white"><UserRound size={22} /></span>}
                     b={<Image src="/art/maya.webp" alt="" width={44} height={44} className="size-11 rounded-full object-cover object-top" />} />
-                  {at === 2 && <p className="flex items-center gap-1.5 font-bold text-ok"><Check size={17} strokeWidth={3} aria-hidden="true" />{t("ex.yes")}</p>}
+                  {at === 2 && (
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="flex items-center gap-1.5 font-bold text-ok"><Check size={17} strokeWidth={3} aria-hidden="true" />{t("ex.yes")}</p>
+                      <button ref={again} type="button" className="btn btn-quiet btn-sm" onClick={() => setAt(0)}><RotateCcw size={16} aria-hidden="true" />{t("ex.again")}</button>
+                    </div>
+                  )}
                 </div>
               )}
               {at === 0 && (
@@ -67,7 +72,6 @@ export function ExampleRishta({ s }: { s: Strings<(typeof EXAMPLE_KEYS)[number]>
                 <div className="flex flex-wrap items-center gap-2 animate-rise">
                   <span className="inline-flex items-center gap-2 rounded-full bg-ok-soft px-4 min-h-11 font-bold text-ok tabular-nums"><Phone size={16} aria-hidden="true" />98••• ••210</span>
                   <span className="grid size-11 place-items-center rounded-full bg-ok-soft text-ok" title="WhatsApp"><MessageCircle size={18} aria-hidden="true" /><span className="sr-only">WhatsApp</span></span>
-                  <button ref={again} type="button" className="btn btn-quiet ml-auto" onClick={() => setAt(0)}><RotateCcw size={16} aria-hidden="true" />{t("ex.again")}</button>
                 </div>
               )}
             </div>

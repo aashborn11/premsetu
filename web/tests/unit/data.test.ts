@@ -133,6 +133,9 @@ test("interest: send, take back, answer, phone after a match, activity", async (
   assert.deepEqual(await d.awayMatches(ROHAN), []);
   await d.unblockProfile(PRIYA, ROHAN);
   await d.adminReview(TEAM, PRIYA, "approved", null, [], null);
+  // The block ended the match; the tests below need the two matched again.
+  await d.sendInterest(ROHAN, PRIYA);
+  await d.answerInterest(PRIYA, (await d.myInterests(PRIYA)).received.find((r) => r.other_id === ROHAN)!.id, true);
 });
 
 test("paying: order, UPI, plan, call back", async () => {
