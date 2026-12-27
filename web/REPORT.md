@@ -2722,10 +2722,10 @@ The two hard looks found this on their first run, on a 360px phone:
 - Editing a live profile says beforehand that it leaves Browse until the team has read it, and that matches stay.
 
 # Handoff (Dec 27, 2026): start here
-Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 442 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 442 are the sixth run (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter); 443 to 454 are the seventh (the bridge after a match, "Not now" on profiles, Browse remembers, the family group asks, a match never vanishes, large letters and long names). Do more rounds only when the owner asks.
 
-- **Last round:** 442. Nothing is half-done.
-- **Tests:** build, types, unit (135), database (198), the browser journey (78 checks) and the picture run of 480 page views (six looks, tablet included) run on every push; see the web checks on GitHub for the latest commit.
+- **Last round:** 454. Nothing is half-done.
+- **Tests:** build, types, unit (143), database (198), the browser journey (82 checks) and the picture run of about 660 page views (eight looks: tablet, large letters and very long names included; split over two jobs) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 27; the guided first profile (`/me/start`) has only been walked through by the browser test, because it needs a new account. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
 
@@ -2737,7 +2737,8 @@ Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades o
 **Next focus, in order**
 1. Go through the live site on a real phone in Hindi and English: sign up, edit a profile, browse, kundali, Guna Milan report, biodata, report someone.
 2. Put the real services in, one at a time, following GO-LIVE.md, and try each for real.
-3. Ideas not started: work and income in "What you are looking for" (needs a migration); a line in "What's new" when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
+3. An edit takes a live profile out of Browse until the team has read it. The site says so now, and matches stay, but a real improvement is to keep showing the last approved version meanwhile (needs a migration).
+4. Ideas not started: work and income in "What you are looking for" (needs a migration); a line in "What's new" when a profile goes live; Baba voice questions; a Hindi link preview (the picture maker cannot shape Hindi).
 
 **Only the owner can do**
 1. Keep the promises. On Dec 23, 2026 the owner decided that the ID checks, family calls, office, village camps and Setu Sathi stay on the site (`idChecks` in `lib/business.ts` stays `true`). Do not ask again. Each must be real before the first family pays; the ticks in Admin show whether a profile had its checks, and since Round 422 families see the same on the profile.
