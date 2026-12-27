@@ -584,7 +584,7 @@ html[lang="hi-IN"][data-text="lg"] { font-size: 118.75%; }
 /* Larger text on a small phone: the header's three buttons lose a little padding so nothing is pushed off screen. */
 @media (max-width: 400px) {
   html[data-text="lg"] .hdr-tight { gap: 0; }
-  html[data-text="lg"] .hdr-tight .btn { padding-inline: 0.4rem !important; }
+  html[data-text="lg"] .hdr-tight .btn { padding-inline: 0.2rem !important; }
   html[data-text="lg"] .hdr-tight summary.btn { width: 2.4rem; min-width: 0; height: 2.4rem; min-height: 0; padding: 0 !important; }
 }
 

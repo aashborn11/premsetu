@@ -2995,7 +2995,7 @@ const hi: Record<Key, string> = {
   "sc.relReceived": "आपका इंतज़ार",
   "sc.acceptFrom": "हाँ करें: {name}",
   "sc.relMatched": "मैच हुआ",
-  "sc.talk": "फ़ोन या WhatsApp",
+  "sc.talk": "अब बात करें",
   "sc.talkTo": "{name} को फ़ोन या WhatsApp करें",
   "nav.how": "कैसे काम करता है",
   "nav.why": "प्रेमसेतु क्यों",
