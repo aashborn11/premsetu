@@ -41,7 +41,8 @@ export function GunaCalc({ lang, strings }: { lang: Lang; strings: Strings<(type
       {/* Day, month, year, as on the sign-up form: a browser's own date box can show "mm/dd/yyyy". */}
       <div className="grid gap-1" role="group" aria-label={t("gc.date")}>
         <span className="text-sm font-semibold" aria-hidden="true">{t("gc.date")}</span>
-        <div className="grid grid-cols-[4.75rem_minmax(0,1fr)_5.5rem] gap-2 [&>select]:pl-3 [&>select]:pr-7 [&>select]:bg-[position:right_0.6rem_center]">
+        <div className="@container">
+        <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] @[18.25rem]:grid-cols-[4.75rem_minmax(0,1fr)_5.5rem] gap-2 [&>select]:pl-3 [&>select]:pr-7 [&>select]:bg-[position:right_0.6rem_center]">
           <select aria-label={t("reg.day")} className="input" value={p.d} onChange={(e) => set({ ...p, d: e.target.value })}>
             <option value="">{t("reg.day")}</option>
             {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
@@ -50,10 +51,11 @@ export function GunaCalc({ lang, strings }: { lang: Lang; strings: Strings<(type
             <option value="">{t("reg.month")}</option>
             {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{t(`month.${i + 1}` as "month.1")}</option>)}
           </select>
-          <select aria-label={t("reg.year")} className="input" value={p.y} onChange={(e) => set({ ...p, y: e.target.value })}>
+          <select aria-label={t("reg.year")} className="input col-span-2 @[18.25rem]:col-span-1" value={p.y} onChange={(e) => set({ ...p, y: e.target.value })}>
             <option value="">{t("reg.year")}</option>
             {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
+        </div>
         </div>
       </div>
       <label className="grid gap-1 text-sm font-semibold">{t("gc.time")}

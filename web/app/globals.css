@@ -125,6 +125,8 @@ a.card:active, a.chip:active, label.chip:active, .card-hover:active { transform:
     display: flex;
     flex-direction: column;
   }
+  /* An icon beside words keeps its size; the words wrap. */
+  .lucide { flex-shrink: 0; }
   h1, h2 { font-family: var(--font-display); }
   /* The heading face has one weight: never let the browser fake a bolder one. */
   h1, h2, .font-display { font-synthesis: none; font-weight: 400 !important; }

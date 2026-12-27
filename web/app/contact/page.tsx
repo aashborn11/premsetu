@@ -26,7 +26,7 @@ export default async function ContactPage() {
       <div className="grid gap-3 sm:grid-cols-2">
         <a href={`mailto:${EMAIL}`} className="card p-5 grid gap-1 no-underline text-ink hover:border-rose">
           <span id="c-email" className="font-semibold flex gap-2 items-center"><Mail size={18} aria-hidden="true" /> {t("ct.email")}</span>
-          <span className="font-medium break-all text-rose">{EMAIL}</span>
+          <span className="font-medium [overflow-wrap:anywhere] text-rose">{EMAIL}</span>
           <span className="text-sm text-muted">{t("ct.emailHint")}</span>
         </a>
         <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="card p-5 grid gap-1 no-underline text-ink hover:border-rose">
@@ -57,7 +57,7 @@ export default async function ContactPage() {
           <p className="text-muted">{t("ct.gLaw")}</p>
           <dl className="facts">
             <dt>{t("ct.gName")}</dt><dd>{BUSINESS.owner}</dd>
-            <dt>{t("ct.gEmail")}</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+            <dt>{t("ct.gEmail")}</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL.split("@")[0]}<wbr />@{EMAIL.split("@")[1]}</a></dd>
             <dt>{t("ct.gPhone")}</dt><dd>{PHONE}</dd>
           </dl>
           <p>{t("ct.gTimes")}</p>

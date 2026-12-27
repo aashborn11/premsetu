@@ -41,7 +41,7 @@ export default async function AboutPage() {
           {BUSINESS.address}.
         </p>
         <p>
-          {t("ab.email")} <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> · {t("ab.phone")} {BUSINESS.phone} ({t("reg.helpHours")})
+          {t("ab.email")} <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email.split("@")[0]}<wbr />@{BUSINESS.email.split("@")[1]}</a> · {t("ab.phone")} {BUSINESS.phone} ({t("reg.helpHours")})
         </p>
       </section>
 
