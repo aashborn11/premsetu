@@ -9,7 +9,7 @@ import { rankSuggestions } from "./rank";
 
 // All reads and writes go through here. Each one runs as the signed-in user, so
 // the database's row-level security decides what comes back. Only payment
-// completion and the sign-up bootstrap use asService, after their own checks (and the order of suggestions, the names in myBlocks and awayMatches, see below).
+// completion and the sign-up bootstrap use asService, after their own checks (and the order of suggestions, the names in myBlocks and awayPeople, see below).
 
 export type Gender = "male" | "female";
 export type Status = "draft" | "pending_review" | "approved" | "hidden";
@@ -780,13 +780,19 @@ export async function myInterests(uid: string) {
 
 export type AwayMatch = { id: string; name: string; updating: boolean };
 
-/** Matches whose profile is not open right now: edited and being read by the team, or closed by them. The public cards
- *  leave them out, so without this a match would vanish without a word whenever the other family corrects a line.
- *  Only a first name comes from the service role, only for accepted matches, and never across a block (either way). */
-export async function awayMatches(uid: string): Promise<AwayMatch[]> {
-  const ids = await asUser(uid, (q) => q<{ id: string }>(
-    `select case when from_id = auth.uid() then to_id else from_id end as id from public.interests
-      where status = 'accepted' and (from_id = auth.uid() or to_id = auth.uid())`));
+const AWAY_FROM = {
+  match: `select case when from_id = auth.uid() then to_id else from_id end as id from public.interests
+           where status = 'accepted' and (from_id = auth.uid() or to_id = auth.uid())`,
+  sent: `select to_id as id from public.interests where status = 'pending' and from_id = auth.uid()`,
+  saved: `select profile_id as id from public.shortlist where user_id = auth.uid()`,
+} as const;
+
+/** People in one of my lists whose profile is not open right now: edited and being read by the team, or closed by them.
+ *  The public cards leave them out, so without this a match would vanish without a word whenever the other family
+ *  corrects a line. Only a first name comes from the service role, only for people already in that list of mine, and
+ *  never across a block (either way). */
+export async function awayPeople(uid: string, from: keyof typeof AWAY_FROM): Promise<AwayMatch[]> {
+  const ids = await asUser(uid, (q) => q<{ id: string }>(AWAY_FROM[from]));
   if (!ids.length) return [];
   return asService((q) => q<AwayMatch>(
     `select p.id, split_part(p.full_name, ' ', 1) as name, p.status = 'pending_review' as updating

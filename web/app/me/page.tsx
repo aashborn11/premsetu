@@ -7,7 +7,7 @@ import { ageWindow } from "@/lib/age-window";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { awayMatches, countForPrefs, getMyProfile, myOpenCallback, getEmailPrefs, getPrefs, missingFields, myExtraPaths, myViewCount, myViewers, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { awayPeople, countForPrefs, getMyProfile, myOpenCallback, getEmailPrefs, getPrefs, missingFields, myExtraPaths, myViewCount, myViewers, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink, nameProps } from "@/lib/fields";
 import { Mark } from "@/components/mark";
 import { SuggestionCard } from "@/components/suggestion-card";
@@ -20,6 +20,7 @@ import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
+import { AwayNote } from "@/components/away-note";
 import { MeTabs } from "@/components/me-tabs";
 import { Mail, Crown, Camera, Check, Eye, EyeOff, FileText, Pencil, Heart, ChevronRight, MessageCircle, MessageSquareQuote, Phone, Wand2, HeartHandshake, Send, Shield, SlidersHorizontal, Sparkles, UserCog, UsersRound } from "lucide-react";
 import { getLang, getT } from "@/lib/i18n";
@@ -105,7 +106,7 @@ async function Received({ r, mine }: { r: InterestRow; mine: CommonFacts }) {
 
 export default async function MePage({ searchParams }: { searchParams: Promise<{ paid?: string; blocked?: string; reset?: string; registered?: string; callback?: string; reported?: string; fixed?: string }> }) {
   const [{ paid, blocked, reset, registered, callback, reported, fixed }, v] = await Promise.all([searchParams, requireViewer()]);
-  const [p, ints, away, prefs, birth, mail] = await Promise.all([getMyProfile(v.id), myInterests(v.id), awayMatches(v.id), getPrefs(v.id), myBirth(v.id), getEmailPrefs(v.id)]);
+  const [p, ints, away, awaySent, prefs, birth, mail] = await Promise.all([getMyProfile(v.id), myInterests(v.id), awayPeople(v.id, "match"), awayPeople(v.id, "sent"), getPrefs(v.id), myBirth(v.id), getEmailPrefs(v.id)]);
   const callbackAt = v.isMember && v.plan === "setu_sathi" ? await myOpenCallback(v.id) : null;
   const phones = await visiblePhones(v.id, [...ints.matches.map((m) => m.other_id), ...away.map((m) => m.id)]);
   // Nothing chosen yet: start with ages around their own, so there are people to look at on the first visit.
@@ -383,6 +384,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 ))}
               </ul>
             )}
+            <AwayNote people={awaySent} t={t} />
           </section>
   );
 

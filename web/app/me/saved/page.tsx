@@ -1,10 +1,11 @@
+import { AwayNote } from "@/components/away-note";
 import { tongueText } from "@/lib/tongues";
 import type { Metadata } from "next";
 import { NOTE_KEYS } from "@/lib/i18n-keys";
 import Link from "next/link";
 import { MeHead } from "@/components/me-head";
 import { z } from "zod";
-import { browse, compareProfiles, getMyProfile, getPrefs, myShortlist, suggestions, type Card, type Profile } from "@/lib/data";
+import { browse, compareProfiles, getMyProfile, getPrefs, myShortlist, awayPeople, suggestions, type Card, type Profile } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { gunaScores } from "@/lib/astro/store";
 import { ageWindow } from "@/lib/age-window";
@@ -59,7 +60,7 @@ function compareRows(t: T, people: (Profile | Card)[], full: boolean, me: Profil
 
 export default async function SavedPage({ searchParams }: { searchParams: Promise<{ c?: string | string[] }> }) {
   const v = await requireViewer("/me/saved");
-  const [cards, sp] = await Promise.all([myShortlist(v.id), searchParams]);
+  const [cards, away, sp] = await Promise.all([myShortlist(v.id), awayPeople(v.id, "saved"), searchParams]);
   const t = await getT();
   const lang = await getLang();
   const noteS = pick(lang, NOTE_KEYS);
@@ -217,6 +218,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
         </ul>
         </section>
       )}
+      <AwayNote people={away} t={t} />
       {cards.length > 0 && <FamilyPanel t={t} lang={lang} link={famLink} voters={voters} />}
       {!comparing && compare}
       {/* Non-members can only look here: one quiet way forward, not a button on every card. */}

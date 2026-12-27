@@ -147,7 +147,7 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   phone only (`ps-rishta-<id>`), so nothing on the server may depend on them. The last step shows `finish` (close your own profile).
 - `NextPick` and `PassButton` (`components/hide-person.tsx`) skip and set people aside, on the phone only (`ps_hide_<viewer>`).
 - `openedIds()` and `?fresh=1`: who this member has opened, from `profile_views`; empty for people who keep visits private.
-- An edited or hidden profile leaves `profile_cards`, so any list of matches must also show `awayMatches()`, or a match vanishes without a word.
+- An edited or hidden profile leaves `profile_cards`, so any list of matches must also show `awayPeople(uid, "match")` (the sent and saved lists have `AwayNote`), or a person vanishes without a word.
   `components/story.tsx` holds the blocks of `/how-it-works` and `/verified` (copy keys `st.*`). No member data on any of them.
   Prices always come from `pricePaise()`, never typed into a sentence.
 - Plain English copy, short sentences. Legal pages keep their full formal text.

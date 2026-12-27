@@ -14,7 +14,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Briefcase, Check, GraduationCap, Ruler, X, SlidersHorizontal, Heart, ShieldCheck, Home as HomeIcon, Camera, HeartHandshake, Languages, Lock, MapPin, MessageSquareQuote, Phone, Flower2, UsersRound, UtensilsCrossed, Eye } from "lucide-react";
 import { ago } from "@/lib/ago";
 import { z } from "zod";
-import { viewProfile, awayMatches, visiblePhones, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
+import { viewProfile, awayPeople, visiblePhones, extraPhotos, getMyProfile, getPrefs, browse, interestsLeft, recordView, viewedMeAt } from "@/lib/data";
 import { inCommon, prefFit } from "@/lib/common";
 import { forGender, nameProps, phoneLabel, rupees, stateLabel } from "@/lib/fields";
 import { cityText, communityText, placeName, placeText, workText } from "@/lib/words";
@@ -141,7 +141,7 @@ export default async function ProfilePage({ params, searchParams }: {
   const view = await viewProfile(viewer, id);
   if (!view) {
     // Someone you matched with, whose profile is closed or being read again: say so, and keep the number at hand.
-    const away = viewer ? (await awayMatches(viewer.id)).find((m) => m.id === id) : undefined;
+    const away = viewer ? (await awayPeople(viewer.id, "match")).find((m) => m.id === id) : undefined;
     if (away) return <AwayPage m={away} phone={(await visiblePhones(viewer!.id, [id])).get(id)} t={await getT()} />;
     notFound();
   }

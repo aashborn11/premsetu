@@ -123,14 +123,18 @@ test("interest: send, take back, answer, phone after a match, activity", async (
   assert.ok((await d.visiblePhones(ROHAN, [ADITI])).get(ADITI), "a match's number");
   assert.ok((await run("myActivity", ROHAN)).length > 0);
   // A match who changes a line or closes the profile stays known to the other side; a block ends that, whoever set it.
-  assert.deepEqual(await run("awayMatches", ROHAN), []);
+  assert.deepEqual(await run("awayPeople", ROHAN, "match"), []);
+  assert.equal(await d.setSaved(ROHAN, PRIYA, true), true);
   await d.setMyStatus(PRIYA, "hidden");
-  assert.deepEqual(await d.awayMatches(ROHAN), [{ id: PRIYA, name: "Priya", updating: false }]);
+  assert.deepEqual(await d.awayPeople(ROHAN, "match"), [{ id: PRIYA, name: "Priya", updating: false }]);
   await d.setMyStatus(PRIYA, "pending_review");
-  assert.equal((await d.awayMatches(ROHAN))[0]!.updating, true);
-  assert.deepEqual(await d.awayMatches(KARAN), []);
+  assert.equal((await d.awayPeople(ROHAN, "match"))[0]!.updating, true);
+  assert.deepEqual((await d.awayPeople(ROHAN, "saved")).map((x) => x.name), ["Priya"]);
+  assert.deepEqual(await d.awayPeople(ROHAN, "sent"), []);
+  assert.deepEqual(await d.awayPeople(KARAN, "match"), []);
+  await d.setSaved(ROHAN, PRIYA, false);
   await d.blockProfile(PRIYA, ROHAN);
-  assert.deepEqual(await d.awayMatches(ROHAN), []);
+  assert.deepEqual(await d.awayPeople(ROHAN, "match"), []);
   await d.unblockProfile(PRIYA, ROHAN);
   await d.adminReview(TEAM, PRIYA, "approved", null, [], null);
   // The block ended the match; the tests below need the two matched again.

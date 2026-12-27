@@ -2708,7 +2708,7 @@ The sixth run ended when its own questions ran dry. This one starts from other o
 4. Large letters and very long names had never been looked at together. They are now two of the looks in the picture run (`large`, `long`).
 
 ## Round 452: a match stays a match (points 1 and 3)
-- A match whose profile is being read again, or closed, stays in the list with the reason and the call button, and its page says the same instead of "not found". After a block, by either side, nothing is shown, as before. `awayMatches` in `lib/data.ts`.
+- A match whose profile is being read again, or closed, stays in the list with the reason and the call button, and its page says the same instead of "not found". After a block, by either side, nothing is shown, as before. `awayPeople` in `lib/data.ts`.
 - Any other closed profile: "This profile is not open any more. They may have found someone, or closed it for a while." with a way on.
 
 ## Round 453: Mubarak ho (point 2)
@@ -2721,10 +2721,20 @@ The two hard looks found this on their first run, on a 360px phone:
 - A very long name ran off the screen in the greeting, on the profile, the biodata, the Guna Milan report and the family page. Such a name is set a size smaller (`nameProps`), and anything too long breaks instead of running out.
 - Editing a live profile says beforehand that it leaves Browse until the team has read it, and that matches stay.
 
-# Handoff (Dec 27, 2026): start here
-Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 442 are the sixth run (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter); 443 to 454 are the seventh (the bridge after a match, "Not now" on profiles, Browse remembers, the family group asks, a match never vanishes, large letters and long names). Do more rounds only when the owner asks.
+## Cycle 4: once more on the live site
+> Forget what was built. Use the live demo as a member and then as a stranger, and write down only what a family would mention at dinner.
 
-- **Last round:** 454. Nothing is half-done.
+The bridge, the congratulations, Browse, the family chat and the closed-profile page were opened live, in Hindi, on a phone-sized screen, and hold up. What was left:
+## Round 455: nobody just disappears
+- The shortlist and "Interest you sent" had the same hole as the matches: someone who edits or closes a profile was simply gone. Both lists now end with "Not here for now: Priya. The profile is closed or being read again."
+- "Call or WhatsApp" on a Hindi card broke over two lines; it says "अब बात करें". The Hindi prompt about food no longer needs "सकता/सकती".
+
+A fresh look after this found only matters of taste, so the run ends here.
+
+# Handoff (Dec 27, 2026): start here
+Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 442 are the sixth run (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter); 443 to 455 are the seventh (the bridge after a match, "Not now" on profiles, Browse remembers, the family group asks, a match never vanishes, large letters and long names). Do more rounds only when the owner asks.
+
+- **Last round:** 455. Nothing is half-done.
 - **Tests:** build, types, unit (143), database (198), the browser journey (82 checks) and the picture run of about 660 page views (eight looks: tablet, large letters and very long names included; split over two jobs) run on every push; see the web checks on GitHub for the latest commit.
 - **Live:** Vercel deploys every push to `rebuild/next-supabase`. The daily deploy limit is shared with BeyondWay; when a push says "Deployment rate limited", it has to wait, then any new push to that branch deploys, or in Vercel: Deployments, Create Deployment, that branch.
 - **Never tried for real:** no real sign-up and no real family has used the site yet. The live demo was opened and used with the sample accounts on Dec 27; the guided first profile (`/me/start`) has only been walked through by the browser test, because it needs a new account. Supabase, Resend, Cashfree and Jyotish Baba have only run in demo or test form.
