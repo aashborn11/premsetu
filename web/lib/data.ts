@@ -113,6 +113,8 @@ export type Card = {
   featured?: boolean;
   /** What the viewer shares with them (suggestions only). */
   common?: Common[];
+  /** The viewer has opened their profile before (Browse and suggestions, for people who let their visits be noted). */
+  opened?: boolean;
 };
 
 // Every column but date_of_birth, which members may not read (see migration 20261231000010): age comes from
@@ -312,7 +314,7 @@ export function missingFields(p: Profile): NeededField[] {
 // ── Browsing ────────────────────────────────────────────────────────────────
 export type BrowseFilters = {
   minAge: number; maxAge: number; religion?: string; state?: string; page: number;
-  marital?: string; diet?: string; tongue?: string; community?: string; job?: string; minIncome?: number; manglik?: "yes" | "no"; minHeight?: number; photo?: "1"; clean?: "1"; sort?: "new" | "age" | "active" | "guna";
+  marital?: string; diet?: string; tongue?: string; community?: string; job?: string; minIncome?: number; manglik?: "yes" | "no"; minHeight?: number; photo?: "1"; clean?: "1"; /** Leave out everyone whose profile this person has opened (signed in only). */ fresh?: "1"; sort?: "new" | "age" | "active" | "guna";
   /** Members only: show exactly these profiles, in this order (one page, already sorted elsewhere). */
   ids?: string[];
   /** Results per page; only the Guna sort asks for more than a page. */
@@ -338,6 +340,7 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
   if (viewer) { params.push(viewer.id); where.push(`${col("id")} <> $${params.length}`); }
   if (f.religion) { params.push(f.religion); where.push(`${col("religion")} = $${params.length}`); }
   if (f.state) { params.push(f.state); where.push(`${col("state")} = $${params.length}`); }
+  if (viewer && f.fresh) where.push(`${col("id")} not in (select v.viewed_id from public.my_views_made() v)`);
   if (f.photo) where.push(viewer?.isMember ? `p.photo_path is not null` : `c.has_photo`);
   if (viewer?.isMember) {
     if (f.marital) { params.push(f.marital); where.push(`p.marital_status = $${params.length}::public.marital_status`); }
@@ -370,6 +373,11 @@ export async function browse(viewer: Viewer | null, f: BrowseFilters): Promise<{
   return runBrowse(viewer, where, params, order, f.page, f.size ?? PAGE_SIZE);
 }
 
+/** Whose profiles this person has opened (last 90 days; nobody when they keep their visits private). */
+export async function openedIds(uid: string): Promise<Set<string>> {
+  return new Set((await asUser(uid, (q) => q<{ viewed_id: string }>(`select viewed_id from public.my_views_made()`))).map((r) => r.viewed_id));
+}
+
 /** Members only: every profile id the filters allow (up to 300), in the usual order, for sorting by Guna Milan. */
 export async function browseIds(viewer: Viewer, f: BrowseFilters): Promise<string[]> {
   const { cards } = await browse(viewer, { ...f, sort: "new", ids: undefined, page: 1, size: 300 });
@@ -381,7 +389,7 @@ async function runBrowse(viewer: Viewer | null, where: string[], params: unknown
   const lim = `limit $${params.length - 1} offset $${params.length}`;
 
   const sql = viewer?.isMember
-    ? `select p.id, p.full_name as name, public.age_of(p.id) as age, p.city, p.state,
+    ? `select p.id, p.full_name as name, p.gender, public.age_of(p.id) as age, p.city, p.state,
               p.religion, p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
@@ -397,7 +405,7 @@ async function runBrowse(viewer: Viewer | null, where: string[], params: unknown
               count(*) over ()::int as total
          from public.profiles p where ${where.join(" and ")}
         order by ${order} ${lim}`
-    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches, public.is_featured(c.id) as featured, public.is_checked(c.id) as checked,
+    : `select c.id, c.first_name as name, c.gender, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches, public.is_featured(c.id) as featured, public.is_checked(c.id) as checked,
               ${viewer ? `(select case when i.status = 'accepted' then 'matched'
                       when i.status = 'pending' and i.from_id = auth.uid() then 'sent'
                       when i.status = 'pending' then 'received' end
@@ -480,21 +488,21 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
     memberPrefRules(prefs, params, where);
   }
   const sql = viewer.isMember
-    ? `select p.id, p.full_name as name, public.age_of(p.id) as age, p.city, p.state, p.religion,
+    ? `select p.id, p.full_name as name, p.gender, public.age_of(p.id) as age, p.city, p.state, p.religion,
               p.profession, p.education, p.height_cm, p.photo_path is not null as has_photo,
               (p.photo_path is not null and public.photo_visible(p.id)) as photo_shown,
               p.photo_visibility = 'matches' as photo_for_matches,
               public.active_days(p.id) as active_days, p.prompts -> 0 as quote, public.is_checked(p.id) as checked, p.mother_tongue, p.diet, p.family_type
          from public.profiles p where ${where.join(" and ")}
         order by coalesce(public.active_days(p.id), 99), p.updated_at desc limit 120`
-    : `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches, public.is_checked(c.id) as checked,
+    : `select c.id, c.first_name as name, c.gender, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, c.photo_for_matches, public.is_checked(c.id) as checked,
               null as mother_tongue, null as diet, null as family_type
          from public.profile_cards c where ${where.join(" and ")}
         order by c.has_photo desc, c.id limit 120`;
   // The 120 most recently active are weighed; past that nobody would be shown today anyway.
-  const [rows, seen, me] = await Promise.all([
+  const [rows, opened, me] = await Promise.all([
     asUser(viewer.id, (q) => q<Card & Pick<Profile, "mother_tongue" | "diet" | "family_type">>(sql, params)),
-    asUser(viewer.id, (q) => q<{ viewed_id: string }>(`select viewed_id from public.my_views_made()`)),
+    openedIds(viewer.id),
     getMyProfile(viewer.id),
   ]);
   if (!me || !rows.length) return [];
@@ -503,13 +511,12 @@ export async function suggestions(viewer: Viewer, prefs: Prefs): Promise<Card[]>
     `select id, age_min, age_max, religions, states, marital::text[] as marital, no_manglik, min_height, community, veg_only
        from public.partner_prefs where id = any($1::uuid[])`, [rows.map((r) => r.id)]));
   const wish = new Map(wishes.map((w) => [w.id, w]));
-  const opened = new Set(seen.map((x) => x.viewed_id));
   const byId = new Map(rows.map((r) => [r.id, r]));
   const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const order = rankSuggestions(me, rows.map((r) => ({
     id: r.id, facts: r, prefs: wish.get(r.id) ?? null, photo: r.photo_shown ?? r.has_photo, activeDays: r.active_days ?? null, seen: opened.has(r.id),
   })), day);
-  return order.slice(0, 6).map(({ id, common }) => ({ ...byId.get(id)!, common }));
+  return order.slice(0, 6).map(({ id, common }) => ({ ...byId.get(id)!, common, opened: opened.has(id) }));
 }
 
 /** How many people fit these preferences right now (RLS decides who is counted; interests are not excluded). */
@@ -534,7 +541,7 @@ export async function countForPrefs(viewer: Viewer, prefs: Prefs): Promise<numbe
 export type InterestState = "none" | "sent" | "received" | "matched" | "declined";
 
 export type ProfileView =
-  | { kind: "full"; profile: Profile; /** What the team has checked, by hand. */ checks: string[]; phone: string | null; interest: InterestState; interestId: string | null; note: string | null; saved: boolean }
+  | { kind: "full"; profile: Profile; /** What the team has checked, by hand. */ checks: string[]; phone: string | null; interest: InterestState; /** The interest was sent by the viewer (so a "not now" came from the other side). */ interestMine: boolean; interestId: string | null; note: string | null; saved: boolean }
   | { kind: "card"; card: Card; saved: boolean;
       /** Their interest in the viewer, still waiting for an answer (so it can be answered right here). */
       received: { id: string; note: string | null } | null };
@@ -566,7 +573,7 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
         const [i] = await q<{ id: string; from_id: string; status: string; note: string | null }>(
           `select id, from_id, status, note from public.interests
             where (from_id = auth.uid() and to_id = $1) or (from_id = $1 and to_id = auth.uid())
-            order by (status = 'accepted') desc limit 1`,
+            order by (status = 'accepted') desc, (status = 'pending') desc, created_at desc limit 1`,
           [id],
         );
         let interest: InterestState = "none";
@@ -575,7 +582,7 @@ export async function viewProfile(viewer: Viewer | null, id: string): Promise<Pr
         else if (i) interest = i.from_id === viewer.id ? "sent" : "received";
         const saved = await isSaved(q, id);
         const [k] = await q<{ checks: string[] }>(`select public.checks_of($1) as checks`, [id]);
-        return { kind: "full", profile: p, checks: k?.checks ?? [], phone: c?.phone ?? null, interest, interestId: i?.id ?? null, note: i?.note ?? null, saved };
+        return { kind: "full", profile: p, checks: k?.checks ?? [], phone: c?.phone ?? null, interest, interestMine: i?.from_id === viewer.id, interestId: i?.id ?? null, note: i?.note ?? null, saved };
       }
     }
     const [card] = await q<Card>(
@@ -643,7 +650,7 @@ export async function dbSavedIds(uid: string): Promise<string[]> {
 export async function myShortlist(uid: string): Promise<Card[]> {
   await restoreDemoShortlist(uid);
   return asUser(uid, (q) => q<Card>(
-    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, public.is_checked(c.id) as checked,
+    `select c.id, c.first_name as name, c.gender, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, public.is_checked(c.id) as checked,
             c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown,
             -- Members' own access rules let them read the full row: the same height, education and
             -- activity their other lists show. For anyone else the join finds nothing and these stay empty.
@@ -1057,8 +1064,8 @@ export type ViewerCard = Card & { viewed_at: string; has_interest: boolean };
 /** Members: who viewed me in the last 30 days, as cards, newest first. Empty for others. */
 export async function myViewers(uid: string): Promise<ViewerCard[]> {
   return asUser(uid, (q) => q<ViewerCard>(
-    `select c.id, c.first_name as name, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, public.is_checked(c.id) as checked,
-            c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown, v.last_at::text as viewed_at, c.gender,
+    `select c.id, c.first_name as name, c.gender, c.age, c.city, c.state, c.religion, c.profession, c.has_photo, public.is_checked(c.id) as checked,
+            c.photo_for_matches, (c.has_photo and public.photo_visible(c.id)) as photo_shown, v.last_at::text as viewed_at,
             exists (select 1 from public.interests i
                      where (i.from_id = auth.uid() and i.to_id = c.id) or (i.to_id = auth.uid() and i.from_id = c.id)) as has_interest
        from public.my_viewers() v join public.profile_cards c on c.id = v.viewer_id

@@ -2645,6 +2645,41 @@ The owner asked for a long session that prompts itself. It runs in cycles: write
 - Every email has its button again in Hindi under the Hindi half, cities are in Hindi there, and the "stop these emails" address is a real link in every mail app.
 - The two Supabase templates were written again (`node scripts/mail-templates.mjs`).
 
+# Seventh run (from Dec 27, 2026, morning): new angles
+The sixth run ended when its own questions ran dry. This one starts from other ones: the big matrimony apps, a page that a person remembers, a doubter, the second week, and the hard cases.
+
+## Cycle 1 prompt
+> You have had two of the big matrimony apps on your phone for a year. You know what is wrong with them (their own reviews say it: sales calls, the same faces again and again, no answer and no word about it) and you know what they do well. Open PremSetu on day fifteen, not on day one. For every moment you have a habit for, say whether it is better here, the same, or missing. Do not list what is pretty.
+
+## Round 443: what is weak, worst first
+1. **A profile has a yes and a block, and no "no".** On every other site you say "not this one" where you have just read, and the next person comes. Here "Not now" is only on the cards in Browse, so whoever you ruled out after reading comes back tomorrow, also as "Next profile".
+2. **Browse has no memory.** After an evening of reading twenty profiles nothing shows which ones. The number one complaint about the big sites ("the same profiles again and again"), and here it cannot even be seen.
+3. **After a yes the magic stops.** Two families have found each other, and what they get is five grey circles and "0/5". On My PremSetu a match of two weeks looks like a match of two minutes. And the site is called *setu*, a bridge, yet the bridge is only wallpaper.
+4. **There is no today.** "Suggested for you" is worked out anew each day and never says so. Who looked at your profile this week is hidden behind a bell.
+5. **"What's new" leaves out the best news.** Mummy and Didi answered on the shared list, and that page does not know.
+6. **"Declined."** The person who was turned down reads an office word and stands in a dead end; the person who tapped no by mistake can never undo it, though the database allows it.
+7. **Silence.** An interest without an answer waits for ever on My PremSetu; only the other page says after a week that it can be taken back.
+8. In Hindi a woman who teaches is "शिक्षक" on the cards (fixed on profiles in Round 441), and the team's sample account has the initials "Pट".
+
+## Round 444: the bridge is built, not painted (point 3)
+- After a match, "Your steps together" is a bridge between the two of you. Each finished step adds a span, from your side and theirs in turn, and the two pictures walk forward; with the fifth step they meet in the middle. The next usual step is named and ringed. Drawn in code from the site's own colours, so light and dark both follow; still when motion is reduced. `components/setu.tsx`.
+- My PremSetu says for each match how far it is: "Next: Families talk".
+- The example on the front page plays the same thing: "Send interest" builds your half, her yes builds the other, and the number opens where you meet.
+
+## Round 445: a "no" on the profile (points 1 and 6)
+- "Not now" stands next to "Send interest" on every profile, as a cross in the bar on a phone and as a line in the card on a computer. It sets the person aside on this phone (the same list as in Browse), goes to the next profile and offers Undo. "Next profile", the swipe and the arrow key skip anyone set aside.
+- "Declined" is "Said not now", everywhere. Who was turned down reads "Only the two of you know" and gets a way on. Who said it themselves can send interest from their side after all.
+
+## Round 446: Browse remembers (points 2 and 8)
+- A small eye after the name marks everyone you have opened, and "Not opened yet" (a quick filter, once there is someone to leave out) shows only the rest. It uses the visits that are noted anyway; people who keep their visits private have no marks.
+- Work reads right for women on Hindi cards too.
+
+## Round 447: day fifteen (points 4, 5 and 7)
+- My PremSetu shows who came by this week, with faces for members, in one line under the answers that wait.
+- "Suggested for you" carries the day it was picked for.
+- "What's new" has the family's answers: "Didi answered about your shortlist: Yes to Ritu, Yes to Sneha".
+- An interest that has waited a week says so where it stands.
+
 # Handoff (Dec 27, 2026): start here
 Rounds 399 to 411 treated the site as a first draft; 412 to 417 added upgrades on top; 418 is the admin panel; 419 prepares the real database; 420 lists what was weak and 421 to 426 fix it; 427 to 442 are the long session above (guided first profile, cloth instead of grey faces, a member's next step first, no words lost offline, a work and income filter). Do more rounds only when the owner asks.
 

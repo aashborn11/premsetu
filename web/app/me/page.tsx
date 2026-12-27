@@ -7,7 +7,7 @@ import { ageWindow } from "@/lib/age-window";
 import { BUSINESS } from "@/lib/business";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { countForPrefs, getMyProfile, myOpenCallback, getEmailPrefs, getPrefs, missingFields, myExtraPaths, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
+import { countForPrefs, getMyProfile, myOpenCallback, getEmailPrefs, getPrefs, missingFields, myExtraPaths, myViewCount, myViewers, myReviewReply, myInterests, myShortlist, savedIds, suggestions, visiblePhones, type InterestRow } from "@/lib/data";
 import { whatsappLink } from "@/lib/fields";
 import { Mark } from "@/components/mark";
 import { SuggestionCard } from "@/components/suggestion-card";
@@ -28,10 +28,11 @@ import { pick, listText, relLabel, type Lang, type T } from "@/lib/i18n-dict";
 import { inCommon, type CommonFacts } from "@/lib/common";
 import { WIDEN_KINDS, canWiden, widen } from "@/lib/widen";
 import { ReviewReplyCard } from "@/components/review-reply";
-import { ago, daysUntil } from "@/lib/ago";
+import { ago, daysSince, daysUntil } from "@/lib/ago";
 import { pricePaise } from "@/lib/plans";
 import { rupees } from "@/lib/fields";
 import { InstallApp } from "@/components/install-app";
+import { RishtaNext } from "@/components/rishta-steps";
 
 // One-tap age ranges for a first preference (the same as the quick ranges on the preferences page).
 const QUICK_AGES: [number, number][] = [[21, 25], [25, 30], [28, 33], [30, 35], [35, 45]];
@@ -42,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-async function Person({ r, children, when }: { r: InterestRow; children?: React.ReactNode; when?: boolean }) {
+async function Person({ r, children, when, under }: { r: InterestRow; children?: React.ReactNode; when?: boolean; /** One more line under the name. */ under?: React.ReactNode }) {
   const [t, lang] = [await getT(), await getLang()];
   return (
     <li className="flex flex-wrap items-center gap-3 py-3.5">
@@ -51,6 +52,7 @@ async function Person({ r, children, when }: { r: InterestRow; children?: React.
       <div className="grid min-w-0 flex-1 basis-40">
         <Link href={`/p/${r.other_id}`} className="font-bold text-ink no-underline hover:underline">{r.name}, {r.age}</Link>
         {(r.city || when) && <span className="text-sm text-muted">{[cityText(lang, r.city), when ? ago(t, r.created_at) : null].filter(Boolean).join(" · ")}</span>}
+        {under}
         {r.note && <blockquote className="quote mt-1">{r.note}</blockquote>}
       </div>
       {children}
@@ -109,7 +111,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   // Nothing chosen yet: start with ages around their own, so there are people to look at on the first visit.
   const start = !prefs && p ? ageWindow(p) : null;
   const wants = prefs ?? (start && { age_min: start.a, age_max: start.b, religions: [], states: [], marital: [] });
-  const [suggested, saved, extraPaths] = await Promise.all([wants ? suggestions(v, wants) : [], savedIds(v.id), myExtraPaths(v.id)]);
+  const [suggested, saved, extraPaths, viewers, viewCount] = await Promise.all([wants ? suggestions(v, wants) : [], savedIds(v.id), myExtraPaths(v.id), v.isMember ? myViewers(v.id) : [], myViewCount(v.id)]);
   // Members with birth details see the Guna Milan score on each suggestion too.
   const gunas = v.isMember && birth?.place ? await gunaScores(v.id, suggested.map((c) => c.id)) : new Map<string, number>();
   // Few suggestions: find the one loosened choice that adds the most people, and offer it as one tap.
@@ -295,7 +297,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 {ints.matches.map((r) => {
                   const phone = phones.get(r.other_id);
                   return (
-                    <Person key={r.id} r={r}>
+                    <Person key={r.id} r={r} under={<RishtaNext id={r.other_id} next={t("rs.next", { step: "{step}" })} all={t("rs.allShort")} steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} />}>
                       {phone ? (
                         // Matched members: reach them from here (the number is theirs to see, by RLS).
                         <div className="flex gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto [&>a:last-child]:flex-1 sm:[&>a:last-child]:flex-none">
@@ -356,7 +358,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             </>) : (
               <ul className="divide-y divide-line">
                 {ints.sent.map((r) => (
-                  <Person key={r.id} r={r} when>
+                  <Person key={r.id} r={r} when under={r.status === "pending" && daysSince(r.created_at) >= 7 ? <span className="text-sm text-muted">{t("ev.stale")}</span> : undefined}>
                     {r.status === "pending" ? (
                       <form action={withdrawInterestAction} className="flex items-center gap-2 w-full pl-16 sm:w-auto sm:pl-0 sm:ml-auto">
                         <input type="hidden" name="id" value={r.id} />
@@ -479,10 +481,27 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           )}
           {fresh && nextSteps}
 
+          {/* A reason to look in: who came by this week. Members see the faces, everyone else the number. */}
+          {viewCount > 0 && (
+            <Link href="/me/activity" className="card flex items-center gap-3 px-4 py-3 no-underline text-ink hover:border-rose transition-colors group/views">
+              {viewers.length > 0 ? (
+                <span className="flex shrink-0 -space-x-3" aria-hidden="true">
+                  {viewers.slice(0, 3).map((c) => <span key={c.id} className="rounded-full ring-2 ring-surface"><Avatar id={c.id} name={c.name} showPhoto={!!c.photo_shown} size={40} alt="" /></span>)}
+                </span>
+              ) : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-rose-soft text-rose" aria-hidden="true"><Eye size={20} /></span>}
+              <span className="min-w-0 flex-1 font-semibold leading-snug">{viewCount === 1 ? t("pvw.count1") : t("pvw.count", { n: viewCount })}</span>
+              <ChevronRight size={18} className="shrink-0 text-muted transition-transform group-hover/views:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          )}
+
           {(
 <section className="grid gap-4 pt-2" aria-labelledby="suggested-h">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="suggested-h" className="text-3xl scroll-mt-2">{t("me.suggested")}</h2>
+              <div className="grid">
+                <h2 id="suggested-h" className="text-3xl scroll-mt-2">{t("me.suggested")}</h2>
+                {/* The order really is worked out again each day (lib/rank.ts), so the day is worth naming. */}
+                {suggested.length > 0 && <p className="text-sm text-muted">{new Date().toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}</p>}
+              </div>
               {prefs && <Link href="/me/preferences" className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface text-ink pl-2.5 pr-3.5 py-1.5 text-sm font-semibold no-underline hover:border-rose hover:text-rose-ink transition-colors">
                 <SlidersHorizontal size={15} aria-hidden="true" className="text-rose" />{t("browse.qPrefs")}
               </Link>}

@@ -99,6 +99,13 @@ const clickButton = async (p, label) => {
   }
   throw new Error(`no button "${label}"`);
 };
+/** Presses the one element a selector finds: for buttons whose words also stand somewhere else on the page. */
+const press = async (p, sel) => {
+  await transitionsDone(p);
+  await p.$eval(sel, (e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await Promise.all([afterSubmit(p), p.click(sel)]);
+  await settle(p);
+};
 // A hidden profile shows the "Page not found" page. Pages stream (app/loading.tsx), so the
 // status can be 200; what counts is that the page says not found and shows nothing of the person.
 async function gone(p, path, name) {
@@ -539,12 +546,12 @@ await check('member sees full profile and sends interest', async () => {
   await kavya.type('#note', 'Call me on 98765 43210');
   // Warned while typing, before sending (the server still refuses it below).
   await kavya.waitForFunction(() => document.querySelector('#note-live')?.textContent.includes('Please remove phone numbers'), { timeout: 5000 });
-  await clickButton(kavya, 'Send interest');
+  await press(kavya, '#act form button[type=submit]');
   t = await text(kavya);
   assert(kavya.url().includes('refused=note') && t.includes('Please remove phone numbers'), 'a note with a phone number was accepted');
   await kavya.$eval('details:has(#note)', (d) => { d.open = true; });
   await kavya.type('#note', 'Our families both love old Hindi songs.');
-  await clickButton(kavya, 'Send interest');
+  await press(kavya, '#act form button[type=submit]');
   t = await text(kavya);
   assert(t.includes('Interest sent') && t.includes('Our families both love old Hindi songs.'), 'not sent with the note');
 });
@@ -1564,9 +1571,59 @@ await check('one tap on the button that follows you down a profile sends the int
   await p.setViewport({ width: 390, height: 800 });
   await login(p, 'rohan@premsetu.test');
   await go(p, '/p/00000000-0000-4000-8000-000000002009');
-  await clickButton(p, 'Send interest to Grace');
+  await press(p, '[data-sticky-act] button[aria-label="Send interest to Grace"]');
   await until(p, () => document.querySelector('#act')?.innerText.includes('Withdraw interest'), { timeout: 10000 });
   await clickButton(p, 'Withdraw interest');
+  await p.browserContext().close();
+});
+
+await check('a profile has a "Not now": it moves on, skips that person from then on, and can be undone', async () => {
+  const [GRACE, p] = ['00000000-0000-4000-8000-000000002009', await fresh()];
+  await p.setViewport({ width: 390, height: 800 });
+  await login(p, 'rohan@premsetu.test');
+  await go(p, `/p/${GRACE}`);
+  await p.click('[data-sticky-act] button[aria-label="Not now for Grace"]');
+  await until(p, () => /^\/p\//.test(location.pathname) && !location.pathname.endsWith('2009') && document.querySelector('[data-toast]'), { timeout: 10000 });
+  assert(await p.evaluate(() => document.querySelector('[data-toast]').innerText.includes('Grace')), 'nothing said that Grace was set aside');
+  // Whoever came before Grace now leads past her.
+  assert(!(await p.$(`#profile-main a[href="/p/${GRACE}"][aria-keyshortcuts]`)), '"Next profile" still leads to someone set aside');
+  await go(p, `/p/${GRACE}`);
+  assert((await text(p)).includes('You set Grace aside'), 'her profile does not say she was set aside');
+  await clickButton(p, 'Bring back');
+  await p.waitForFunction(() => !document.body.innerText.includes('You set Grace aside'), { timeout: 5000 });
+  await p.browserContext().close();
+});
+
+await check('Browse remembers whom a member has opened, and can leave them out', async () => {
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  await go(p, '/p/00000000-0000-4000-8000-000000002003');
+  await new Promise((res) => setTimeout(res, 300));
+  await go(p, '/browse?minAge=18&maxAge=80');
+  const names = () => p.$$eval('#browse-list > li', (ls) => ls.map((l) => ({ name: l.querySelector('h3').innerText, opened: /You have opened this profile/.test(l.querySelector('h3').textContent) })));
+  const all = await names();
+  assert(all.find((x) => x.name.startsWith('Priya'))?.opened && !all.find((x) => x.name.startsWith('Lakshmi'))?.opened, `wrong marks: ${JSON.stringify(all)}`);
+  await go(p, '/browse?minAge=18&maxAge=80&fresh=1');
+  const left = await names();
+  assert(left.length > 0 && left.length < all.length && !left.some((x) => x.opened || x.name.startsWith('Priya')), `"Not opened yet" shows ${JSON.stringify(left)}`);
+  await p.browserContext().close();
+});
+
+await check('each step after a match builds the bridge, and My PremSetu says what comes next', async () => {
+  const p = await fresh();
+  await login(p, 'rohan@premsetu.test');
+  await go(p, '/me');
+  await p.click('#tab-matches-h');
+  assert((await text(p)).includes('Next: First call'), 'the match does not say what comes first');
+  await go(p, `/p/${ADITI}`);
+  const spans = () => p.$$eval('#profile-main .setu-span[data-on]', (x) => x.length);
+  assert(await spans() === 0, 'a bridge before any step');
+  await clickButton(p, 'First call');
+  await clickButton(p, 'Families talk');
+  assert(await spans() === 2, `two steps built ${await spans()} spans`);
+  await go(p, '/me');
+  await p.click('#tab-matches-h');
+  assert((await text(p)).includes('Next: Biodata swap'), 'My PremSetu did not follow');
   await p.browserContext().close();
 });
 

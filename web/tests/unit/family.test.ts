@@ -25,6 +25,8 @@ test("a link opens the shortlist with public facts only, takes answers, and ends
   assert.equal(await f.castFamilyVote(token, ROHAN, mummy, "talk"), true);
   assert.deepEqual((await f.familyVotes(ADITI)).get(ROHAN), [{ person_id: ROHAN, voter: "Mummy", answer: "talk" }]);
   assert.equal((await f.familyVotes(ROHAN)).get(ROHAN), undefined, "nobody else reads them");
+  assert.deepEqual((await f.familyNews(ADITI)).map(({ voter, answers }) => ({ voter, answers })), [{ voter: "Mummy", answers: [{ id: ROHAN, name: "Rohan", answer: "talk" }] }]);
+  assert.ok(!(await f.familyNews(ROHAN)).some((x) => x.answers.some((y) => y.id === ROHAN)), "their news stays theirs");
   await f.castFamilyVote(token, ROHAN, mummy, "talk");
   assert.equal((await f.familyVotes(ADITI)).size, 0, "the same answer again takes it back");
 

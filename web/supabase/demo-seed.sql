@@ -138,6 +138,15 @@ insert into public.family_votes (user_id, person_id, voter_key, voter, answer, a
   ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002010', '00000000-0000-4000-8000-00000000f002', 'Didi', 'yes', now() - interval '3 hours'),
   ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002002', '00000000-0000-4000-8000-00000000f002', 'Didi', 'yes', now() - interval '3 hours');
 
+-- Who looked at whom, so "What's new" and the "opened" mark in Browse can be seen on the demo. Rohan's visitors, and people he opened himself.
+insert into public.profile_views (viewer_id, viewed_id, last_at) values
+  ('00000000-0000-4000-8000-000000002011', '00000000-0000-4000-8000-000000001001', now() - interval '2 hours'),
+  ('00000000-0000-4000-8000-000000002007', '00000000-0000-4000-8000-000000001001', now() - interval '1 day'),
+  ('00000000-0000-4000-8000-000000002003', '00000000-0000-4000-8000-000000001001', now() - interval '3 days'),
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002007', now() - interval '2 days'),
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002010', now() - interval '1 day'),
+  ('00000000-0000-4000-8000-000000001001', '00000000-0000-4000-8000-000000002005', now() - interval '4 days');
+
 -- The demo's team account is open to everyone who visits, so it may read the phone numbers of the sample people only, never of
 -- someone who signed up here with their own.
 create or replace function public.team_sees_contact(p_id uuid) returns boolean

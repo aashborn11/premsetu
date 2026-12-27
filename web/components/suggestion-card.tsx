@@ -1,6 +1,6 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
-import { CameraOff, Heart, HeartHandshake, Inbox, Lock, MapPin, Phone, Send } from "lucide-react";
+import { CameraOff, Eye, Heart, HeartHandshake, Inbox, Lock, MapPin, Phone, Send } from "lucide-react";
 import { answerInterestAction } from "@/app/actions";
 import { AskForm } from "./ask-form";
 import { SubmitButton } from "./submit-button";
@@ -77,6 +77,11 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
       toasts={{ saved: t("toast.saved"), removed: t("toast.removed"), view: t("toast.view") }} />
   );
 
+  // Whom you have already opened: a quiet eye after the name, so a long list keeps its place from one evening to the next.
+  const seen = card.opened && !card.rel ? (
+    <span className="ml-1.5 inline-block align-[-2px] text-muted" title={t("sc.opened")}><Eye size={15} aria-hidden="true" /><span className="sr-only">{t("sc.opened")}</span></span>
+  ) : null;
+
   if (!isMember) {
     return (
       <li data-pid={card.id} className="card card-hover group relative overflow-hidden flex">
@@ -85,7 +90,7 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
         </ViewTransition>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 p-4">
           <h3 className={`font-bold text-lg leading-tight ${heart ? "pr-10" : ""}`}>
-            <Link href={`/p/${card.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] [overflow-wrap:anywhere]">{first}, {card.age}<CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} /></Link>
+            <Link href={`/p/${card.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] [overflow-wrap:anywhere]">{first}, {card.age}<CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} />{seen}</Link>
           </h3>
           {(card.city || card.state) && <p className={`text-muted ${heart ? "pr-10" : ""}`}>{placeText(card.city, card.state, lang)}</p>}
           {faithWork && <p>{faithWork}</p>}
@@ -154,8 +159,8 @@ export async function SuggestionCard({ card, isMember, priority = false, saved, 
           {/* First name only: full names are on the profile, and lists stay readable. The name may shorten; the age and
               tick never do. All inline (not flex), so "Name, 29" stays one phrase for screen readers and copy. */}
           <Link href={`/p/${card.id}`} className="block text-ink no-underline after:absolute after:inset-0 after:rounded-[20px] whitespace-nowrap overflow-hidden">
-            <span className="inline-block max-w-[calc(100%-4.1em)] truncate align-bottom">{first}</span>, {card.age}
-            <CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} />
+            <span className={`inline-block ${seen ? "max-w-[calc(100%-5.4em)]" : "max-w-[calc(100%-4.1em)]"} truncate align-bottom`}>{first}</span>, {card.age}
+            <CheckedTick on={card.checked} size={17} className="inline-block ml-1.5 align-[-3px]" t={t} />{seen}
           </Link>
         </h3>
         {place && <p className="text-sm text-muted flex items-center gap-1 min-w-0"><MapPin size={14} aria-hidden="true" className="shrink-0 max-sm:hidden" /><span className="truncate">{place}</span></p>}

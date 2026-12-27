@@ -1,14 +1,14 @@
 import { tongueText } from "@/lib/tongues";
 import { pricePaise } from "@/lib/plans";
 import { after } from "next/server";
-import { NOTE_KEYS, WA_OPENER_KEYS } from "@/lib/i18n-keys";
+import { HIDE_KEYS, NOTE_KEYS, WA_OPENER_KEYS } from "@/lib/i18n-keys";
 import { PhotoMark } from "@/components/photo-mark";
 import { markText } from "@/lib/watermark";
 import { refText } from "@/lib/ref";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SwipeNext } from "@/components/swipe-next";
+import { NextPick, PassButton } from "@/components/hide-person";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ArrowRight, Briefcase, Check, GraduationCap, Ruler, X, SlidersHorizontal, Heart, ShieldCheck, Home as HomeIcon, Camera, HeartHandshake, Languages, Lock, MapPin, MessageSquareQuote, Phone, Flower2, UsersRound, UtensilsCrossed, Eye } from "lucide-react";
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export const dynamic = "force-dynamic";
 
 // "Next" walks the same list Browse shows (newest first), so people can keep going without going back.
-async function nextAfter(viewer: Viewer, id: string, gender?: string | null, ages?: AgeWindow | null): Promise<Card | null> {
+async function nextAfter(viewer: Viewer, id: string, gender?: string | null, ages?: AgeWindow | null): Promise<Card[]> {
   const list = async (w: AgeWindow) => {
     const { cards } = await browse(viewer, { minAge: w.a, maxAge: w.b, page: 1, sort: "new", size: 60,
       // A visitor looking at a bride goes on to the next bride.
@@ -79,9 +79,9 @@ async function nextAfter(viewer: Viewer, id: string, gender?: string | null, age
   let { cards, i } = await list(ages ?? { a: 18, b: 80 });
   // Reached from outside the usual ages (a shared link, an ID): go on through everyone.
   if (ages && (i < 0 || cards.length < 2)) ({ cards, i } = await list({ a: 18, b: 80 }));
-  if (i < 0) return null;
-  const n = cards[(i + 1) % cards.length];
-  return n && n.id !== id ? n : null;
+  if (i < 0) return [];
+  // A few in a row: the page skips anyone set aside on this phone.
+  return [...cards.slice(i + 1), ...cards.slice(0, i)].slice(0, 8);
 }
 
 type Viewer = Awaited<ReturnType<typeof currentViewer>>;
@@ -119,7 +119,6 @@ function MoreLike({ like, name, t }: { like: { href: string; n: number } | null;
 
 async function NextCard({ next, t }: { next: Card; t: T }) {
   return (
-    <>
       <Link href={`/p/${next.id}`} aria-keyshortcuts="ArrowRight" className="card flex items-center gap-3 p-4 no-underline text-ink hover:border-rose transition-colors group/next">
         <Avatar id={next.id} name={next.name} showPhoto={!!next.photo_shown} size={56} alt="" />
         <span className="grid min-w-0 flex-1">
@@ -128,8 +127,6 @@ async function NextCard({ next, t }: { next: Card; t: T }) {
         </span>
         <ArrowRight size={20} className="shrink-0 text-rose-ink transition-transform group-hover/next:translate-x-0.5" aria-hidden="true" />
       </Link>
-      <SwipeNext href={`/p/${next.id}`} targetId="profile-main" />
-    </>
   );
 }
 
@@ -153,7 +150,7 @@ export default async function ProfilePage({ params, searchParams }: {
     const myFaith = me ? me.religion : c.religion;
     const LOCKED = [t("p.l1"), t("p.l2"), t("p.l3"), t("p.l4"), ...(usesKundali(c.religion) && usesKundali(myFaith) ? [t("p.l6")] : []), t("p.l5")];
     // Visitors and non-members can keep going too (the same list they can browse).
-    const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id, c.gender, wants ? { a: wants.age_min, b: wants.age_max } : me && ageWindow(me)) : null;
+    const next = !viewer || (viewer.seeking === c.gender && viewer.id !== c.id) ? await nextAfter(viewer, c.id, c.gender, wants ? { a: wants.age_min, b: wants.age_max } : me && ageWindow(me)) : [];
     return (
       <div className="container-page py-8 md:py-12 max-w-4xl">
         {viewer && viewer.id !== c.id && <RecordView viewer={viewer.id} seen={{ id: c.id, name: c.name, age: c.age, city: cityText(await getLang(), c.city) ?? "" }} />}
@@ -208,15 +205,15 @@ export default async function ProfilePage({ params, searchParams }: {
               )}
             </div>
           </div>
-          {next && <NextCard next={next} t={t} />}
-          {next && <MoreLike like={await moreLike(viewer, c)} name={c.name} t={t} />}
+          {next.length > 0 && <NextPick viewer={viewer?.id ?? null} people={next.map((c) => ({ id: c.id, card: <NextCard key={c.id} next={c} t={t} /> }))} targetId="profile-main" />}
+          {next.length > 0 && <MoreLike like={await moreLike(viewer, c)} name={c.name} t={t} />}
           {viewer?.hasProfile && viewer.id !== c.id && <ProfileSafety id={c.id} first={c.name} />}
         </div>
       </div>
     );
   }
 
-  const { profile: p, checks, phone, interest, interestId, note, saved } = view;
+  const { profile: p, checks, phone, interest, interestMine, interestId, note, saved } = view;
   const family = saved && viewer ? (await familyVotes(viewer.id)).get(p.id) : undefined;
   const first = p.full_name.split(" ")[0];
   const own = viewer?.id === p.id;
@@ -265,7 +262,7 @@ export default async function ProfilePage({ params, searchParams }: {
   // How this person sits against the viewer's own "who I'm looking for" settings, if they set any.
   const prefs = mine ? await getPrefs(viewer!.id) : null;
   const fit = prefs ? prefFit(prefs, p) : [];
-  const next = viewer?.isMember && !own && viewer.seeking === p.gender ? await nextAfter(viewer, p.id, null, prefs ? { a: prefs.age_min, b: prefs.age_max } : mine && ageWindow(mine)) : null;
+  const next = viewer?.isMember && !own && viewer.seeking === p.gender ? await nextAfter(viewer, p.id, null, prefs ? { a: prefs.age_min, b: prefs.age_max } : mine && ageWindow(mine)) : [];
   // They looked at my profile too: a gentle nudge to send interest.
   const sawMe = viewer?.isMember && !own ? await viewedMeAt(viewer.id, p.id) : null;
   const pageLang = await getLang();
@@ -429,7 +426,9 @@ export default async function ProfilePage({ params, searchParams }: {
         {/* The person first; how far the two families have come sits right under them. */}
         {interest === "matched" && (
           <RishtaSteps id={p.id} title={t("rs.title")} doneLabel={t("rs.done")}
-            steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} />
+            steps={[t("rs.s1"), t("rs.s2"), t("rs.s3"), t("rs.s4"), t("rs.s5")]} next={t("rs.next", { step: "{step}" })} all={t("rs.all")}
+            a={<Avatar id={mine?.id ?? viewer!.id} name={mine?.full_name ?? viewer!.firstName ?? ""} showPhoto={!!mine?.photo_path} size={48} alt="" />}
+            b={<Avatar id={p.id} name={p.full_name} showPhoto={showPhoto} size={48} alt="" />} />
         )}
         {interest === "matched" && mine && (
           <section className="card p-5 sm:p-6 grid gap-3" aria-labelledby="talk-h">
@@ -513,8 +512,8 @@ export default async function ProfilePage({ params, searchParams }: {
             })}
           </div>
         </section>
-        {next && <NextCard next={next} t={t} />}
-        {next && <MoreLike like={await moreLike(viewer, p)} name={first ?? p.full_name} t={t} />}
+        {next.length > 0 && <NextPick viewer={viewer?.id ?? null} people={next.map((c) => ({ id: c.id, card: <NextCard key={c.id} next={c} t={t} /> }))} targetId="profile-main" />}
+        {next.length > 0 && <MoreLike like={await moreLike(viewer, p)} name={first ?? p.full_name} t={t} />}
       </article>
 
       {/* Phones: the next step stays in reach while reading (the full form is lower down). */}
@@ -528,10 +527,11 @@ export default async function ProfilePage({ params, searchParams }: {
           {interest === "none" ? (
             // It does what it says: one tap sends. The note is the smaller second choice, lower on the page.
             <div className="pointer-events-auto flex w-full gap-2 md:max-w-md">
+              <PassButton round viewer={viewer!.id} id={p.id} name={first!} next={next.map((c) => c.id)} s={pick(await getLang(), HIDE_KEYS)} />
               <form action={sendInterestAction} className="flex-1 min-w-0">
                 <input type="hidden" name="to" value={p.id} />
-                <SubmitButton className="btn btn-primary btn-lg w-full shadow-[var(--shadow-glow)]" pending={t("common.sending")}>
-                  <HeartHandshake size={19} className="shrink-0" aria-hidden="true" /><span className="truncate">{t("sv.sendTo", { name: first! })}</span>
+                <SubmitButton className="btn btn-primary btn-lg w-full px-3 shadow-[var(--shadow-glow)]" pending={t("common.sending")} label={t("sv.sendTo", { name: first! })}>
+                  <HeartHandshake size={19} className="shrink-0" aria-hidden="true" /><span className="truncate">{t("p.sendInterest")}</span>
                 </SubmitButton>
               </form>
               <a href="#act" className="btn btn-secondary btn-lg shrink-0 px-4 shadow-card" aria-label={t("p.noteLabel")}><MessageSquareQuote size={20} aria-hidden="true" /></a>
@@ -613,7 +613,23 @@ export default async function ProfilePage({ params, searchParams }: {
                 </form>
               </>
             ) : interest === "declined" ? (
-              <p className="text-muted">{t("p.declined")}</p>
+              // A "not now" is not the end of the page: whoever said it may change their mind, the other one gets a way on.
+              interestMine || !viewer?.isMember ? (
+                <>
+                  <p>{t(interestMine ? "ev.theyNo" : "ev.youNo", { name: first! })}.</p>
+                  {interestMine && <p className="text-sm text-muted">{t("p.theyNoBody")}</p>}
+                  <Link href="/browse" className="btn btn-secondary">{t("p.moreRound")}</Link>
+                </>
+              ) : (
+                <>
+                  <p>{t("ev.youNo", { name: first! })}.</p>
+                  <p className="text-sm text-muted">{t("p.youNoBody", { name: first! })}</p>
+                  <form action={sendInterestAction} className="grid">
+                    <input type="hidden" name="to" value={p.id} />
+                    <SubmitButton className="btn btn-secondary w-full" pending={t("common.sending")}><HeartHandshake size={18} aria-hidden="true" />{t("p.sendInterest")}</SubmitButton>
+                  </form>
+                </>
+              )
             ) : viewer?.isMember ? (
               <>
                 <p className="text-muted">{t("p.like", { name: first! })}</p>
@@ -630,6 +646,7 @@ export default async function ProfilePage({ params, searchParams }: {
                   <SubmitButton className="btn btn-primary w-full" pending={t("common.sending")}>{t("p.sendInterest")}</SubmitButton>
                   {left <= 5 && <p className="text-sm text-muted text-center" role="status">{left === 0 ? t("p.leftNone") : t("p.leftToday", { n: left })}</p>}
                 </form>
+                {viewer.seeking === p.gender && <PassButton viewer={viewer.id} id={p.id} name={first!} next={next.map((c) => c.id)} s={pick(pageLang, HIDE_KEYS)} />}
               </>
             ) : (
               <Link href="/membership" className="btn btn-primary">{t("p.becomeToSend")}</Link>

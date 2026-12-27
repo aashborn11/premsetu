@@ -176,6 +176,8 @@ export const browseSchema = z.object({
   minHeight: z.coerce.number().int().min(140).max(200).optional().catch(undefined),
   photo: z.literal("1").optional().catch(undefined),
   clean: z.literal("1").optional().catch(undefined),
+  /** Only people whose profile this person has not opened yet. */
+  fresh: z.literal("1").optional().catch(undefined),
   sort: z.enum(["new", "age", "active", "guna"]).catch("new"),
   seek: z.enum(["female", "male"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(500).catch(1),

@@ -7,7 +7,7 @@ import { ConfirmButton } from "./confirm-button";
 
 const NAMES = (["fam.n1", "fam.n2", "fam.n3", "fam.n4", "fam.n5", "fam.n6"] as const).flatMap((k) => [[translator("en")(k), k], [translator("hi")(k), k]] as const);
 /** "Mummy" picked in one language reads as "मम्मी" in the other; a typed name stays as typed. */
-const voterName = (t: T, name: string) => { const k = NAMES.find(([n]) => n === name)?.[1]; return k ? t(k) : name; };
+export const voterName = (t: T, name: string) => { const k = NAMES.find(([n]) => n === name)?.[1]; return k ? t(k) : name; };
 
 /** On the shortlist: ask the family with one link, and see who has answered. */
 export function FamilyPanel({ t, lang, link, voters }: { t: T; lang: Lang; link: { token: string; expires_at: string } | null; voters: string[] }) {

@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Heart, MapPin, MessageCircle, Phone, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, Heart, MapPin, MessageCircle, Phone, RotateCcw, UserRound } from "lucide-react";
+import { Setu } from "@/components/setu";
 import { tr, type Strings } from "@/lib/i18n-client";
 import type { EXAMPLE_KEYS } from "@/lib/i18n-keys";
 
 /**
- * Home: how a rishta starts, played on one example profile. Press "Send interest", wait a moment, she says yes and
- * the number opens. An invented person and a drawn face, and it says so; nothing is sent anywhere.
+ * Home: how a rishta starts, played on one example profile. Press "Send interest" and your side of the bridge is
+ * built; a moment later she says yes, builds hers, and the number opens where you meet. An invented person and a drawn face, and it says so; nothing is sent anywhere.
  */
 export function ExampleRishta({ s }: { s: Strings<(typeof EXAMPLE_KEYS)[number]> }) {
   const t = tr(s);
@@ -42,16 +43,18 @@ export function ExampleRishta({ s }: { s: Strings<(typeof EXAMPLE_KEYS)[number]>
               <p>{t("ex.facts")}</p>
             </div>
             {/* The same height at every step, so nothing below the card moves. */}
-            <div className="grid min-h-[10.5rem] content-between gap-3" aria-live="polite">
-              {at < 2 ? (
+            <div className="grid min-h-[14.5rem] content-between gap-3" aria-live="polite">
+              {at === 0 ? (
                 <blockquote className="grid gap-1 border-t border-line pt-3">
                   <span className="text-sm font-bold text-rose-ink">{t("ex.q")}</span>
                   <span className="font-words text-xl leading-snug">{t("ex.a")}</span>
                 </blockquote>
               ) : (
-                <div className="grid gap-2 border-t border-line pt-3 animate-rise">
-                  <p className="flex items-center gap-1.5 font-bold text-ok"><Check size={17} strokeWidth={3} aria-hidden="true" />{t("ex.yes")}</p>
-                  <p className="w-fit rounded-2xl rounded-tl-md bg-blush px-4 py-2.5">{t("ex.note")}</p>
+                <div className="grid gap-2.5 border-t border-line pt-3 animate-rise">
+                  <Setu left={2} right={at === 2 ? 2 : 0} mid={at === 2}
+                    a={<span className="grid size-11 place-items-center rounded-full bg-action text-white"><UserRound size={22} /></span>}
+                    b={<Image src="/art/maya.webp" alt="" width={44} height={44} className="size-11 rounded-full object-cover object-top" />} />
+                  {at === 2 && <p className="flex items-center gap-1.5 font-bold text-ok"><Check size={17} strokeWidth={3} aria-hidden="true" />{t("ex.yes")}</p>}
                 </div>
               )}
               {at === 0 && (

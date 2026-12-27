@@ -1,39 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Check, Phone, UsersRound, FileText, Coffee, HeartHandshake } from "lucide-react";
+import { Setu, setuSpans } from "./setu";
 
 const ICONS = [Phone, UsersRound, FileText, Coffee, HeartHandshake];
+const EVT = "ps-rishta";
+const keyOf = (id: string) => `ps-rishta-${id}`;
+const subscribe = (cb: () => void) => {
+  window.addEventListener(EVT, cb);
+  window.addEventListener("storage", cb);
+  return () => { window.removeEventListener(EVT, cb); window.removeEventListener("storage", cb); };
+};
+const get = (id: string) => { try { return localStorage.getItem(keyOf(id)) ?? ""; } catch { return ""; } };
+
+/** The ticks for one match, kept on this phone only (nothing is sent or shared). */
+function useTicks(id: string, n: number): boolean[] {
+  const raw = useSyncExternalStore(subscribe, () => get(id), () => "");
+  let v: unknown = [];
+  try { v = JSON.parse(raw || "[]"); } catch { /* not ours: start empty */ }
+  return Array.from({ length: n }, (_, i) => Array.isArray(v) && !!v[i]);
+}
 
 /**
- * After a match: the usual steps two families take, as taps. Kept on this phone only (nothing is sent or
- * shared), so the person can see at a glance how far things have gone with each match.
+ * After a match: the usual steps two families take, as taps. Each one adds a span to the bridge between the two of you,
+ * from your side and theirs in turn; with the last one you meet in the middle.
  */
-export function RishtaSteps({ id, title, steps, doneLabel }: { id: string; title: string; steps: string[]; doneLabel: string }) {
-  const key = `ps-rishta-${id}`;
-  const [done, setDone] = useState<boolean[]>(() => steps.map(() => false));
-  useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(key) ?? "[]");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read the saved ticks once, after the first paint
-      if (Array.isArray(v)) setDone(steps.map((_, i) => !!v[i]));
-    } catch {}
-  }, [key, steps]);
+export function RishtaSteps({ id, title, steps, doneLabel, next, all, a, b }: {
+  id: string; title: string; steps: string[]; doneLabel: string;
+  /** "Next: {step}", and the line once every step is done. */
+  next: string; all: string;
+  /** The two of you, as small round pictures. */
+  a: ReactNode; b: ReactNode;
+}) {
+  const done = useTicks(id, steps.length);
   const toggle = (i: number) => {
-    const next = done.map((d, n) => (n === i ? !d : d));
-    setDone(next);
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
+    try { localStorage.setItem(keyOf(id), JSON.stringify(done.map((d, n) => (n === i ? !d : d)))); } catch { /* private mode: the tick is not kept */ }
+    window.dispatchEvent(new Event(EVT));
   };
   const count = done.filter(Boolean).length;
+  const todo = done.findIndex((d) => !d);
   return (
     <section className="card p-5 sm:p-6 grid gap-4" aria-labelledby="rishta-h">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <h2 id="rishta-h" className="text-xl font-semibold">{title}</h2>
-        <span className="text-sm font-bold text-saffron-ink tabular-nums" aria-live="polite">{count}/{steps.length}</span>
+        <p className="font-semibold text-rose-ink" aria-live="polite">{todo < 0 ? all : next.replace("{step}", () => steps[todo]!)}</p>
       </div>
-      <div className="h-1.5 rounded-full bg-sunken overflow-hidden" aria-hidden="true">
-        <div className="h-full rounded-full bg-gradient-to-r from-saffron to-rose transition-[width] duration-500" style={{ width: `${(count / steps.length) * 100}%` }} />
-      </div>
+      <Setu {...setuSpans(count)} a={a} b={b} className="mx-auto w-full max-w-xl" />
       <ol className="grid grid-cols-5 gap-1.5 sm:gap-3">
         {steps.map((s, i) => {
           const Icon = ICONS[i] ?? Check;
@@ -42,7 +55,7 @@ export function RishtaSteps({ id, title, steps, doneLabel }: { id: string; title
             <li key={s}>
               <button type="button" aria-pressed={on} onClick={() => toggle(i)}
                 className="group grid w-full justify-items-center gap-1.5 text-center rounded-2xl py-2 transition active:scale-95">
-                <span className={`relative grid place-items-center size-12 sm:size-14 rounded-full border-2 transition ${on ? "bg-action border-action text-white" : "bg-surface border-gold text-rose group-hover:border-rose"}`}>
+                <span className={`relative grid place-items-center size-12 sm:size-14 rounded-full border-2 transition ${on ? "bg-action border-action text-white" : i === todo ? "bg-surface border-rose text-rose ring-4 ring-rose-soft" : "bg-surface border-gold text-rose group-hover:border-rose"}`}>
                   {on ? <Check size={22} strokeWidth={2.6} aria-hidden="true" /> : <Icon size={20} strokeWidth={1.8} aria-hidden="true" />}
                 </span>
                 <span className={`text-xs sm:text-sm font-semibold leading-tight ${on ? "text-rose-ink" : ""}`}>{s}</span>
@@ -53,5 +66,20 @@ export function RishtaSteps({ id, title, steps, doneLabel }: { id: string; title
         })}
       </ol>
     </section>
+  );
+}
+
+/** One line for a list of matches: how far along the two of you are, and what usually comes next. */
+export function RishtaNext({ id, steps, next, all }: { id: string; steps: string[]; next: string; all: string }) {
+  const done = useTicks(id, steps.length);
+  const count = done.filter(Boolean).length;
+  const todo = done.findIndex((d) => !d);
+  return (
+    <span className="mt-1 flex items-center gap-2 text-sm font-semibold text-rose-ink">
+      <span className="flex gap-1" aria-hidden="true">
+        {steps.map((s, i) => <span key={s} className={`h-1.5 w-3.5 rounded-full ${i < count ? "bg-saffron" : "bg-line-strong"}`} />)}
+      </span>
+      {todo < 0 ? all : next.replace("{step}", () => steps[todo]!)}
+    </span>
   );
 }

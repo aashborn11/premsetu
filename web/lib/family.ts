@@ -51,6 +51,23 @@ export async function familyVotes(uid: string): Promise<Map<string, FamilyVote[]
   return out;
 }
 
+export type FamilyNews = { voter: string; at: string; answers: { id: string; name: string; answer: Answer }[] };
+
+/** "What's new": each family member who answered in the last month, newest first, with what they said about whom. */
+export async function familyNews(uid: string): Promise<FamilyNews[]> {
+  const rows = await asUser(uid, (q) => q<{ id: string; name: string; voter: string; voter_key: string; answer: Answer; at: string }>(
+    `select v.person_id as id, c.first_name as name, v.voter, v.voter_key::text, v.answer, v.at::text
+       from public.family_votes v join public.profile_cards c on c.id = v.person_id
+      where v.user_id = auth.uid() and v.at > now() - interval '30 days' order by v.at desc limit 60`));
+  const by = new Map<string, FamilyNews>();
+  for (const r of rows) {
+    const one = by.get(r.voter_key) ?? { voter: r.voter, at: r.at, answers: [] };
+    one.answers.push({ id: r.id, name: r.name, answer: r.answer });
+    by.set(r.voter_key, one);
+  }
+  return [...by.values()];
+}
+
 const PEOPLE = `
   from public.shortlist s join public.profile_cards c on c.id = s.profile_id
  where s.user_id = $1

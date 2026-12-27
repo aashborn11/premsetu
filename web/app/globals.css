@@ -436,6 +436,25 @@ a.card:active, a.chip:active, label.chip:active, .card-hover:active { transform:
   :root:not([data-theme="light"]) .when-dark { display: inline; } :root:not([data-theme="light"]) .when-light { display: none; }
 }
 
+/* ── The bridge between two people (components/setu.tsx) ────────────────────────
+   Mixed from the theme's own tokens, so light and dark both follow. A finished span rises into place and the two
+   people walk to where the bridge now ends. */
+.setu { position: relative; }
+.setu svg { display: block; width: 100%; height: auto; overflow: visible; }
+.setu-water { fill: color-mix(in srgb, var(--color-action) 15%, var(--color-surface)); }
+.setu-ripple { fill: none; stroke: color-mix(in srgb, var(--color-action) 32%, var(--color-surface)); stroke-width: 2.5; stroke-linecap: round; }
+.setu-bank { fill: color-mix(in srgb, var(--color-leaf) 48%, var(--color-sand)); }
+.setu-stone { fill: color-mix(in srgb, var(--color-gold) 60%, var(--color-sand)); }
+.setu-edge { fill: none; stroke: color-mix(in srgb, var(--color-gold) 80%, #7a4a2a); stroke-width: 6; stroke-linecap: round; }
+.setu-arch { fill: none; stroke: color-mix(in srgb, var(--color-gold) 70%, #7a4a2a); stroke-width: 2.5; }
+.setu-post { fill: color-mix(in srgb, var(--color-gold) 80%, #7a4a2a); }
+.setu-todo path { fill: none; stroke: var(--color-line-strong); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; }
+.setu-todo { transition: opacity 300ms; }
+.setu-todo[data-on] { opacity: 0; }
+.setu-span { opacity: 0; transform: translateY(16px); transition: opacity 420ms ease-out, transform 520ms cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+.setu-span[data-on] { opacity: 1; transform: none; }
+.setu-who { position: absolute; display: grid; border-radius: 999px; box-shadow: 0 0 0 3px var(--color-surface), 0 4px 10px rgb(60 25 20 / 0.28); transform: translate(-50%, -100%); transition: left 800ms cubic-bezier(0.4, 0.1, 0.2, 1) 160ms, top 800ms cubic-bezier(0.4, 0.1, 0.2, 1) 160ms; }
+
 /* ── Page transitions (React <ViewTransition>, app/template.tsx) ───────────────
    The old page fades out fast; the new one fades in and rises 8px. A card's photo morphs into the
    profile photo (name ph-<id>, class "morph"). Browsers without View Transitions just swap pages. */

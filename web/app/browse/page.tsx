@@ -16,7 +16,7 @@ async function rankByGuna(viewer: Viewer, f: Parameters<typeof browseIds>[1]) {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { browse, browseIds, getMyProfile, getPrefs, PAGE_SIZE, savedIds, type Viewer } from "@/lib/data";
+import { browse, browseIds, getMyProfile, getPrefs, openedIds, PAGE_SIZE, savedIds, type Viewer } from "@/lib/data";
 import { DIETS, MARITAL, MIN_INCOMES, RELIGIONS, STATES, STUDIES, stateLabel, rupees } from "@/lib/fields";
 import { currentViewer } from "@/lib/session";
 import { browseSchema } from "@/lib/validation";
@@ -68,9 +68,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   // "Most gunas first" (members): every match's score is worked out on the server, then one page is shown in that order.
   const byGuna = viewer?.isMember && f.sort === "guna";
   const ranked = byGuna ? await rankByGuna(viewer, f) : null;
-  const [{ cards, total: shown }, saved] = await Promise.all([
+  const [{ cards, total: shown }, saved, opened] = await Promise.all([
     ranked ? browse(viewer, { ...f, ids: ranked.ids.slice((f.page - 1) * PAGE_SIZE, f.page * PAGE_SIZE) }) : browse(viewer, f),
     viewer?.seeking ? savedIds(viewer.id) : null,
+    viewer?.hasProfile ? openedIds(viewer.id) : null,
   ]);
   const total = ranked ? ranked.ids.length : shown;
   // Members with birth details see their Guna Milan score on each card (a number only).
@@ -89,13 +90,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   let faces: { id: string; name: string; photo: boolean }[] = [];
   const ageSet = f.minAge > 18 || f.maxAge < 60;
   const EVERY_AGE = "/browse?minAge=18&maxAge=80";
-  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.community || f.job || f.minIncome || f.manglik || f.minHeight || f.clean || ageSet);
+  const anyFilter = !!(f.religion || f.state || f.photo || f.marital || f.diet || f.tongue || f.community || f.job || f.minIncome || f.manglik || f.minHeight || f.clean || f.fresh || ageSet);
   if (total === 0 && f.page === 1 && anyFilter) {
     const drops: [Key, string[], Partial<typeof f>][] = [];
     if (f.state) drops.push(["empty.drop.state", ["state"], { state: undefined }]);
     if (f.religion) drops.push(["empty.drop.religion", ["religion"], { religion: undefined }]);
     if (f.minAge > 18 || f.maxAge < 80) drops.push(["empty.drop.age", ["minAge", "maxAge"], { minAge: 18, maxAge: 80 }]);
     if (f.photo) drops.push(["empty.drop.photo", ["photo"], { photo: undefined }]);
+    if (viewer && f.fresh) drops.push(["empty.drop.fresh", ["fresh"], { fresh: undefined }]);
     if (viewer?.isMember) {
       if (f.marital) drops.push(["empty.drop.marital", ["marital"], { marital: undefined }]);
       if (f.diet) drops.push(["empty.drop.diet", ["diet"], { diet: undefined }]);
@@ -147,6 +149,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   if (viewer?.isMember && f.manglik) chips.push({ label: optLabel(t, f.manglik) ?? f.manglik, href: without("manglik") });
   if (viewer?.isMember && f.minHeight) chips.push({ label: t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" }), href: without("minHeight") });
   if (viewer?.isMember && f.clean) chips.push({ label: t("browse.clean"), href: without("clean") });
+  if (viewer && f.fresh) chips.push({ label: t("browse.fresh"), href: without("fresh") });
   if (f.photo) chips.push({ label: t("browse.withPhoto"), href: without("photo") });
   if (viewer?.isMember && f.sort === "active") chips.push({ label: t("browse.qActive"), href: without("sort") });
   if (byGuna) chips.push({ label: t("browse.byGuna"), href: without("sort") });
@@ -173,6 +176,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         (f.manglik ?? "") === set.manglik && (f.minHeight ? String(f.minHeight) : "") === set.minHeight && (f.community ?? "") === set.community && (!prefs.veg_only || f.diet === "veg")));
     if (!same) quick.push({ label: t("browse.qPrefs"), href, prefs: true });
   }
+  // Worth offering only once some of these people have been opened.
+  if (opened && !f.fresh && cards.some((c) => opened.has(c.id))) quick.push({ label: t("browse.fresh"), href: add({ fresh: "1" }) });
   if (myState && !f.state) quick.push({ label: t("browse.qState", { s: stateLabel(lang, myState) }), href: add({ state: myState }) });
   // Only members see photos, so only they are offered the filter.
   if (viewer?.isMember && !f.photo) quick.push({ label: t("browse.withPhoto"), href: add({ photo: "1" }) });
@@ -190,9 +195,9 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     f.state ? stateLabel(lang, f.state) : t("browse.anywhere"),
     ...(viewer?.isMember ? [f.marital && optLabel(t, f.marital), f.diet && optLabel(t, f.diet), tongueText(lang, f.tongue), communityText(lang, f.community), workText(lang, f.job), f.minIncome && t("browse.incomeChip", { n: f.minIncome }),
       f.manglik && optLabel(t, f.manglik), f.minHeight && t("browse.heightChip", { h: heightText(t, f.minHeight, false) ?? "" }), f.clean && t("browse.clean")] : []),
-    f.photo ? t("browse.withPhoto") : null,
+    f.photo ? t("browse.withPhoto") : null, viewer && f.fresh ? t("browse.fresh") : null,
   ].filter(Boolean).join(" · ");
-  const moreN = [f.marital, f.diet, f.tongue, f.community, f.job, f.minIncome, f.manglik, f.minHeight, f.clean, f.photo, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
+  const moreN = [f.marital, f.diet, f.tongue, f.community, f.job, f.minIncome, f.manglik, f.minHeight, f.clean, f.photo, viewer && f.fresh, f.sort !== "new" ? f.sort : null].filter(Boolean).length;
   const more = moreN > 0;
   const seek = viewer?.seeking ?? f.seek;
   const title = seek === "female" ? t("browse.title.female") : seek === "male" ? t("browse.title.male") : t("browse.title.profiles");
@@ -382,6 +387,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
               <input type="checkbox" name="photo" value="1" defaultChecked={!!f.photo} className="size-4" />
               {t("browse.photo")}
             </label>}
+            {viewer?.hasProfile && <label className="flex gap-2 items-center h-11 font-medium">
+              <input type="checkbox" name="fresh" value="1" defaultChecked={!!f.fresh} className="size-4" />
+              {t("browse.fresh")}
+            </label>}
             {!viewer?.isMember && <p className="text-sm text-muted sm:col-span-full">{t("browse.memberOnly")}</p>}
           </div>
         </details>
@@ -442,7 +451,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {cards.length > 0 && (
         <ul id="browse-list" className={peopleGrid(!!viewer?.isMember)}>
           {cards.map((c) => (
-            <ProfileCard key={c.id} card={c} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} guna={gunas.get(c.id)}
+            <ProfileCard key={c.id} card={{ ...c, opened: opened?.has(c.id) }} isMember={!!viewer?.isMember} saved={saved ? saved.has(c.id) : undefined} guna={gunas.get(c.id)}
               ask={!!viewer?.isMember} corner={viewer?.seeking && !c.rel ? <HideButton viewer={viewer.id} id={c.id} name={c.name.trim().split(/\s+/)[0] || c.name} s={hideS} /> : undefined} />
           ))}
         </ul>

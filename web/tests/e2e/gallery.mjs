@@ -53,6 +53,9 @@ const PAGES = [
   ['admin-back', '/admin', 'admin', (p) => p.evaluate(() => { const d = document.querySelector('main article details'); if (d) d.open = true; })],
   ...MAILS.map((k) => [`mail-${k}`, '/about', '', (p) => mail(p, k)]),
   // Moments that need a tap or a special address first.
+  ['home-yes', '/', '', async (p) => { await tap(p, 'Send interest|रुचि भेजें'); await new Promise((r) => setTimeout(r, 2800)); }],
+  ['me-matches', '/me', 'rohan', async (p) => { await p.click('#tab-matches-h'); }],
+  ['me-bridge', `/p/${ADITI}`, 'rohan', async (p) => { for (const n of [1, 2, 3]) await p.click(`section[aria-labelledby=rishta-h] li:nth-child(${n}) button`); await new Promise((r) => setTimeout(r, 1300)); }],
   ['me-matched', `/p/${ADITI}?matched=1`, 'rohan'], ['me-paid', '/me?paid=1', 'rohan'], ['free-registered', '/me?registered=1', 'arjun'],
   ['register-open', '/register', '', (p) => p.click('input[name=who][value=daughter]')],
   ['guna-result', '/guna-milan', '', (p) => tap(p, 'example|उदाहरण')],

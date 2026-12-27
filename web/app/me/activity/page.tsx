@@ -2,7 +2,7 @@ import { cityText } from "@/lib/words";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MeHead } from "@/components/me-head";
-import { Bell, HeartHandshake, Inbox, Send, Heart, CircleSlash, ChevronRight, Eye } from "lucide-react";
+import { Bell, Check, HeartHandshake, Inbox, MessagesSquare, Send, Heart, CircleSlash, ChevronRight, Eye, UsersRound, X } from "lucide-react";
 import { myActivity, myViewCount, myViewers, type ActivityRow } from "@/lib/data";
 import { requireViewer } from "@/lib/session";
 import { answerInterestAction, sendInterestAction, withdrawInterestAction } from "@/app/actions";
@@ -14,6 +14,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { ConfirmButton } from "@/components/confirm-button";
 import { EmptyState } from "@/components/empty-state";
 import { gunaScores } from "@/lib/astro/store";
+import { familyNews, type FamilyNews } from "@/lib/family";
+import { voterName } from "@/components/family-panel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -98,19 +100,44 @@ function Item({ r, t, lang, guna }: { r: ActivityRow; t: T; lang: "en" | "hi"; g
   );
 }
 
+const SAID = { yes: ["bg-ok-soft text-ok", Check, "fam.yesFor"], talk: ["bg-marigold-soft text-saffron-ink", MessagesSquare, "fam.talkFor"], no: ["bg-sunken text-muted", X, "fam.noFor"] } as const;
+
+/** Someone in the family answered on the shared shortlist. */
+function FamilyItem({ n, t }: { n: FamilyNews; t: T }) {
+  return (
+    <li className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 py-4">
+      <span className="grid size-[52px] place-items-center rounded-full bg-marigold-soft text-saffron-ink" aria-hidden="true"><UsersRound size={24} /></span>
+      <div className="grid min-w-0 content-center">
+        <p className="font-semibold leading-snug">{t("ev.family", { name: voterName(t, n.voter) })}</p>
+        <span className="text-sm text-muted">{ago(t, n.at)}</span>
+      </div>
+      <ul className="col-start-2 flex flex-wrap gap-1.5">
+        {n.answers.map((a) => {
+          const [tone, Icon, key] = SAID[a.answer];
+          return <li key={a.id}><Link href={`/p/${a.id}`} className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold no-underline hover:underline ${tone}`}><Icon size={14} strokeWidth={2.6} aria-hidden="true" />{t(key, { name: a.name })}</Link></li>;
+        })}
+      </ul>
+    </li>
+  );
+}
+
 export default async function ActivityPage() {
   const v = await requireViewer();
   const [t, lang] = [await getT(), await getLang()];
-  const [rows, viewers, viewCount] = v.hasProfile
-    ? await Promise.all([myActivity(v.id), v.isMember ? myViewers(v.id) : Promise.resolve([]), v.isMember ? Promise.resolve(0) : myViewCount(v.id)])
-    : [[], [], 0];
+  const [rows, news, viewers, viewCount] = v.hasProfile
+    ? await Promise.all([myActivity(v.id), familyNews(v.id), v.isMember ? myViewers(v.id) : Promise.resolve([]), v.isMember ? Promise.resolve(0) : myViewCount(v.id)])
+    : [[], [], [], 0];
   // Members with birth details see the Guna Milan score on interest they received, where they decide.
   const gunas = v.isMember
     ? await gunaScores(v.id, rows.filter((r) => kindOf(r).kind === "got").map((r) => r.other_id))
     : new Map<string, number>();
   const groups = (["today", "week", "earlier"] as const)
-    .map((b) => ({ b, rows: rows.filter((r) => bucket(kindOf(r).at) === b) }))
-    .filter((g) => g.rows.length > 0);
+    // An interest waiting for your answer stays on top of its day; the rest by time, the family's answers among them.
+    .map((b) => ({ b, items: [
+      ...rows.filter((r) => bucket(kindOf(r).at) === b).map((r) => ({ at: kindOf(r).at, first: kindOf(r).kind === "got", node: <Item key={r.id} r={r} t={t} lang={lang} guna={gunas.get(r.other_id)} /> })),
+      ...news.filter((n) => bucket(n.at) === b).map((n) => ({ at: n.at, first: false, node: <FamilyItem key={n.voter + n.at} n={n} t={t} /> })),
+    ].sort((x, y) => Number(y.first) - Number(x.first) || Date.parse(y.at) - Date.parse(x.at)) }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <div className="bg-glow min-h-[60vh]">
@@ -162,7 +189,7 @@ export default async function ActivityPage() {
           <section key={g.b} aria-labelledby={`ev-${g.b}`} className="card px-5 py-2">
             <h2 id={`ev-${g.b}`} className="pt-3 text-xs font-bold uppercase tracking-[0.14em] text-muted font-sans">{t(`ev.${g.b}`)}</h2>
             <ul className="divide-y divide-line">
-              {g.rows.map((r) => <Item key={r.id} r={r} t={t} lang={lang} guna={gunas.get(r.other_id)} />)}
+              {g.items.map((x) => x.node)}
             </ul>
           </section>
         ))}

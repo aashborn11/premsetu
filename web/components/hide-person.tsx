@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff, RotateCcw, X } from "lucide-react";
+import { SwipeNext } from "./swipe-next";
 import { tr, type Strings } from "@/lib/i18n-client";
 import type { HIDE_KEYS } from "@/lib/i18n-keys";
 import { toast } from "./toaster";
@@ -97,4 +99,47 @@ export function GoneSweep({ viewer, listId }: { viewer: string; listId: string }
     }
   }, [raw, listId]);
   return null;
+}
+
+/** The next person to look at: the first of these the viewer has not set aside. */
+function usePick(viewer: string | null, ids: string[]): string | null {
+  const raw = useHidden(viewer ?? "");
+  return (viewer ? ids.find((id) => !raw.includes(`"${id}"`)) : null) ?? ids[0] ?? null;
+}
+
+/** "Next profile" on a profile, past anyone set aside. Swiping left or pressing → goes to the same person. */
+export function NextPick({ viewer, people, targetId }: { viewer: string | null; people: { id: string; card: React.ReactNode }[]; targetId: string }) {
+  const id = usePick(viewer, people.map((x) => x.id));
+  const one = people.find((x) => x.id === id);
+  return one ? <>{one.card}<SwipeNext href={`/p/${one.id}`} targetId={targetId} /></> : null;
+}
+
+/**
+ * The "no" on a profile. Until now a profile had a yes and a block and nothing in between. It sets the person aside on
+ * this phone (the same list as "Not now" in Browse), moves on to the next profile, and offers Undo. The other person never knows.
+ */
+export function PassButton({ viewer, id, name, next, round, s }: { viewer: string; id: string; name: string; /** Who could come next, in order. */ next: string[]; /** Only the cross, for the bar on a phone. */ round?: boolean; s: Strings<(typeof HIDE_KEYS)[number]> }) {
+  const t = tr(s);
+  const router = useRouter();
+  const gone = useHidden(viewer).includes(`"${id}"`);
+  const to = usePick(viewer, next);
+  const back = () => write(viewer, read(viewer).filter((x) => x !== id));
+  const pass = () => {
+    write(viewer, [...read(viewer).filter((x) => x !== id), id]);
+    toast({ text: t("hd.done", { name }), action: { label: t("hd.undo"), run: () => { back(); router.push(`/p/${id}`); } } });
+    router.push(to ? `/p/${to}` : "/browse");
+  };
+  if (gone) {
+    return round ? null : (
+      <p className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-sunken px-4 py-2 text-sm font-semibold">
+        {t("hd.aside", { name })}
+        <button type="button" onClick={back} className="btn btn-quiet btn-sm"><Eye size={15} aria-hidden="true" />{t("hd.back")}</button>
+      </p>
+    );
+  }
+  return round ? (
+    <button type="button" onClick={pass} aria-label={t("hd.label", { name })} title={t("hd.notNow")} className="btn btn-secondary btn-lg shrink-0 px-4 shadow-card"><X size={21} aria-hidden="true" /></button>
+  ) : (
+    <button type="button" onClick={pass} className="btn btn-quiet w-full text-muted"><X size={17} aria-hidden="true" />{t("hd.notNow")}</button>
+  );
 }

@@ -59,7 +59,9 @@ export function toneVars(id: string): React.CSSProperties {
 }
 
 export function initialsOf(name: string) {
-  return name.split(" ").filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const two = name.split(" ").filter(Boolean).map((w) => w[0]!).slice(0, 2);
+  // Never one letter of each script ("PremSetu टीम" is P, not Pट).
+  return (two.length === 2 && /[A-Za-z]/.test(two[0]!) !== /[A-Za-z]/.test(two[1]!) ? two[0]! : two.join("")).toUpperCase();
 }
 
 export function Portrait({ id, name, className = "", textSize = "text-5xl", children }: {

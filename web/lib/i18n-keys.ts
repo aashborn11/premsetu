@@ -10,7 +10,7 @@ export const RECENT_KEYS = ["me.recent", "me.recentClear"] as const satisfies re
 export const REPORT_KEYS = ["p.report", "p.reportWhat", "p.reportPh", "p.reportMore", "p.reportBlock", "common.sending", "p.reportSend", "rk.fake", "rk.money", "rk.rude", "rk.wrong", "rk.married", "rk.other"] as const satisfies readonly Key[];
 export const PAY_KEYS = ["pay.go", "pay.opening", "pay.noLoad", "pay.noOpen"] as const satisfies readonly Key[];
 export const UPI_KEYS = ["mem.utr", "mem.utrHint", "common.sending", "mem.utrSend"] as const satisfies readonly Key[];
-export const HIDE_KEYS = ["hd.notNow", "hd.label", "hd.done", "hd.undo", "hd.back", "hd.count1", "hd.countN", "hd.show", "hd.hideAgain", "hd.reset"] as const satisfies readonly Key[];
+export const HIDE_KEYS = ["hd.notNow", "hd.label", "hd.done", "hd.undo", "hd.back", "hd.count1", "hd.countN", "hd.show", "hd.hideAgain", "hd.reset", "hd.aside"] as const satisfies readonly Key[];
 export const PASSWORD_KEYS = ["pw.digit", "pw.hide", "pw.len", "pw.lower", "pw.notCommon", "pw.show", "pw.upper"] as const satisfies readonly Key[];
 export const LOGIN_KEYS = ["fp.link", "login.email", "login.new", "login.password", "login.pending", "login.submit", "reg.title", ...PASSWORD_KEYS] as const satisfies readonly Key[];
 export const MAIL_SENT_KEYS = ["fp.spam", "ms.title", "ms.wrong"] as const satisfies readonly Key[];
@@ -51,4 +51,4 @@ export const MATCH_BABA_KEYS = ["gb.ask", "gb.title", "gb.note", "bb.writing", "
 export const SIGN_OUT_OTHERS_KEYS = ["so.btn", "so.hint", "common.saving"] as const satisfies readonly Key[];
 
 /** The example profile on the home page. */
-export const EXAMPLE_KEYS = ["st.stepsCta", "ex.title", "ex.tag", "ex.alt", "ex.name", "ex.place", "ex.facts", "ex.guna", "ex.q", "ex.a", "ex.send", "ex.waiting", "ex.yes", "ex.note", "ex.again", "ex.s1t", "ex.s1b", "ex.s2t", "ex.s2b", "ex.s3t", "ex.s3b"] as const satisfies readonly Key[];
+export const EXAMPLE_KEYS = ["st.stepsCta", "ex.title", "ex.tag", "ex.alt", "ex.name", "ex.place", "ex.facts", "ex.guna", "ex.q", "ex.a", "ex.send", "ex.waiting", "ex.yes", "ex.again", "ex.s1t", "ex.s1b", "ex.s2t", "ex.s2b", "ex.s3t", "ex.s3b"] as const satisfies readonly Key[];

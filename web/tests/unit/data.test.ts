@@ -82,6 +82,10 @@ test("looking around: browse with every filter, profiles, suggestions, IDs", asy
   assert.ok(ref.id);
   await run("photoPathFor", ROHAN, PRIYA);
   await run("recordView", ROHAN, PRIYA);
+  // Whom I opened: marked in lists, and left out by "Not opened yet", for me only.
+  assert.ok((await run("openedIds", ROHAN)).has(PRIYA));
+  assert.ok(!(await d.browse(rohan, { ...f, fresh: "1" })).cards.some((c) => c.id === PRIYA), "someone opened is still in 'Not opened yet'");
+  assert.equal((await d.browse(null, { ...f, fresh: "1" })).total, (await d.browse(null, f)).total, "a visitor has opened nobody");
   await run("myViewers", ROHAN);
   assert.equal(typeof (await run("myViewCount", ARJUN)), "number");
   await run("viewedMeAt", ROHAN, PRIYA);
