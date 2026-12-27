@@ -30,7 +30,7 @@ npx tsc --noEmit && npx eslint . && npm test && npm run test:db && npx next buil
 npm run test:e2e      # needs start:local running; screenshots in shots/
 ```
 - No Chrome on the build machine: push to the branch `wip` and GitHub Actions runs the journey and photographs every page and email in
-  6 looks (`tests/e2e/gallery.mjs`, with axe, sideways scroll "sticks out of its card" and "words wider than their box" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
+  8 looks, two of them hard on purpose: `large` (360px, big letters, Hindi) and `long` (360px, big letters, the longest names) (`tests/e2e/gallery.mjs`, with axe, sideways scroll "sticks out of its card" and "words wider than their box" checks). Pictures land on `ci-shots-gallery` / `ci-shots-journey`.
 - `tests/db/`: 198 RLS tests against a real Postgres (the security model lives here).
 - `tests/unit/`: validation, helpers, mock signature (`hooks.mjs` lets node load the TS libs).
 - `tests/e2e/run.mjs`: 76 checks (run it against start:local or start:demo) in headless Chrome through the whole journey, plus an axe scan.
@@ -141,7 +141,13 @@ npm run test:e2e      # needs start:local running; screenshots in shots/
   phone numbers or full names in any email. The daily job is `sendDaily()` in `lib/notify.ts`.
 - Free-text words with known translations: `lib/words.ts` (cities, work) and `lib/tongues.ts` (languages): `clean…()` on save, `…Text(lang, x)` to show.
 - What we promise about checks follows `BUSINESS.idChecks` (`lib/business.ts`): change the switch, never the copy on one page.
-- Public pages: Home shows the product (`ExampleRishta`, `BiodataTeaser`, `KundaliTeaser`: invented people, and they say so).
+- Public pages: Home shows the product (`ExampleRishta`, `BiodataTeaser`, `KundaliTeaser`: invented people, and they say so). `FamilyAsks` answers the four
+  questions every family has; its chat look is `.chat`, `.chat-in`, `.chat-out`. The answer about checks follows `BUSINESS.idChecks`.
+- After a match: `RishtaSteps` draws the bridge (`Setu`, `setuSpans(n)`: spans grow from both sides, the middle one last). The ticks live on the
+  phone only (`ps-rishta-<id>`), so nothing on the server may depend on them. The last step shows `finish` (close your own profile).
+- `NextPick` and `PassButton` (`components/hide-person.tsx`) skip and set people aside, on the phone only (`ps_hide_<viewer>`).
+- `openedIds()` and `?fresh=1`: who this member has opened, from `profile_views`; empty for people who keep visits private.
+- An edited or hidden profile leaves `profile_cards`, so any list of matches must also show `awayMatches()`, or a match vanishes without a word.
   `components/story.tsx` holds the blocks of `/how-it-works` and `/verified` (copy keys `st.*`). No member data on any of them.
   Prices always come from `pricePaise()`, never typed into a sentence.
 - Plain English copy, short sentences. Legal pages keep their full formal text.
